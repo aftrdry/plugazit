@@ -156,11 +156,110 @@ const DELETED_POSTS_STORAGE_KEY = 'plugazit_deleted_post_ids_v1';
 const DELETED_DEALS_STORAGE_KEY = 'plugazit_deleted_deal_ids_v1';
 const SAVED_DEALS_STORAGE_KEY = 'plugazit_saved_deal_ids_v1';
 const SCRAPPED_POSTS_STORAGE_KEY = 'plugazit_scrapped_post_ids_v1';
+const CART_ITEMS_STORAGE_PREFIX = 'plugazit_cart_deal_ids_v1_';
 const PREFS_UPDATED_AT_KEY = 'plugazit_prefs_updated_at_v1';
 const POST_META_STORAGE_KEY = 'plugazit_post_meta_v1';
 const LOCAL_COMMENTS_STORAGE_KEY = 'plugazit_local_comments_v1';
 const LOCAL_REPORTS_STORAGE_KEY = 'plugazit_local_reports_v1';
 const LOCAL_INQUIRIES_STORAGE_KEY = 'plugazit_local_inquiries_v1';
+
+function getCurrentCartStorageKey() {
+  const accountKey = currentUser?.id ? String(currentUser.id) : (currentUser?.email ? currentUser.email.toLowerCase() : 'guest');
+  return `${CART_ITEMS_STORAGE_PREFIX}${accountKey}`;
+}
+
+function getCartDealIds() {
+  return getDeletedIds(getCurrentCartStorageKey());
+}
+
+function saveCartDealIds(list) {
+  try {
+    localStorage.setItem(getCurrentCartStorageKey(), JSON.stringify(list));
+  } catch (e) {}
+}
+
+function updateCartCountBadge() {
+  const badgeEl = document.getElementById('cartCountBadge');
+  if (!badgeEl) return;
+  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
+  const validIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => String(d.id) === String(id)));
+  badgeEl.innerText = validIds.length;
+}
+
+function toggleCartDeal(dealId, event) {
+  if (event) event.stopPropagation();
+  const list = getCartDealIds();
+  const strId = String(dealId);
+  const idx = list.indexOf(strId);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.push(strId);
+  saveCartDealIds(list);
+  updateCartCountBadge();
+  renderDeals();
+  if (String(currentOpenDealId) === strId) {
+    openDealDetailModal(dealId, true);
+  }
+  const cartModal = document.getElementById('cartModal');
+  if (cartModal && cartModal.classList.contains('active')) {
+    renderCartModalContent();
+  }
+}
+
+function clearCartItems() {
+  saveCartDealIds([]);
+  updateCartCountBadge();
+  renderDeals();
+  renderCartModalContent();
+}
+
+function openCartModal() {
+  renderCartModalContent();
+  openModal('cartModal');
+}
+
+function renderCartModalContent() {
+  const listEl = document.getElementById('cartItemsList');
+  const totalEl = document.getElementById('cartTotalPriceText');
+  const captionEl = document.getElementById('cartOwnerCaption');
+  if (!listEl || !totalEl) return;
+
+  if (captionEl) {
+    captionEl.innerText = currentUser?.email ? `${currentUser.email} 개인 장바구니` : '게스트 개인 장바구니';
+  }
+
+  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
+  const cartIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)));
+  const items = cartIds
+    .map(id => dealsData.find(d => String(d.id) === String(id)))
+    .filter(Boolean);
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">장바구니에 담긴 플러그인 딜이 없습니다.</div>`;
+    totalEl.innerText = '$0';
+    return;
+  }
+
+  const totalUsd = items.reduce((sum, d) => sum + (Number(d.discountPrice) || 0), 0);
+  totalEl.innerText = totalUsd === 0 ? '0원 (무료)' : `$${totalUsd.toLocaleString()} (약 ${(totalUsd * USD_TO_KRW).toLocaleString()}원)`;
+
+  listEl.innerHTML = items.map(d => {
+    const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
+    const safeStoreUrl = sanitizeUrl(d.storeUrl);
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; padding:0.85rem 1rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">
+        <div style="min-width:0; flex:1; cursor:pointer;" onclick="closeModal('cartModal'); openDealDetailModal(${safeDealId});">
+          <div style="font-size:0.72rem; color:var(--accent-gold); font-weight:600; text-transform:uppercase;">${escapeHtml(d.brand)} · ${escapeHtml(d.discountRate)}</div>
+          <div style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin:0.15rem 0;">${escapeHtml(d.title)}</div>
+          <div style="font-size:0.84rem; color:var(--text-secondary); font-variant-numeric:tabular-nums;">$${escapeHtml(d.discountPrice)}</div>
+        </div>
+        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">이동</a>
+          <button type="button" class="nav-btn danger-outline-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem;" onclick="toggleCartDeal(${safeDealId}, event)">삭제</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
 function getDeletedIds(storageKey) {
   try { const raw = localStorage.getItem(storageKey); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
@@ -241,6 +340,7 @@ async function pullLatestCloudPreferences() {
       if (changed) {
         updateSavedDealCountBadge();
         updateScrappedPostCountBadge();
+        updateCartCountBadge();
         if (currentActivePage === 'deals') renderDeals();
         if (currentActivePage === 'community') renderCommunityPosts();
         if (currentActivePage === 'mypage') fetchMyActivityPosts();
@@ -768,6 +868,7 @@ async function fetchDealsFromSupabase() {
       resolveLiveYoutubeAndOfficialImage(mappedDeal);
     });
     updateSavedDealCountBadge();
+    updateCartCountBadge();
     renderDeals();
   } catch (err) { console.error(err); }
 }
@@ -868,6 +969,7 @@ function renderDeals() {
   const sortOption = document.getElementById('dealSortOption').value;
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const savedDealIds = getSavedDealIds();
+  const cartDealIds = getCartDealIds();
 
   let filtered = dealsData.filter(d => !deletedDealIds.includes(String(d.id)));
   if (currentMainCat !== 'all') {
@@ -899,6 +1001,7 @@ function renderDeals() {
     const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
     const safeStoreUrl = sanitizeUrl(d.storeUrl);
     const isSaved = savedDealIds.includes(String(d.id));
+    const isInCart = cartDealIds.includes(String(d.id));
     const periodInfo = getDealPeriodInfo(d);
 
     return `
@@ -931,7 +1034,10 @@ function renderDeals() {
               </div>
               <div class="krw-price">${krw}</div>
             </div>
-            <button type="button" class="btn-buy" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">공식 스토어 딜 바로가기</button>
+            <div style="display:flex; gap:0.45rem; width:100%;">
+              <button type="button" class="nav-btn" style="padding:0.76rem 0.72rem; font-size:0.8rem;" onclick="toggleCartDeal(${safeDealId}, event)">${isInCart ? '담김' : '+ 장바구니'}</button>
+              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">공식 스토어 딜 바로가기</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1010,6 +1116,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
+  const isInCart = getCartDealIds().includes(String(deal.id));
 
   const historyArr = deal.priceHistory || [{ date: "2026.11", season: "Current Deal", price: deal.discountPrice }];
   const allTimeLow = Math.min(...historyArr.map(h => h.price));
@@ -1061,7 +1168,10 @@ function openDealDetailModal(id, skipHistory = false) {
             </div>
             <div class="krw-price" style="font-size:0.92rem;">${krw}</div>
           </div>
-          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="margin-top:0.9rem; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>
+          <div style="display:flex; gap:0.55rem; margin-top:0.9rem;">
+            <button type="button" class="nav-btn" style="padding:0.88rem 1rem; font-size:0.86rem;" onclick="toggleCartDeal(${safeDealId}, event)">${isInCart ? '장바구니 담김' : '+ 장바구니'}</button>
+            <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>
+          </div>
         </div>
       </div>
     </div>
@@ -1128,11 +1238,13 @@ async function deleteDealItem(dealId) {
   if (!confirm('이 딜 상품을 목록에서 삭제하시겠습니까?')) return;
   const target = dealsData.find(d => String(d.id) === String(dealId));
   markIdAsDeleted(DELETED_DEALS_STORAGE_KEY, dealId);
+  saveCartDealIds(getCartDealIds().filter(id => String(id) !== String(dealId)));
   if (target && target.dbRowId && supabaseClient) {
     try { await supabaseClient.from('deals').delete().eq('id', target.dbRowId); } catch (e) {}
   }
   closeModal('dealDetailModal');
   updateSavedDealCountBadge();
+  updateCartCountBadge();
   renderDeals();
   alert('해당 딜이 삭제되었습니다.');
 }
@@ -2029,10 +2141,12 @@ async function checkUserSession() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   currentUser = session?.user || null;
   updateUIAuthStatus(currentUser);
+  updateCartCountBadge();
   if (currentUser) {
     await pullLatestCloudPreferences();
     updateSavedDealCountBadge();
     updateScrappedPostCountBadge();
+    updateCartCountBadge();
     renderDeals();
     startRealtimePreferenceSync();
     try {
@@ -2049,6 +2163,7 @@ function updateUIAuthStatus(user) {
   document.getElementById('userNav').style.display = user ? 'flex' : 'none';
   const adminBtn = document.getElementById('navAdminBtn');
   if (adminBtn) adminBtn.style.display = isUserAdmin(user) ? 'block' : 'none';
+  updateCartCountBadge();
 }
 
 async function handleLoginSubmit(e) {
@@ -2179,6 +2294,7 @@ async function handleDealSubmit(e) {
     dealsData.unshift(newDeal);
     resolveLiveYoutubeAndOfficialImage(newDeal);
     updateSavedDealCountBadge();
+    updateCartCountBadge();
     renderDeals();
     alert('새로운 딜 정보가 등록되었습니다.');
     e.target.reset();
@@ -2396,6 +2512,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderSubCategories();
   updateSavedDealCountBadge();
   updateScrappedPostCountBadge();
+  updateCartCountBadge();
   renderDeals();
   await checkUserSession();
   await fetchDealsFromSupabase();
