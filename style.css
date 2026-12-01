@@ -423,16 +423,18 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 }
 .plugin-img-wrapper img {
   width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 2px;
-  z-index: 2; transition: transform 0.25s ease;
+  position: relative; z-index: 3; transition: transform 0.25s ease;
 }
 .deal-card:hover .plugin-img-wrapper img { transform: scale(1.02); }
 
 .plugin-ui-fallback {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--card-bg); color: var(--text-primary); font-weight: 700; font-size: 1.05rem;
+  position: absolute; inset: 0.65rem; border: 1px solid var(--silver-hairline); border-radius: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+  color: var(--text-primary); font-weight: 700; font-size: 1.08rem;
   letter-spacing: -0.02em; text-align: center; padding: 1rem; z-index: 1;
 }
-.plugin-ui-fallback span { font-size: 0.74rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 500; letter-spacing: 0.04em; }
+.plugin-ui-fallback span { font-size: 0.76rem; color: var(--text-secondary); margin-top: 0.3rem; font-weight: 500; letter-spacing: 0.02em; }
 
 .bookmark-toggle-btn {
   position: absolute; top: 0.75rem; right: 0.75rem; z-index: 5;
@@ -486,7 +488,6 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 }
 .deals-grid.list-mode .sub-cat-tag { margin-bottom: 0.25rem; }
 
-/* 플러그인 설명 영역 숨김 */
 .description-text,
 .detail-desc-body {
   display: none !important;
