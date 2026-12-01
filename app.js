@@ -68,24 +68,37 @@ function getHeartIconSvg(filled = false) {
 }
 
 function getCartIconSvg(added = false) {
-  const plusBadge = added
+  const pathMarkup = added
     ? `<polyline points="20 6 9 17 4 12"></polyline>`
     : `<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>`;
-  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${plusBadge}</svg>`;
+  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${pathMarkup}</svg>`;
+}
+
+function isDealExpired(deal) {
+  if (!deal) return false;
+  if (deal.discountPrice === 0 || Number(deal.daysLeft) >= 90) return false;
+  if (deal.expiresAt) {
+    const expTime = new Date(deal.expiresAt).getTime();
+    if (!Number.isNaN(expTime) && Date.now() > expTime) return true;
+  }
+  return Number(deal.daysLeft) < 0;
 }
 
 function getDealPeriodInfo(deal) {
+  if (isDealExpired(deal)) {
+    return { label: "프로모션 종료", badge: "종료됨", urgent: false, expired: true };
+  }
   const days = Number(deal.daysLeft) || 0;
   if (deal.discountPrice === 0 || days >= 90) {
-    return { label: "상시 무료 배포", badge: "상시 진행", urgent: false };
+    return { label: "상시 무료 배포", badge: "상시 진행", urgent: false, expired: false };
   }
   if (days <= 1) {
-    return { label: "오늘 자정 마감 (D-1)", badge: "오늘 마감 (D-1)", urgent: true };
+    return { label: "오늘 자정 마감 (D-1)", badge: "오늘 마감 (D-1)", urgent: true, expired: false };
   }
   if (days <= 3) {
-    return { label: `마감 임박 (D-${days})`, badge: `마감 D-${days}`, urgent: true };
+    return { label: `마감 임박 (D-${days})`, badge: `마감 D-${days}`, urgent: true, expired: false };
   }
-  return { label: `세일 마감까지 D-${days}`, badge: `마감 D-${days}`, urgent: false };
+  return { label: `세일 마감까지 D-${days}`, badge: `마감 D-${days}`, urgent: false, expired: false };
 }
 
 function renderSafeContent(rawText) {
@@ -236,7 +249,7 @@ function renderCartModalContent() {
   if (!listEl || !totalEl) return;
 
   if (captionEl) {
-    captionEl.innerText = currentUser?.email ? currentUser.email : 'Guest';
+    captionEl.innerText = currentUser?.email ? `${currentUser.email} 견적 비교함` : '게스트 견적 비교함';
   }
 
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
@@ -246,7 +259,7 @@ function renderCartModalContent() {
     .filter(Boolean);
 
   if (items.length === 0) {
-    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">비어 있습니다.</div>`;
+    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">견적함에 담긴 딜이 없습니다.</div>`;
     totalEl.innerText = '$0';
     return;
   }
@@ -265,8 +278,8 @@ function renderCartModalContent() {
           <div style="font-size:0.84rem; color:var(--text-secondary); font-variant-numeric:tabular-nums;">$${escapeHtml(d.discountPrice)}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">이동</a>
-          <button type="button" class="nav-btn danger-outline-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem;" onclick="toggleCartDeal(${safeDealId}, event)">삭제</button>
+          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">공식 스토어</a>
+          <button type="button" class="nav-btn danger-outline-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem;" onclick="toggleCartDeal(${safeDealId}, event)">제거</button>
         </div>
       </div>
     `;
@@ -386,6 +399,9 @@ function toggleSaveDeal(dealId, event) {
     localStorage.setItem(PREFS_UPDATED_AT_KEY, String(Date.now()));
     updateSavedDealCountBadge();
     renderDeals();
+    if (String(currentOpenDealId) === strId) {
+      openDealDetailModal(dealId, true);
+    }
     if (currentActivePage === 'mypage') fetchMyActivityPosts();
     syncUserPreferencesToCloud();
   } catch (e) {}
@@ -492,6 +508,8 @@ function resetToHome() {
   showPage('deals');
 }
 function isUserAdmin(user) {
+  const role = user?.app_metadata?.role || user?.user_metadata?.role || '';
+  if (String(role).toLowerCase() === 'admin') return true;
   return Boolean(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
 }
 
@@ -502,16 +520,54 @@ function pushAppHistoryState(stateObj) {
   } catch (e) {}
 }
 
-function closeAllNavDropdowns() {
+function closeNavDropdown(dropdownId) {
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  dropdown.classList.remove('open');
+  const trigger = dropdown.querySelector('.nav-tab-link');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeAllNavDropdowns(exceptId = null) {
+  document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
+    if (exceptId && dropdown.id === exceptId) return;
+    dropdown.classList.remove('open');
+    const trigger = dropdown.querySelector('.nav-tab-link');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  });
   if (document.activeElement && document.activeElement.closest('.nav-dropdown')) {
     document.activeElement.blur();
   }
 }
 
+function toggleNavDropdown(dropdownId, event) {
+  if (event) event.stopPropagation();
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  const willOpen = !dropdown.classList.contains('open');
+  closeAllNavDropdowns(willOpen ? dropdownId : null);
+  dropdown.classList.toggle('open', willOpen);
+  const trigger = dropdown.querySelector('.nav-tab-link');
+  if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-dropdown')) {
+    closeAllNavDropdowns();
+  }
+});
+
+document.addEventListener('touchstart', (e) => {
+  if (!e.target.closest('.nav-dropdown')) {
+    closeAllNavDropdowns();
+  }
+}, { passive: true });
+
 function showPage(page, skipHistory = false) {
   closeAllNavDropdowns();
   if (page === 'admin' && !isUserAdmin(currentUser)) {
     alert('관리자 권한이 필요한 페이지입니다.');
+    showPage('deals', true);
     return;
   }
   currentActivePage = page;
@@ -524,7 +580,10 @@ function showPage(page, skipHistory = false) {
   document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
   document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
   const adminBtn = document.getElementById('navAdminBtn');
-  if (adminBtn) adminBtn.classList.toggle('active', page === 'admin');
+  if (adminBtn) {
+    adminBtn.style.display = isUserAdmin(currentUser) ? 'block' : 'none';
+    adminBtn.classList.toggle('active', page === 'admin');
+  }
 
   if (!skipHistory) {
     pushAppHistoryState({ page, postId: page === 'postDetail' ? currentOpenPostId : null, modalId: null });
@@ -650,100 +709,106 @@ const subCategories = {
 
 const dealsData = [
   {
-    id: 1, brand: "FabFilter", title: "Pro-Q 3 Equalizer", cat: "mixing", sub: "EQ",
+    id: 1, brand: "FabFilter", title: "Pro-Q 4 Equalizer", cat: "mixing", sub: "EQ",
     desc: "",
-    original: 179, discountPrice: 134, discountRateNum: 25, discountRate: "25% OFF",
-    storeUrl: "https://www.fabfilter.com/products/pro-q-3-equalizer-plug-in", daysLeft: 5,
-    imgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/hqdefault.jpg",
-    youtubeId: "d9W2j2_y4v8", ytQuery: "FabFilter Pro-Q 3 Equalizer Official Introduction", bestSeasonLabel: "Summer (7월) / Black Friday (11월)",
+    original: 199, discountPrice: 149, discountRateNum: 25, discountRate: "25% OFF",
+    storeUrl: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
+    imgUrl: "https://www.fabfilter.com/img/products/pro-q-4.png", backupImgUrl: "https://www.fabfilter.com/img/products/pro-q-4.jpg",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer (7~8월)", avgOff: 25, note: "연례 정기 세일" },
-      { name: "Black Friday (11월)", avgOff: 25, note: "최대 할인 시즌" },
-      { name: "Year-End (12월)", avgOff: 0, note: "정가 유지" }
+      { name: "Summer (7~8월)", avgOff: 20, note: "시즌 프로모션" },
+      { name: "Black Friday (11월)", avgOff: 25, note: "연례 할인" },
+      { name: "Year-End (12월)", avgOff: 25, note: "홀리데이 프로모션" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Regular", price: 179 }, { date: "2023.07", season: "Summer", price: 134 },
-      { date: "2023.11", season: "Black Friday", price: 134 }, { date: "2024.04", season: "Anniversary", price: 125 },
-      { date: "2024.08", season: "Regular", price: 179 }, { date: "2024.11", season: "Black Friday", price: 134 },
-      { date: "2025.03", season: "Regular", price: 179 }, { date: "2025.07", season: "Summer", price: 134 },
-      { date: "2025.11", season: "Black Friday", price: 134 }, { date: "2026.02", season: "Regular", price: 179 },
-      { date: "2026.11", season: "Current Deal", price: 134 }
+      { date: "2025.01", season: "Release", price: 199 }, { date: "2025.07", season: "Summer", price: 159 },
+      { date: "2025.11", season: "Black Friday", price: 149 }, { date: "2026.06", season: "Mid-Year", price: 169 },
+      { date: "2026.11", season: "Black Friday", price: 149 }, { date: "2026.12", season: "Holiday Deal", price: 149 }
     ]
   },
   {
     id: 2, brand: "oeksound", title: "soothe2 Resonance Suppressor", cat: "mixing", sub: "De-Esser/Dynamic",
     desc: "",
     original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
-    storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 2,
-    imgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/hqdefault.jpg",
-    youtubeId: "7_M2jbM_L1k", ytQuery: "oeksound soothe2 resonance suppressor walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
+    storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
+    imgUrl: "https://oeksound.com/wp-content/uploads/2020/03/soothe2_ui.png", backupImgUrl: "https://oeksound.com/wp-content/uploads/2020/03/soothe2.png",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
     seasonality: [
-      { name: "Easter (3~4월)", avgOff: 27, note: "$159 프로모션" },
+      { name: "Easter (3~4월)", avgOff: 27, note: "스프링 프로모션" },
       { name: "Summer (6~8월)", avgOff: 0, note: "정가 유지" },
-      { name: "Black Friday (11월)", avgOff: 32, note: "연중 최저가 ($139~$149)" },
-      { name: "Year-End (12월)", avgOff: 0, note: "정가 유지" }
+      { name: "Black Friday (11월)", avgOff: 32, note: "연중 최저가 구간" },
+      { name: "Year-End (12월)", avgOff: 25, note: "연말 프로모션" }
     ],
     priceHistory: [
-      { date: "2023.04", season: "Easter Sale", price: 159 }, { date: "2023.08", season: "Regular", price: 219 },
-      { date: "2023.11", season: "Black Friday", price: 139 }, { date: "2024.03", season: "Easter Sale", price: 159 },
-      { date: "2024.07", season: "Regular", price: 219 }, { date: "2024.11", season: "Black Friday", price: 139 },
-      { date: "2025.04", season: "Spring Sale", price: 159 }, { date: "2025.08", season: "Regular", price: 219 },
-      { date: "2025.11", season: "Black Friday", price: 149 }, { date: "2026.04", season: "Easter Sale", price: 159 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
+      { date: "2024.04", season: "Easter Sale", price: 159 }, { date: "2024.11", season: "Black Friday", price: 139 },
+      { date: "2025.04", season: "Spring Sale", price: 159 }, { date: "2025.11", season: "Black Friday", price: 149 },
+      { date: "2026.11", season: "Black Friday", price: 149 }, { date: "2026.12", season: "Holiday Deal", price: 149 }
     ]
   },
   {
-    id: 3, brand: "Soundtoys", title: "Soundtoys 5.4 Bundle", cat: "fx", sub: "Modulation",
+    id: 3, brand: "Soundtoys", title: "Soundtoys 5 Bundle", cat: "fx", sub: "Modulation",
     desc: "",
     original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 12,
-    imgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/hqdefault.jpg",
-    youtubeId: "M6T7obN3aB0", ytQuery: "Soundtoys 5 Bundle Effect Rack Demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
+    storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
+    imgUrl: "https://www.soundtoys.com/wp-content/uploads/soundtoys-5-rack.png", backupImgUrl: "https://www.soundtoys.com/wp-content/uploads/soundtoys-5.png",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
-      { name: "Spring (3~4월)", avgOff: 40, note: "$299 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$249 세일" },
-      { name: "Black Friday (11월)", avgOff: 54, note: "최저가 구간 ($229~$249)" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$249 홀리데이 딜" }
+      { name: "Spring (3~4월)", avgOff: 40, note: "스프링 세일" },
+      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
+      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
+      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 딜" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Spring", price: 299 }, { date: "2023.07", season: "Summer", price: 249 },
-      { date: "2023.11", season: "Black Friday", price: 229 }, { date: "2024.04", season: "Spring", price: 299 },
-      { date: "2024.08", season: "Regular", price: 499 }, { date: "2024.11", season: "Black Friday", price: 229 },
-      { date: "2025.03", season: "Spring", price: 269 }, { date: "2025.07", season: "Summer", price: 249 },
-      { date: "2025.11", season: "Black Friday", price: 229 }, { date: "2026.05", season: "Regular", price: 499 },
-      { date: "2026.11", season: "Current Deal", price: 249 }
+      { date: "2024.07", season: "Summer", price: 249 }, { date: "2024.11", season: "Black Friday", price: 229 },
+      { date: "2025.07", season: "Summer", price: 249 }, { date: "2025.11", season: "Black Friday", price: 229 },
+      { date: "2026.11", season: "Black Friday", price: 249 }, { date: "2026.12", season: "Holiday Deal", price: 249 }
     ]
   },
   {
-    id: 4, brand: "Universal Audio", title: "UAD Spark 1 Year Pass", cat: "mixing", sub: "Compressor/Limiter",
+    id: 4, brand: "Universal Audio", title: "UAD Spark Annual", cat: "mixing", sub: "Compressor/Limiter",
     desc: "",
     original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://spark.uaudio.com/", daysLeft: 1,
-    imgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/hqdefault.jpg",
-    youtubeId: "bN2N9M1B8iE", ytQuery: "Universal Audio UAD Spark Native Plugins Demo", bestSeasonLabel: "Half-Year (6월) / Black Friday (11월)",
+    storeUrl: "https://www.uaudio.com/products/uad-spark", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
+    imgUrl: "https://www.uaudio.com/media/catalog/product/u/a/uad-spark.jpg", backupImgUrl: "https://spark.uaudio.com/assets/spark-hero.jpg",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
     seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "$139 프로모션" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$99 반값 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "$99 연간권 최저가" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$99 연장 세일" }
+      { name: "Spring (3~4월)", avgOff: 30, note: "스프링 프로모션" },
+      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
+      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
+      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 세일" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Regular", price: 199 }, { date: "2023.06", season: "Half-Yearly", price: 99 },
-      { date: "2023.11", season: "Black Friday", price: 99 }, { date: "2024.03", season: "Spring", price: 139 },
-      { date: "2024.07", season: "Summer", price: 99 }, { date: "2024.11", season: "Black Friday", price: 99 },
-      { date: "2025.04", season: "Regular", price: 199 }, { date: "2025.06", season: "Summer", price: 99 },
-      { date: "2025.11", season: "Black Friday", price: 99 }, { date: "2026.04", season: "Spring", price: 129 },
-      { date: "2026.11", season: "Current Deal", price: 99 }
+      { date: "2024.06", season: "Summer", price: 99 }, { date: "2024.11", season: "Black Friday", price: 99 },
+      { date: "2025.06", season: "Summer", price: 99 }, { date: "2025.11", season: "Black Friday", price: 99 },
+      { date: "2026.11", season: "Black Friday", price: 99 }, { date: "2026.12", season: "Holiday Deal", price: 99 }
     ]
   },
   {
-    id: 5, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
+    id: 5, brand: "Vital Audio", title: "Vital Spectral Synth", cat: "free", sub: "Free Synths",
     desc: "",
-    original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
-    imgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/hqdefault.jpg",
-    youtubeId: "k_fM1v2t-64", ytQuery: "Arturia Analog Lab Play Overview Tutorial", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
+    original: 80, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
+    storeUrl: "https://vital.audio/", daysLeft: 99,
+    imgUrl: "https://vital.audio/images/vital_ui.png", backupImgUrl: "https://vital.audio/images/og_image.png",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
+    seasonality: [
+      { name: "Spring (3~4월)", avgOff: 100, note: "무료 플랜" },
+      { name: "Summer (6~7월)", avgOff: 100, note: "무료 플랜" },
+      { name: "Black Friday (11월)", avgOff: 100, note: "무료 플랜" },
+      { name: "Year-End (12월)", avgOff: 100, note: "무료 플랜" }
+    ],
+    priceHistory: [
+      { date: "2024.01", season: "Free", price: 0 }, { date: "2025.01", season: "Free", price: 0 },
+      { date: "2026.01", season: "Free", price: 0 }, { date: "2026.12", season: "Current Deal", price: 0 }
+    ]
+  },
+  {
+    id: 6, brand: "Valhalla DSP", title: "ValhallaSupermassive", cat: "free", sub: "Free FX",
+    desc: "",
+    original: 50, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
+    storeUrl: "https://valhalladsp.com/shop/reverb/valhallasupermassive/", daysLeft: 99,
+    imgUrl: "https://valhalladsp.com/wp-content/uploads/2020/05/supermassive_ui.png", backupImgUrl: "https://valhalladsp.com/wp-content/uploads/2020/05/supermassive.png",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
       { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
@@ -751,110 +816,81 @@ const dealsData = [
       { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Intro", price: 99 }, { date: "2023.07", season: "Summer", price: 49 },
-      { date: "2023.11", season: "Free Launch", price: 0 }, { date: "2024.11", season: "Free", price: 0 },
-      { date: "2025.11", season: "Free", price: 0 }, { date: "2026.11", season: "Current Deal", price: 0 }
+      { date: "2024.11", season: "v3.0 Free", price: 0 }, { date: "2025.11", season: "v4.0 Free", price: 0 },
+      { date: "2026.12", season: "Current Deal", price: 0 }
     ]
   },
   {
-    id: 6, brand: "Native Instruments", title: "Komplete 14 Standard", cat: "synth", sub: "Sample Library",
+    id: 7, brand: "Native Instruments", title: "Komplete 15 Standard", cat: "synth", sub: "Sample Library",
     desc: "",
     original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.native-instruments.com/en/catalog/komplete/", daysLeft: 4,
-    imgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/hqdefault.jpg",
-    youtubeId: "B7B5mK1eR7c", ytQuery: "Native Instruments Komplete 14 Standard Overview", bestSeasonLabel: "Summer of Sound (6월) / Cyber Season (11월)",
+    storeUrl: "https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/", daysLeft: 20, expiresAt: "2026-12-21T23:59:59Z",
+    imgUrl: "https://www.native-instruments.com/typo3temp/pics/img-komplete-15-standard.jpg", backupImgUrl: "https://www.native-instruments.com/fileadmin/ni_media/komplete-15.jpg",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Summer of Sound (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer of Sound (6월)", avgOff: 50, note: "$299 반값 세일" },
-      { name: "Cyber Season (11월)", avgOff: 50, note: "$299 반값 세일" },
-      { name: "Year-End (12월)", avgOff: 50, note: "연말 연장 프로모션" }
+      { name: "Summer of Sound (6월)", avgOff: 50, note: "50% 할인" },
+      { name: "Black Friday (11월)", avgOff: 50, note: "50% 할인" },
+      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 프로모션" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Regular", price: 599 }, { date: "2023.06", season: "Summer of Sound", price: 299 },
-      { date: "2023.11", season: "Cyber Season", price: 299 }, { date: "2024.06", season: "Summer of Sound", price: 299 },
-      { date: "2024.11", season: "Cyber Season", price: 299 }, { date: "2025.06", season: "Summer of Sound", price: 299 },
-      { date: "2025.11", season: "Cyber Season", price: 299 }, { date: "2026.04", season: "Regular", price: 599 },
-      { date: "2026.11", season: "Current Deal", price: 299 }
+      { date: "2024.09", season: "Release", price: 599 }, { date: "2024.11", season: "Cyber Season", price: 299 },
+      { date: "2025.06", season: "Summer of Sound", price: 299 }, { date: "2025.11", season: "Cyber Season", price: 299 },
+      { date: "2026.11", season: "Black Friday", price: 299 }, { date: "2026.12", season: "Holiday Deal", price: 299 }
     ]
   },
   {
-    id: 7, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
+    id: 8, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
     desc: "",
     original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 7,
-    imgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/hqdefault.jpg",
-    youtubeId: "wG7gV6tP4pA", ytQuery: "iZotope Ozone 11 Mastering Overview", bestSeasonLabel: "Summer (6월) / Black Friday (11월)",
+    storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
+    imgUrl: "https://www.izotope.com/content/dam/izotope/images/products/ozone/ozone-11-advanced-ui.png", backupImgUrl: "https://www.izotope.com/content/dam/izotope/images/products/ozone/ozone-11.png",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
     seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "$279 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$199 반값 세일" },
-      { name: "Black Friday (11월)", avgOff: 55, note: "$179~$199 최저가" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$199 홀리데이 세일" }
+      { name: "Spring (3~4월)", avgOff: 30, note: "스프링 세일" },
+      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
+      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
+      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 세일" }
     ],
     priceHistory: [
-      { date: "2023.09", season: "Launch", price: 299 }, { date: "2023.11", season: "Black Friday", price: 199 },
       { date: "2024.06", season: "Summer", price: 199 }, { date: "2024.11", season: "Black Friday", price: 179 },
-      { date: "2025.03", season: "Regular", price: 399 }, { date: "2025.11", season: "Black Friday", price: 199 },
-      { date: "2026.05", season: "Regular", price: 399 }, { date: "2026.11", season: "Current Deal", price: 199 }
+      { date: "2025.11", season: "Black Friday", price: 199 }, { date: "2026.12", season: "Holiday Deal", price: 199 }
     ]
   },
   {
-    id: 8, brand: "Xfer Records", title: "Serum VST Synth", cat: "synth", sub: "Analog/Synth",
+    id: 9, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
     desc: "",
-    original: 189, discountPrice: 149, discountRateNum: 21, discountRate: "21% OFF",
-    storeUrl: "https://xferrecords.com/products/serum", daysLeft: 15,
-    imgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/hqdefault.jpg",
-    youtubeId: "5Sa3wa_doG0", ytQuery: "Xfer Records Serum Synth Walkthrough", bestSeasonLabel: "제휴 바우처 / 번들 프로모션 시점",
+    original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
+    storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
+    imgUrl: "https://www.arturia.com/images/products/analoglab/analoglab-intro-ui.jpg", backupImgUrl: "https://www.arturia.com/images/products/analoglab/analoglab-main.jpg",
+    youtubeId: "", ytQuery: "", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "공식 노세일 정책" },
-      { name: "Summer (6~7월)", avgOff: 0, note: "공식 노세일 정책" },
-      { name: "Black Friday (11월)", avgOff: 15, note: "리셀러 쿠폰/제휴 할인" },
-      { name: "Year-End (12월)", avgOff: 21, note: "특별 프로모션 딜" }
+      { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
+      { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
+      { name: "Black Friday (11월)", avgOff: 100, note: "상시 무료" },
+      { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
     ],
     priceHistory: [
-      { date: "2023.03", season: "Regular", price: 189 }, { date: "2024.06", season: "Regular", price: 189 },
-      { date: "2024.11", season: "Voucher", price: 169 }, { date: "2025.04", season: "Regular", price: 189 },
-      { date: "2025.11", season: "Partner Promo", price: 159 }, { date: "2026.05", season: "Regular", price: 189 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
-    ]
-  },
-  {
-    id: 9, brand: "Celemony", title: "Melodyne 5 assistant", cat: "fx", sub: "Pitch/Vocal",
-    desc: "",
-    original: 249, discountPrice: 149, discountRateNum: 40, discountRate: "40% OFF",
-    storeUrl: "https://www.celemony.com/en/melodyne/what-is-melodyne", daysLeft: 3,
-    imgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/hqdefault.jpg",
-    youtubeId: "P2tK3P3qB2c", ytQuery: "Celemony Melodyne 5 Vocal Pitch Editing", bestSeasonLabel: "Summer (6월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 20, note: "$199 세일" },
-      { name: "Summer (6~7월)", avgOff: 40, note: "$149 정기 할인" },
-      { name: "Black Friday (11월)", avgOff: 60, note: "$99~$149 최저가 구간" },
-      { name: "Year-End (12월)", avgOff: 40, note: "$149 연말 프로모션" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 249 }, { date: "2023.07", season: "Summer", price: 149 },
-      { date: "2023.11", season: "Black Friday", price: 99 }, { date: "2024.08", season: "Regular", price: 249 },
-      { date: "2024.11", season: "Black Friday", price: 99 }, { date: "2025.07", season: "Summer", price: 149 },
-      { date: "2025.11", season: "Black Friday", price: 129 }, { date: "2026.04", season: "Regular", price: 249 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
+      { date: "2024.11", season: "Free", price: 0 }, { date: "2025.11", season: "Free", price: 0 },
+      { date: "2026.12", season: "Current Deal", price: 0 }
     ]
   }
 ];
 
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   return {
-    bestSeasonLabel: "Black Friday (11월)",
+    bestSeasonLabel: "Holiday (12월) / Black Friday (11월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: Math.round(rateNum * 0.5), note: "시즌 프로모션" },
       { name: "Summer (6~7월)", avgOff: rateNum, note: "정기 세일" },
-      { name: "Black Friday (11월)", avgOff: rateNum, note: "최대 할인 시즌" },
-      { name: "Year-End (12월)", avgOff: rateNum, note: "연말 세일" }
+      { name: "Black Friday (11월)", avgOff: rateNum, note: "블랙프라이데이" },
+      { name: "Year-End (12월)", avgOff: rateNum, note: "홀리데이 세일" }
     ],
     priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: disc },
-      { date: "2025.05", season: "Regular", price: orig || disc },
       { date: "2025.11", season: "Black Friday", price: disc },
-      { date: "2026.05", season: "Regular", price: orig || disc },
-      { date: "2026.11", season: "Current Deal", price: disc }
+      { date: "2026.06", season: "Regular", price: orig || disc },
+      { date: "2026.11", season: "Black Friday", price: disc },
+      { date: "2026.12", season: "Current Deal", price: disc }
     ]
   };
 }
@@ -872,72 +908,27 @@ async function fetchDealsFromSupabase() {
       const disc = Number(row.discount_price) || 0;
       const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
       const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
-      const ytId = row.youtube_id || "d9W2j2_y4v8";
+      const ytId = row.youtube_id || "";
       const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
       const mappedDeal = {
         id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
         cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
         original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-        storeUrl: row.store_url || "https://plugazit.com", daysLeft: row.days_left || 7,
-        imgUrl: row.img_url || `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
-        backupImgUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-        youtubeId: ytId, ytQuery: `${row.brand || ''} ${row.title || ''} official demo`,
+        storeUrl: row.store_url || "https://www.plugazit.com", daysLeft: Number(row.days_left) || 7,
+        expiresAt: row.expires_at || null,
+        imgUrl: row.img_url || "",
+        backupImgUrl: row.backup_img_url || "",
+        youtubeId: ytId, ytQuery: "",
         bestSeasonLabel: defaults.bestSeasonLabel,
         seasonality: row.seasonality || defaults.seasonality,
         priceHistory: row.price_history || defaults.priceHistory
       };
       dealsData.unshift(mappedDeal);
-      resolveLiveYoutubeAndOfficialImage(mappedDeal);
     });
     updateSavedDealCountBadge();
     updateCartCountBadge();
     renderDeals();
   } catch (err) { console.error(err); }
-}
-
-const PIPED_SEARCH_ENDPOINTS = [
-  "https://pipedapi.kavin.rocks/search?filter=videos&q=",
-  "https://api.piped.private.coffee/search?filter=videos&q=",
-  "https://pipedapi.tokhmi.xyz/search?filter=videos&q="
-];
-
-async function resolveLiveYoutubeAndOfficialImage(deal) {
-  const query = encodeURIComponent(deal.ytQuery || `${deal.brand} ${deal.title}`);
-  for (const endpoint of PIPED_SEARCH_ENDPOINTS) {
-    try {
-      const res = await fetch(`${endpoint}${query}`);
-      if (!res.ok) continue;
-      const data = await res.json();
-      const firstValid = (data?.items || []).find(item => item.url && item.url.includes('v='));
-      if (firstValid) {
-        const vidMatch = firstValid.url.match(/v=([a-zA-Z0-9_-]{11})/);
-        if (vidMatch && vidMatch[1]) {
-          deal.youtubeId = vidMatch[1];
-          const hdThumb = `https://i.ytimg.com/vi/${deal.youtubeId}/maxresdefault.jpg`;
-          deal.imgUrl = hdThumb;
-          deal.backupImgUrl = `https://i.ytimg.com/vi/${deal.youtubeId}/hqdefault.jpg`;
-          updateDealDomImages(deal.id, hdThumb);
-          if (String(currentOpenDealId) === String(deal.id)) {
-            const iframe = document.getElementById('dealModalYoutubeIframe');
-            if (iframe) iframe.src = `https://www.youtube.com/embed/${deal.youtubeId}?rel=0&modestbranding=1`;
-          }
-          break;
-        }
-      }
-    } catch (e) {}
-  }
-}
-
-function updateDealDomImages(dealId, newSrc) {
-  document.querySelectorAll(`img[data-deal-img-id="${dealId}"]`).forEach(img => {
-    if (img.src !== newSrc) {
-      img.dataset.fallbackStep = '0';
-      img.style.display = 'block';
-      img.src = newSrc;
-      const fb = img.parentElement?.querySelector('.plugin-ui-fallback');
-      if (fb) fb.style.display = 'none';
-    }
-  });
 }
 
 let currentMainCat = 'all';
@@ -978,9 +969,6 @@ function handleImgError(imgEl, dealId) {
   if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
     imgEl.dataset.fallbackStep = '1'; imgEl.src = deal.backupImgUrl; return;
   }
-  if (deal && step <= 1 && deal.youtubeId) {
-    imgEl.dataset.fallbackStep = '2'; imgEl.src = `https://i.ytimg.com/vi/${deal.youtubeId}/hqdefault.jpg`; return;
-  }
   imgEl.style.display = 'none';
   const fallback = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
   if (fallback) fallback.style.display = 'flex';
@@ -1006,10 +994,17 @@ function renderDeals() {
   if (searchKeyword !== '') {
     filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword));
   }
-  if (sortOption === 'priceLow') filtered.sort((a, b) => a.discountPrice - b.discountPrice);
-  else if (sortOption === 'priceHigh') filtered.sort((a, b) => b.discountPrice - a.discountPrice);
-  else if (sortOption === 'discountHigh') filtered.sort((a, b) => b.discountRateNum - a.discountRateNum);
-  else if (sortOption === 'endingSoon') filtered.sort((a, b) => a.daysLeft - b.daysLeft);
+
+  filtered.sort((a, b) => {
+    const aExp = isDealExpired(a) ? 1 : 0;
+    const bExp = isDealExpired(b) ? 1 : 0;
+    if (aExp !== bExp) return aExp - bExp;
+    if (sortOption === 'priceLow') return a.discountPrice - b.discountPrice;
+    if (sortOption === 'priceHigh') return b.discountPrice - a.discountPrice;
+    if (sortOption === 'discountHigh') return b.discountRateNum - a.discountRateNum;
+    if (sortOption === 'endingSoon') return (Number(a.daysLeft) || 999) - (Number(b.daysLeft) || 999);
+    return 0;
+  });
 
   if (filtered.length === 0) {
     const emptyMsg = currentMainCat === 'saved' ? '저장된 항목이 없습니다.' : '해당되는 딜이 없습니다.';
@@ -1026,15 +1021,20 @@ function renderDeals() {
     const isSaved = savedDealIds.includes(String(d.id));
     const isInCart = cartDealIds.includes(String(d.id));
     const periodInfo = getDealPeriodInfo(d);
+    const expiredStyle = periodInfo.expired ? 'opacity:0.55;' : '';
+    const ctaLabel = periodInfo.expired ? '딜 종료됨' : '공식 스토어 딜 바로가기';
+    const ctaAction = periodInfo.expired
+      ? 'event.stopPropagation();'
+      : `event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')`;
 
     return `
-      <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
+      <div class="deal-card" style="${expiredStyle}" onclick="openDealDetailModal(${safeDealId})">
         <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">
           ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
-          <div class="plugin-ui-fallback" style="display:none;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          <img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl)}" alt="${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">
+          <div class="plugin-ui-fallback" style="display:${d.imgUrl ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
+          ${d.imgUrl ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)} UI" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
@@ -1057,8 +1057,8 @@ function renderDeals() {
               <div class="krw-price">${krw}</div>
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
-              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">공식 스토어 딜 바로가기</button>
+              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
+              <button type="button" class="btn-buy" style="flex:1;" ${periodInfo.expired ? 'disabled' : ''} onclick="${ctaAction}">${ctaLabel}</button>
             </div>
           </div>
         </div>
@@ -1069,10 +1069,10 @@ function renderDeals() {
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
   const fullHistory = deal.priceHistory || [
-    { date: "2024.11", season: "Black Friday", price: deal.discountPrice },
-    { date: "2025.06", season: "Regular", price: deal.original || deal.discountPrice },
     { date: "2025.11", season: "Black Friday", price: deal.discountPrice },
-    { date: "2026.11", season: "Current Deal", price: deal.discountPrice }
+    { date: "2026.06", season: "Regular", price: deal.original || deal.discountPrice },
+    { date: "2026.11", season: "Black Friday", price: deal.discountPrice },
+    { date: "2026.12", season: "Current Deal", price: deal.discountPrice }
   ];
   const pointsData = rangeMode === '1y' ? fullHistory.slice(-5) : fullHistory;
   const svgW = Math.max(660, pointsData.length * 76);
@@ -1133,15 +1133,13 @@ function openDealDetailModal(id, skipHistory = false) {
   currentOpenDealId = deal.id;
   const detailContent = document.getElementById('dealDetailContent');
   const krw = deal.discountPrice === 0 ? "0원 (무료)" : `약 ${(deal.discountPrice * USD_TO_KRW).toLocaleString()}원`;
-  const searchEncoded = encodeURIComponent(deal.ytQuery || `${deal.brand} ${deal.title} official demo`);
-  const validVideoId = (deal.youtubeId && deal.youtubeId.length === 11) ? deal.youtubeId : "d9W2j2_y4v8";
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
   const isSaved = getSavedDealIds().includes(String(deal.id));
 
-  const historyArr = deal.priceHistory || [{ date: "2026.11", season: "Current Deal", price: deal.discountPrice }];
+  const historyArr = deal.priceHistory || [{ date: "2026.12", season: "Current Deal", price: deal.discountPrice }];
   const allTimeLow = Math.min(...historyArr.map(h => h.price));
   const allTimeLowEntry = historyArr.find(h => h.price === allTimeLow) || historyArr[historyArr.length - 1];
   const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
@@ -1163,6 +1161,10 @@ function openDealDetailModal(id, skipHistory = false) {
     ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">딜 삭제</button>`
     : '';
 
+  const storeCtaHtml = periodInfo.expired
+    ? `<span class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem; opacity:0.55; pointer-events:none;">프로모션 종료</span>`
+    : `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>`;
+
   detailContent.innerHTML = `
     <div class="detail-top-header">
       <div>
@@ -1179,8 +1181,8 @@ function openDealDetailModal(id, skipHistory = false) {
 
     <div class="detail-hero-grid">
       <div class="plugin-img-wrapper detail-hero-img">
-        <div class="plugin-ui-fallback" style="display:none;">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
-        <img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl)}" alt="${escapeHtml(deal.title)}" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">
+        <div class="plugin-ui-fallback" style="display:${deal.imgUrl ? 'none' : 'flex'};">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
+        ${deal.imgUrl ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl)}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)} UI" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
       </div>
       <div class="detail-summary-panel">
         <div>
@@ -1192,8 +1194,8 @@ function openDealDetailModal(id, skipHistory = false) {
             <div class="krw-price" style="font-size:0.92rem;">${krw}</div>
           </div>
           <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
-            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-            <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>
+            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
+            ${storeCtaHtml}
           </div>
         </div>
       </div>
@@ -1202,7 +1204,7 @@ function openDealDetailModal(id, skipHistory = false) {
     <div class="price-history-section">
       <div class="ph-header-bar">
         <div class="ph-title-group">
-          <h4>연도별 · 시즌별 할인 가격 추이 (2023 — 2026)</h4>
+          <h4>연도별 · 시즌별 할인 가격 추이 (2024 — 2026)</h4>
           <p>차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.</p>
         </div>
         <div class="ph-range-tabs">
@@ -1230,7 +1232,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">세일 마감 / 주요 시즌</div>
           <div class="ph-metric-value" style="font-size:0.86rem; line-height:1.35;">${escapeHtml(periodInfo.label)}</div>
-          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || 'Black Friday')}</div>
+          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || 'Holiday (12월)')}</div>
         </div>
       </div>
 
@@ -1243,14 +1245,6 @@ function openDealDetailModal(id, skipHistory = false) {
       </div>
 
       <div class="ph-seasonality-grid">${seasonalityHtml}</div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
-      <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
-      <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--accent-gold); text-decoration:none;">YouTube에서 더보기 →</a>
-    </div>
-    <div class="youtube-video-container" style="margin-bottom:0.4rem;">
-      <iframe id="dealModalYoutubeIframe" src="https://www.youtube.com/embed/${escapeHtml(validVideoId)}?rel=0&modestbranding=1" title="${escapeHtml(deal.title)} Official Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
     </div>
   `;
   openModal('dealDetailModal', skipHistory);
@@ -1326,7 +1320,7 @@ async function fetchCommunityPosts() {
     if (rawCommunityPosts.length === 0) {
       rawCommunityPosts = [
         { id: 1, category: "공지사항", author_nickname: "@aftrdry", author_daw: "Logic Pro", plugin_tag: "PlugAzit", title: "PlugAzit 공식 아지트 개설 및 커뮤니티 이용 안내", content: "프로듀서들을 위한 VST 딜 큐레이션 및 사운드 커뮤니티 공간에 오신 것을 환영합니다.", views: 42, likes_count: 12, created_at: new Date().toISOString() },
-        { id: 2, category: "믹싱/마스터링", author_nickname: "@aftrdry", author_daw: "Ableton Live", plugin_tag: "Pro-Q 3", title: "FabFilter Pro-Q 3 Dynamic EQ로 보컬-악기 마스킹 잡는 실전 팁", content: "보컬 핵심 대역인 2.5kHz와 중저역 250Hz 영역에 Sidechain 연동 후 Dynamic EQ를 걸어주면 보컬이 선명하게 앞으로 나옵니다.", views: 28, likes_count: 9, created_at: new Date().toISOString() }
+        { id: 2, category: "믹싱/마스터링", author_nickname: "@aftrdry", author_daw: "Ableton Live", plugin_tag: "Pro-Q 4", title: "FabFilter Pro-Q 4 Dynamic EQ로 보컬-악기 마스킹 잡는 실전 팁", content: "보컬 핵심 대역인 2.5kHz와 중저역 250Hz 영역에 Sidechain 연동 후 Dynamic EQ를 걸어주면 보컬이 선명하게 앞으로 나옵니다.", views: 28, likes_count: 9, created_at: new Date().toISOString() }
       ];
     }
     rawCommunityPosts = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id)));
@@ -2185,7 +2179,11 @@ function updateUIAuthStatus(user) {
   document.getElementById('authNav').style.display = user ? 'none' : 'flex';
   document.getElementById('userNav').style.display = user ? 'flex' : 'none';
   const adminBtn = document.getElementById('navAdminBtn');
-  if (adminBtn) adminBtn.style.display = isUserAdmin(user) ? 'block' : 'none';
+  const isAdmin = isUserAdmin(user);
+  if (adminBtn) adminBtn.style.display = isAdmin ? 'block' : 'none';
+  if (!isAdmin && currentActivePage === 'admin') {
+    showPage('deals', true);
+  }
   updateCartCountBadge();
 }
 
@@ -2248,7 +2246,7 @@ async function handleResetPasswordSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('resetEmail').value.trim();
   if (!supabaseClient) { alert('재설정 메일 발송됨.'); closeModal('resetPwModal'); return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://plugazit.com' });
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.plugazit.com' });
   if (error) alert('요청 실패: ' + error.message);
   else { alert('비밀번호 재설정 메일이 발송되었습니다.'); closeModal('resetPwModal'); }
 }
@@ -2288,11 +2286,10 @@ async function handleDealSubmit(e) {
     const storeUrl = document.getElementById('dealUrl').value.trim();
     const customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
-    const ytId = extractYoutubeId(ytInput) || "d9W2j2_y4v8";
+    const ytId = extractYoutubeId(ytInput);
     const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
     const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
-    const resolvedImgUrl = customImg || `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`;
     let insertedRowId = null;
 
     if (supabaseClient) {
@@ -2300,7 +2297,7 @@ async function handleDealSubmit(e) {
       if (!session || !isUserAdmin(session.user)) { alert('관리자 세션이 유효하지 않습니다.'); return; }
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: desc, original_price: orig, discount_price: disc,
-        store_url: storeUrl, img_url: customImg || null, youtube_id: ytId, days_left: 7,
+        store_url: storeUrl, img_url: customImg || null, youtube_id: ytId || null, days_left: 14,
         seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
       if (error) { alert('DB 저장 실패: ' + error.message); return; }
@@ -2310,12 +2307,11 @@ async function handleDealSubmit(e) {
     const newDeal = {
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
       brand, title, cat, sub, desc, original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-      storeUrl, daysLeft: 7, imgUrl: resolvedImgUrl, backupImgUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-      youtubeId: ytId, ytQuery: `${brand} ${title} official demo`,
+      storeUrl, daysLeft: 14, imgUrl: customImg, backupImgUrl: "",
+      youtubeId: ytId, ytQuery: "",
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
     };
     dealsData.unshift(newDeal);
-    resolveLiveYoutubeAndOfficialImage(newDeal);
     updateSavedDealCountBadge();
     updateCartCountBadge();
     renderDeals();
@@ -2404,7 +2400,7 @@ async function handleInquirySubmit(e) {
 }
 
 async function renderAdminDashboard() {
-  if (!isUserAdmin(currentUser) && supabaseClient) return;
+  if (!isUserAdmin(currentUser)) return;
   await fetchCommunityPosts();
 
   const reportsEl = document.getElementById('adminReportsList');
@@ -2539,5 +2535,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDeals();
   await checkUserSession();
   await fetchDealsFromSupabase();
-  dealsData.forEach(d => resolveLiveYoutubeAndOfficialImage(d));
 });
