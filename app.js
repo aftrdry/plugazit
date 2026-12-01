@@ -6,7 +6,7 @@
    - [SECTION 02] 보안, 텍스트 파싱 및 에디터 직렬화 유틸리티 (Security & Utils)
    - [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
    - [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   - [SECTION 05] VST 딜 데이터, 스토어 렌더링 & 가격 차트 엔진 (Deals & Price Chart)
+   - [SECTION 05] VST 딜 데이터, UI 이미지 자동 추출 & 가격 차트 엔진 (Deals & Price Chart)
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 반딧불이 스크롤 파티클 & 키보드 연속 입력 엔진 (Visual & UX Effects)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
@@ -33,6 +33,7 @@ let currentReportTarget = null;
 let currentActivePage = 'deals';
 let isHandlingPopState = false;
 let realtimePrefSyncTimer = null;
+const dealAutoImageCache = new Map();
 
 if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -99,6 +100,15 @@ function getDealPeriodInfo(deal) {
     return { label: `마감 임박 (D-${days})`, badge: `마감 D-${days}`, urgent: true, expired: false };
   }
   return { label: `세일 마감까지 D-${days}`, badge: `마감 D-${days}`, urgent: false, expired: false };
+}
+
+function isValidProductScreenshotUrl(url) {
+  const s = String(url || '').trim();
+  if (!/^https?:\/\//i.test(s)) return false;
+  const low = s.toLowerCase();
+  if (low.includes('plugazit.png')) return false;
+  if (/(logo|icon|favicon|avatar|badge|gradient|og-default|share-image|\.svg(\?|$))/i.test(low)) return false;
+  return true;
 }
 
 function renderSafeContent(rawText) {
@@ -655,7 +665,7 @@ function setDealViewMode(mode) {
 }
 
 /* ============================================================================
-   [SECTION 05] VST 딜 데이터, 스토어 렌더링 & 가격 차트 엔진 (Deals & Price Chart)
+   [SECTION 05] VST 딜 데이터, UI 이미지 자동 추출 & 가격 차트 엔진 (Deals & Price Chart)
    ============================================================================ */
 const USD_TO_KRW = 1380;
 const subCategories = {
@@ -855,40 +865,164 @@ function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   };
 }
 
+async function fetchOfficialProductImage(targetUrl) {
+  const cleanUrl = String(targetUrl || '').trim();
+  if (!/^https?:\/\//i.test(cleanUrl)) return '';
+  if (dealAutoImageCache.has(cleanUrl)) {
+    return dealAutoImageCache.get(cleanUrl);
+  }
+
+  let resolvedUrl = '';
+
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient.functions.invoke('fetch-og-image', {
+        body: { url: cleanUrl }
+      });
+      if (!error && data && isValidProductScreenshotUrl(data.imageUrl)) {
+        resolvedUrl = data.imageUrl.trim();
+      }
+    } catch (e) {}
+  }
+
+  if (!resolvedUrl) {
+    try {
+      const apiEndpoint = `https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`;
+      const res = await fetch(apiEndpoint);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.data?.image?.url || '';
+        if (isValidProductScreenshotUrl(candidate)) {
+          resolvedUrl = candidate.trim();
+        }
+      }
+    } catch (e) {}
+  }
+
+  dealAutoImageCache.set(cleanUrl, resolvedUrl);
+  return resolvedUrl;
+}
+
+async function hydrateMissingDealImages() {
+  const targets = dealsData.filter(d => !isValidProductScreenshotUrl(d.imgUrl) && /^https?:\/\//i.test(String(d.storeUrl || '')));
+  if (!targets.length) return;
+
+  let anyUpdated = false;
+  await Promise.all(targets.map(async (deal) => {
+    const fetchedImg = await fetchOfficialProductImage(deal.storeUrl);
+    if (!fetchedImg) return;
+
+    deal.imgUrl = fetchedImg;
+    anyUpdated = true;
+
+    if (deal.dbRowId && supabaseClient) {
+      try {
+        await supabaseClient
+          .from('deals')
+          .update({ img_url: fetchedImg })
+          .eq('id', deal.dbRowId);
+      } catch (e) {}
+    }
+  }));
+
+  if (anyUpdated) {
+    renderDeals();
+    if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
+      openDealDetailModal(currentOpenDealId, true);
+    }
+  }
+}
+
+async function autoFetchDealOgImage() {
+  const urlInput = document.getElementById('dealUrl');
+  const imgInput = document.getElementById('dealImgUrl');
+  const statusEl = document.getElementById('dealImgFetchStatus');
+  const btn = document.getElementById('btnAutoFetchDealImg');
+
+  const storeUrl = urlInput ? urlInput.value.trim() : '';
+  if (!/^https?:\/\//i.test(storeUrl)) {
+    if (statusEl) {
+      statusEl.style.color = '#e74c3c';
+      statusEl.textContent = '먼저 하단의 [공식 스토어 / 제휴 링크 URL]을 입력해 주세요.';
+    }
+    if (urlInput) urlInput.focus();
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '추출 중...';
+  }
+  if (statusEl) {
+    statusEl.style.color = 'var(--text-secondary)';
+    statusEl.textContent = '공식 스토어 페이지에서 제품 UI 이미지를 추출하는 중입니다...';
+  }
+
+  try {
+    const fetched = await fetchOfficialProductImage(storeUrl);
+    if (fetched) {
+      if (imgInput) imgInput.value = fetched;
+      if (statusEl) {
+        statusEl.style.color = '#2ecc71';
+        statusEl.textContent = '공식 제품 UI 이미지 추출 완료!';
+      }
+    } else {
+      if (statusEl) {
+        statusEl.style.color = '#e67e22';
+        statusEl.textContent = '자동 추출 가능한 UI 스크린샷이 없어 기본 제품 타이틀 카드가 표시됩니다. (직접 URL 입력 가능)';
+      }
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'UI 자동 추출';
+    }
+  }
+}
+
 async function fetchDealsFromSupabase() {
-  if (!supabaseClient) return;
+  if (!supabaseClient) {
+    hydrateMissingDealImages();
+    return;
+  }
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   try {
     const { data, error } = await supabaseClient.from('deals').select('*').order('created_at', { ascending: false });
-    if (error || !data) return;
-    data.forEach(row => {
-      const dbDealId = `db_${row.id}`;
-      if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
-      const orig = Number(row.original_price) || 0;
-      const disc = Number(row.discount_price) || 0;
-      const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
-      const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
-      const ytId = extractYoutubeId(row.youtube_id || row.youtube_url || "");
-      const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
-      const mappedDeal = {
-        id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
-        cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
-        original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-        storeUrl: row.store_url || "https://www.plugazit.com", daysLeft: Number(row.days_left) || 7,
-        expiresAt: row.expires_at || null,
-        imgUrl: row.img_url || "",
-        backupImgUrl: row.backup_img_url || "",
-        youtubeId: ytId, ytQuery: "",
-        bestSeasonLabel: defaults.bestSeasonLabel,
-        seasonality: row.seasonality || defaults.seasonality,
-        priceHistory: row.price_history || defaults.priceHistory
-      };
-      dealsData.unshift(mappedDeal);
-    });
+    if (!error && Array.isArray(data)) {
+      data.forEach(row => {
+        const dbDealId = `db_${row.id}`;
+        if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
+        const orig = Number(row.original_price) || 0;
+        const disc = Number(row.discount_price) || 0;
+        const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
+        const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
+        const ytId = extractYoutubeId(row.youtube_id || row.youtube_url || "");
+        const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
+        const rawImg = row.img_url || "";
+        const mappedDeal = {
+          id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
+          cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
+          original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
+          storeUrl: row.store_url || "https://www.plugazit.com", daysLeft: Number(row.days_left) || 7,
+          expiresAt: row.expires_at || null,
+          imgUrl: isValidProductScreenshotUrl(rawImg) ? rawImg : "",
+          backupImgUrl: "",
+          youtubeId: ytId, ytQuery: "",
+          bestSeasonLabel: defaults.bestSeasonLabel,
+          seasonality: row.seasonality || defaults.seasonality,
+          priceHistory: row.price_history || defaults.priceHistory
+        };
+        dealsData.unshift(mappedDeal);
+      });
+    }
     updateSavedDealCountBadge();
     updateCartCountBadge();
     renderDeals();
-  } catch (err) { console.error(err); }
+    hydrateMissingDealImages();
+  } catch (err) {
+    console.error(err);
+    hydrateMissingDealImages();
+  }
 }
 
 let currentMainCat = 'all';
@@ -988,7 +1122,7 @@ function renderDeals() {
     const ctaAction = periodInfo.expired
       ? 'event.stopPropagation();'
       : `event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')`;
-    const hasImg = Boolean(d.imgUrl && d.imgUrl.trim());
+    const hasImg = isValidProductScreenshotUrl(d.imgUrl);
 
     return `
       <div class="deal-card" style="${expiredStyle}" onclick="openDealDetailModal(${safeDealId})">
@@ -1102,7 +1236,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
   const isSaved = getSavedDealIds().includes(String(deal.id));
-  const hasDetailImg = Boolean(deal.imgUrl && deal.imgUrl.trim());
+  const hasDetailImg = isValidProductScreenshotUrl(deal.imgUrl);
   const validVideoId = extractYoutubeId(deal.youtubeId || '');
   const searchEncoded = encodeURIComponent(`${deal.brand} ${deal.title} official demo`);
 
@@ -2281,13 +2415,18 @@ async function handleDealSubmit(e) {
     const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
     const desc = "";
     const storeUrl = document.getElementById('dealUrl').value.trim();
-    const customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
+    let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
     const ytId = extractYoutubeId(ytInput);
     const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
     const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
     let insertedRowId = null;
+
+    if (!isValidProductScreenshotUrl(customImg) && /^https?:\/\//i.test(storeUrl)) {
+      const autoFetched = await fetchOfficialProductImage(storeUrl);
+      if (autoFetched) customImg = autoFetched;
+    }
 
     if (supabaseClient) {
       const { data: { session } } = await supabaseClient.auth.getSession();
