@@ -107,7 +107,8 @@ function isRepresentativeDealImage(url, deal = null) {
   if (!/^https?:\/\//i.test(s)) return false;
   const low = s.toLowerCase();
   if (low.includes('plugazit.png')) return false;
-  if (/(favicon|avatar|og-default|share-image|\.svg(\?|$))/i.test(low)) return false;
+  if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
+  if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
   if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
   return true;
 }
@@ -678,13 +679,46 @@ const subCategories = {
   free: ["전체", "Free Synths", "Free FX"]
 };
 
+const REPRESENTATIVE_UI_BY_KEY = {
+  fabfilter: "https://www.fabfilter.com/img/products/pro-q-4.png",
+  oeksound: "https://oeksound.com/wp-content/uploads/2020/03/soothe2_ui.png",
+  soundtoys: "https://www.soundtoys.com/wp-content/uploads/soundtoys-5-rack.png",
+  "universal audio": "https://www.uaudio.com/media/catalog/product/u/a/uad-spark.jpg",
+  "vital audio": "https://vital.audio/images/vital_ui.png",
+  "valhalla dsp": "https://valhalladsp.com/wp-content/uploads/2020/05/supermassive_ui.png",
+  "native instruments": "https://www.native-instruments.com/typo3temp/pics/img-komplete-15-standard.jpg",
+  izotope: "https://www.izotope.com/content/dam/izotope/images/products/ozone/ozone-11-advanced-ui.png",
+  arturia: "https://www.arturia.com/images/products/analoglab/analoglab-intro-ui.jpg"
+};
+
+function getFallbackRepresentativeImage(deal) {
+  const brandKey = String(deal?.brand || '').trim().toLowerCase();
+  if (brandKey && REPRESENTATIVE_UI_BY_KEY[brandKey]) {
+    return REPRESENTATIVE_UI_BY_KEY[brandKey];
+  }
+  return "";
+}
+
+function ensureDealRepresentativeImage(deal) {
+  if (!deal) return "";
+  if (isRepresentativeDealImage(deal.imgUrl, deal)) {
+    return deal.imgUrl.trim();
+  }
+  const rep = getFallbackRepresentativeImage(deal);
+  if (rep) {
+    deal.imgUrl = rep;
+    return rep;
+  }
+  return "";
+}
+
 const dealsData = [
   {
     id: 1, brand: "FabFilter", title: "Pro-Q 4 Equalizer", cat: "mixing", sub: "EQ",
     desc: "",
     original: 199, discountPrice: 149, discountRateNum: 25, discountRate: "25% OFF",
     storeUrl: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.fabfilter.com/img/products/pro-q-4.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "FabFilter Pro-Q 4 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
@@ -703,7 +737,7 @@ const dealsData = [
     desc: "",
     original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
     storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://oeksound.com/wp-content/uploads/2020/03/soothe2_ui.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "oeksound soothe2 official walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
     seasonality: [
       { name: "Easter (3~4월)", avgOff: 27, note: "스프링 프로모션" },
@@ -722,7 +756,7 @@ const dealsData = [
     desc: "",
     original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.soundtoys.com/wp-content/uploads/soundtoys-5-rack.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "Soundtoys 5 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 40, note: "스프링 세일" },
@@ -741,7 +775,7 @@ const dealsData = [
     desc: "",
     original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.uaudio.com/products/uad-spark", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.uaudio.com/media/catalog/product/u/a/uad-spark.jpg", backupImgUrl: "",
     youtubeId: "", ytQuery: "Universal Audio UAD Spark official", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 30, note: "스프링 프로모션" },
@@ -760,7 +794,7 @@ const dealsData = [
     desc: "",
     original: 80, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://vital.audio/", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://vital.audio/images/vital_ui.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "Vital Audio synth official preview", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "무료 플랜" },
@@ -778,7 +812,7 @@ const dealsData = [
     desc: "",
     original: 50, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://valhalladsp.com/shop/reverb/valhallasupermassive/", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://valhalladsp.com/wp-content/uploads/2020/05/supermassive_ui.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "Valhalla Supermassive official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
@@ -796,7 +830,7 @@ const dealsData = [
     desc: "",
     original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/", daysLeft: 20, expiresAt: "2026-12-21T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.native-instruments.com/typo3temp/pics/img-komplete-15-standard.jpg", backupImgUrl: "",
     youtubeId: "", ytQuery: "Native Instruments Komplete 15 official", bestSeasonLabel: "Summer of Sound (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
@@ -815,7 +849,7 @@ const dealsData = [
     desc: "",
     original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.izotope.com/content/dam/izotope/images/products/ozone/ozone-11-advanced-ui.png", backupImgUrl: "",
     youtubeId: "", ytQuery: "iZotope Ozone 11 official walkthrough", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 30, note: "스프링 세일" },
@@ -833,7 +867,7 @@ const dealsData = [
     desc: "",
     original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
+    imgUrl: "https://www.arturia.com/images/products/analoglab/analoglab-intro-ui.jpg", backupImgUrl: "",
     youtubeId: "", ytQuery: "Arturia Analog Lab official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
@@ -906,6 +940,9 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
 }
 
 async function hydrateMissingDealImages() {
+  dealsData.forEach(d => ensureDealRepresentativeImage(d));
+  renderDeals();
+
   const targets = dealsData.filter(d => !isRepresentativeDealImage(d.imgUrl, d) && /^https?:\/\//i.test(String(d.storeUrl || '')));
   if (!targets.length) return;
 
@@ -965,7 +1002,7 @@ async function autoFetchDealOgImage() {
       brand: document.getElementById('dealBrand')?.value.trim() || '',
       title: document.getElementById('dealTitle')?.value.trim() || ''
     };
-    const fetched = await fetchOfficialProductImage(storeUrl, draftDeal);
+    const fetched = await fetchOfficialProductImage(storeUrl, draftDeal) || getFallbackRepresentativeImage(draftDeal);
     if (fetched) {
       if (imgInput) imgInput.value = fetched;
       if (statusEl) {
@@ -1019,6 +1056,7 @@ async function fetchDealsFromSupabase() {
           seasonality: row.seasonality || defaults.seasonality,
           priceHistory: row.price_history || defaults.priceHistory
         };
+        ensureDealRepresentativeImage(mappedDeal);
         dealsData.unshift(mappedDeal);
       });
     }
@@ -1067,10 +1105,17 @@ function verifyImageNotDummy(imgEl, dealId) {
 
 function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
+  const repUrl = getFallbackRepresentativeImage(deal);
   const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
   if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
     imgEl.dataset.fallbackStep = '1';
     imgEl.src = deal.backupImgUrl;
+    return;
+  }
+  if (deal && step <= 1 && repUrl && imgEl.src !== repUrl) {
+    imgEl.dataset.fallbackStep = '2';
+    deal.imgUrl = repUrl;
+    imgEl.src = repUrl;
     return;
   }
   imgEl.style.display = 'none';
@@ -1118,6 +1163,7 @@ function renderDeals() {
   }
 
   container.innerHTML = filtered.map(d => {
+    const resolvedImg = ensureDealRepresentativeImage(d);
     const krw = d.discountPrice === 0 ? "0원 (무료)" : `약 ${(d.discountPrice * USD_TO_KRW).toLocaleString()}원`;
     const origKrw = d.original ? `$${escapeHtml(d.original)}` : '';
     const tagClass = d.discountPrice === 0 ? 'tag-free' : 'tag-discount';
@@ -1131,7 +1177,7 @@ function renderDeals() {
     const ctaAction = periodInfo.expired
       ? 'event.stopPropagation();'
       : `event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')`;
-    const hasImg = Boolean(d.imgUrl && d.imgUrl.trim());
+    const hasImg = Boolean(resolvedImg);
 
     return `
       <div class="deal-card" style="${expiredStyle}" onclick="openDealDetailModal(${safeDealId})">
@@ -1140,7 +1186,7 @@ function renderDeals() {
         </button>
         <div class="plugin-img-wrapper">
           <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)} UI" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)} UI" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
@@ -1238,6 +1284,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const deal = dealsData.find(d => String(d.id) === String(id));
   if (!deal) return;
   currentOpenDealId = deal.id;
+  const resolvedDetailImg = ensureDealRepresentativeImage(deal);
   const detailContent = document.getElementById('dealDetailContent');
   const krw = deal.discountPrice === 0 ? "0원 (무료)" : `약 ${(deal.discountPrice * USD_TO_KRW).toLocaleString()}원`;
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
@@ -1245,7 +1292,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
   const isSaved = getSavedDealIds().includes(String(deal.id));
-  const hasDetailImg = Boolean(deal.imgUrl && deal.imgUrl.trim());
+  const hasDetailImg = Boolean(resolvedDetailImg);
   const validVideoId = extractYoutubeId(deal.youtubeId || '');
   const searchEncoded = encodeURIComponent(`${deal.brand} ${deal.title} official demo`);
 
@@ -1279,7 +1326,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const demoVideoHtml = validVideoId ? `
     <div style="margin-top:1.4rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
-        <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
+        <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 &amp; 사운드 리뷰</h4>
         <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--text-secondary); text-decoration:none;">YouTube 공식 데모 검색 →</a>
       </div>
       <div class="youtube-video-container" style="margin-bottom:0.4rem;">
@@ -1305,7 +1352,7 @@ function openDealDetailModal(id, skipHistory = false) {
     <div class="detail-hero-grid">
       <div class="plugin-img-wrapper detail-hero-img">
         <div class="plugin-ui-fallback" style="display:${hasDetailImg ? 'none' : 'flex'};">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
-        ${hasDetailImg ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl.trim())}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)} UI" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+        ${hasDetailImg ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(resolvedDetailImg)}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)} UI" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
       </div>
       <div class="detail-summary-panel">
         <div>
@@ -2322,7 +2369,7 @@ async function handleDealSubmit(e) {
 
     if (!isRepresentativeDealImage(customImg, { brand, title }) && /^https?:\/\//i.test(storeUrl)) {
       const autoFetched = await fetchOfficialProductImage(storeUrl, { brand, title });
-      if (autoFetched) customImg = autoFetched;
+      customImg = autoFetched || getFallbackRepresentativeImage({ brand, title });
     }
 
     if (supabaseClient) {
@@ -2344,6 +2391,7 @@ async function handleDealSubmit(e) {
       youtubeId: ytId, ytQuery: "",
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
     };
+    ensureDealRepresentativeImage(newDeal);
     dealsData.unshift(newDeal);
     updateSavedDealCountBadge();
     updateCartCountBadge();
@@ -2560,6 +2608,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
 
+  dealsData.forEach(d => ensureDealRepresentativeImage(d));
   setupEnhancedEditorAndEffects();
   renderSubCategories();
   updateSavedDealCountBadge();
