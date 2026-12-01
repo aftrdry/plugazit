@@ -62,6 +62,18 @@ function extractYoutubeId(input) {
   return match ? match[1] : "";
 }
 
+function getHeartIconSvg(filled = false) {
+  const fillAttr = filled ? 'currentColor' : 'none';
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${fillAttr}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+}
+
+function getCartIconSvg(added = false) {
+  const plusBadge = added
+    ? `<polyline points="20 6 9 17 4 12"></polyline>`
+    : `<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>`;
+  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${plusBadge}</svg>`;
+}
+
 function getDealPeriodInfo(deal) {
   const days = Number(deal.daysLeft) || 0;
   if (deal.discountPrice === 0 || days >= 90) {
@@ -224,7 +236,7 @@ function renderCartModalContent() {
   if (!listEl || !totalEl) return;
 
   if (captionEl) {
-    captionEl.innerText = currentUser?.email ? `${currentUser.email} 개인 장바구니` : '게스트 개인 장바구니';
+    captionEl.innerText = currentUser?.email ? currentUser.email : 'Guest';
   }
 
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
@@ -234,7 +246,7 @@ function renderCartModalContent() {
     .filter(Boolean);
 
   if (items.length === 0) {
-    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">장바구니에 담긴 플러그인 딜이 없습니다.</div>`;
+    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">비어 있습니다.</div>`;
     totalEl.innerText = '$0';
     return;
   }
@@ -467,7 +479,7 @@ function toggleTheme() {
 }
 function resetToHome() {
   currentMainCat = 'all';
-  currentSubCat = '전체';
+  currentSubCat = '';
   document.getElementById('dealSearchKeyword').value = '';
   document.getElementById('dealSortOption').value = 'recommended';
   const allBtn = document.getElementById('btnMainCatAll');
@@ -639,7 +651,7 @@ const subCategories = {
 const dealsData = [
   {
     id: 1, brand: "FabFilter", title: "Pro-Q 3 Equalizer", cat: "mixing", sub: "EQ",
-    desc: "다이나믹 EQ, 리니어 페이즈 및 트랙 간 주파수 마스킹 확인 기능을 갖춘 업계 표준 이퀄라이저입니다.",
+    desc: "",
     original: 179, discountPrice: 134, discountRateNum: 25, discountRate: "25% OFF",
     storeUrl: "https://www.fabfilter.com/products/pro-q-3-equalizer-plug-in", daysLeft: 5,
     imgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/hqdefault.jpg",
@@ -661,7 +673,7 @@ const dealsData = [
   },
   {
     id: 2, brand: "oeksound", title: "soothe2 Resonance Suppressor", cat: "mixing", sub: "De-Esser/Dynamic",
-    desc: "보컬과 악기 트랙의 거친 공명(Resonance) 및 치찰음을 실시간으로 자동 감지해 부드럽게 억제하는 프로세서입니다.",
+    desc: "",
     original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
     storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 2,
     imgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/hqdefault.jpg",
@@ -683,7 +695,7 @@ const dealsData = [
   },
   {
     id: 3, brand: "Soundtoys", title: "Soundtoys 5.4 Bundle", cat: "fx", sub: "Modulation",
-    desc: "Decapitator, EchoBoy, Little AlterBoy 등 아날로그 질감의 핵심 이펙터 22종과 Effect Rack을 모두 포함한 통합 번들입니다.",
+    desc: "",
     original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 12,
     imgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/hqdefault.jpg",
@@ -705,7 +717,7 @@ const dealsData = [
   },
   {
     id: 4, brand: "Universal Audio", title: "UAD Spark 1 Year Pass", cat: "mixing", sub: "Compressor/Limiter",
-    desc: "별도 DSP 하드웨어 없이 LA-2A, 1176, Neve 1073 등 UA의 대표적인 아날로그 복각 플러그인을 네이티브로 사용하는 연간 패스입니다.",
+    desc: "",
     original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://spark.uaudio.com/", daysLeft: 1,
     imgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/hqdefault.jpg",
@@ -727,7 +739,7 @@ const dealsData = [
   },
   {
     id: 5, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
-    desc: "Arturia V Collection과 Pigments에서 엄선된 100가지 빈티지 신스 및 건반 프리셋을 무료로 제공하는 가상악기입니다.",
+    desc: "",
     original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
     imgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/hqdefault.jpg",
@@ -746,7 +758,7 @@ const dealsData = [
   },
   {
     id: 6, brand: "Native Instruments", title: "Komplete 14 Standard", cat: "synth", sub: "Sample Library",
-    desc: "Kontakt 7, Massive X 등 80여 종의 가상악기·이펙트와 Expansion 사운드 팩이 수록된 올라운드 프로덕션 번들입니다.",
+    desc: "",
     original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.native-instruments.com/en/catalog/komplete/", daysLeft: 4,
     imgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/hqdefault.jpg",
@@ -767,7 +779,7 @@ const dealsData = [
   },
   {
     id: 7, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
-    desc: "Clarity 모듈, Stem Focus 및 AI Master Assistant를 통해 음압 확보와 톤 밸런스를 완성하는 통합 마스터링 스위트입니다.",
+    desc: "",
     original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 7,
     imgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/hqdefault.jpg",
@@ -787,7 +799,7 @@ const dealsData = [
   },
   {
     id: 8, brand: "Xfer Records", title: "Serum VST Synth", cat: "synth", sub: "Analog/Synth",
-    desc: "직관적인 파형 편집과 드래그 앤 드롭 모듈레이션 워크플로우를 갖춘 대표적인 웨이브테이블 신디사이저입니다.",
+    desc: "",
     original: 189, discountPrice: 149, discountRateNum: 21, discountRate: "21% OFF",
     storeUrl: "https://xferrecords.com/products/serum", daysLeft: 15,
     imgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/hqdefault.jpg",
@@ -807,7 +819,7 @@ const dealsData = [
   },
   {
     id: 9, brand: "Celemony", title: "Melodyne 5 assistant", cat: "fx", sub: "Pitch/Vocal",
-    desc: "보컬의 음정, 박자, 비브라토 및 치찰음을 음질 저하 없이 자연스럽게 다듬는 업계 표준 피치 보정 툴입니다.",
+    desc: "",
     original: 249, discountPrice: 149, discountRateNum: 40, discountRate: "40% OFF",
     storeUrl: "https://www.celemony.com/en/melodyne/what-is-melodyne", daysLeft: 3,
     imgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/hqdefault.jpg",
@@ -864,7 +876,7 @@ async function fetchDealsFromSupabase() {
       const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
       const mappedDeal = {
         id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
-        cat: row.cat || "mixing", sub: row.sub || "전체", desc: row.description || "",
+        cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
         original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
         storeUrl: row.store_url || "https://plugazit.com", daysLeft: row.days_left || 7,
         imgUrl: row.img_url || `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
@@ -992,7 +1004,7 @@ function renderDeals() {
     filtered = filtered.filter(d => d.sub === currentSubCat);
   }
   if (searchKeyword !== '') {
-    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.desc.toLowerCase().includes(searchKeyword));
+    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword));
   }
   if (sortOption === 'priceLow') filtered.sort((a, b) => a.discountPrice - b.discountPrice);
   else if (sortOption === 'priceHigh') filtered.sort((a, b) => b.discountPrice - a.discountPrice);
@@ -1000,7 +1012,7 @@ function renderDeals() {
   else if (sortOption === 'endingSoon') filtered.sort((a, b) => a.daysLeft - b.daysLeft);
 
   if (filtered.length === 0) {
-    const emptyMsg = currentMainCat === 'saved' ? '관심 딜로 저장한 플러그인이 없습니다. 각 카드 우측 상단의 [+ 관심 등록] 버튼을 눌러 추가해 보세요.' : '검색 조건에 해당되는 VST 딜 정보가 없습니다.';
+    const emptyMsg = currentMainCat === 'saved' ? '저장된 항목이 없습니다.' : '해당되는 딜이 없습니다.';
     container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">${emptyMsg}</div>`;
     return;
   }
@@ -1017,8 +1029,8 @@ function renderDeals() {
 
     return `
       <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
-        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" onclick="toggleSaveDeal(${safeDealId}, event)">
-          ${isSaved ? '관심 저장됨' : '+ 관심 등록'}
+        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">
+          ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
           <div class="plugin-ui-fallback" style="display:none;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
@@ -1035,7 +1047,6 @@ function renderDeals() {
             </div>
             <div class="deal-title">${escapeHtml(d.title)}</div>
             <div class="sub-cat-tag"># ${escapeHtml(d.sub)}</div>
-            <div class="description-text">${escapeHtml(d.desc)}</div>
           </div>
           <div class="deal-action-col">
             <div class="price-box">
@@ -1046,7 +1057,7 @@ function renderDeals() {
               <div class="krw-price">${krw}</div>
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
-              <button type="button" class="nav-btn" style="padding:0.76rem 0.72rem; font-size:0.8rem;" onclick="toggleCartDeal(${safeDealId}, event)">${isInCart ? '담김' : '+ 장바구니'}</button>
+              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
               <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">공식 스토어 딜 바로가기</button>
             </div>
           </div>
@@ -1090,7 +1101,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   const nodesHtml = coords.map((c, idx) => {
     const isCurrent = idx === coords.length - 1;
     const isLowest = c.price === minPriceVal;
-    const dotColor = isCurrent ? 'var(--accent-gold)' : (isLowest ? '#8fa874' : 'var(--text-primary)');
+    const dotColor = isCurrent ? 'var(--accent-gold)' : (isLowest ? '#a3a3a3' : 'var(--text-primary)');
     const offRate = deal.original > 0 ? Math.round(((deal.original - c.price) / deal.original) * 100) : 0;
     const showLabel = pointsData.length <= 7 || idx % 2 === 0 || isCurrent;
     return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="middle">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${Number(c.price)}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${Number(c.price)}, ${offRate})" /></g>`;
@@ -1128,6 +1139,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
+  const isSaved = getSavedDealIds().includes(String(deal.id));
 
   const historyArr = deal.priceHistory || [{ date: "2026.11", season: "Current Deal", price: deal.discountPrice }];
   const allTimeLow = Math.min(...historyArr.map(h => h.price));
@@ -1159,6 +1171,7 @@ function openDealDetailModal(id, skipHistory = false) {
       </div>
       <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
         ${adminDeleteBtnHtml}
+        <button type="button" class="nav-btn ${isSaved ? 'active' : ''}" style="padding:0.32rem 0.58rem;" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">${getHeartIconSvg(isSaved)}</button>
         <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}" style="font-size:0.76rem; padding:0.3rem 0.6rem;">${escapeHtml(periodInfo.label)}</span>
         <span class="tag-badge tag-discount" style="font-size:0.82rem; padding:0.34rem 0.72rem;">${escapeHtml(deal.discountRate)}</span>
       </div>
@@ -1170,17 +1183,16 @@ function openDealDetailModal(id, skipHistory = false) {
         <img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl)}" alt="${escapeHtml(deal.title)}" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">
       </div>
       <div class="detail-summary-panel">
-        <p class="detail-desc-body">${escapeHtml(deal.desc)}</p>
         <div>
-          <div class="detail-price-strip">
+          <div class="detail-price-strip" style="border-top:none; padding-top:0;">
             <div>
               <span class="original-price" style="font-size:0.9rem;">정가 $${escapeHtml(deal.original)}</span>
               <span class="discount-price" style="font-size:1.75rem; margin-left:0.35rem;">$${escapeHtml(deal.discountPrice)}</span>
             </div>
             <div class="krw-price" style="font-size:0.92rem;">${krw}</div>
           </div>
-          <div style="display:flex; gap:0.55rem; margin-top:0.9rem;">
-            <button type="button" class="nav-btn" style="padding:0.88rem 1rem; font-size:0.86rem;" onclick="toggleCartDeal(${safeDealId}, event)">${isInCart ? '장바구니 담김' : '+ 장바구니'}</button>
+          <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
+            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
             <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>
           </div>
         </div>
@@ -1424,8 +1436,8 @@ function setupEnhancedEditorAndEffects() {
         border-radius: 50%;
         pointer-events: none;
         z-index: 9999;
-        background: rgba(212, 190, 148, 0.65);
-        box-shadow: 0 0 5px 1px rgba(198, 174, 130, 0.38);
+        background: rgba(255, 255, 255, 0.55);
+        box-shadow: 0 0 5px 1px rgba(255, 255, 255, 0.25);
         animation: plugazitFireflyFloat var(--dur, 2.3s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
       @keyframes plugazitFireflyFloat {
@@ -2022,7 +2034,7 @@ async function checkNicknameDuplicate() {
   if (!nickname) { alert('닉네임을 입력해 주세요.'); return; }
   if (nickname === originalNickname || !supabaseClient) {
     isNicknameVerified = true;
-    msgEl.style.color = '#8fa874';
+    msgEl.style.color = 'var(--text-primary)';
     msgEl.innerText = '사용 가능한 닉네임입니다.';
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
     return;
@@ -2035,7 +2047,7 @@ async function checkNicknameDuplicate() {
     saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
   } else {
     isNicknameVerified = true;
-    msgEl.style.color = '#8fa874';
+    msgEl.style.color = 'var(--text-primary)';
     msgEl.innerText = '사용 가능한 닉네임입니다.';
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
   }
@@ -2272,7 +2284,7 @@ async function handleDealSubmit(e) {
     const sub = document.getElementById('dealSubCat')?.value.trim() || "전체";
     const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
     const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
-    const desc = document.getElementById('dealDesc').value.trim();
+    const desc = "";
     const storeUrl = document.getElementById('dealUrl').value.trim();
     const customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
