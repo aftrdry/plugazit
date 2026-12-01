@@ -39,7 +39,7 @@
       <img src="PlugAzit.png" alt="PlugAzit" class="brand-logo-img" />
     </a>
 
-    <!-- 2층(PC에서는 우측 메뉴 옆): 주요 메뉴 탭 + Discord, Twitter -->
+    <!-- 주요 메뉴 탭 + Discord, Twitter + 테마 + 언어/통화 스위처 -->
     <nav role="navigation" aria-label="주요 메뉴">
       <button type="button" class="nav-tab-link active" id="navDealsBtn" onclick="showPage('deals')">VST Vault</button>
       <button type="button" class="nav-tab-link" id="navCommBtn" onclick="showPage('community')">Community</button>
@@ -50,9 +50,16 @@
       <button type="button" class="toggle-switch" onclick="toggleTheme()" title="다크/라이트 테마 변경" aria-label="다크 모드 및 라이트 모드 전환">
         <span class="toggle-knob"></span>
       </button>
+
+      <div class="locale-switcher" role="group" aria-label="언어 및 통화 선택">
+        <button type="button" class="locale-btn active" data-locale="ko" onclick="setLocaleCurrency('ko', 'KRW', this)">KO · ₩</button>
+        <button type="button" class="locale-btn" data-locale="en" onclick="setLocaleCurrency('en', 'USD', this)">EN · $</button>
+        <button type="button" class="locale-btn" data-locale="ja" onclick="setLocaleCurrency('ja', 'JPY', this)">JA · ¥</button>
+        <button type="button" class="locale-btn" data-locale="zh" onclick="setLocaleCurrency('zh', 'TWD', this)">ZH · NT$</button>
+      </div>
     </nav>
 
-    <!-- 1층 우측 상단 고정 그룹: 로그인/회원가입(Admin Center/마이페이지/로그아웃) + Deal Bag 카트 -->
+    <!-- 우측 상단 고정 그룹: 로그인/회원가입(Admin Center/마이페이지/로그아웃) + Deal Bag 카트 -->
     <div class="header-top-right">
       <div id="authNav">
         <button type="button" class="nav-btn" onclick="openModal('loginModal')">로그인</button>
@@ -80,7 +87,7 @@
   <main class="container" role="main">
     <div class="hero-slogan-section">
       <h1 class="hero-title">Right Near, Your Azit.</h1>
-      <p class="hero-sub-desc">VST Plugin Deals & Producer Community</p>
+      <p class="hero-sub-desc" id="heroSubDescText">VST Plugin Deals & Producer Community</p>
     </div>
 
     <!-- [VIEW 01] DEALS VIEW (VST 딜 스토어) -->
@@ -443,15 +450,15 @@
       <span class="footer-sep">|</span>
       <span>Contact: <a href="mailto:aftrdry@outlook.kr">aftrdry@outlook.kr</a></span>
     </p>
-    <p class="footer-affiliate-disclosure">
+    <p class="footer-affiliate-disclosure" id="footerAffiliateText">
       Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.
     </p>
     <div class="footer-links">
-      <button type="button" onclick="openLegalModal('terms')">서비스 이용약관</button>
+      <button type="button" id="footerBtnTerms" onclick="openLegalModal('terms')">서비스 이용약관</button>
       <span>|</span>
-      <button type="button" onclick="openLegalModal('privacy')" style="color:var(--text-primary); font-weight:600;">개인정보 처리방침</button>
+      <button type="button" id="footerBtnPrivacy" onclick="openLegalModal('privacy')" style="color:var(--text-primary); font-weight:600;">개인정보 처리방침</button>
       <span>|</span>
-      <button type="button" onclick="openInquiryModal()">관리자 문의</button>
+      <button type="button" id="footerBtnInquiry" onclick="openInquiryModal()">관리자 문의</button>
     </div>
   </footer>
 
@@ -470,7 +477,7 @@
   <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-label="게시물 신고" onclick="checkModalBackdropClose(event, 'reportModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <button type="button" class="modal-close" aria-label="모달 닫기" onclick="closeModal('reportModal')">×</button>
-      <h3 style="margin-bottom:0.5rem; font-weight:700; color:#e74c3c;">커뮤니티 게시물 신고</h3>
+      <h3 style="margin-bottom:0.5rem; font-weight:700; color:#d96b6b;">커뮤니티 게시물 신고</h3>
       <p id="reportTargetSummary" style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1.2rem;"></p>
       <form id="reportForm" onsubmit="handleReportSubmit(event)">
         <div class="form-group">
@@ -487,7 +494,7 @@
           <label for="reportDetailInput">상세 사유 (선택)</label>
           <textarea id="reportDetailInput" rows="3" maxlength="500" placeholder="구체적인 신고 사유를 입력해 주세요."></textarea>
         </div>
-        <button type="submit" class="btn-buy" id="btnSubmitReport" style="background:#b83b2b; margin-top:0.8rem;">신고 접수하기</button>
+        <button type="submit" class="btn-buy" id="btnSubmitReport" style="background:#a83838; margin-top:0.8rem;">신고 접수하기</button>
       </form>
     </div>
   </div>
@@ -666,19 +673,20 @@
     </div>
   </div>
 
-  <!-- 9. Deal Bag 모달 (심플 버전) -->
+  <!-- 9. Deal Bag 모달 -->
   <div class="modal-overlay" id="cartModal" role="dialog" aria-modal="true" aria-label="Deal Bag" onclick="checkModalBackdropClose(event, 'cartModal')">
     <div class="modal-box" style="max-width:480px;" onclick="event.stopPropagation()">
       <button type="button" class="modal-close" aria-label="모달 닫기" onclick="closeModal('cartModal')">×</button>
-      <h3 style="margin-bottom:1.1rem; font-weight:700; color:var(--accent-gold);">Deal Bag</h3>
+      <h3 id="cartModalTitle" style="margin-bottom:0.35rem; font-weight:700; color:var(--accent-gold);">Deal Bag</h3>
+      <p id="cartModalSubDesc" style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:1.1rem;">선택한 플러그인 딜의 예상 합계 금액을 확인하세요.</p>
       <div id="cartItemsList" style="display:flex; flex-direction:column; gap:0.65rem; max-height:320px; overflow-y:auto;"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.9rem; border-top:1px solid var(--silver-hairline); font-variant-numeric:tabular-nums;">
-        <span style="font-size:0.85rem; color:var(--text-secondary);">합계</span>
-        <strong id="cartTotalPriceText" style="font-size:1.05rem; color:var(--accent-gold);">$0</strong>
+        <span id="cartTotalLabel" style="font-size:0.85rem; color:var(--text-secondary);">합계</span>
+        <strong id="cartTotalPriceText" style="font-size:1.05rem; color:var(--sale-red);">$0</strong>
       </div>
       <div style="display:flex; gap:0.6rem; margin-top:1.1rem;">
-        <button type="button" class="nav-btn" style="padding:0.75rem 1rem;" onclick="clearCartItems()">비우기</button>
-        <button type="button" class="btn-buy" style="flex:1;" onclick="closeModal('cartModal')">닫기</button>
+        <button type="button" class="nav-btn" id="btnClearCart" style="padding:0.75rem 1rem;" onclick="clearCartItems()">비우기</button>
+        <button type="button" class="btn-buy" id="btnCloseCart" style="flex:1;" onclick="closeModal('cartModal')">닫기</button>
       </div>
     </div>
   </div>
