@@ -140,7 +140,7 @@ header {
 [data-theme="light"] .brand-logo-img { filter: none; }
 
 nav {
-  display: flex; gap: 0.45rem; align-items: center; margin-left: auto; margin-right: 0.6rem;
+  display: flex; gap: 0.45rem; align-items: center; margin-left: auto; margin-right: 0.6rem; min-width: 0;
 }
 
 .header-top-right {
@@ -152,7 +152,7 @@ nav {
   font-family: var(--font-sans);
   font-size: 0.92rem; font-weight: 500; cursor: pointer; padding: 0.46rem 0.85rem;
   border-radius: 3px; transition: all 0.18s ease; text-decoration: none; display: flex; align-items: center; gap: 0.3rem;
-  white-space: nowrap;
+  white-space: nowrap; flex-shrink: 0;
 }
 .nav-tab-link:hover {
   color: var(--text-primary); background: var(--card-bg); border-color: var(--silver-hairline);
@@ -165,7 +165,7 @@ nav {
   color: var(--text-secondary); padding: 0.46rem 0.7rem; border-radius: 3px; border: 1px solid transparent;
   font-family: var(--font-sans); font-weight: 500; font-size: 0.88rem;
   transition: all 0.18s ease; text-decoration: none; display: flex; align-items: center; gap: 0.35rem;
-  white-space: nowrap;
+  white-space: nowrap; flex-shrink: 0;
 }
 .social-link-btn:hover {
   color: var(--text-primary); background: var(--card-bg); border-color: var(--silver-hairline);
@@ -789,11 +789,21 @@ footer a:hover { text-decoration: underline; }
 /* =========================================================
    [SECTION 07] Deal Detail Modal, SVG Price Chart & Floating Top Button
    ========================================================= */
-.youtube-video-container {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; height: auto; margin: 0.65rem 0 1.5rem 0; border-radius: 3px; overflow: hidden; background: #000000;
-  border: 1px solid var(--silver-hairline);
+.youtube-search-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  margin-top: 1.4rem; padding: 1.05rem 1.25rem;
+  background: var(--bg-color); border: 1px solid var(--silver-hairline); border-radius: 3px;
 }
-.youtube-video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.youtube-search-link-btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.52rem 0.95rem; border-radius: 3px;
+  background: var(--card-bg); border: 1px solid var(--silver-hairline-hover);
+  color: var(--text-primary); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; transition: all 0.18s ease;
+}
+.youtube-search-link-btn:hover {
+  background: var(--card-hover); transform: translateY(-1px);
+}
 
 .detail-top-header {
   display: flex; justify-content: space-between; align-items: flex-start;
@@ -935,12 +945,65 @@ footer a:hover { text-decoration: underline; }
 /* =========================================================
    [SECTION 08] Responsive Media Queries (Mobile / iPad / PC)
    ========================================================= */
-@media (max-width: 1180px) and (min-width: 769px) {
+/* 아이패드 세로 및 태블릿 구간 (769px ~ 1080px) */
+@media (max-width: 1080px) and (min-width: 769px) {
+  body {
+    padding-top: 84px;
+  }
   header {
-    padding: 0 1.5rem;
+    height: 78px;
+    padding: 0 1.1rem;
+    gap: 0.45rem;
+  }
+  .logo-container {
+    height: 54px;
+  }
+  .brand-logo-img {
+    height: 50px;
+    transform: scale(1.08);
+  }
+  nav {
+    gap: 0.25rem;
+    margin-left: auto;
+    margin-right: 0.3rem;
+  }
+  .nav-tab-link {
+    padding: 0.38rem 0.58rem;
+    font-size: 0.82rem;
+  }
+  .social-link-btn {
+    padding: 0.38rem 0.48rem;
+    font-size: 0.8rem;
+  }
+  .toggle-switch {
+    width: 38px;
+    height: 22px;
+    margin: 0 0.1rem;
+  }
+  .toggle-knob {
+    width: 14px;
+    height: 14px;
+  }
+  [data-theme="light"] .toggle-knob {
+    transform: translateX(16px);
+  }
+  .header-top-right {
+    gap: 0.3rem;
+  }
+  #authNav, #userNav {
+    gap: 0.3rem;
+  }
+  .nav-btn {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.76rem;
+  }
+  .cart-header-btn {
+    padding: 0.38rem 0.58rem;
+    font-size: 0.76rem;
+    gap: 0.25rem;
   }
   .container {
-    padding: 1.8rem 1.5rem;
+    padding: 1.8rem 1.4rem;
   }
   .deals-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

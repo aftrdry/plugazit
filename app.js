@@ -599,8 +599,6 @@ function closeModal(id) {
   modal.classList.remove('active');
   if (id === 'dealDetailModal') {
     currentOpenDealId = null;
-    const iframe = modal.querySelector('iframe');
-    if (iframe) iframe.src = '';
   }
 }
 
@@ -686,7 +684,7 @@ const dealsData = [
     original: 199, discountPrice: 149, discountRateNum: 25, discountRate: "25% OFF",
     storeUrl: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "FabFilter Pro-Q 4 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
+    ytQuery: "FabFilter Pro-Q 4 demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
       { name: "Summer (7~8월)", avgOff: 20, note: "시즌 프로모션" },
@@ -705,7 +703,7 @@ const dealsData = [
     original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
     storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "oeksound soothe2 official walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
+    ytQuery: "oeksound soothe2 walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
     seasonality: [
       { name: "Easter (3~4월)", avgOff: 27, note: "스프링 프로모션" },
       { name: "Summer (6~8월)", avgOff: 0, note: "정가 유지" },
@@ -724,7 +722,7 @@ const dealsData = [
     original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Soundtoys 5 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
+    ytQuery: "Soundtoys 5 demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 40, note: "스프링 세일" },
       { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
@@ -743,7 +741,7 @@ const dealsData = [
     original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.uaudio.com/products/uad-spark", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Universal Audio UAD Spark official", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
+    ytQuery: "Universal Audio UAD Spark", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 30, note: "스프링 프로모션" },
       { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
@@ -762,7 +760,7 @@ const dealsData = [
     original: 80, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://vital.audio/", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Vital Audio synth official preview", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
+    ytQuery: "Vital Audio synth preview", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "무료 플랜" },
       { name: "Summer (6~7월)", avgOff: 100, note: "무료 플랜" },
@@ -780,7 +778,7 @@ const dealsData = [
     original: 50, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://valhalladsp.com/shop/reverb/valhallasupermassive/", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Valhalla Supermassive official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
+    ytQuery: "Valhalla Supermassive sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
       { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
@@ -798,7 +796,7 @@ const dealsData = [
     original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/", daysLeft: 20, expiresAt: "2026-12-21T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Native Instruments Komplete 15 official", bestSeasonLabel: "Summer of Sound (6월) / Holiday (12월)",
+    ytQuery: "Native Instruments Komplete 15", bestSeasonLabel: "Summer of Sound (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
       { name: "Summer of Sound (6월)", avgOff: 50, note: "50% 할인" },
@@ -817,7 +815,7 @@ const dealsData = [
     original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
     storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "iZotope Ozone 11 official walkthrough", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
+    ytQuery: "iZotope Ozone 11 walkthrough", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 30, note: "스프링 세일" },
       { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
@@ -835,7 +833,7 @@ const dealsData = [
     original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
     storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
-    youtubeId: "", ytQuery: "Arturia Analog Lab official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
+    ytQuery: "Arturia Analog Lab sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
       { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
@@ -1003,7 +1001,7 @@ async function fetchDealsFromSupabase() {
         const disc = Number(row.discount_price) || 0;
         const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
         const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
-        const ytId = extractYoutubeId(row.youtube_id || row.youtube_url || "");
+        const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
         const rawImg = row.img_url || "";
         const mappedDeal = {
@@ -1014,7 +1012,7 @@ async function fetchDealsFromSupabase() {
           expiresAt: row.expires_at || null,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
-          youtubeId: ytId, ytQuery: "",
+          ytQuery: ytInput || `${row.brand || ""} ${row.title || ""} demo`.trim(),
           bestSeasonLabel: defaults.bestSeasonLabel,
           seasonality: row.seasonality || defaults.seasonality,
           priceHistory: row.price_history || defaults.priceHistory
@@ -1245,8 +1243,8 @@ function openDealDetailModal(id, skipHistory = false) {
   const isInCart = getCartDealIds().includes(String(deal.id));
   const isSaved = getSavedDealIds().includes(String(deal.id));
   const hasDetailImg = isValidProductImageUrl(deal.imgUrl, deal);
-  const validVideoId = extractYoutubeId(deal.youtubeId || '');
-  const searchEncoded = encodeURIComponent(`${deal.brand} ${deal.title} official demo`);
+  const queryText = (deal.ytQuery && deal.ytQuery.trim()) || `${deal.brand} ${deal.title}`;
+  const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`;
 
   const historyArr = deal.priceHistory || [{ date: "2026.12", season: "Current Deal", price: deal.discountPrice }];
   const allTimeLow = Math.min(...historyArr.map(h => Number(h.price) || 0));
@@ -1275,17 +1273,15 @@ function openDealDetailModal(id, skipHistory = false) {
     ? `<span class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem; opacity:0.55; pointer-events:none;">프로모션 종료</span>`
     : `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>`;
 
-  const demoVideoHtml = validVideoId ? `
-    <div style="margin-top:1.4rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
-        <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
-        <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--text-secondary); text-decoration:none;">YouTube 공식 데모 검색 →</a>
+  const youtubeLinkCardHtml = `
+    <div class="youtube-search-card">
+      <div>
+        <div style="font-size:0.92rem; font-weight:600; color:var(--text-primary);">YouTube에서 사운드 데모 및 리뷰 탐색</div>
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.15rem;">검색어: "${escapeHtml(queryText)}"</div>
       </div>
-      <div class="youtube-video-container" style="margin-bottom:0.4rem;">
-        <iframe id="dealModalYoutubeIframe" src="https://www.youtube.com/embed/${escapeHtml(validVideoId)}?rel=0&modestbranding=1" title="${escapeHtml(deal.title)} Official Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
+      <a href="${escapeHtml(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="youtube-search-link-btn">YouTube 검색 열기 →</a>
     </div>
-  ` : '';
+  `;
 
   detailContent.innerHTML = `
     <div class="detail-top-header">
@@ -1369,7 +1365,7 @@ function openDealDetailModal(id, skipHistory = false) {
       <div class="ph-seasonality-grid">${seasonalityHtml}</div>
     </div>
 
-    ${demoVideoHtml}
+    ${youtubeLinkCardHtml}
   `;
   openModal('dealDetailModal', skipHistory);
 }
@@ -2313,7 +2309,6 @@ async function handleDealSubmit(e) {
     const storeUrl = document.getElementById('dealUrl').value.trim();
     let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
-    const ytId = extractYoutubeId(ytInput);
     const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
     const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
@@ -2329,7 +2324,7 @@ async function handleDealSubmit(e) {
       if (!session || !isUserAdmin(session.user)) { alert('관리자 세션이 유효하지 않습니다.'); return; }
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: desc, original_price: orig, discount_price: disc,
-        store_url: storeUrl, img_url: customImg || null, youtube_id: ytId || null, days_left: 14,
+        store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
         seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
       if (error) { alert('DB 저장 실패: ' + error.message); return; }
@@ -2340,7 +2335,7 @@ async function handleDealSubmit(e) {
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
       brand, title, cat, sub, desc, original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
       storeUrl, daysLeft: 14, imgUrl: customImg, backupImgUrl: "",
-      youtubeId: ytId, ytQuery: "",
+      ytQuery: ytInput || `${brand} ${title} demo`.trim(),
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
     };
     dealsData.unshift(newDeal);
