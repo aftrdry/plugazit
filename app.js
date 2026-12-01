@@ -417,6 +417,20 @@ function showPage(page, skipHistory = false) {
   else if (page === 'admin') renderAdminDashboard();
 }
 
+function navigateToDealCategory(cat) {
+  showPage('deals');
+  const chips = Array.from(document.querySelectorAll('#dealsView .main-cat-bar .cat-chip'));
+  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
+  setMainCategory(cat, targetChip || null);
+}
+
+function navigateToCommunityCategory(cat) {
+  showPage('community');
+  const chips = Array.from(document.querySelectorAll('#communityView .main-cat-bar .cat-chip'));
+  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
+  setCommunityCategory(cat, targetChip || null);
+}
+
 function openModal(id, skipHistory = false) {
   const modal = document.getElementById(id);
   if (!modal) return;
