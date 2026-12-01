@@ -490,7 +490,14 @@ function pushAppHistoryState(stateObj) {
   } catch (e) {}
 }
 
+function closeAllNavDropdowns() {
+  if (document.activeElement && document.activeElement.closest('.nav-dropdown')) {
+    document.activeElement.blur();
+  }
+}
+
 function showPage(page, skipHistory = false) {
+  closeAllNavDropdowns();
   if (page === 'admin' && !isUserAdmin(currentUser)) {
     alert('관리자 권한이 필요한 페이지입니다.');
     return;
@@ -518,6 +525,7 @@ function showPage(page, skipHistory = false) {
 }
 
 function navigateToDealCategory(cat) {
+  closeAllNavDropdowns();
   showPage('deals');
   const chips = Array.from(document.querySelectorAll('#dealsView .main-cat-bar .cat-chip'));
   const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
@@ -525,6 +533,7 @@ function navigateToDealCategory(cat) {
 }
 
 function navigateToCommunityCategory(cat) {
+  closeAllNavDropdowns();
   showPage('community');
   const chips = Array.from(document.querySelectorAll('#communityView .main-cat-bar .cat-chip'));
   const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
@@ -590,6 +599,7 @@ window.addEventListener('popstate', (event) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    closeAllNavDropdowns();
     document.querySelectorAll('.modal-overlay.active').forEach(modal => closeModal(modal.id));
   }
 });
@@ -618,7 +628,7 @@ function setDealViewMode(mode) {
    ============================================================================ */
 const USD_TO_KRW = 1380;
 const subCategories = {
-  all: ["전체 보기"],
+  all: [],
   saved: ["전체 보기"],
   mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain"],
   synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
@@ -919,20 +929,21 @@ function updateDealDomImages(dealId, newSrc) {
 }
 
 let currentMainCat = 'all';
-let currentSubCat = '전체';
+let currentSubCat = '';
 
 function setMainCategory(cat, el) {
   document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
   currentMainCat = cat;
-  currentSubCat = '전체';
+  const subs = subCategories[cat] || [];
+  currentSubCat = subs.length > 0 ? subs[0] : '';
   renderSubCategories();
   renderDeals();
 }
 
 function renderSubCategories() {
   const subBar = document.getElementById('subCatBar');
-  const subs = subCategories[currentMainCat] || ["전체"];
+  const subs = subCategories[currentMainCat] || [];
   subBar.innerHTML = subs.map(s => `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory('${s}', this)">${escapeHtml(s)}</button>`).join('');
 }
 
@@ -977,7 +988,7 @@ function renderDeals() {
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
     else filtered = filtered.filter(d => d.cat === currentMainCat);
   }
-  if (currentSubCat !== '전체' && currentSubCat !== '전체 보기') {
+  if (currentSubCat && currentSubCat !== '전체' && currentSubCat !== '전체 보기') {
     filtered = filtered.filter(d => d.sub === currentSubCat);
   }
   if (searchKeyword !== '') {
