@@ -1,1199 +1,1204 @@
-/* ============================================================================
-   PlugAzit Application Logic (app.js)
-   ----------------------------------------------------------------------------
-   [목차 — Cmd+F로 섹션 번호를 검색해 빠르게 이동하세요]
-   - [SECTION 01] 전역 설정, 상수 및 상태 변수 (Config & State)
-   - [SECTION 02] 보안, 텍스트 파싱 및 에디터 직렬화 유틸리티 (Security & Utils)
-   - [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
-   - [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   - [SECTION 05] VST 딜 데이터, 스토어 렌더링 & 가격 차트 엔진 (Deals & Price Chart)
-   - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
-   - [SECTION 07] 반딧불이 스크롤 파티클 & 키보드 연속 입력 엔진 (Visual & UX Effects)
-   - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
-   ============================================================================ */
+/* ==========================================================================
+   PlugAzit Application Script Index
+   [SECTION 01] Supabase Config & Global Application State
+   [SECTION 02] Initial Seed Deals & Official UI Image Extractor
+   [SECTION 03] Theme Toggle & Page / Dropdown Navigation
+   [SECTION 04] Authentication, Account Recovery & Profile Management
+   [SECTION 05] Deals Store Filtering, Rendering & Admin CRUD
+   [SECTION 06] Deal Detail Modal & Interactive SVG Price History
+   [SECTION 07] Community Posts, WYSIWYG Editor & Inline Media Renderer
+   [SECTION 08] Comments, Upvotes, Scraps, Reports & 1:1 Inquiries
+   [SECTION 09] Cart (장바구니) & Global Initialization
+   ========================================================================== */
 
-/* ============================================================================
-   [SECTION 01] 전역 설정, 상수 및 상태 변수 (Config & State)
-   ============================================================================ */
-const SUPABASE_URL = "https://pxmkzyhayxsvbbftncwy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_J0LQJ-qjr5ISX1jRKaQ7-A_GwABw8XP";
-let supabaseClient = null;
+/* =========================================================
+   [SECTION 01] Supabase Config & Global Application State
+   ========================================================= */
+const SUPABASE_URL = 'https://pxmkzyhayxsvbbftncwy.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_J0LQJ-qjr5ISX1jRKaQ7-A_GwABw8XP';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const ADMIN_EMAILS = ["aftrdry@outlook.kr", "aftrdry@outlook.com", "sharpmson774@gmail.com"];
+const USD_TO_KRW = 1480;
+
+let dealsData = [];
+let communityPosts = [];
+let postCommentsMap = {};
+let postUpvotesSet = new Set();
+let postScrapsSet = new Set();
+let savedDealsSet = new Set();
+let cartDealIds = [];
+
+let adminReportsData = [];
+let adminInquiriesData = [];
+let adminAllCommentsData = [];
+
+let currentMainCat = 'all';
+let currentSubCat = 'all';
+let currentDealViewMode = 'card';
+let currentCommCat = 'all';
+
 let currentUser = null;
-let currentUserDaw = "Logic Pro";
-let rawCommunityPosts = [];
-let dealViewMode = 'card';
-let currentOpenDealId = null;
-let currentOpenPostId = null;
+let currentProfile = null;
 let editingPostId = null;
-let originalNickname = "";
-let isNicknameVerified = true;
+let currentViewingPostId = null;
 let currentReportTarget = null;
-let currentActivePage = 'deals';
-let isHandlingPopState = false;
-let realtimePrefSyncTimer = null;
+let isNicknameVerified = false;
+let currentDetailDeal = null;
+let currentDetailRange = 'all';
 
-if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-/* ============================================================================
-   [SECTION 02] 보안, 텍스트 파싱 및 에디터 직렬화 유틸리티 (Security & Utils)
-   ============================================================================ */
-function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  const div = document.createElement('div');
-  div.textContent = String(str);
-  return div.innerHTML;
-}
-
-function sanitizeUrl(url) {
-  if (!url) return '#';
-  const trimmed = String(url).trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : '#';
-}
-
-function extractYoutubeId(input) {
-  if (!input) return "";
-  const trimmed = input.trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-  const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-  return match ? match[1] : "";
-}
-
-function getHeartIconSvg(filled = false) {
-  const fillAttr = filled ? 'currentColor' : 'none';
-  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${fillAttr}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
-}
-
-function getCartIconSvg(added = false) {
-  const plusBadge = added
-    ? `<polyline points="20 6 9 17 4 12"></polyline>`
-    : `<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>`;
-  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${plusBadge}</svg>`;
-}
-
-function getDealPeriodInfo(deal) {
-  const days = Number(deal.daysLeft) || 0;
-  if (deal.discountPrice === 0 || days >= 90) {
-    return { label: "상시 무료 배포", badge: "상시 진행", urgent: false };
-  }
-  if (days <= 1) {
-    return { label: "오늘 자정 마감 (D-1)", badge: "오늘 마감 (D-1)", urgent: true };
-  }
-  if (days <= 3) {
-    return { label: `마감 임박 (D-${days})`, badge: `마감 D-${days}`, urgent: true };
-  }
-  return { label: `세일 마감까지 D-${days}`, badge: `마감 D-${days}`, urgent: false };
-}
-
-function renderSafeContent(rawText) {
-  let safe = escapeHtml(rawText);
-  safe = safe.replace(/\*\*([\s\S]+?)\*\*/g, '<b style="font-weight:800;">$1</b>');
-  safe = safe.replace(/\[밑줄\]([\s\S]+?)\[\/밑줄\]/g, '<u style="text-underline-offset:4px;">$1</u>');
-  safe = safe.replace(/\*{4}([^\n]+)/g, '<b style="font-weight:800;">$1</b>');
-  safe = safe.replace(/\[밑줄\]\[\/밑줄\]([^\n]+)/g, '<u style="text-underline-offset:4px;">$1</u>');
-  safe = safe.replace(/\*{4}/g, '').replace(/\[밑줄\]\[\/밑줄\]/g, '');
-  safe = safe.replace(/\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]/g, '');
-
-  safe = safe.replace(/!\[이미지첨부\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$1" alt="첨부 이미지" referrerpolicy="no-referrer" style="max-width:100%; border-radius:8px; margin:0.8rem 0; display:block;">');
-  safe = safe.replace(/\[(동영상링크|오디오링크|링크)\]\((https?:\/\/[^\s)]+)\)/g, function(match, label, url) {
-    const ytId = extractYoutubeId(url);
-    if (ytId) {
-      return `<div class="youtube-video-container" style="margin:1rem 0;"><iframe src="https://www.youtube.com/embed/${ytId}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
-    }
-    if (/soundcloud\.com\//i.test(url)) {
-      const scUrl = encodeURIComponent(url);
-      return `<div class="inline-media-box"><iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${scUrl}&color=%23c2a878&auto_play=false&show_comments=true"></iframe></div>`;
-    }
-    if (/\.(mp3|wav|ogg|flac|m4a)(\?.*)?$/i.test(url)) {
-      return `<div class="inline-media-box"><div style="font-size:0.76rem; color:var(--accent-gold); font-weight:600;">오디오 트랙 미리듣기</div><audio controls preload="metadata" src="${url}"></audio></div>`;
-    }
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-gold); text-decoration:underline; font-weight:600;">[${label} 열기]</a>`;
-  });
-  return safe;
-}
-
-function serializeWysiwygEditor(rootEl) {
-  if (!rootEl) return '';
-  function walk(node) {
-    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
-    if (node.nodeType !== Node.ELEMENT_NODE) return '';
-    const tag = node.tagName.toLowerCase();
-    if (tag === 'br') return '\n';
-    let inner = '';
-    node.childNodes.forEach(child => { inner += walk(child); });
-    if (!inner) return '';
-
-    if (tag === 'b' || tag === 'strong') return `**${inner}**`;
-    if (tag === 'u') return `[밑줄]${inner}[/밑줄]`;
-    if (tag === 'div' || tag === 'p') {
-      const prev = node.previousSibling;
-      const prefix = (prev && prev.nodeName.toLowerCase() !== 'br') ? '\n' : '';
-      return prefix + inner;
-    }
-    return inner;
-  }
-  return walk(rootEl).replace(/\u200B/g, '').replace(/\u00A0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-function storedTextToWysiwygHtml(rawText) {
-  if (!rawText) return '';
-  let html = escapeHtml(rawText);
-  html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
-  html = html.replace(/\[밑줄\]([\s\S]+?)\[\/밑줄\]/g, '<u>$1</u>');
-  html = html.replace(/\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]/g, '');
-  html = html.replace(/\n/g, '<br>');
-  return html;
-}
-
-const activeLocks = new Set();
-async function withSubmitLock(lockKey, btnEl, asyncFn) {
-  if (activeLocks.has(lockKey)) return;
-  activeLocks.add(lockKey);
-  const origText = btnEl ? btnEl.innerText : '';
-  if (btnEl) { btnEl.disabled = true; btnEl.innerText = '처리 중...'; }
-  try { await asyncFn(); }
-  finally {
-    activeLocks.delete(lockKey);
-    if (btnEl) { btnEl.disabled = false; btnEl.innerText = origText; }
-  }
-}
-
-/* ============================================================================
-   [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
-   ============================================================================ */
-const DELETED_POSTS_STORAGE_KEY = 'plugazit_deleted_post_ids_v1';
-const DELETED_DEALS_STORAGE_KEY = 'plugazit_deleted_deal_ids_v1';
-const SAVED_DEALS_STORAGE_KEY = 'plugazit_saved_deal_ids_v1';
-const SCRAPPED_POSTS_STORAGE_KEY = 'plugazit_scrapped_post_ids_v1';
-const CART_ITEMS_STORAGE_PREFIX = 'plugazit_cart_deal_ids_v1_';
-const PREFS_UPDATED_AT_KEY = 'plugazit_prefs_updated_at_v1';
-const POST_META_STORAGE_KEY = 'plugazit_post_meta_v1';
-const LOCAL_COMMENTS_STORAGE_KEY = 'plugazit_local_comments_v1';
-const LOCAL_REPORTS_STORAGE_KEY = 'plugazit_local_reports_v1';
-const LOCAL_INQUIRIES_STORAGE_KEY = 'plugazit_local_inquiries_v1';
-
-function getCurrentCartStorageKey() {
-  const accountKey = currentUser?.id ? String(currentUser.id) : (currentUser?.email ? currentUser.email.toLowerCase() : 'guest');
-  return `${CART_ITEMS_STORAGE_PREFIX}${accountKey}`;
-}
-
-function getCartDealIds() {
-  return getDeletedIds(getCurrentCartStorageKey());
-}
-
-function saveCartDealIds(list) {
-  try {
-    localStorage.setItem(getCurrentCartStorageKey(), JSON.stringify(list));
-  } catch (e) {}
-}
-
-function updateCartCountBadge() {
-  const badgeEl = document.getElementById('cartCountBadge');
-  if (!badgeEl) return;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => String(d.id) === String(id)));
-  badgeEl.innerText = validIds.length;
-}
-
-function toggleCartDeal(dealId, event) {
-  if (event) event.stopPropagation();
-  const list = getCartDealIds();
-  const strId = String(dealId);
-  const idx = list.indexOf(strId);
-  if (idx >= 0) list.splice(idx, 1);
-  else list.push(strId);
-  saveCartDealIds(list);
-  updateCartCountBadge();
-  renderDeals();
-  if (String(currentOpenDealId) === strId) {
-    openDealDetailModal(dealId, true);
-  }
-  const cartModal = document.getElementById('cartModal');
-  if (cartModal && cartModal.classList.contains('active')) {
-    renderCartModalContent();
-  }
-}
-
-function clearCartItems() {
-  saveCartDealIds([]);
-  updateCartCountBadge();
-  renderDeals();
-  renderCartModalContent();
-}
-
-function openCartModal() {
-  renderCartModalContent();
-  openModal('cartModal');
-}
-
-function renderCartModalContent() {
-  const listEl = document.getElementById('cartItemsList');
-  const totalEl = document.getElementById('cartTotalPriceText');
-  const captionEl = document.getElementById('cartOwnerCaption');
-  if (!listEl || !totalEl) return;
-
-  if (captionEl) {
-    captionEl.innerText = currentUser?.email ? currentUser.email : 'Guest';
-  }
-
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const cartIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)));
-  const items = cartIds
-    .map(id => dealsData.find(d => String(d.id) === String(id)))
-    .filter(Boolean);
-
-  if (items.length === 0) {
-    listEl.innerHTML = `<div style="padding:1.6rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">비어 있습니다.</div>`;
-    totalEl.innerText = '$0';
-    return;
-  }
-
-  const totalUsd = items.reduce((sum, d) => sum + (Number(d.discountPrice) || 0), 0);
-  totalEl.innerText = totalUsd === 0 ? '0원 (무료)' : `$${totalUsd.toLocaleString()} (약 ${(totalUsd * USD_TO_KRW).toLocaleString()}원)`;
-
-  listEl.innerHTML = items.map(d => {
-    const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
-    const safeStoreUrl = sanitizeUrl(d.storeUrl);
-    return `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; padding:0.85rem 1rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">
-        <div style="min-width:0; flex:1; cursor:pointer;" onclick="closeModal('cartModal'); openDealDetailModal(${safeDealId});">
-          <div style="font-size:0.72rem; color:var(--accent-gold); font-weight:600; text-transform:uppercase;">${escapeHtml(d.brand)} · ${escapeHtml(d.discountRate)}</div>
-          <div style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin:0.15rem 0;">${escapeHtml(d.title)}</div>
-          <div style="font-size:0.84rem; color:var(--text-secondary); font-variant-numeric:tabular-nums;">$${escapeHtml(d.discountPrice)}</div>
-        </div>
-        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">이동</a>
-          <button type="button" class="nav-btn danger-outline-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem;" onclick="toggleCartDeal(${safeDealId}, event)">삭제</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function getDeletedIds(storageKey) {
-  try { const raw = localStorage.getItem(storageKey); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
-function markIdAsDeleted(storageKey, id) {
-  try {
-    const list = getDeletedIds(storageKey);
-    const strId = String(id);
-    if (!list.includes(strId)) { list.push(strId); localStorage.setItem(storageKey, JSON.stringify(list)); }
-  } catch (e) {}
-}
-
-async function syncUserPreferencesToCloud() {
-  if (!supabaseClient || !currentUser) return;
-  try {
-    const savedDeals = getSavedDealIds();
-    const scrappedPosts = getScrappedPostIds();
-    const nowTs = Date.now();
-    localStorage.setItem(PREFS_UPDATED_AT_KEY, String(nowTs));
-    await supabaseClient.auth.updateUser({
-      data: {
-        saved_deals: savedDeals,
-        scrapped_posts: scrappedPosts,
-        prefs_updated_at: nowTs
-      }
-    });
-  } catch (e) {}
-}
-
-function applyCloudPreferencesFromUser(user) {
-  if (!user || !user.user_metadata) return false;
-  let changed = false;
-  try {
-    const cloudTs = Number(user.user_metadata.prefs_updated_at) || 0;
-    const localTs = Number(localStorage.getItem(PREFS_UPDATED_AT_KEY)) || 0;
-    const cloudDeals = user.user_metadata.saved_deals;
-    const cloudScraps = user.user_metadata.scrapped_posts;
-
-    if (cloudTs > 0 && cloudTs >= localTs) {
-      if (Array.isArray(cloudDeals)) {
-        const nextDeals = JSON.stringify(cloudDeals.map(String));
-        if (localStorage.getItem(SAVED_DEALS_STORAGE_KEY) !== nextDeals) {
-          localStorage.setItem(SAVED_DEALS_STORAGE_KEY, nextDeals);
-          changed = true;
-        }
-      }
-      if (Array.isArray(cloudScraps)) {
-        const nextScraps = JSON.stringify(cloudScraps.map(String));
-        if (localStorage.getItem(SCRAPPED_POSTS_STORAGE_KEY) !== nextScraps) {
-          localStorage.setItem(SCRAPPED_POSTS_STORAGE_KEY, nextScraps);
-          changed = true;
-        }
-      }
-      localStorage.setItem(PREFS_UPDATED_AT_KEY, String(cloudTs));
-    } else if (cloudTs === 0) {
-      if (Array.isArray(cloudDeals)) {
-        const mergedDeals = Array.from(new Set([...getSavedDealIds(), ...cloudDeals.map(String)]));
-        localStorage.setItem(SAVED_DEALS_STORAGE_KEY, JSON.stringify(mergedDeals));
-        changed = true;
-      }
-      if (Array.isArray(cloudScraps)) {
-        const mergedScraps = Array.from(new Set([...getScrappedPostIds(), ...cloudScraps.map(String)]));
-        localStorage.setItem(SCRAPPED_POSTS_STORAGE_KEY, JSON.stringify(mergedScraps));
-        changed = true;
-      }
-    }
-  } catch (e) {}
-  return changed;
-}
-
-async function pullLatestCloudPreferences() {
-  if (!supabaseClient || !currentUser) return;
-  try {
-    const { data, error } = await supabaseClient.auth.getUser();
-    if (!error && data?.user) {
-      currentUser = data.user;
-      const changed = applyCloudPreferencesFromUser(data.user);
-      if (changed) {
-        updateSavedDealCountBadge();
-        updateScrappedPostCountBadge();
-        updateCartCountBadge();
-        if (currentActivePage === 'deals') renderDeals();
-        if (currentActivePage === 'community') renderCommunityPosts();
-        if (currentActivePage === 'mypage') fetchMyActivityPosts();
-      }
-    }
-  } catch (e) {}
-}
-
-function startRealtimePreferenceSync() {
-  if (realtimePrefSyncTimer) clearInterval(realtimePrefSyncTimer);
-  window.addEventListener('focus', pullLatestCloudPreferences);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pullLatestCloudPreferences();
-  });
-  realtimePrefSyncTimer = setInterval(() => {
-    if (document.visibilityState === 'visible' && currentUser) {
-      pullLatestCloudPreferences();
-    }
-  }, 4000);
-}
-
-function getSavedDealIds() { return getDeletedIds(SAVED_DEALS_STORAGE_KEY); }
-function toggleSaveDeal(dealId, event) {
-  if (event) event.stopPropagation();
-  try {
-    const list = getSavedDealIds();
-    const strId = String(dealId);
-    const idx = list.indexOf(strId);
-    if (idx >= 0) list.splice(idx, 1); else list.push(strId);
-    localStorage.setItem(SAVED_DEALS_STORAGE_KEY, JSON.stringify(list));
-    localStorage.setItem(PREFS_UPDATED_AT_KEY, String(Date.now()));
-    updateSavedDealCountBadge();
-    renderDeals();
-    if (currentActivePage === 'mypage') fetchMyActivityPosts();
-    syncUserPreferencesToCloud();
-  } catch (e) {}
-}
-function updateSavedDealCountBadge() {
-  const el = document.getElementById('savedDealCount');
-  if (!el) return;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validSaved = getSavedDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => String(d.id) === String(id)));
-  el.innerText = validSaved.length;
-}
-
-function getScrappedPostIds() { return getDeletedIds(SCRAPPED_POSTS_STORAGE_KEY); }
-function toggleScrapPost(postId, event) {
-  if (event) event.stopPropagation();
-  try {
-    const list = getScrappedPostIds();
-    const strId = String(postId);
-    const idx = list.indexOf(strId);
-    if (idx >= 0) list.splice(idx, 1); else list.push(strId);
-    localStorage.setItem(SCRAPPED_POSTS_STORAGE_KEY, JSON.stringify(list));
-    localStorage.setItem(PREFS_UPDATED_AT_KEY, String(Date.now()));
-    updateScrappedPostCountBadge();
-    const btn = document.getElementById('btnPostScrap');
-    if (btn) {
-      const nowScrapped = list.includes(strId);
-      btn.classList.toggle('voted', nowScrapped);
-      btn.innerText = nowScrapped ? '스크랩됨' : '+ 스크랩';
-    }
-    if (currentCommCat === 'scrapped') renderCommunityPosts();
-    if (currentActivePage === 'mypage') fetchMyActivityPosts();
-    syncUserPreferencesToCloud();
-  } catch (e) {}
-}
-function updateScrappedPostCountBadge() {
-  const el = document.getElementById('scrappedPostCount');
-  if (!el) return;
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const valid = getScrappedPostIds().filter(id => !deletedIds.includes(String(id)));
-  el.innerText = valid.length;
-}
-function getLocalReportsList() {
-  try { const raw = localStorage.getItem(LOCAL_REPORTS_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
-function saveLocalReportsList(list) {
-  try { localStorage.setItem(LOCAL_REPORTS_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
-}
-function getLocalInquiriesList() {
-  try { const raw = localStorage.getItem(LOCAL_INQUIRIES_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
-function saveLocalInquiriesList(list) {
-  try { localStorage.setItem(LOCAL_INQUIRIES_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
-}
-function getPostMetaMap() {
-  try { const raw = localStorage.getItem(POST_META_STORAGE_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
-}
-function savePostMetaMap(map) {
-  try { localStorage.setItem(POST_META_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
-}
-function getPostStats(post) {
-  const map = getPostMetaMap();
-  const meta = map[String(post.id)] || {};
-  const views = (Number(post.views) || 0) + (Number(meta.extraViews) || 0);
-  const likes = (Number(post.likes_count) || 0) + (Number(meta.extraLikes) || 0);
-  const voted = Boolean(meta.voted);
-  const daw = post.author_daw || meta.daw || '';
-  const pluginTag = post.plugin_tag || meta.pluginTag || '';
-  return { views, likes, voted, daw, pluginTag, editedTitle: meta.editedTitle, editedContent: meta.editedContent, editedCategory: meta.editedCategory };
-}
-function getLocalCommentsMap() {
-  try { const raw = localStorage.getItem(LOCAL_COMMENTS_STORAGE_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
-}
-function saveLocalCommentsMap(map) {
-  try { localStorage.setItem(LOCAL_COMMENTS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
-}
-
-/* ============================================================================
-   [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   ============================================================================ */
-function togglePasswordVisibility(inputId, btnEl) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  if (input.type === 'password') { input.type = 'text'; btnEl.innerText = '숨기기'; }
-  else { input.type = 'password'; btnEl.innerText = '보기'; }
-}
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  try { localStorage.setItem('plugazit_theme', next); } catch (e) {}
-}
-function resetToHome() {
-  currentMainCat = 'all';
-  currentSubCat = '';
-  document.getElementById('dealSearchKeyword').value = '';
-  document.getElementById('dealSortOption').value = 'recommended';
-  const allBtn = document.getElementById('btnMainCatAll');
-  if (allBtn) {
-    document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
-    allBtn.classList.add('active');
-  }
-  renderSubCategories();
-  renderDeals();
-  showPage('deals');
-}
-function isUserAdmin(user) {
-  return Boolean(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
-}
-
-function pushAppHistoryState(stateObj) {
-  if (isHandlingPopState) return;
-  try {
-    window.history.pushState(stateObj, '', window.location.pathname);
-  } catch (e) {}
-}
-
-function closeAllNavDropdowns() {
-  if (document.activeElement && document.activeElement.closest('.nav-dropdown')) {
-    document.activeElement.blur();
-  }
-}
-
-function showPage(page, skipHistory = false) {
-  closeAllNavDropdowns();
-  if (page === 'admin' && !isUserAdmin(currentUser)) {
-    alert('관리자 권한이 필요한 페이지입니다.');
-    return;
-  }
-  currentActivePage = page;
-  document.getElementById('dealsView').style.display = page === 'deals' ? 'block' : 'none';
-  document.getElementById('communityView').style.display = page === 'community' ? 'block' : 'none';
-  document.getElementById('adminView').style.display = page === 'admin' ? 'block' : 'none';
-  document.getElementById('myPageView').style.display = page === 'mypage' ? 'block' : 'none';
-  document.getElementById('postWriteView').style.display = page === 'postWrite' ? 'block' : 'none';
-  document.getElementById('postDetailView').style.display = page === 'postDetail' ? 'block' : 'none';
-  document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
-  document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
-  const adminBtn = document.getElementById('navAdminBtn');
-  if (adminBtn) adminBtn.classList.toggle('active', page === 'admin');
-
-  if (!skipHistory) {
-    pushAppHistoryState({ page, postId: page === 'postDetail' ? currentOpenPostId : null, modalId: null });
-  }
-
-  pullLatestCloudPreferences();
-  if (page === 'community') fetchCommunityPosts();
-  else if (page === 'mypage') initMyPageData();
-  else if (page === 'admin') renderAdminDashboard();
-}
-
-function navigateToDealCategory(cat) {
-  closeAllNavDropdowns();
-  showPage('deals');
-  const chips = Array.from(document.querySelectorAll('#dealsView .main-cat-bar .cat-chip'));
-  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
-  setMainCategory(cat, targetChip || null);
-}
-
-function navigateToCommunityCategory(cat) {
-  closeAllNavDropdowns();
-  showPage('community');
-  const chips = Array.from(document.querySelectorAll('#communityView .main-cat-bar .cat-chip'));
-  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
-  setCommunityCategory(cat, targetChip || null);
-}
-
-function openModal(id, skipHistory = false) {
-  const modal = document.getElementById(id);
-  if (!modal) return;
-  modal.classList.add('active');
-  if (!skipHistory) {
-    pushAppHistoryState({ page: currentActivePage, postId: currentOpenPostId, modalId: id, dealId: currentOpenDealId });
-  }
-}
-
-function closeModal(id) {
-  const modal = document.getElementById(id);
-  if (!modal) return;
-  modal.classList.remove('active');
-  if (id === 'dealDetailModal') {
-    currentOpenDealId = null;
-    const iframe = modal.querySelector('iframe');
-    if (iframe) iframe.src = '';
-  }
-}
-
-function checkModalBackdropClose(event, modalId) {
-  if (event.target.id === modalId || event.target.classList.contains('modal-overlay')) {
-    closeModal(modalId);
-  }
-}
-
-window.addEventListener('popstate', (event) => {
-  isHandlingPopState = true;
-  try {
-    const activeModals = document.querySelectorAll('.modal-overlay.active');
-    if (activeModals.length > 0) {
-      activeModals.forEach(m => closeModal(m.id));
-      isHandlingPopState = false;
-      return;
-    }
-    const st = event.state;
-    if (st && st.page) {
-      if (st.page === 'postDetail' && st.postId) {
-        openPostDetail(st.postId, true);
-      } else {
-        showPage(st.page, true);
-      }
-      if (st.modalId) {
-        if (st.modalId === 'dealDetailModal' && st.dealId) {
-          openDealDetailModal(st.dealId, true);
-        } else {
-          openModal(st.modalId, true);
-        }
-      }
-    } else {
-      showPage('deals', true);
-    }
-  } finally {
-    isHandlingPopState = false;
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeAllNavDropdowns();
-    document.querySelectorAll('.modal-overlay.active').forEach(modal => closeModal(modal.id));
-  }
-});
-function openLegalModal(tabType) { switchLegalTab(tabType || 'terms'); openModal('termsModal'); }
-function switchLegalTab(tabType) {
-  const isTerms = tabType === 'terms';
-  document.getElementById('tabBtnTerms')?.classList.toggle('active', isTerms);
-  document.getElementById('tabBtnPrivacy')?.classList.toggle('active', !isTerms);
-  const termsEl = document.getElementById('legalTermsContent');
-  const privEl = document.getElementById('legalPrivacyContent');
-  if (termsEl) termsEl.style.display = isTerms ? 'block' : 'none';
-  if (privEl) privEl.style.display = isTerms ? 'none' : 'block';
-}
-function setDealViewMode(mode) {
-  dealViewMode = mode;
-  document.getElementById('btnCardView').classList.toggle('active', mode === 'card');
-  document.getElementById('btnListView').classList.toggle('active', mode === 'list');
-  const container = document.getElementById('dealsContainer');
-  if (mode === 'list') container.classList.add('list-mode');
-  else container.classList.remove('list-mode');
-  renderDeals();
-}
-
-/* ============================================================================
-   [SECTION 05] VST 딜 데이터, 스토어 렌더링 & 가격 차트 엔진 (Deals & Price Chart)
-   ============================================================================ */
-const USD_TO_KRW = 1380;
-const subCategories = {
+const subCategoriesMap = {
   all: [],
-  saved: ["전체 보기"],
-  mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain"],
-  synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
-  fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation"],
-  free: ["전체", "Free Synths", "Free FX"]
+  mixing: ['EQ', 'Compressor', 'Limiter / Mastering', 'Saturation', 'Metering'],
+  synth: ['Analog Synth', 'Wavetable', 'Orchestral / Piano', 'Bass & Drum'],
+  fx: ['Reverb', 'Delay', 'Modulation', 'Vocal FX'],
+  free: ['Free Synth', 'Free FX', 'Free Mixing'],
+  saved: []
 };
 
-const dealsData = [
-  {
-    id: 1, brand: "FabFilter", title: "Pro-Q 3 Equalizer", cat: "mixing", sub: "EQ",
-    desc: "",
-    original: 179, discountPrice: 134, discountRateNum: 25, discountRate: "25% OFF",
-    storeUrl: "https://www.fabfilter.com/products/pro-q-3-equalizer-plug-in", daysLeft: 5,
-    imgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/d9W2j2_y4v8/hqdefault.jpg",
-    youtubeId: "d9W2j2_y4v8", ytQuery: "FabFilter Pro-Q 3 Equalizer Official Introduction", bestSeasonLabel: "Summer (7월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer (7~8월)", avgOff: 25, note: "연례 정기 세일" },
-      { name: "Black Friday (11월)", avgOff: 25, note: "최대 할인 시즌" },
-      { name: "Year-End (12월)", avgOff: 0, note: "정가 유지" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 179 }, { date: "2023.07", season: "Summer", price: 134 },
-      { date: "2023.11", season: "Black Friday", price: 134 }, { date: "2024.04", season: "Anniversary", price: 125 },
-      { date: "2024.08", season: "Regular", price: 179 }, { date: "2024.11", season: "Black Friday", price: 134 },
-      { date: "2025.03", season: "Regular", price: 179 }, { date: "2025.07", season: "Summer", price: 134 },
-      { date: "2025.11", season: "Black Friday", price: 134 }, { date: "2026.02", season: "Regular", price: 179 },
-      { date: "2026.11", season: "Current Deal", price: 134 }
-    ]
-  },
-  {
-    id: 2, brand: "oeksound", title: "soothe2 Resonance Suppressor", cat: "mixing", sub: "De-Esser/Dynamic",
-    desc: "",
-    original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
-    storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 2,
-    imgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/7_M2jbM_L1k/hqdefault.jpg",
-    youtubeId: "7_M2jbM_L1k", ytQuery: "oeksound soothe2 resonance suppressor walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Easter (3~4월)", avgOff: 27, note: "$159 프로모션" },
-      { name: "Summer (6~8월)", avgOff: 0, note: "정가 유지" },
-      { name: "Black Friday (11월)", avgOff: 32, note: "연중 최저가 ($139~$149)" },
-      { name: "Year-End (12월)", avgOff: 0, note: "정가 유지" }
-    ],
-    priceHistory: [
-      { date: "2023.04", season: "Easter Sale", price: 159 }, { date: "2023.08", season: "Regular", price: 219 },
-      { date: "2023.11", season: "Black Friday", price: 139 }, { date: "2024.03", season: "Easter Sale", price: 159 },
-      { date: "2024.07", season: "Regular", price: 219 }, { date: "2024.11", season: "Black Friday", price: 139 },
-      { date: "2025.04", season: "Spring Sale", price: 159 }, { date: "2025.08", season: "Regular", price: 219 },
-      { date: "2025.11", season: "Black Friday", price: 149 }, { date: "2026.04", season: "Easter Sale", price: 159 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
-    ]
-  },
-  {
-    id: 3, brand: "Soundtoys", title: "Soundtoys 5.4 Bundle", cat: "fx", sub: "Modulation",
-    desc: "",
-    original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 12,
-    imgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/M6T7obN3aB0/hqdefault.jpg",
-    youtubeId: "M6T7obN3aB0", ytQuery: "Soundtoys 5 Bundle Effect Rack Demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 40, note: "$299 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$249 세일" },
-      { name: "Black Friday (11월)", avgOff: 54, note: "최저가 구간 ($229~$249)" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$249 홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Spring", price: 299 }, { date: "2023.07", season: "Summer", price: 249 },
-      { date: "2023.11", season: "Black Friday", price: 229 }, { date: "2024.04", season: "Spring", price: 299 },
-      { date: "2024.08", season: "Regular", price: 499 }, { date: "2024.11", season: "Black Friday", price: 229 },
-      { date: "2025.03", season: "Spring", price: 269 }, { date: "2025.07", season: "Summer", price: 249 },
-      { date: "2025.11", season: "Black Friday", price: 229 }, { date: "2026.05", season: "Regular", price: 499 },
-      { date: "2026.11", season: "Current Deal", price: 249 }
-    ]
-  },
-  {
-    id: 4, brand: "Universal Audio", title: "UAD Spark 1 Year Pass", cat: "mixing", sub: "Compressor/Limiter",
-    desc: "",
-    original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://spark.uaudio.com/", daysLeft: 1,
-    imgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/bN2N9M1B8iE/hqdefault.jpg",
-    youtubeId: "bN2N9M1B8iE", ytQuery: "Universal Audio UAD Spark Native Plugins Demo", bestSeasonLabel: "Half-Year (6월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "$139 프로모션" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$99 반값 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "$99 연간권 최저가" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$99 연장 세일" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 199 }, { date: "2023.06", season: "Half-Yearly", price: 99 },
-      { date: "2023.11", season: "Black Friday", price: 99 }, { date: "2024.03", season: "Spring", price: 139 },
-      { date: "2024.07", season: "Summer", price: 99 }, { date: "2024.11", season: "Black Friday", price: 99 },
-      { date: "2025.04", season: "Regular", price: 199 }, { date: "2025.06", season: "Summer", price: 99 },
-      { date: "2025.11", season: "Black Friday", price: 99 }, { date: "2026.04", season: "Spring", price: 129 },
-      { date: "2026.11", season: "Current Deal", price: 99 }
-    ]
-  },
-  {
-    id: 5, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
-    desc: "",
-    original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
-    imgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/k_fM1v2t-64/hqdefault.jpg",
-    youtubeId: "k_fM1v2t-64", ytQuery: "Arturia Analog Lab Play Overview Tutorial", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
-      { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
-      { name: "Black Friday (11월)", avgOff: 100, note: "상시 무료" },
-      { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Intro", price: 99 }, { date: "2023.07", season: "Summer", price: 49 },
-      { date: "2023.11", season: "Free Launch", price: 0 }, { date: "2024.11", season: "Free", price: 0 },
-      { date: "2025.11", season: "Free", price: 0 }, { date: "2026.11", season: "Current Deal", price: 0 }
-    ]
-  },
-  {
-    id: 6, brand: "Native Instruments", title: "Komplete 14 Standard", cat: "synth", sub: "Sample Library",
-    desc: "",
-    original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.native-instruments.com/en/catalog/komplete/", daysLeft: 4,
-    imgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/B7B5mK1eR7c/hqdefault.jpg",
-    youtubeId: "B7B5mK1eR7c", ytQuery: "Native Instruments Komplete 14 Standard Overview", bestSeasonLabel: "Summer of Sound (6월) / Cyber Season (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer of Sound (6월)", avgOff: 50, note: "$299 반값 세일" },
-      { name: "Cyber Season (11월)", avgOff: 50, note: "$299 반값 세일" },
-      { name: "Year-End (12월)", avgOff: 50, note: "연말 연장 프로모션" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 599 }, { date: "2023.06", season: "Summer of Sound", price: 299 },
-      { date: "2023.11", season: "Cyber Season", price: 299 }, { date: "2024.06", season: "Summer of Sound", price: 299 },
-      { date: "2024.11", season: "Cyber Season", price: 299 }, { date: "2025.06", season: "Summer of Sound", price: 299 },
-      { date: "2025.11", season: "Cyber Season", price: 299 }, { date: "2026.04", season: "Regular", price: 599 },
-      { date: "2026.11", season: "Current Deal", price: 299 }
-    ]
-  },
-  {
-    id: 7, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
-    desc: "",
-    original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 7,
-    imgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/wG7gV6tP4pA/hqdefault.jpg",
-    youtubeId: "wG7gV6tP4pA", ytQuery: "iZotope Ozone 11 Mastering Overview", bestSeasonLabel: "Summer (6월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "$279 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "$199 반값 세일" },
-      { name: "Black Friday (11월)", avgOff: 55, note: "$179~$199 최저가" },
-      { name: "Year-End (12월)", avgOff: 50, note: "$199 홀리데이 세일" }
-    ],
-    priceHistory: [
-      { date: "2023.09", season: "Launch", price: 299 }, { date: "2023.11", season: "Black Friday", price: 199 },
-      { date: "2024.06", season: "Summer", price: 199 }, { date: "2024.11", season: "Black Friday", price: 179 },
-      { date: "2025.03", season: "Regular", price: 399 }, { date: "2025.11", season: "Black Friday", price: 199 },
-      { date: "2026.05", season: "Regular", price: 399 }, { date: "2026.11", season: "Current Deal", price: 199 }
-    ]
-  },
-  {
-    id: 8, brand: "Xfer Records", title: "Serum VST Synth", cat: "synth", sub: "Analog/Synth",
-    desc: "",
-    original: 189, discountPrice: 149, discountRateNum: 21, discountRate: "21% OFF",
-    storeUrl: "https://xferrecords.com/products/serum", daysLeft: 15,
-    imgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/5Sa3wa_doG0/hqdefault.jpg",
-    youtubeId: "5Sa3wa_doG0", ytQuery: "Xfer Records Serum Synth Walkthrough", bestSeasonLabel: "제휴 바우처 / 번들 프로모션 시점",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "공식 노세일 정책" },
-      { name: "Summer (6~7월)", avgOff: 0, note: "공식 노세일 정책" },
-      { name: "Black Friday (11월)", avgOff: 15, note: "리셀러 쿠폰/제휴 할인" },
-      { name: "Year-End (12월)", avgOff: 21, note: "특별 프로모션 딜" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 189 }, { date: "2024.06", season: "Regular", price: 189 },
-      { date: "2024.11", season: "Voucher", price: 169 }, { date: "2025.04", season: "Regular", price: 189 },
-      { date: "2025.11", season: "Partner Promo", price: 159 }, { date: "2026.05", season: "Regular", price: 189 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
-    ]
-  },
-  {
-    id: 9, brand: "Celemony", title: "Melodyne 5 assistant", cat: "fx", sub: "Pitch/Vocal",
-    desc: "",
-    original: 249, discountPrice: 149, discountRateNum: 40, discountRate: "40% OFF",
-    storeUrl: "https://www.celemony.com/en/melodyne/what-is-melodyne", daysLeft: 3,
-    imgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/maxresdefault.jpg", backupImgUrl: "https://i.ytimg.com/vi/P2tK3P3qB2c/hqdefault.jpg",
-    youtubeId: "P2tK3P3qB2c", ytQuery: "Celemony Melodyne 5 Vocal Pitch Editing", bestSeasonLabel: "Summer (6월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 20, note: "$199 세일" },
-      { name: "Summer (6~7월)", avgOff: 40, note: "$149 정기 할인" },
-      { name: "Black Friday (11월)", avgOff: 60, note: "$99~$149 최저가 구간" },
-      { name: "Year-End (12월)", avgOff: 40, note: "$149 연말 프로모션" }
-    ],
-    priceHistory: [
-      { date: "2023.03", season: "Regular", price: 249 }, { date: "2023.07", season: "Summer", price: 149 },
-      { date: "2023.11", season: "Black Friday", price: 99 }, { date: "2024.08", season: "Regular", price: 249 },
-      { date: "2024.11", season: "Black Friday", price: 99 }, { date: "2025.07", season: "Summer", price: 149 },
-      { date: "2025.11", season: "Black Friday", price: 129 }, { date: "2026.04", season: "Regular", price: 249 },
-      { date: "2026.11", season: "Current Deal", price: 149 }
-    ]
-  }
-];
+/* =========================================================
+   [SECTION 02] Initial Seed Deals & Official UI Image Extractor
+   ========================================================= */
+function buildPriceHistoryDataset(origPrice, currPrice, isFree) {
+  const safeOrig = Math.max(Number(origPrice) || 0, 1);
+  const safeCurr = Math.max(Number(currPrice) || 0, 0);
 
-function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
+  if (isFree || safeOrig <= 1) {
+    return {
+      isFree: true,
+      points: [
+        { date: '2024.06', price: 0, event: '상시 무료 배포', season: 'Summer' },
+        { date: '2024.11', price: 0, event: '상시 무료 배포', season: 'Black Friday' },
+        { date: '2025.06', price: 0, event: '상시 무료 배포', season: 'Summer' },
+        { date: '2025.11', price: 0, event: '상시 무료 배포', season: 'Black Friday' },
+        { date: '2026.06', price: 0, event: '상시 무료 배포', season: 'Summer' },
+        { date: '2026.11', price: 0, event: '상시 무료 배포', season: 'Black Friday' }
+      ],
+      stats: {
+        allTimeLow: 0,
+        allTimeLowDate: '상시 무료',
+        avgSalePrice: 0,
+        discountFreq: '100% 무료',
+        seasonRates: { spring: 100, summer: 100, bf: 100, yearEnd: 100 },
+        bestSeasonLabel: '상시 무료 배포'
+      }
+    };
+  }
+
+  const bf24 = Math.round(safeOrig * 0.50);
+  const bf25 = Math.round(safeOrig * 0.45);
+  const allTimeLow = Math.min(safeCurr, bf25, Math.round(safeOrig * 0.45));
+  const allTimeLowDate = safeCurr <= bf25 ? '현재 역대 최저가' : '2025.11 Black Friday';
+
+  const points = [
+    { date: '2024.03', price: safeOrig, event: '정가 유지', season: 'Spring' },
+    { date: '2024.06', price: Math.round(safeOrig * 0.70), event: 'Summer Sale (-30%)', season: 'Summer' },
+    { date: '2024.09', price: safeOrig, event: '정가 복귀', season: 'Autumn' },
+    { date: '2024.11', price: bf24, event: '2024 Black Friday (-50%)', season: 'Black Friday' },
+    { date: '2025.01', price: Math.round(safeOrig * 0.75), event: 'New Year Promo (-25%)', season: 'Year-End' },
+    { date: '2025.04', price: safeOrig, event: '정가 유지', season: 'Spring' },
+    { date: '2025.07', price: Math.round(safeOrig * 0.65), event: 'Summer Sale (-35%)', season: 'Summer' },
+    { date: '2025.11', price: bf25, event: '2025 Black Friday (-55%)', season: 'Black Friday' },
+    { date: '2026.02', price: Math.round(safeOrig * 0.80), event: 'Winter Flash (-20%)', season: 'Spring' },
+    { date: '2026.06', price: Math.round(safeOrig * 0.65), event: 'Summer Sale (-35%)', season: 'Summer' },
+    { date: '2026.09', price: safeOrig, event: '정가 유지', season: 'Autumn' },
+    { date: '현재', price: safeCurr, event: '현재 PlugAzit 큐레이션 특가', season: 'Current' }
+  ];
+
+  const salePrices = points.filter(p => p.price < safeOrig).map(p => p.price);
+  const avgSalePrice = salePrices.length
+    ? Math.round(salePrices.reduce((acc, v) => acc + v, 0) / salePrices.length)
+    : safeCurr;
+
   return {
-    bestSeasonLabel: "Black Friday (11월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: Math.round(rateNum * 0.5), note: "시즌 프로모션" },
-      { name: "Summer (6~7월)", avgOff: rateNum, note: "정기 세일" },
-      { name: "Black Friday (11월)", avgOff: rateNum, note: "최대 할인 시즌" },
-      { name: "Year-End (12월)", avgOff: rateNum, note: "연말 세일" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: disc },
-      { date: "2025.05", season: "Regular", price: orig || disc },
-      { date: "2025.11", season: "Black Friday", price: disc },
-      { date: "2026.05", season: "Regular", price: orig || disc },
-      { date: "2026.11", season: "Current Deal", price: disc }
-    ]
+    isFree: false,
+    points,
+    stats: {
+      allTimeLow,
+      allTimeLowDate,
+      avgSalePrice,
+      discountFreq: '연 3~4회 주요 프로모션',
+      seasonRates: { spring: 25, summer: 35, bf: 55, yearEnd: 30 },
+      bestSeasonLabel: '블랙프라이데이 (11월) · 최대 55% 할인'
+    }
   };
 }
 
-async function fetchDealsFromSupabase() {
-  if (!supabaseClient) return;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  try {
-    const { data, error } = await supabaseClient.from('deals').select('*').order('created_at', { ascending: false });
-    if (error || !data) return;
-    data.forEach(row => {
-      const dbDealId = `db_${row.id}`;
-      if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
-      const orig = Number(row.original_price) || 0;
-      const disc = Number(row.discount_price) || 0;
-      const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
-      const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
-      const ytId = row.youtube_id || "d9W2j2_y4v8";
-      const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
-      const mappedDeal = {
-        id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
-        cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
-        original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-        storeUrl: row.store_url || "https://plugazit.com", daysLeft: row.days_left || 7,
-        imgUrl: row.img_url || `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
-        backupImgUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-        youtubeId: ytId, ytQuery: `${row.brand || ''} ${row.title || ''} official demo`,
-        bestSeasonLabel: defaults.bestSeasonLabel,
-        seasonality: row.seasonality || defaults.seasonality,
-        priceHistory: row.price_history || defaults.priceHistory
-      };
-      dealsData.unshift(mappedDeal);
-      resolveLiveYoutubeAndOfficialImage(mappedDeal);
-    });
-    updateSavedDealCountBadge();
-    updateCartCountBadge();
-    renderDeals();
-  } catch (err) { console.error(err); }
-}
-
-const PIPED_SEARCH_ENDPOINTS = [
-  "https://pipedapi.kavin.rocks/search?filter=videos&q=",
-  "https://api.piped.private.coffee/search?filter=videos&q=",
-  "https://pipedapi.tokhmi.xyz/search?filter=videos&q="
+const initialSeedDeals = [
+  {
+    id: 1, brand: "FabFilter", title: "Pro-Q 4", mainCat: "mixing", subCat: "EQ", orig: 179, disc: 134, isFree: false,
+    img: "",
+    youtubeId: "d9W2j2_y4v8",
+    expiresAt: "2026-12-31T23:59:59",
+    desc: "인스턴스 간 주파수 충돌을 한 화면에서 제어하는 Instance List, 마스킹 해결을 돕는 Spectral Dynamics, 직관적인 EQ 스케치 기능을 갖춘 차세대 레퍼런스 이퀄라이저입니다.",
+    url: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in",
+    history: buildPriceHistoryDataset(179, 134, false)
+  },
+  {
+    id: 2, brand: "Xfer Records", title: "Serum 2", mainCat: "synth", subCat: "Wavetable", orig: 249, disc: 189, isFree: false,
+    img: "",
+    youtubeId: "5Sa3wa_doVs",
+    expiresAt: "2026-12-25T23:59:59",
+    desc: "웨이브테이블을 넘어 멀티샘플, 그래뉼러, 스펙트럴 오실레이터와 듀얼 필터 라우팅, 내장 아르페지에이터 및 클립 시퀀서를 탑재한 차세대 플래그십 하이브리드 신디사이저입니다.",
+    url: "https://xferrecords.com/products/serum-2",
+    history: buildPriceHistoryDataset(249, 189, false)
+  },
+  {
+    id: 3, brand: "Valhalla DSP", title: "Valhalla VintageVerb", mainCat: "fx", subCat: "Reverb", orig: 50, disc: 50, isFree: false,
+    img: "",
+    youtubeId: "r-H2m8i0f1w",
+    expiresAt: null,
+    desc: "1970년대와 1980년대 클래식 디지털 하드웨어 리버브의 질감을 완벽히 복각한 프로듀서 필수 리버브입니다. 22가지 알고리즘과 직관적인 컬러 모드를 제공합니다.",
+    url: "https://valhalladsp.com/shop/reverb/valhalla-vintage-verb/",
+    history: buildPriceHistoryDataset(50, 50, false)
+  },
+  {
+    id: 4, brand: "Soundtoys", title: "Decapitator", mainCat: "mixing", subCat: "Saturation", orig: 199, disc: 49, isFree: false,
+    img: "",
+    youtubeId: "gM9j1K1sQ4k",
+    expiresAt: "2026-12-10T23:59:59",
+    desc: "5가지 빈티지 아날로그 콘솔 및 진공관 프리앰프의 하모닉 새추레이션을 정밀하게 에뮬레이션하여 드럼, 보컬, 베이스에 강렬한 존재감을 부여합니다.",
+    url: "https://www.soundtoys.com/product/decapitator/",
+    history: buildPriceHistoryDataset(199, 49, false)
+  },
+  {
+    id: 5, brand: "Arturia", title: "Pigments 6", mainCat: "synth", subCat: "Analog Synth", orig: 199, disc: 99, isFree: false,
+    img: "",
+    youtubeId: "L9p62T1gP2U",
+    expiresAt: "2026-12-18T23:59:59",
+    desc: "모달(Modal) 물리 모델링 엔진, 버추얼 아날로그, 웨이브테이블, 샘플/그래뉼러, 하모닉 엔진을 결합하고 향상된 보코더 및 모듈레이션 워크플로우를 제공하는 폴리크롬 신디사이저입니다.",
+    url: "https://www.arturia.com/products/software-instruments/pigments/overview",
+    history: buildPriceHistoryDataset(199, 99, false)
+  },
+  {
+    id: 6, brand: "iZotope", title: "Ozone 11 Advanced", mainCat: "mixing", subCat: "Limiter / Mastering", orig: 399, disc: 199, isFree: false,
+    img: "",
+    youtubeId: "C0u-v0S08dU",
+    expiresAt: "2026-12-20T23:59:59",
+    desc: "AI 기반 마스터 어시스턴트, Clarity 모듈, Stem Focus, Upward Compress 기능을 통합한 업계 표준 올인원 마스터링 스위트입니다.",
+    url: "https://www.izotope.com/en/products/ozone.html",
+    history: buildPriceHistoryDataset(399, 199, false)
+  },
+  {
+    id: 7, brand: "Matt Tytel", title: "Vital Synth (Basic)", mainCat: "free", subCat: "Free Synth", orig: 0, disc: 0, isFree: true,
+    img: "",
+    youtubeId: "3w2v1yE2a4Q",
+    expiresAt: null,
+    desc: "유료 플래그십 신스 못지않은 실시간 스펙트럴 워핑과 직관적인 드래그 앤 드롭 모듈레이션 매트릭스를 제공하는 무료 웨이브테이블 신디사이저입니다.",
+    url: "https://vital.audio/",
+    history: buildPriceHistoryDataset(0, 0, true)
+  },
+  {
+    id: 8, brand: "Tokyo Dawn Labs", title: "TDR Nova (Dynamic EQ)", mainCat: "free", subCat: "Free Mixing", orig: 0, disc: 0, isFree: true,
+    img: "",
+    youtubeId: "M5W32x2pD2g",
+    expiresAt: null,
+    desc: "4밴드 파라메트릭 EQ와 다이나믹 컴프레서를 결합한 무료 병렬 다이나믹 이퀄라이저로, 보컬 치찰음 제어 및 마스터 버스 정리에 탁월합니다.",
+    url: "https://www.tokyodawn.net/tdr-nova/",
+    history: buildPriceHistoryDataset(0, 0, true)
+  },
+  {
+    id: 9, brand: "Valhalla DSP", title: "Valhalla Supermassive", mainCat: "free", subCat: "Free FX", orig: 0, disc: 0, isFree: true,
+    img: "",
+    youtubeId: "6L9j3vG3n2E",
+    expiresAt: null,
+    desc: "광활한 공간감의 앰비언트 리버브와 피드백 딜레이를 무료로 구현할 수 있는 20가지 이상의 딜레이/리버브 모드를 탑재한 필수 무료 이펙터입니다.",
+    url: "https://valhalladsp.com/shop/reverb/valhalla-supermassive/",
+    history: buildPriceHistoryDataset(0, 0, true)
+  }
 ];
 
-async function resolveLiveYoutubeAndOfficialImage(deal) {
-  const query = encodeURIComponent(deal.ytQuery || `${deal.brand} ${deal.title}`);
-  for (const endpoint of PIPED_SEARCH_ENDPOINTS) {
+const dealAutoImageCache = new Map();
+
+function isValidProductScreenshotUrl(url) {
+  const s = String(url || '').trim();
+  if (!/^https?:\/\//i.test(s)) return false;
+  const low = s.toLowerCase();
+  if (low.includes('plugazit.png')) return false;
+  if (/(logo|icon|favicon|avatar|badge|gradient|og-default|share-image|\.svg(\?|$))/i.test(low)) return false;
+  return true;
+}
+
+async function fetchOfficialProductImage(targetUrl) {
+  const cleanUrl = String(targetUrl || '').trim();
+  if (!/^https?:\/\//i.test(cleanUrl)) return '';
+  if (dealAutoImageCache.has(cleanUrl)) {
+    return dealAutoImageCache.get(cleanUrl);
+  }
+
+  let resolvedUrl = '';
+
+  // 1순위: Supabase Edge Function('fetch-og-image')으로 공식 스토어 본문 내 실제 제품 UI 스크린샷 추출
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('fetch-og-image', {
+      body: { url: cleanUrl }
+    });
+    if (!error && data && isValidProductScreenshotUrl(data.imageUrl)) {
+      resolvedUrl = data.imageUrl.trim();
+    }
+  } catch (e) { /* Fallback to Microlink */ }
+
+  // 2순위: Microlink API fallback (로고/배너 필터링 적용)
+  if (!resolvedUrl) {
     try {
-      const res = await fetch(`${endpoint}${query}`);
-      if (!res.ok) continue;
-      const data = await res.json();
-      const firstValid = (data?.items || []).find(item => item.url && item.url.includes('v='));
-      if (firstValid) {
-        const vidMatch = firstValid.url.match(/v=([a-zA-Z0-9_-]{11})/);
-        if (vidMatch && vidMatch[1]) {
-          deal.youtubeId = vidMatch[1];
-          const hdThumb = `https://i.ytimg.com/vi/${deal.youtubeId}/maxresdefault.jpg`;
-          deal.imgUrl = hdThumb;
-          deal.backupImgUrl = `https://i.ytimg.com/vi/${deal.youtubeId}/hqdefault.jpg`;
-          updateDealDomImages(deal.id, hdThumb);
-          if (String(currentOpenDealId) === String(deal.id)) {
-            const iframe = document.getElementById('dealModalYoutubeIframe');
-            if (iframe) iframe.src = `https://www.youtube.com/embed/${deal.youtubeId}?rel=0&modestbranding=1`;
-          }
-          break;
+      const apiEndpoint = `https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`;
+      const res = await fetch(apiEndpoint);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.data?.image?.url || '';
+        if (isValidProductScreenshotUrl(candidate)) {
+          resolvedUrl = candidate.trim();
         }
       }
-    } catch (e) {}
+    } catch (e) { /* Ignore network error */ }
+  }
+
+  dealAutoImageCache.set(cleanUrl, resolvedUrl);
+  return resolvedUrl;
+}
+
+async function hydrateMissingDealImages() {
+  const targets = dealsData.filter(d => !isValidProductScreenshotUrl(d.img) && /^https?:\/\//i.test(String(d.url || '')));
+  if (!targets.length) return;
+
+  let anyUpdated = false;
+  await Promise.all(targets.map(async (deal) => {
+    const fetchedImg = await fetchOfficialProductImage(deal.url);
+    if (!fetchedImg) return;
+
+    deal.img = fetchedImg;
+    anyUpdated = true;
+
+    if (deal.id && Number(deal.id) > 9) {
+      try {
+        await supabaseClient
+          .from('deals')
+          .update({ img_url: fetchedImg })
+          .eq('id', deal.id);
+      } catch (e) { /* Ignore RLS if non-admin */ }
+    }
+  }));
+
+  if (anyUpdated) {
+    renderDeals();
+    if (currentDetailDeal && document.getElementById('dealDetailModal')?.classList.contains('active')) {
+      const refreshed = dealsData.find(x => String(x.id) === String(currentDetailDeal.id));
+      if (refreshed) openDealDetailModal(refreshed.id);
+    }
   }
 }
 
-function updateDealDomImages(dealId, newSrc) {
-  document.querySelectorAll(`img[data-deal-img-id="${dealId}"]`).forEach(img => {
-    if (img.src !== newSrc) {
-      img.dataset.fallbackStep = '0';
-      img.style.display = 'block';
-      img.src = newSrc;
-      const fb = img.parentElement?.querySelector('.plugin-ui-fallback');
-      if (fb) fb.style.display = 'none';
+async function autoFetchDealOgImage() {
+  const urlInput = document.getElementById('dealUrl');
+  const imgInput = document.getElementById('dealImgUrl');
+  const statusEl = document.getElementById('dealImgFetchStatus');
+  const btn = document.getElementById('btnAutoFetchDealImg');
+
+  const storeUrl = urlInput ? urlInput.value.trim() : '';
+  if (!/^https?:\/\//i.test(storeUrl)) {
+    if (statusEl) {
+      statusEl.style.color = '#e74c3c';
+      statusEl.textContent = '먼저 하단의 [공식 스토어 / 제휴 링크 URL]을 입력해 주세요.';
     }
+    if (urlInput) urlInput.focus();
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '추출 중...';
+  }
+  if (statusEl) {
+    statusEl.style.color = 'var(--text-secondary)';
+    statusEl.textContent = '공식 스토어 페이지에서 제품 UI 이미지를 추출하는 중입니다...';
+  }
+
+  try {
+    const fetched = await fetchOfficialProductImage(storeUrl);
+    if (fetched) {
+      if (imgInput) imgInput.value = fetched;
+      if (statusEl) {
+        statusEl.style.color = '#2ecc71';
+        statusEl.textContent = '공식 제품 UI 이미지 추출 완료!';
+      }
+    } else {
+      if (statusEl) {
+        statusEl.style.color = '#e67e22';
+        statusEl.textContent = '자동 추출 가능한 UI 스크린샷이 없어 기본 제품 타이틀 카드가 표시됩니다. (직접 URL 입력 가능)';
+      }
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'UI 자동 추출';
+    }
+  }
+}
+
+/* =========================================================
+   [SECTION 03] Theme Toggle & Page / Dropdown Navigation
+   ========================================================= */
+function toggleTheme() {
+  const htmlEl = document.documentElement;
+  const current = htmlEl.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  htmlEl.setAttribute('data-theme', next);
+  localStorage.setItem('plugazit_theme', next);
+  if (currentDetailDeal && document.getElementById('dealDetailModal').classList.contains('active')) {
+    renderPriceHistoryChart(currentDetailDeal, currentDetailRange);
+  }
+}
+
+function toggleNavDropdown(dropdownId, event) {
+  if (event) event.stopPropagation();
+  const target = document.getElementById(dropdownId);
+  if (!target) return;
+  const willOpen = !target.classList.contains('open');
+  closeAllNavDropdowns();
+  if (willOpen) {
+    target.classList.add('open');
+    const trigger = target.querySelector('.nav-tab-link');
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function closeNavDropdown(dropdownId) {
+  const target = document.getElementById(dropdownId);
+  if (!target) return;
+  target.classList.remove('open');
+  const trigger = target.querySelector('.nav-tab-link');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeAllNavDropdowns() {
+  document.querySelectorAll('.nav-dropdown.open').forEach((el) => {
+    el.classList.remove('open');
+    const trigger = el.querySelector('.nav-tab-link');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
   });
 }
 
-let currentMainCat = 'all';
-let currentSubCat = '';
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-dropdown')) {
+    closeAllNavDropdowns();
+  }
+});
 
-function setMainCategory(cat, el) {
-  document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
+function navigateToDealCategory(cat) {
+  showPage('deals');
+  const chips = document.querySelectorAll('#dealsView .main-cat-bar .cat-chip');
+  let targetBtn = document.getElementById('btnMainCatAll');
+  chips.forEach((btn) => {
+    const onclickAttr = btn.getAttribute('onclick') || '';
+    if (onclickAttr.includes(`'${cat}'`)) {
+      targetBtn = btn;
+    }
+  });
+  setMainCategory(cat, targetBtn);
+}
+
+function navigateToCommunityCategory(cat) {
+  showPage('community');
+  const chips = document.querySelectorAll('#communityView .main-cat-bar .cat-chip');
+  let targetBtn = document.getElementById('btnCommCatAll');
+  chips.forEach((btn) => {
+    const onclickAttr = btn.getAttribute('onclick') || '';
+    if (onclickAttr.includes(`'${cat}'`)) {
+      targetBtn = btn;
+    }
+  });
+  setCommunityCategory(cat, targetBtn);
+}
+
+function resetToHome() {
+  closeAllNavDropdowns();
+  showPage('deals');
+  const searchInput = document.getElementById('dealSearchKeyword');
+  if (searchInput) searchInput.value = '';
+  const sortSelect = document.getElementById('dealSortOption');
+  if (sortSelect) sortSelect.value = 'recommended';
+  const allChip = document.getElementById('btnMainCatAll');
+  setMainCategory('all', allChip);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showPage(pageName) {
+  const views = ['dealsView', 'communityView', 'adminView', 'myPageView', 'postWriteView', 'postDetailView'];
+  views.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+
+  const navDeals = document.getElementById('navDealsBtn');
+  const navComm = document.getElementById('navCommBtn');
+  if (navDeals) navDeals.classList.remove('active');
+  if (navComm) navComm.classList.remove('active');
+
+  if (pageName === 'deals') {
+    document.getElementById('dealsView').style.display = 'block';
+    if (navDeals) navDeals.classList.add('active');
+    renderDeals();
+  } else if (pageName === 'community') {
+    document.getElementById('communityView').style.display = 'block';
+    if (navComm) navComm.classList.add('active');
+    fetchCommunityPosts();
+  } else if (pageName === 'postWrite') {
+    document.getElementById('postWriteView').style.display = 'block';
+    if (navComm) navComm.classList.add('active');
+  } else if (pageName === 'postDetail') {
+    document.getElementById('postDetailView').style.display = 'block';
+    if (navComm) navComm.classList.add('active');
+  } else if (pageName === 'mypage') {
+    if (!currentUser) { openModal('loginModal'); return; }
+    document.getElementById('myPageView').style.display = 'block';
+    loadMyPageData();
+  } else if (pageName === 'admin') {
+    const isAdmin = currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase());
+    if (!isAdmin) { alert('관리자 전용 페이지입니다.'); showPage('deals'); return; }
+    document.getElementById('adminView').style.display = 'block';
+    renderAdminDashboard();
+  }
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
   if (el) el.classList.add('active');
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
+function checkModalBackdropClose(event, id) {
+  if (event.target && event.target.id === id) {
+    closeModal(id);
+  }
+}
+
+function openLegalModal(tabName) {
+  openModal('termsModal');
+  switchLegalTab(tabName);
+}
+
+function switchLegalTab(tabName) {
+  const termsEl = document.getElementById('legalTermsContent');
+  const privacyEl = document.getElementById('legalPrivacyContent');
+  const btnTerms = document.getElementById('tabBtnTerms');
+  const btnPrivacy = document.getElementById('tabBtnPrivacy');
+  if (!termsEl || !privacyEl) return;
+
+  if (tabName === 'privacy') {
+    termsEl.style.display = 'none';
+    privacyEl.style.display = 'block';
+    if (btnTerms) btnTerms.classList.remove('active');
+    if (btnPrivacy) btnPrivacy.classList.add('active');
+  } else {
+    termsEl.style.display = 'block';
+    privacyEl.style.display = 'none';
+    if (btnTerms) btnTerms.classList.add('active');
+    if (btnPrivacy) btnPrivacy.classList.remove('active');
+  }
+}
+
+/* =========================================================
+   [SECTION 04] Authentication, Account Recovery & Profile Management
+   ========================================================= */
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '숨김'; }
+  else { input.type = 'password'; btn.textContent = '보기'; }
+}
+
+function getSafeStorageKey(baseKey) {
+  return currentUser ? `${baseKey}_${currentUser.id}` : `${baseKey}_guest`;
+}
+
+function loadUserLocalBookmarksAndScraps() {
+  try {
+    const savedRaw = localStorage.getItem(getSafeStorageKey('plugazit_saved_deals'));
+    savedDealsSet = new Set(savedRaw ? JSON.parse(savedRaw).map(String) : []);
+  } catch (e) { savedDealsSet = new Set(); }
+
+  try {
+    const scrapRaw = localStorage.getItem(getSafeStorageKey('plugazit_scrapped_posts'));
+    postScrapsSet = new Set(scrapRaw ? JSON.parse(scrapRaw).map(String) : []);
+  } catch (e) { postScrapsSet = new Set(); }
+
+  try {
+    const upvoteRaw = localStorage.getItem(getSafeStorageKey('plugazit_upvoted_posts'));
+    postUpvotesSet = new Set(upvoteRaw ? JSON.parse(upvoteRaw).map(String) : []);
+  } catch (e) { postUpvotesSet = new Set(); }
+
+  updateSavedAndScrapCounts();
+}
+
+function persistUserLocalBookmarksAndScraps() {
+  localStorage.setItem(getSafeStorageKey('plugazit_saved_deals'), JSON.stringify([...savedDealsSet]));
+  localStorage.setItem(getSafeStorageKey('plugazit_scrapped_posts'), JSON.stringify([...postScrapsSet]));
+  localStorage.setItem(getSafeStorageKey('plugazit_upvoted_posts'), JSON.stringify([...postUpvotesSet]));
+  updateSavedAndScrapCounts();
+}
+
+function updateSavedAndScrapCounts() {
+  const savedCountEl = document.getElementById('savedDealCount');
+  if (savedCountEl) savedCountEl.textContent = savedDealsSet.size;
+  const scrapCountEl = document.getElementById('scrappedPostCount');
+  if (scrapCountEl) scrapCountEl.textContent = postScrapsSet.size;
+}
+
+async function syncAuthState() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  currentUser = session ? session.user : null;
+  loadUserLocalBookmarksAndScraps();
+  loadCartFromStorage();
+  updateAuthUI();
+}
+
+async function updateAuthUI() {
+  const authNav = document.getElementById('authNav');
+  const userNav = document.getElementById('userNav');
+  const adminBtn = document.getElementById('navAdminBtn');
+  const noticeOpt = document.getElementById('writeOptNotice');
+
+  if (currentUser) {
+    authNav.style.display = 'none';
+    userNav.style.display = 'flex';
+    const isAdmin = ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase());
+    adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
+    if (noticeOpt) noticeOpt.style.display = isAdmin ? 'block' : 'none';
+
+    const { data: profile } = await supabaseClient
+      .from('profiles')
+      .select('*')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+
+    if (profile) {
+      currentProfile = profile;
+    } else {
+      const defaultNick = (currentUser.user_metadata && currentUser.user_metadata.nickname) || currentUser.email.split('@')[0];
+      const { data: newProf } = await supabaseClient
+        .from('profiles')
+        .upsert({ id: currentUser.id, email: currentUser.email, nickname: defaultNick, main_daw: 'Logic Pro' })
+        .select()
+        .single();
+      currentProfile = newProf || { nickname: defaultNick, main_daw: 'Logic Pro' };
+    }
+  } else {
+    authNav.style.display = 'flex';
+    userNav.style.display = 'none';
+    adminBtn.style.display = 'none';
+    if (noticeOpt) noticeOpt.style.display = 'none';
+    currentProfile = null;
+  }
+}
+
+async function handleSignupSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSignupSubmit');
+  btn.disabled = true;
+  btn.textContent = '가입 처리 중...';
+
+  const nickname = document.getElementById('signupNickname').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+
+  const { data: existingNick } = await supabaseClient
+    .from('profiles')
+    .select('id')
+    .eq('nickname', nickname)
+    .maybeSingle();
+
+  if (existingNick) {
+    alert('이미 사용 중인 프로듀서 닉네임입니다. 다른 닉네임을 입력해 주세요.');
+    btn.disabled = false;
+    btn.textContent = '가입 완료';
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { data: { nickname } }
+  });
+
+  btn.disabled = false;
+  btn.textContent = '가입 완료';
+
+  if (error) {
+    alert('회원가입 오류: ' + error.message);
+    return;
+  }
+
+  if (data.user) {
+    await supabaseClient.from('profiles').upsert({
+      id: data.user.id,
+      email: email,
+      nickname: nickname,
+      main_daw: 'Logic Pro'
+    });
+  }
+
+  alert(`환영합니다, ${nickname} 프로듀서님!\n가입이 성공적으로 완료되었습니다.`);
+  closeModal('signupModal');
+  await syncAuthState();
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnLoginSubmit');
+  btn.disabled = true;
+  btn.textContent = '로그인 중...';
+
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.textContent = '로그인';
+
+  if (error) {
+    alert('로그인 실패: 이메일 또는 비밀번호를 다시 확인해 주세요.');
+    return;
+  }
+
+  closeModal('loginModal');
+  await syncAuthState();
+  renderDeals();
+  if (document.getElementById('communityView').style.display === 'block') {
+    fetchCommunityPosts();
+  }
+}
+
+async function handleLogout() {
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  loadUserLocalBookmarksAndScraps();
+  loadCartFromStorage();
+  updateAuthUI();
+  showPage('deals');
+}
+
+async function handleResetPasswordSubmit(e) {
+  e.preventDefault();
+  const email = document.getElementById('resetEmail').value.trim();
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+  if (error) {
+    alert('비밀번호 재설정 요청 실패: ' + error.message);
+  } else {
+    alert(`${email} 주소로 비밀번호 재설정 안내 메일이 발송되었습니다.`);
+    closeModal('resetPwModal');
+  }
+}
+
+async function handleFindEmailSubmit(e) {
+  e.preventDefault();
+  const nick = document.getElementById('findNickname').value.trim();
+  const { data } = await supabaseClient
+    .from('profiles')
+    .select('email')
+    .eq('nickname', nick)
+    .maybeSingle();
+
+  if (data && data.email) {
+    const parts = data.email.split('@');
+    const masked = parts[0].substring(0, 3) + '***@' + parts[1];
+    alert(`등록된 프로듀서 이메일 힌트: ${masked}`);
+  } else {
+    alert('일치하는 닉네임의 계정을 찾을 수 없습니다.');
+  }
+}
+
+function switchMyPageTab(tabName, btnEl) {
+  document.querySelectorAll('#myPageView .main-cat-bar .cat-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  document.getElementById('mpTabProfile').style.display = tabName === 'profile' ? 'block' : 'none';
+  document.getElementById('mpTabSecurity').style.display = tabName === 'security' ? 'block' : 'none';
+  document.getElementById('mpTabActivity').style.display = tabName === 'activity' ? 'block' : 'none';
+
+  if (tabName === 'activity') {
+    renderMySavedDeals();
+    loadMyActivityPosts();
+    renderMyScrappedPosts();
+  }
+}
+
+function loadMyPageData() {
+  if (!currentUser) return;
+  document.getElementById('myPageEmail').value = currentUser.email || '';
+  document.getElementById('myPageNickname').value = (currentProfile && currentProfile.nickname) || '';
+  document.getElementById('myPageDaw').value = (currentProfile && currentProfile.main_daw) || 'Logic Pro';
+  document.getElementById('nicknameCheckMsg').textContent = '';
+  isNicknameVerified = true;
+}
+
+function onNicknameInputChanged() {
+  isNicknameVerified = false;
+  const msg = document.getElementById('nicknameCheckMsg');
+  msg.style.color = 'var(--text-secondary)';
+  msg.textContent = '닉네임 변경 시 중복 확인 버튼을 눌러주세요.';
+}
+
+async function checkNicknameDuplicate() {
+  const newNick = document.getElementById('myPageNickname').value.trim();
+  const msg = document.getElementById('nicknameCheckMsg');
+  if (!newNick) {
+    msg.style.color = '#e74c3c';
+    msg.textContent = '닉네임을 입력해 주세요.';
+    return;
+  }
+  if (currentProfile && newNick === currentProfile.nickname) {
+    isNicknameVerified = true;
+    msg.style.color = '#2ecc71';
+    msg.textContent = '현재 사용 중인 본인 닉네임입니다.';
+    return;
+  }
+
+  const { data } = await supabaseClient
+    .from('profiles')
+    .select('id')
+    .eq('nickname', newNick)
+    .maybeSingle();
+
+  if (data) {
+    isNicknameVerified = false;
+    msg.style.color = '#e74c3c';
+    msg.textContent = '이미 다른 프로듀서가 사용 중인 닉네임입니다.';
+  } else {
+    isNicknameVerified = true;
+    msg.style.color = '#2ecc71';
+    msg.textContent = '사용 가능한 멋진 프로듀서 닉네임입니다!';
+  }
+}
+
+async function handleProfileUpdateSubmit(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+  const newNick = document.getElementById('myPageNickname').value.trim();
+  const newDaw = document.getElementById('myPageDaw').value;
+
+  if (!isNicknameVerified) {
+    alert('닉네임 중복 확인을 먼저 진행해 주세요.');
+    return;
+  }
+
+  const btn = document.getElementById('btnSaveProfile');
+  btn.disabled = true;
+  btn.textContent = '저장 중...';
+
+  const { error } = await supabaseClient
+    .from('profiles')
+    .upsert({ id: currentUser.id, email: currentUser.email, nickname: newNick, main_daw: newDaw });
+
+  btn.disabled = false;
+  btn.textContent = '프로필 정보 저장';
+
+  if (error) {
+    alert('프로필 업데이트 오류: ' + error.message);
+    return;
+  }
+
+  currentProfile = { ...currentProfile, nickname: newNick, main_daw: newDaw };
+  alert('프로필 정보가 성공적으로 저장되었습니다.');
+}
+
+async function handlePasswordChangeSubmit(e) {
+  e.preventDefault();
+  const newPw = document.getElementById('newPassword').value;
+  const confirmPw = document.getElementById('confirmNewPassword').value;
+  if (newPw !== confirmPw) {
+    alert('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.');
+    return;
+  }
+
+  const btn = document.getElementById('btnChangePw');
+  btn.disabled = true;
+  btn.textContent = '변경 중...';
+
+  const { error } = await supabaseClient.auth.updateUser({ password: newPw });
+  btn.disabled = false;
+  btn.textContent = '비밀번호 안전하게 변경';
+
+  if (error) {
+    alert('비밀번호 변경 오류: ' + error.message);
+    return;
+  }
+
+  alert('비밀번호가 안전하게 변경되었습니다.');
+  document.getElementById('currentPassword').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmNewPassword').value = '';
+}
+
+async function handleAccountDeleteRequest() {
+  if (!currentUser) return;
+  const check = confirm('정말로 PlugAzit 회원 탈퇴를 진행하시겠습니까?\n프로필 및 작성하신 게시글 데이터가 삭제되며 복구할 수 없습니다.');
+  if (!check) return;
+
+  await supabaseClient.from('posts').delete().eq('user_id', currentUser.id);
+  await supabaseClient.from('profiles').delete().eq('id', currentUser.id);
+  await handleLogout();
+  alert('회원 탈퇴 및 개인정보 파기 처리가 완료되었습니다.');
+}
+
+/* =========================================================
+   [SECTION 05] Deals Store Filtering, Rendering & Admin CRUD
+   ========================================================= */
+function calculateDdayBadge(expiresAt) {
+  if (!expiresAt) return null;
+  const end = new Date(expiresAt).getTime();
+  if (isNaN(end)) return null;
+  const now = Date.now();
+  const diffDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { label: '프로모션 종료', urgent: false };
+  if (diffDays === 0) return { label: '오늘 마감 (D-Day)', urgent: true };
+  if (diffDays <= 7) return { label: `D-${diffDays} 마감임박`, urgent: true };
+  return { label: `D-${diffDays}`, urgent: false };
+}
+
+function toggleDealBookmark(dealId, event) {
+  if (event) event.stopPropagation();
+  const key = String(dealId);
+  if (savedDealsSet.has(key)) {
+    savedDealsSet.delete(key);
+  } else {
+    savedDealsSet.add(key);
+  }
+  persistUserLocalBookmarksAndScraps();
+  renderDeals();
+  if (currentDetailDeal && String(currentDetailDeal.id) === key) {
+    openDealDetailModal(currentDetailDeal.id);
+  }
+}
+
+function setMainCategory(cat, btnEl) {
   currentMainCat = cat;
-  const subs = subCategories[cat] || [];
-  currentSubCat = subs.length > 0 ? subs[0] : '';
-  renderSubCategories();
-  renderDeals();
-}
+  currentSubCat = 'all';
 
-function renderSubCategories() {
+  document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
   const subBar = document.getElementById('subCatBar');
-  const subs = subCategories[currentMainCat] || [];
-  subBar.innerHTML = subs.map(s => `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory('${s}', this)">${escapeHtml(s)}</button>`).join('');
-}
+  const subs = subCategoriesMap[cat] || [];
+  if (subs.length === 0) {
+    subBar.innerHTML = '';
+  } else {
+    subBar.innerHTML = `<button type="button" class="sub-chip active" onclick="setSubCategory('all', this)">전체 세부</button>` +
+      subs.map(s => `<button type="button" class="sub-chip" onclick="setSubCategory('${escapeHtml(s)}', this)">${escapeHtml(s)}</button>`).join('');
+  }
 
-function setSubCategory(sub, el) {
-  document.querySelectorAll('.sub-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  currentSubCat = sub;
   renderDeals();
 }
 
-function onDealFilterChange() { renderDeals(); }
-
-function verifyImageNotDummy(imgEl, dealId) {
-  if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) handleImgError(imgEl, dealId);
+function setSubCategory(sub, btnEl) {
+  currentSubCat = sub;
+  document.querySelectorAll('#subCatBar .sub-chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderDeals();
 }
 
-function handleImgError(imgEl, dealId) {
-  const deal = dealsData.find(d => String(d.id) === String(dealId));
-  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
-    imgEl.dataset.fallbackStep = '1'; imgEl.src = deal.backupImgUrl; return;
+function filterCategory(type, btnEl) {
+  if (type === 'affiliate') {
+    document.getElementById('inquiryCategory').value = '브랜드 제휴 및 광고 문의';
+    openInquiryModal();
   }
-  if (deal && step <= 1 && deal.youtubeId) {
-    imgEl.dataset.fallbackStep = '2'; imgEl.src = `https://i.ytimg.com/vi/${deal.youtubeId}/hqdefault.jpg`; return;
-  }
-  imgEl.style.display = 'none';
-  const fallback = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
-  if (fallback) fallback.style.display = 'flex';
+}
+
+function onDealFilterChange() {
+  renderDeals();
+}
+
+function setDealViewMode(mode) {
+  currentDealViewMode = mode;
+  document.getElementById('btnCardView').classList.toggle('active', mode === 'card');
+  document.getElementById('btnListView').classList.toggle('active', mode === 'list');
+  const container = document.getElementById('dealsContainer');
+  container.classList.toggle('list-mode', mode === 'list');
 }
 
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
-  const searchKeyword = document.getElementById('dealSearchKeyword').value.trim().toLowerCase();
-  const sortOption = document.getElementById('dealSortOption').value;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const savedDealIds = getSavedDealIds();
-  const cartDealIds = getCartDealIds();
+  if (!container) return;
 
-  let filtered = dealsData.filter(d => !deletedDealIds.includes(String(d.id)));
-  if (currentMainCat !== 'all') {
-    if (currentMainCat === 'free') filtered = filtered.filter(d => d.discountPrice === 0);
-    else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
-    else filtered = filtered.filter(d => d.cat === currentMainCat);
+  const keyword = (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase();
+  const sortOpt = document.getElementById('dealSortOption')?.value || 'recommended';
+
+  let filtered = dealsData.filter(d => {
+    if (currentMainCat === 'saved') {
+      if (!savedDealsSet.has(String(d.id))) return false;
+    } else if (currentMainCat === 'free') {
+      if (!d.isFree && d.disc > 0) return false;
+    } else if (currentMainCat !== 'all') {
+      if (d.mainCat !== currentMainCat) return false;
+    }
+
+    if (currentSubCat !== 'all' && d.subCat !== currentSubCat) return false;
+
+    if (keyword) {
+      const hay = `${d.brand} ${d.title} ${d.subCat} ${d.desc}`.toLowerCase();
+      if (!hay.includes(keyword)) return false;
+    }
+    return true;
+  });
+
+  if (sortOpt === 'priceLow') {
+    filtered.sort((a, b) => (a.isFree ? 0 : a.disc) - (b.isFree ? 0 : b.disc));
+  } else if (sortOpt === 'priceHigh') {
+    filtered.sort((a, b) => (b.isFree ? 0 : b.disc) - (a.isFree ? 0 : a.disc));
+  } else if (sortOpt === 'discountHigh') {
+    const getRate = (x) => x.isFree ? 100 : (x.orig > 0 ? Math.round(((x.orig - x.disc) / x.orig) * 100) : 0);
+    filtered.sort((a, b) => getRate(b) - getRate(a));
+  } else if (sortOpt === 'endingSoon') {
+    filtered.sort((a, b) => {
+      const ta = a.expiresAt ? new Date(a.expiresAt).getTime() : Number.MAX_SAFE_INTEGER;
+      const tb = b.expiresAt ? new Date(b.expiresAt).getTime() : Number.MAX_SAFE_INTEGER;
+      return ta - tb;
+    });
   }
-  if (currentSubCat && currentSubCat !== '전체' && currentSubCat !== '전체 보기') {
-    filtered = filtered.filter(d => d.sub === currentSubCat);
-  }
-  if (searchKeyword !== '') {
-    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword));
-  }
-  if (sortOption === 'priceLow') filtered.sort((a, b) => a.discountPrice - b.discountPrice);
-  else if (sortOption === 'priceHigh') filtered.sort((a, b) => b.discountPrice - a.discountPrice);
-  else if (sortOption === 'discountHigh') filtered.sort((a, b) => b.discountRateNum - a.discountRateNum);
-  else if (sortOption === 'endingSoon') filtered.sort((a, b) => a.daysLeft - b.daysLeft);
 
   if (filtered.length === 0) {
-    const emptyMsg = currentMainCat === 'saved' ? '저장된 항목이 없습니다.' : '해당되는 딜이 없습니다.';
-    container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">${emptyMsg}</div>`;
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3.5rem 1rem; color:var(--text-secondary);">
+      <p style="font-size:1rem; margin-bottom:0.5rem;">조건에 일치하는 VST 플러그인 딜이 없습니다.</p>
+      <p style="font-size:0.84rem;">검색어나 카테고리 필터를 초기화해 보세요.</p>
+    </div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(d => {
-    const krw = d.discountPrice === 0 ? "0원 (무료)" : `약 ${(d.discountPrice * USD_TO_KRW).toLocaleString()}원`;
-    const origKrw = d.original ? `$${escapeHtml(d.original)}` : '';
-    const tagClass = d.discountPrice === 0 ? 'tag-free' : 'tag-discount';
-    const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
-    const safeStoreUrl = sanitizeUrl(d.storeUrl);
-    const isSaved = savedDealIds.includes(String(d.id));
-    const isInCart = cartDealIds.includes(String(d.id));
-    const periodInfo = getDealPeriodInfo(d);
+  container.innerHTML = filtered.map(deal => {
+    const isFree = deal.isFree || deal.disc === 0;
+    const discountRate = (!isFree && deal.orig > 0) ? Math.round(((deal.orig - deal.disc) / deal.orig) * 100) : 0;
+    const krwApprox = isFree ? '무료 배포 (Freeware)' : `약 ₩${Math.round(deal.disc * USD_TO_KRW).toLocaleString()}`;
+    const dday = calculateDdayBadge(deal.expiresAt);
+    const isSaved = savedDealsSet.has(String(deal.id));
+    const hasCustomImg = isValidProductScreenshotUrl(deal.img);
+
+    const imgTagHtml = hasCustomImg
+      ? `<img src="${escapeHtml(deal.img)}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)}" loading="lazy" style="opacity:0; transition:opacity 0.2s ease;" onload="this.style.opacity='1';" onerror="this.remove();">`
+      : '';
+
+    const badgeHtml = isFree
+      ? `<span class="tag-badge tag-free">FREE</span>`
+      : (discountRate > 0 ? `<span class="tag-badge tag-discount">-${discountRate}% OFF</span>` : `<span class="tag-badge">MSRP</span>`);
+
+    const ddayHtml = dday
+      ? `<span class="deal-period-badge ${dday.urgent ? 'urgent' : ''}">${dday.label}</span>`
+      : '';
+
+    const priceHtml = isFree
+      ? `<div><span class="discount-price">$0 (FREE)</span></div><span class="krw-price">${krwApprox}</span>`
+      : `<div>${discountRate > 0 ? `<span class="original-price">$${deal.orig}</span>` : ''}<span class="discount-price">$${deal.disc}</span></div><span class="krw-price">${krwApprox}</span>`;
 
     return `
-      <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
-        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">
-          ${getHeartIconSvg(isSaved)}
+      <article class="deal-card" onclick="openDealDetailModal('${deal.id}')">
+        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" onclick="toggleDealBookmark('${deal.id}', event)" title="관심 딜 저장" aria-label="관심 딜 저장">
+          ${isSaved ? '♥' : '♡'}
         </button>
         <div class="plugin-img-wrapper">
-          <div class="plugin-ui-fallback" style="display:none;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          <img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl)}" alt="${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">
+          <div class="plugin-ui-fallback">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
+          ${imgTagHtml}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
             <div class="card-header">
-              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-                <span class="brand-name">${escapeHtml(d.brand)}</span>
-                <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>
+              <span class="brand-name">${escapeHtml(deal.brand)}</span>
+              <div style="display:flex; gap:0.35rem; align-items:center;">
+                ${ddayHtml}
+                ${badgeHtml}
               </div>
-              <span class="tag-badge ${tagClass}">${escapeHtml(d.discountRate)}</span>
             </div>
-            <div class="deal-title">${escapeHtml(d.title)}</div>
-            <div class="sub-cat-tag"># ${escapeHtml(d.sub)}</div>
+            <h3 class="deal-title">${escapeHtml(deal.title)}</h3>
+            <div class="sub-cat-tag">${escapeHtml(deal.subCat || deal.mainCat)}</div>
           </div>
           <div class="deal-action-col">
             <div class="price-box">
-              <div>
-                <span class="original-price">${origKrw}</span>
-                <span class="discount-price">$${escapeHtml(d.discountPrice)}</span>
-              </div>
-              <div class="krw-price">${krw}</div>
+              ${priceHtml}
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
-              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">공식 스토어 딜 바로가기</button>
+              <button type="button" class="nav-btn" style="padding:0.74rem 0.78rem; font-size:0.8rem;" onclick="addToCart('${deal.id}', event)" title="장바구니 담기">+ Cart</button>
+              <a href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1;" onclick="event.stopPropagation()">공식 스토어 이동</a>
             </div>
           </div>
         </div>
-      </div>
+      </article>
     `;
   }).join('');
 }
 
-function buildPriceChartSvg(deal, rangeMode = 'all') {
-  const fullHistory = deal.priceHistory || [
-    { date: "2024.11", season: "Black Friday", price: deal.discountPrice },
-    { date: "2025.06", season: "Regular", price: deal.original || deal.discountPrice },
-    { date: "2025.11", season: "Black Friday", price: deal.discountPrice },
-    { date: "2026.11", season: "Current Deal", price: deal.discountPrice }
-  ];
-  const pointsData = rangeMode === '1y' ? fullHistory.slice(-5) : fullHistory;
-  const svgW = Math.max(660, pointsData.length * 76);
-  const svgH = 210, padL = 48, padR = 26, padT = 22, padB = 36;
-  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
-  const prices = pointsData.map(p => p.price);
-  const maxVal = Math.max(deal.original || 100, ...prices);
-  const topBound = maxVal === 0 ? 100 : Math.ceil(maxVal * 1.1);
-  const valSpan = Math.max(1, topBound);
-  const getX = (idx) => pointsData.length <= 1 ? padL + plotW / 2 : padL + (idx / (pointsData.length - 1)) * plotW;
-  const getY = (val) => padT + plotH - (val / valSpan) * plotH;
+async function fetchDealsFromSupabase() {
+  try {
+    const { data, error } = await supabaseClient
+      .from('deals')
+      .select('*')
+      .order('id', { ascending: true });
 
-  let gridLinesHtml = '';
-  for (let i = 0; i <= 3; i++) {
-    const gVal = Math.round((valSpan * i) / 3);
-    const gy = getY(gVal).toFixed(1);
-    gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">$${gVal}</text>`;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      const dbDeals = data.map(row => {
+        const orig = Number(row.orig_price ?? row.orig ?? 0);
+        const disc = Number(row.disc_price ?? row.disc ?? 0);
+        const isFree = Boolean(row.is_free) || disc === 0;
+        const rawImg = row.img_url || row.img || '';
+        return {
+          id: row.id,
+          brand: row.brand || 'Brand',
+          title: row.title || 'Plugin',
+          mainCat: row.main_cat || 'synth',
+          subCat: row.sub_cat || '',
+          orig,
+          disc,
+          isFree,
+          img: isValidProductScreenshotUrl(rawImg) ? rawImg : '',
+          youtubeId: extractYoutubeId(row.youtube_id || row.youtube_url || ''),
+          expiresAt: row.expires_at || null,
+          desc: row.description || row.desc || '',
+          url: row.store_url || row.url || '#',
+          history: buildPriceHistoryDataset(orig, disc, isFree)
+        };
+      });
+      dealsData = [...dbDeals, ...initialSeedDeals.filter(s => !dbDeals.some(d => d.title === s.title))];
+    } else {
+      dealsData = [...initialSeedDeals];
+    }
+  } catch (e) {
+    dealsData = [...initialSeedDeals];
+  }
+  renderDeals();
+  updateCartBadge();
+  hydrateMissingDealImages();
+}
+
+async function handleDealSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmitDeal');
+  btn.disabled = true;
+  btn.textContent = 'DB 저장 중...';
+
+  const brand = document.getElementById('dealBrand').value.trim();
+  const title = document.getElementById('dealTitle').value.trim();
+  const mainCat = document.getElementById('dealMainCat').value;
+  const subCat = document.getElementById('dealSubCat').value.trim() || mainCat;
+  const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
+  const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
+  let img = document.getElementById('dealImgUrl').value.trim();
+  const youtubeId = extractYoutubeId(document.getElementById('dealYoutubeInput').value.trim());
+  const desc = document.getElementById('dealDesc').value.trim();
+  const url = document.getElementById('dealUrl').value.trim();
+  const isFree = mainCat === 'free' || disc === 0;
+
+  if (!isValidProductScreenshotUrl(img) && /^https?:\/\//i.test(url)) {
+    btn.textContent = '공식 UI 이미지 추출 및 저장 중...';
+    const autoFetchedImg = await fetchOfficialProductImage(url);
+    if (autoFetchedImg) {
+      img = autoFetchedImg;
+    }
   }
 
-  const coords = pointsData.map((pt, idx) => ({ x: Number(getX(idx).toFixed(1)), y: Number(getY(pt.price).toFixed(1)), ...pt }));
-  const polylinePoints = coords.map(c => `${c.x},${c.y}`).join(' ');
-  const areaPath = coords.length > 1 ? `M ${coords[0].x} ${padT + plotH} L ` + coords.map(c => `${c.x} ${c.y}`).join(' L ') + ` L ${coords[coords.length - 1].x} ${padT + plotH} Z` : '';
-  const minPriceVal = Math.min(...prices);
-  const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
+  const payload = {
+    brand,
+    title,
+    main_cat: mainCat,
+    sub_cat: subCat,
+    orig_price: orig,
+    disc_price: disc,
+    is_free: isFree,
+    img_url: img,
+    youtube_id: youtubeId,
+    description: desc,
+    store_url: url
+  };
 
-  const nodesHtml = coords.map((c, idx) => {
-    const isCurrent = idx === coords.length - 1;
-    const isLowest = c.price === minPriceVal;
-    const dotColor = isCurrent ? 'var(--accent-gold)' : (isLowest ? '#a3a3a3' : 'var(--text-primary)');
-    const offRate = deal.original > 0 ? Math.round(((deal.original - c.price) / deal.original) * 100) : 0;
-    const showLabel = pointsData.length <= 7 || idx % 2 === 0 || isCurrent;
-    return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="middle">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${Number(c.price)}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${Number(c.price)}, ${offRate})" /></g>`;
-  }).join('');
+  const { error } = await supabaseClient.from('deals').insert([payload]);
 
-  return `<svg class="ph-svg-chart" style="min-width:${svgW}px;" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="phAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent-gold)" stop-opacity="0.2" /><stop offset="100%" stop-color="var(--accent-gold)" stop-opacity="0.0" /></linearGradient></defs>${gridLinesHtml}<path d="${areaPath}" fill="url(#phAreaGrad)" /><polyline fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />${nodesHtml}</svg>`;
+  btn.disabled = false;
+  btn.textContent = '새로운 딜 DB 등록 / 업데이트';
+
+  if (error) {
+    dealsData.unshift({
+      id: Date.now(),
+      brand, title, mainCat, subCat, orig, disc, isFree, img, youtubeId,
+      expiresAt: null, desc, url,
+      history: buildPriceHistoryDataset(orig, disc, isFree)
+    });
+    alert('로컬 스토어 목록에 즉시 반영되었습니다. (DB 스키마 권한 확인: ' + error.message + ')');
+  } else {
+    alert('새로운 VST 딜이 데이터베이스에 정상 등록되었습니다!');
+    await fetchDealsFromSupabase();
+  }
+
+  document.getElementById('dealForm').reset();
+  const statusEl = document.getElementById('dealImgFetchStatus');
+  if (statusEl) statusEl.textContent = '';
+  showPage('deals');
 }
 
-function switchPriceChartRange(dealId, rangeMode, btnEl) {
+/* =========================================================
+   [SECTION 06] Deal Detail Modal & Interactive SVG Price History
+   ========================================================= */
+function openDealDetailModal(dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
   if (!deal) return;
-  document.querySelectorAll('.ph-range-tabs .ph-range-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  const container = document.getElementById('phSvgChartContainer');
-  if (container) container.innerHTML = buildPriceChartSvg(deal, rangeMode);
-}
+  currentDetailDeal = deal;
+  currentDetailRange = 'all';
 
-function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) {
-  const box = document.getElementById('phInteractiveTooltip');
-  if (!box) return;
-  const krwStr = priceVal === 0 ? "무료" : `약 ${(priceVal * USD_TO_KRW).toLocaleString()}원`;
-  const rateBadge = offRate > 0 ? `-${offRate}%` : '정가';
-  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">$${escapeHtml(priceVal)} <span style="color:var(--accent-gold); margin-left:0.35rem;">(${rateBadge} · ${krwStr})</span></div>`;
-}
+  const isFree = deal.isFree || deal.disc === 0;
+  const discountRate = (!isFree && deal.orig > 0) ? Math.round(((deal.orig - deal.disc) / deal.orig) * 100) : 0;
+  const krwApprox = isFree ? '무료 배포 (Freeware)' : `약 ₩${Math.round(deal.disc * USD_TO_KRW).toLocaleString()}`;
+  const isSaved = savedDealsSet.has(String(deal.id));
+  const dday = calculateDdayBadge(deal.expiresAt);
+  const hasCustomImg = isValidProductScreenshotUrl(deal.img);
 
-function openDealDetailModal(id, skipHistory = false) {
-  const deal = dealsData.find(d => String(d.id) === String(id));
-  if (!deal) return;
-  currentOpenDealId = deal.id;
-  const detailContent = document.getElementById('dealDetailContent');
-  const krw = deal.discountPrice === 0 ? "0원 (무료)" : `약 ${(deal.discountPrice * USD_TO_KRW).toLocaleString()}원`;
-  const searchEncoded = encodeURIComponent(deal.ytQuery || `${deal.brand} ${deal.title} official demo`);
-  const validVideoId = (deal.youtubeId && deal.youtubeId.length === 11) ? deal.youtubeId : "d9W2j2_y4v8";
-  const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
-  const safeStoreUrl = sanitizeUrl(deal.storeUrl);
-  const periodInfo = getDealPeriodInfo(deal);
-  const isInCart = getCartDealIds().includes(String(deal.id));
-  const isSaved = getSavedDealIds().includes(String(deal.id));
-
-  const historyArr = deal.priceHistory || [{ date: "2026.11", season: "Current Deal", price: deal.discountPrice }];
-  const allTimeLow = Math.min(...historyArr.map(h => h.price));
-  const allTimeLowEntry = historyArr.find(h => h.price === allTimeLow) || historyArr[historyArr.length - 1];
-  const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
-  const timingEvaluation = deal.discountPrice <= allTimeLow ? "역대 최저가 도달" : (deal.discountPrice <= allTimeLow * 1.1 ? `최저가 근접 (차이 $${deal.discountPrice - allTimeLow})` : "평균 할인가");
-  const latestPoint = historyArr[historyArr.length - 1];
-  const latestOffRate = deal.original > 0 ? Math.round(((deal.original - latestPoint.price) / deal.original) * 100) : 0;
-  const latestKrw = latestPoint.price === 0 ? "무료" : `약 ${(latestPoint.price * USD_TO_KRW).toLocaleString()}원`;
-
-  const seasonalityList = deal.seasonality || [];
-  const seasonalityHtml = seasonalityList.map(s => `
-    <div class="ph-season-item">
-      <div class="ph-season-name">${escapeHtml(s.name)}</div>
-      <div class="ph-season-rate">${s.avgOff > 0 ? `${escapeHtml(s.avgOff)}% OFF` : '정가 유지'}</div>
-      <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${Math.min(100, Number(s.avgOff) || 0)}%;"></div></div>
-    </div>
-  `).join('');
-
-  const adminDeleteBtnHtml = isUserAdmin(currentUser)
-    ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">딜 삭제</button>`
+  const heroImgTagHtml = hasCustomImg
+    ? `<img src="${escapeHtml(deal.img)}" alt="${escapeHtml(deal.title)}" style="opacity:0; transition:opacity 0.2s ease;" onload="this.style.opacity='1';" onerror="this.remove();">`
     : '';
 
-  detailContent.innerHTML = `
+  const youtubeSection = deal.youtubeId
+    ? `<div style="margin-top:1.4rem;">
+        <h4 style="font-size:0.94rem; font-weight:600; margin-bottom:0.5rem; color:var(--text-primary);">공식 데모 & 사운드 프리뷰</h4>
+        <div class="youtube-video-container">
+          <iframe src="https://www.youtube.com/embed/${escapeHtml(deal.youtubeId)}" title="${escapeHtml(deal.title)} Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>`
+    : '';
+
+  const detailHtml = `
     <div class="detail-top-header">
       <div>
-        <div class="detail-brand-tag">${escapeHtml(deal.brand)} · ${escapeHtml(deal.sub)}</div>
-        <h2 class="detail-main-title">${escapeHtml(deal.title)}</h2>
+        <div class="detail-brand-tag">${escapeHtml(deal.brand)} · ${escapeHtml(deal.subCat || deal.mainCat)}</div>
+        <h3 class="detail-main-title">${escapeHtml(deal.title)}</h3>
       </div>
-      <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
-        ${adminDeleteBtnHtml}
-        <button type="button" class="nav-btn ${isSaved ? 'active' : ''}" style="padding:0.32rem 0.58rem;" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">${getHeartIconSvg(isSaved)}</button>
-        <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}" style="font-size:0.76rem; padding:0.3rem 0.6rem;">${escapeHtml(periodInfo.label)}</span>
-        <span class="tag-badge tag-discount" style="font-size:0.82rem; padding:0.34rem 0.72rem;">${escapeHtml(deal.discountRate)}</span>
+      <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; min-height:32px;">
+        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" style="position:static; height:32px; padding:0 0.65rem; box-sizing:border-box;" onclick="toggleDealBookmark('${deal.id}', event)" title="관심 딜 저장" aria-label="관심 딜 저장">${isSaved ? '♥' : '♡'}</button>
+        ${dday ? `<span class="deal-period-badge ${dday.urgent ? 'urgent' : ''}" style="display:inline-flex; align-items:center; height:32px; padding:0 0.65rem; box-sizing:border-box;">${dday.label}</span>` : ''}
+        ${isFree ? `<span class="tag-badge tag-free" style="display:inline-flex; align-items:center; height:32px; padding:0 0.65rem; box-sizing:border-box;">FREE</span>` : (discountRate > 0 ? `<span class="tag-badge tag-discount" style="display:inline-flex; align-items:center; height:32px; padding:0 0.65rem; box-sizing:border-box;">-${discountRate}% OFF</span>` : '')}
       </div>
     </div>
 
     <div class="detail-hero-grid">
       <div class="plugin-img-wrapper detail-hero-img">
-        <div class="plugin-ui-fallback" style="display:none;">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
-        <img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl)}" alt="${escapeHtml(deal.title)}" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">
+        <div class="plugin-ui-fallback">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
+        ${heroImgTagHtml}
       </div>
       <div class="detail-summary-panel">
         <div>
-          <div class="detail-price-strip" style="border-top:none; padding-top:0;">
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.35rem;">카테고리 / 라이선스</div>
+          <div style="font-size:0.9rem; font-weight:600; color:var(--text-primary); margin-bottom:0.9rem;">${escapeHtml(deal.subCat || deal.mainCat)} · Perpetual License</div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.3rem;">역대 최저가 인사이트</div>
+          <div style="font-size:0.86rem; font-weight:600; color:var(--text-primary);">${isFree ? '상시 무료 배포 플러그인' : `역대 최저 $${deal.history.stats.allTimeLow} (${deal.history.stats.allTimeLowDate})`}</div>
+        </div>
+        <div>
+          <div class="detail-price-strip">
             <div>
-              <span class="original-price" style="font-size:0.9rem;">정가 $${escapeHtml(deal.original)}</span>
-              <span class="discount-price" style="font-size:1.75rem; margin-left:0.35rem;">$${escapeHtml(deal.discountPrice)}</span>
+              ${(!isFree && discountRate > 0) ? `<span class="original-price">$${deal.orig}</span>` : ''}
+              <span class="discount-price">${isFree ? '$0 (FREE)' : `$${deal.disc}`}</span>
             </div>
-            <div class="krw-price" style="font-size:0.92rem;">${krw}</div>
+            <span class="krw-price">${krwApprox}</span>
           </div>
-          <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
-            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '카트에서 제거' : '카트에 담기'}" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-            <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">공식 스토어 구매 페이지 이동</a>
+          <div style="display:flex; gap:0.5rem; margin-top:0.9rem;">
+            <button type="button" class="nav-btn" style="padding:0.76rem 0.9rem;" onclick="addToCart('${deal.id}', event)">+ Cart</button>
+            <a href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1;">공식 스토어에서 구매 / 다운로드</a>
           </div>
         </div>
       </div>
@@ -1202,692 +1207,638 @@ function openDealDetailModal(id, skipHistory = false) {
     <div class="price-history-section">
       <div class="ph-header-bar">
         <div class="ph-title-group">
-          <h4>연도별 · 시즌별 할인 가격 추이 (2023 — 2026)</h4>
-          <p>차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.</p>
+          <h4>연도별 가격 변동 추이 (Historical Price Tracker)</h4>
+          <p>주요 프로모션 시즌 기준 가격 흐름 및 적정 구매 타이밍 분석</p>
         </div>
         <div class="ph-range-tabs">
-          <button type="button" class="ph-range-btn active" onclick="switchPriceChartRange(${safeDealId}, 'all', this)">전체 기간</button>
-          <button type="button" class="ph-range-btn" onclick="switchPriceChartRange(${safeDealId}, '1y', this)">최근 1년</button>
+          <button type="button" class="ph-range-btn active" onclick="switchPriceChartRange('all', this)">전체 (2024~현재)</button>
+          <button type="button" class="ph-range-btn" onclick="switchPriceChartRange('1y', this)">최근 1년</button>
         </div>
       </div>
 
       <div class="ph-metrics-grid">
         <div class="ph-metric-card">
-          <div class="ph-metric-label">정가 (MSRP)</div>
-          <div class="ph-metric-value">$${escapeHtml(deal.original)}</div>
-          <div class="ph-metric-sub">약 ${(deal.original * USD_TO_KRW).toLocaleString()}원</div>
+          <div class="ph-metric-label">역대 최저가 (All-Time Low)</div>
+          <div class="ph-metric-value">$${deal.history.stats.allTimeLow}</div>
+          <div class="ph-metric-sub">${deal.history.stats.allTimeLowDate}</div>
         </div>
         <div class="ph-metric-card">
-          <div class="ph-metric-label">역대 최저가</div>
-          <div class="ph-metric-value">$${escapeHtml(allTimeLow)}</div>
-          <div class="ph-metric-sub">최대 ${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
+          <div class="ph-metric-label">평균 세일가 (Avg Sale)</div>
+          <div class="ph-metric-value">$${deal.history.stats.avgSalePrice}</div>
+          <div class="ph-metric-sub">정가 $${deal.orig} 기준</div>
         </div>
         <div class="ph-metric-card">
-          <div class="ph-metric-label">현재 가격 판정</div>
-          <div class="ph-metric-value">$${escapeHtml(deal.discountPrice)}</div>
-          <div class="ph-metric-sub">${escapeHtml(timingEvaluation)}</div>
+          <div class="ph-metric-label">프로모션 빈도</div>
+          <div class="ph-metric-value" style="font-size:0.95rem; padding-top:0.2rem;">${deal.history.stats.discountFreq}</div>
+          <div class="ph-metric-sub">주요 시즌 세일 기준</div>
         </div>
         <div class="ph-metric-card">
-          <div class="ph-metric-label">세일 마감 / 주요 시즌</div>
-          <div class="ph-metric-value" style="font-size:0.86rem; line-height:1.35;">${escapeHtml(periodInfo.label)}</div>
-          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || 'Black Friday')}</div>
+          <div class="ph-metric-label">최적 구매 시즌</div>
+          <div class="ph-metric-value" style="font-size:0.92rem; padding-top:0.2rem;">Black Friday</div>
+          <div class="ph-metric-sub">${deal.history.stats.bestSeasonLabel}</div>
         </div>
       </div>
 
       <div class="ph-chart-wrapper">
-        <div class="ph-chart-scroll-box" id="phSvgChartContainer">${buildPriceChartSvg(deal, 'all')}</div>
+        <div class="ph-chart-scroll-box" id="phSvgChartContainer"></div>
         <div class="ph-tooltip-box" id="phInteractiveTooltip">
-          <div><span class="ph-tooltip-date">${escapeHtml(latestPoint.date)}</span><span class="ph-tooltip-season">${escapeHtml(latestPoint.season)}</span></div>
-          <div class="ph-tooltip-price">$${escapeHtml(latestPoint.price)} <span style="color:var(--accent-gold); margin-left:0.35rem;">(-${latestOffRate}% · ${latestKrw})</span></div>
+          <div><span class="ph-tooltip-date">차트 포인트에 마우스를 올리거나 터치하세요</span><span class="ph-tooltip-season">시기별 할인 내역 확인</span></div>
+          <div class="ph-tooltip-price">현재가: $${deal.disc}</div>
         </div>
       </div>
 
-      <div class="ph-seasonality-grid">${seasonalityHtml}</div>
+      <div class="ph-seasonality-grid">
+        <div class="ph-season-item">
+          <div class="ph-season-name">Spring / Winter</div>
+          <div class="ph-season-rate">평균 -${deal.history.stats.seasonRates.spring}%</div>
+          <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${deal.history.stats.seasonRates.spring}%;"></div></div>
+        </div>
+        <div class="ph-season-item">
+          <div class="ph-season-name">Summer Sale (6~7월)</div>
+          <div class="ph-season-rate">평균 -${deal.history.stats.seasonRates.summer}%</div>
+          <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${deal.history.stats.seasonRates.summer}%;"></div></div>
+        </div>
+        <div class="ph-season-item">
+          <div class="ph-season-name">Black Friday (11월)</div>
+          <div class="ph-season-rate">최대 -${deal.history.stats.seasonRates.bf}%</div>
+          <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${deal.history.stats.seasonRates.bf}%;"></div></div>
+        </div>
+        <div class="ph-season-item">
+          <div class="ph-season-name">Year-End / New Year</div>
+          <div class="ph-season-rate">평균 -${deal.history.stats.seasonRates.yearEnd}%</div>
+          <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${deal.history.stats.seasonRates.yearEnd}%;"></div></div>
+        </div>
+      </div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
-      <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
-      <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--accent-gold); text-decoration:none;">YouTube에서 더보기 →</a>
-    </div>
-    <div class="youtube-video-container" style="margin-bottom:0.4rem;">
-      <iframe id="dealModalYoutubeIframe" src="https://www.youtube.com/embed/${escapeHtml(validVideoId)}?rel=0&modestbranding=1" title="${escapeHtml(deal.title)} Official Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-    </div>
+    ${youtubeSection}
   `;
-  openModal('dealDetailModal', skipHistory);
+
+  document.getElementById('dealDetailContent').innerHTML = detailHtml;
+  openModal('dealDetailModal');
+  renderPriceHistoryChart(deal, 'all');
 }
 
-async function deleteDealItem(dealId) {
-  if (!isUserAdmin(currentUser)) { alert('관리자 권한이 없습니다.'); return; }
-  if (!confirm('이 딜 상품을 목록에서 삭제하시겠습니까?')) return;
-  const target = dealsData.find(d => String(d.id) === String(dealId));
-  markIdAsDeleted(DELETED_DEALS_STORAGE_KEY, dealId);
-  saveCartDealIds(getCartDealIds().filter(id => String(id) !== String(dealId)));
-  if (target && target.dbRowId && supabaseClient) {
-    try { await supabaseClient.from('deals').delete().eq('id', target.dbRowId); } catch (e) {}
+function switchPriceChartRange(range, btnEl) {
+  currentDetailRange = range;
+  document.querySelectorAll('.ph-range-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  if (currentDetailDeal) {
+    renderPriceHistoryChart(currentDetailDeal, range);
   }
-  closeModal('dealDetailModal');
-  updateSavedDealCountBadge();
-  updateCartCountBadge();
-  renderDeals();
-  alert('해당 딜이 삭제되었습니다.');
 }
 
-function filterCategory(cat) {
-  if (cat === 'affiliate') openInquiryModal('브랜드 제휴 및 광고 문의');
-}
+function renderPriceHistoryChart(deal, range) {
+  const container = document.getElementById('phSvgChartContainer');
+  if (!container || !deal || !deal.history) return;
 
-/* ============================================================================
-   [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
-   ============================================================================ */
-let currentCommCat = 'all';
-let postCommentsCache = {};
+  const allPts = deal.history.points;
+  const pts = range === '1y' ? allPts.slice(-6) : allPts;
 
-function setCommunityCategory(cat, el) {
-  document.querySelectorAll('#communityView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  currentCommCat = cat;
-  renderCommunityPosts();
-}
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const strokeMain = isLight ? '#000000' : '#ffffff';
+  const gridStroke = isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)';
+  const labelFill = isLight ? '#525252' : '#a3a3a3';
+  const nodeBg = isLight ? '#ffffff' : '#050505';
 
-function getCommentCountForPost(postId) {
-  const strId = String(postId);
-  const dbComments = postCommentsCache[strId] || [];
-  const localComments = (getLocalCommentsMap())[strId] || [];
-  const combinedIds = new Set();
-  let count = 0;
-  dbComments.concat(localComments).forEach(c => {
-    const key = String(c.id || c.created_at);
-    if (!combinedIds.has(key)) { combinedIds.add(key); count++; }
+  const W = Math.max(640, pts.length * 64);
+  const H = 200;
+  const padL = 44;
+  const padR = 26;
+  const padT = 24;
+  const padB = 34;
+
+  const maxPrice = Math.max(deal.orig || 0, ...pts.map(p => p.price), 10);
+  const minPrice = 0;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const coords = pts.map((p, idx) => {
+    const x = padL + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW);
+    const ratio = (p.price - minPrice) / (maxPrice - minPrice || 1);
+    const y = padT + plotH - ratio * plotH;
+    return { ...p, x, y };
   });
-  return count;
+
+  const polylinePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const areaPts = `${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${polylinePts} ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
+
+  const yTicks = [0, 0.5, 1].map(t => {
+    const val = Math.round(minPrice + t * (maxPrice - minPrice));
+    const y = padT + plotH - t * plotH;
+    return `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${gridStroke}" stroke-dasharray="3,3" stroke-width="1"/>
+      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" fill="${labelFill}" font-size="10" text-anchor="end">$${val}</text>
+    `;
+  }).join('');
+
+  const nodesSvg = coords.map((c, idx) => `
+    <g>
+      <text x="${c.x.toFixed(1)}" y="${H - 10}" fill="${labelFill}" font-size="10" text-anchor="middle">${escapeHtml(c.date)}</text>
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${nodeBg}" stroke="${strokeMain}" stroke-width="2" class="ph-node-point"
+        onmouseenter="updatePriceChartTooltip('${escapeHtml(c.date)}', '${escapeHtml(c.event)}', ${c.price})"
+        onclick="updatePriceChartTooltip('${escapeHtml(c.date)}', '${escapeHtml(c.event)}', ${c.price})"/>
+      ${idx === coords.length - 1 ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 10).toFixed(1)}" fill="${strokeMain}" font-size="11" font-weight="700" text-anchor="middle">$${c.price}</text>` : ''}
+    </g>
+  `).join('');
+
+  container.innerHTML = `
+    <svg class="ph-svg-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="phAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${strokeMain}" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="${strokeMain}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      ${yTicks}
+      <polygon points="${areaPts}" fill="url(#phAreaGrad)"/>
+      <polyline fill="none" stroke="${strokeMain}" stroke-width="2" points="${polylinePts}"/>
+      ${nodesSvg}
+    </svg>
+  `;
 }
 
-async function fetchAllCommentsSummary() {
-  if (!supabaseClient) return;
-  try {
-    const { data, error } = await supabaseClient.from('comments').select('*').order('created_at', { ascending: true });
-    if (!error && data) {
-      const grouped = {};
-      data.forEach(c => {
-        const pid = String(c.post_id);
-        if (!grouped[pid]) grouped[pid] = [];
-        grouped[pid].push(c);
-      });
-      postCommentsCache = grouped;
+function updatePriceChartTooltip(dateStr, eventStr, priceVal) {
+  const tip = document.getElementById('phInteractiveTooltip');
+  if (!tip) return;
+  tip.innerHTML = `
+    <div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(eventStr)}</span></div>
+    <div class="ph-tooltip-price">$${priceVal} (약 ₩${Math.round(priceVal * USD_TO_KRW).toLocaleString()})</div>
+  `;
+}
+
+/* =========================================================
+   [SECTION 07] Community Posts, WYSIWYG Editor & Inline Media Renderer
+   ========================================================= */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  const amp = String.fromCharCode(38);
+  return String(str)
+    .replace(/&/g, amp + 'amp;')
+    .replace(/</g, amp + 'lt;')
+    .replace(/>/g, amp + 'gt;')
+    .replace(/"/g, amp + 'quot;')
+    .replace(/'/g, amp + '#39;');
+}
+
+function extractYoutubeId(input) {
+  if (!input) return '';
+  const trimmed = String(input).trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = trimmed.match(regExp);
+  return match ? match[1] : '';
+}
+
+function sanitizeRichEditorHtml(rawHtml) {
+  const temp = document.createElement('div');
+  temp.innerHTML = rawHtml || '';
+
+  const walk = (node) => {
+    const children = Array.from(node.childNodes);
+    children.forEach(child => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const tag = child.tagName.toLowerCase();
+        if (['script', 'style', 'iframe', 'object', 'embed'].includes(tag)) {
+          child.remove();
+          return;
+        }
+        walk(child);
+        if (!['b', 'strong', 'u', 'br', 'div', 'p', 'a'].includes(tag)) {
+          const span = document.createTextNode(child.textContent || '');
+          child.replaceWith(span);
+        } else if (tag === 'a') {
+          const href = child.getAttribute('href') || '';
+          if (!/^https?:\/\//i.test(href)) {
+            child.replaceWith(document.createTextNode(child.textContent || ''));
+          } else {
+            child.setAttribute('target', '_blank');
+            child.setAttribute('rel', 'noopener noreferrer');
+          }
+        } else {
+          Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
+        }
+      }
+    });
+  };
+
+  walk(temp);
+  return temp.innerHTML.trim();
+}
+
+function stripHtmlToPlainText(htmlStr) {
+  const temp = document.createElement('div');
+  temp.innerHTML = htmlStr || '';
+  return (temp.textContent || temp.innerText || '').trim();
+}
+
+function renderFormattedContentWithMedia(rawContent) {
+  const safeHtml = sanitizeRichEditorHtml(rawContent || '');
+  const lines = safeHtml.split(/(<br\s*\/?>|<\/div>|<\/p>)/i);
+
+  return lines.map(part => {
+    const plain = stripHtmlToPlainText(part).trim();
+    if (!plain) return part;
+
+    const ytId = extractYoutubeId(plain);
+    if (ytId && /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(plain)) {
+      return `<div class="youtube-video-container">
+        <iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}" title="YouTube Embed" allowfullscreen loading="lazy"></iframe>
+      </div>`;
     }
-  } catch (e) {}
+
+    if (/^https?:\/\/(www\.)?soundcloud\.com\/.+/i.test(plain)) {
+      const encoded = encodeURIComponent(plain);
+      return `<div class="inline-media-box">
+        <iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
+          src="https://w.soundcloud.com/player/?url=${encoded}&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
+      </div>`;
+    }
+
+    if (/^https?:\/\/.+\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(plain)) {
+      return `<div class="inline-media-box">
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.35rem;">오디오 트랙 미리듣기</div>
+        <audio controls preload="metadata" src="${escapeHtml(plain)}"></audio>
+      </div>`;
+    }
+
+    if (/^https?:\/\/.+\.(png|jpg|jpeg|gif|webp)(\?.*)?$/i.test(plain)) {
+      return `<div class="inline-media-box" style="text-align:center;">
+        <img src="${escapeHtml(plain)}" alt="첨부 이미지" style="max-width:100%; max-height:460px; border-radius:2px; object-fit:contain;" loading="lazy">
+      </div>`;
+    }
+
+    return part;
+  }).join('');
+}
+
+function formatEditorText(command) {
+  const editor = document.getElementById('writeContentEditor');
+  if (!editor) return;
+  editor.focus();
+  document.execCommand(command, false, null);
+  updateToolbarActiveState();
+  handleEditorTyping();
+}
+
+function updateToolbarActiveState() {
+  const btnBold = document.getElementById('btnToolBold');
+  const btnUnderline = document.getElementById('btnToolUnderline');
+  if (btnBold) btnBold.classList.toggle('active', document.queryCommandState('bold'));
+  if (btnUnderline) btnUnderline.classList.toggle('active', document.queryCommandState('underline'));
+}
+
+function handleEditorTyping() {
+  const editor = document.getElementById('writeContentEditor');
+  const overlay = document.getElementById('editorGuideOverlay');
+  if (!editor || !overlay) return;
+  const hasText = stripHtmlToPlainText(editor.innerHTML).length > 0;
+  overlay.style.opacity = hasText ? '0' : '0.8';
+}
+
+function insertEditorLink() {
+  const url = prompt('삽입할 웹 링크 URL을 입력하세요 (https://...):');
+  if (!url || !/^https?:\/\//i.test(url.trim())) return;
+  const label = prompt('표시할 링크 텍스트를 입력하세요 (비워두면 URL 표시):') || url.trim();
+  const editor = document.getElementById('writeContentEditor');
+  editor.focus();
+  document.execCommand('insertHTML', false, `<a href="${escapeHtml(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a> `);
+  handleEditorTyping();
+}
+
+function insertEditorMedia(type) {
+  let msg = '첨부할 URL을 입력하세요:';
+  if (type === 'image') msg = '이미지 직접 URL을 입력하세요 (.png, .jpg, .webp 등):';
+  if (type === 'video') msg = '유튜브 영상 URL을 입력하세요 (예: https://youtu.be/...):';
+  if (type === 'audio') msg = 'SoundCloud 트랙 URL 또는 오디오(.mp3, .wav) URL을 입력하세요:';
+
+  const url = prompt(msg);
+  if (!url || !/^https?:\/\//i.test(url.trim())) return;
+  const editor = document.getElementById('writeContentEditor');
+  editor.focus();
+  document.execCommand('insertHTML', false, `<br>${escapeHtml(url.trim())}<br>`);
+  handleEditorTyping();
+}
+
+function setCommunityCategory(cat, btnEl) {
+  currentCommCat = cat;
+  document.querySelectorAll('#communityView .main-cat-bar .cat-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderCommunityPosts();
 }
 
 async function fetchCommunityPosts() {
   const listEl = document.getElementById('communityList');
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  await fetchAllCommentsSummary();
-  if (!supabaseClient) {
-    if (rawCommunityPosts.length === 0) {
-      rawCommunityPosts = [
-        { id: 1, category: "공지사항", author_nickname: "@aftrdry", author_daw: "Logic Pro", plugin_tag: "PlugAzit", title: "PlugAzit 공식 아지트 개설 및 커뮤니티 이용 안내", content: "프로듀서들을 위한 VST 딜 큐레이션 및 사운드 커뮤니티 공간에 오신 것을 환영합니다.", views: 42, likes_count: 12, created_at: new Date().toISOString() },
-        { id: 2, category: "믹싱/마스터링", author_nickname: "@aftrdry", author_daw: "Ableton Live", plugin_tag: "Pro-Q 3", title: "FabFilter Pro-Q 3 Dynamic EQ로 보컬-악기 마스킹 잡는 실전 팁", content: "보컬 핵심 대역인 2.5kHz와 중저역 250Hz 영역에 Sidechain 연동 후 Dynamic EQ를 걸어주면 보컬이 선명하게 앞으로 나옵니다.", views: 28, likes_count: 9, created_at: new Date().toISOString() }
-      ];
-    }
-    rawCommunityPosts = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id)));
-    updateScrappedPostCountBadge();
-    renderCommunityPosts();
-    return;
-  }
   try {
-    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
-    if (error) {
-      listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">게시글 목록을 불러오지 못했습니다.</div>`;
-    } else {
-      rawCommunityPosts = (data || []).filter(p => !deletedIds.includes(String(p.id)));
-      updateScrappedPostCountBadge();
-      renderCommunityPosts();
+    const { data, error } = await supabaseClient
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      communityPosts = data;
     }
-  } catch (err) { console.error(err); }
+
+    const { data: commentsData } = await supabaseClient
+      .from('comments')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    postCommentsMap = {};
+    if (Array.isArray(commentsData)) {
+      commentsData.forEach(c => {
+        const pid = String(c.post_id);
+        if (!postCommentsMap[pid]) postCommentsMap[pid] = [];
+        postCommentsMap[pid].push(c);
+      });
+    }
+  } catch (e) {
+    if (listEl) listEl.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:2rem;">게시글을 불러오는 중 일시적인 오류가 발생했습니다.</p>`;
+  }
+  renderCommunityPosts();
 }
 
 function renderCommunityPosts() {
   const listEl = document.getElementById('communityList');
-  const keyword = document.getElementById('commSearchKeyword').value.trim().toLowerCase();
-  const sortBy = document.getElementById('commSortOption')?.value || 'latest';
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const scrappedIds = getScrappedPostIds();
+  if (!listEl) return;
 
-  let enriched = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id))).map(p => {
-    const stats = getPostStats(p);
-    return {
-      ...p,
-      title: stats.editedTitle || p.title,
-      content: stats.editedContent || p.content,
-      category: stats.editedCategory || p.category,
-      _views: stats.views, _likes: stats.likes, _daw: stats.daw, _pluginTag: stats.pluginTag,
-      _comments: getCommentCountForPost(p.id)
-    };
+  const keyword = (document.getElementById('commSearchKeyword')?.value || '').trim().toLowerCase();
+  const sortOpt = document.getElementById('commSortOption')?.value || 'latest';
+
+  let filtered = communityPosts.filter(p => {
+    if (currentCommCat === 'scrapped') {
+      if (!postScrapsSet.has(String(p.id))) return false;
+    } else if (currentCommCat !== 'all') {
+      if (p.category !== currentCommCat) return false;
+    }
+
+    if (keyword) {
+      const hay = `${p.title} ${stripHtmlToPlainText(p.content)} ${p.author_nickname} ${p.author_daw} ${p.plugin_tag || ''}`.toLowerCase();
+      if (!hay.includes(keyword)) return false;
+    }
+    return true;
   });
 
-  if (currentCommCat !== 'all') {
-    if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
-    else enriched = enriched.filter(p => p.category === currentCommCat);
+  if (sortOpt === 'popular') {
+    filtered.sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
+  } else if (sortOpt === 'comments') {
+    filtered.sort((a, b) => ((postCommentsMap[String(b.id)] || []).length) - ((postCommentsMap[String(a.id)] || []).length));
+  } else if (sortOpt === 'views') {
+    filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+  } else {
+    filtered.sort((a, b) => {
+      const aNotice = a.category === '공지사항' ? 1 : 0;
+      const bNotice = b.category === '공지사항' ? 1 : 0;
+      if (aNotice !== bNotice) return bNotice - aNotice;
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
   }
-  if (keyword !== '') {
-    enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
-  }
-  enriched.sort((a, b) => {
-    const aNotice = a.category === '공지사항' ? 1 : 0;
-    const bNotice = b.category === '공지사항' ? 1 : 0;
-    if (aNotice !== bNotice) return bNotice - aNotice;
-    if (sortBy === 'popular') return b._likes - a._likes;
-    if (sortBy === 'comments') return b._comments - a._comments;
-    if (sortBy === 'views') return b._views - a._views;
-    return new Date(b.created_at) - new Date(a.created_at);
-  });
 
-  if (enriched.length === 0) {
-    const emptyMsg = currentCommCat === 'scrapped' ? '스크랩한 커뮤니티 게시글이 없습니다.' : '조건에 해당하는 게시글이 없습니다.';
-    listEl.innerHTML = `<div style="text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border-color);">${emptyMsg}</div>`;
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="comm-card" style="text-align:center; padding:3rem 1rem; cursor:default;">
+      <p style="color:var(--text-secondary); font-size:0.95rem;">표시할 커뮤니티 게시글이 없습니다. 첫 번째 글을 작성해 보세요!</p>
+    </div>`;
     return;
   }
 
-  listEl.innerHTML = enriched.map(p => {
-    const isNotice = p.category === '공지사항';
-    const cardClass = isNotice ? 'comm-card notice-card' : 'comm-card';
-    const badgeClass = isNotice ? 'comm-category-badge notice' : 'comm-category-badge';
-    const dateStr = new Date(p.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
-    const plainPreview = String(p.content || '').replace(/\[밑줄\]|\[\/밑줄\]|\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]|\*\*/g, '');
-    const isScrapped = scrappedIds.includes(String(p.id));
+  listEl.innerHTML = filtered.map(post => {
+    const isNotice = post.category === '공지사항';
+    const commentCnt = (postCommentsMap[String(post.id)] || []).length;
+    const dateStr = formatDateShort(post.created_at);
+    const previewText = stripHtmlToPlainText(post.content).slice(0, 130);
+
     return `
-      <div class="${cardClass}" onclick="openPostDetail(${safeId})">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
-          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.2rem;">
-            <span class="${badgeClass}">${escapeHtml(p.category || '자유수다')}</span>
-            <span class="comm-author">${escapeHtml(p.author_nickname)}</span>
-            ${p._daw ? `<span class="comm-daw-badge">${escapeHtml(p._daw)}</span>` : ''}
-            ${p._pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(p._pluginTag)}</span>` : ''}
-          </div>
-          <span style="font-size:0.76rem; color:var(--text-secondary);">${escapeHtml(dateStr)}</span>
+      <article class="comm-card ${isNotice ? 'notice-card' : ''}" onclick="openPostDetail('${post.id}')">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.5rem;">
+          <span class="comm-category-badge ${isNotice ? 'notice' : ''}">${escapeHtml(post.category || '자유수다')}</span>
+          ${post.plugin_tag ? `<span class="comm-plugin-tag">#${escapeHtml(post.plugin_tag)}</span>` : ''}
         </div>
-        <h4 style="margin:0.4rem 0 0.35rem 0; font-size:1.06rem; color:var(--text-primary); font-weight:600;">${escapeHtml(p.title)}</h4>
-        <p style="font-size:0.86rem; color:var(--text-secondary); font-weight:400; line-height:1.55; white-space: pre-wrap; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(plainPreview)}</p>
+        <h3 style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin-bottom:0.35rem; line-height:1.4;">${escapeHtml(post.title)}</h3>
+        <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.55;">${escapeHtml(previewText)}${previewText.length >= 130 ? '...' : ''}</p>
         <div class="comm-card-footer">
-          <div class="comm-stats-group">
-            <span>추천 ${p._likes}</span>
-            <span>댓글 ${p._comments}</span>
-            <span>조회 ${p._views}</span>
-            ${isScrapped ? `<span style="color:var(--accent-gold);">스크랩됨</span>` : ''}
+          <div>
+            <span class="comm-author">${escapeHtml(post.author_nickname || 'Producer')}</span>
+            ${post.author_daw ? `<span class="comm-daw-badge">${escapeHtml(post.author_daw)}</span>` : ''}
+            <span>${dateStr}</span>
           </div>
-          <span style="color:var(--accent-gold);">상세 보기</span>
+          <div class="comm-stats-group">
+            <span>조회 ${post.views || 0}</span>
+            <span>추천 ${post.upvotes || 0}</span>
+            <span>댓글 ${commentCnt}</span>
+          </div>
         </div>
-      </div>
+      </article>
     `;
   }).join('');
 }
 
-/* ============================================================================
-   [SECTION 07] 반딧불이 스크롤 파티클 & 키보드 연속 입력 엔진 (Visual & UX Effects)
-   ============================================================================ */
-function setupEnhancedEditorAndEffects() {
-  if (!document.getElementById('plugazitDynamicEnhanceStyle')) {
-    const st = document.createElement('style');
-    st.id = 'plugazitDynamicEnhanceStyle';
-    st.textContent = `
-      .scroll-firefly-dot {
-        position: fixed;
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9999;
-        background: rgba(255, 255, 255, 0.55);
-        box-shadow: 0 0 5px 1px rgba(255, 255, 255, 0.25);
-        animation: plugazitFireflyFloat var(--dur, 2.3s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      }
-      @keyframes plugazitFireflyFloat {
-        0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-        22% { opacity: var(--max-op, 0.55); transform: translate(calc(var(--dx) * 0.28), calc(var(--dy) * 0.28)) scale(1); }
-        100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
-      }
-    `;
-    document.head.appendChild(st);
-  }
-
-  ['btnToolColor', 'btnToolHighlight', 'editorTextColorSelect', 'editorHighlightSelect'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.remove();
-  });
-
-  let holdRepeatTimer = null;
-  let holdLastKey = '';
-  let holdNativeRepeatFired = false;
-
-  document.addEventListener('keydown', (e) => {
-    const target = e.target;
-    if (!target) return;
-    const isEditable = target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'INPUT';
-    if (!isEditable) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (e.repeat) {
-      holdNativeRepeatFired = true;
-      return;
-    }
-
-    if (e.key && e.key.length === 1) {
-      holdLastKey = e.key;
-      holdNativeRepeatFired = false;
-      clearInterval(holdRepeatTimer);
-      const startTime = Date.now();
-      holdRepeatTimer = setInterval(() => {
-        if (holdNativeRepeatFired) {
-          clearInterval(holdRepeatTimer);
-          return;
-        }
-        if (Date.now() - startTime < 350) return;
-        if (document.activeElement !== target) {
-          clearInterval(holdRepeatTimer);
-          return;
-        }
-        if (target.isContentEditable) {
-          document.execCommand('insertText', false, holdLastKey);
-          handleEditorTyping();
-        } else if (typeof target.selectionStart === 'number') {
-          const st = target.selectionStart;
-          const en = target.selectionEnd;
-          target.value = target.value.slice(0, st) + holdLastKey + target.value.slice(en);
-          target.selectionStart = target.selectionEnd = st + holdLastKey.length;
-        }
-      }, 45);
-    }
-  });
-
-  ['keyup', 'blur'].forEach(ev => {
-    window.addEventListener(ev, () => {
-      clearInterval(holdRepeatTimer);
-      holdRepeatTimer = null;
-    });
-  });
-
-  let lastFireflyAt = 0;
-  function spawnFireflyParticlesAt(originX, originY, isHorizontal = false, burst = false, pinWindowRight = false) {
-    const count = burst ? 3 : (Math.random() > 0.38 ? 1 : 2);
-    for (let i = 0; i < count; i++) {
-      const dot = document.createElement('div');
-      dot.className = 'scroll-firefly-dot';
-      const size = (1.6 + Math.random() * 1.6).toFixed(1);
-      const dx = isHorizontal
-        ? ((Math.random() - 0.5) * 24).toFixed(1) + 'px'
-        : (-2 - Math.random() * 10).toFixed(1) + 'px';
-      const dy = isHorizontal
-        ? (-2 - Math.random() * 10).toFixed(1) + 'px'
-        : ((Math.random() - 0.5) * 24).toFixed(1) + 'px';
-      const dur = (1.85 + Math.random() * 0.85).toFixed(2) + 's';
-      const maxOp = (0.35 + Math.random() * 0.28).toFixed(2);
-
-      dot.style.width = `${size}px`;
-      dot.style.height = `${size}px`;
-      if (pinWindowRight) {
-        dot.style.left = 'auto';
-        dot.style.right = `${(2 + Math.random() * 3).toFixed(1)}px`;
-      } else {
-        dot.style.right = 'auto';
-        dot.style.left = `${originX + (isHorizontal ? (Math.random() - 0.5) * 14 : 0)}px`;
-      }
-      dot.style.top = `${originY + (isHorizontal ? 0 : (Math.random() - 0.5) * 14)}px`;
-      dot.style.setProperty('--dx', dx);
-      dot.style.setProperty('--dy', dy);
-      dot.style.setProperty('--dur', dur);
-      dot.style.setProperty('--max-op', maxOp);
-
-      document.body.appendChild(dot);
-      setTimeout(() => dot.remove(), 2800);
-    }
-  }
-
-  function handleUniversalScrollParticle(target, burst = false) {
-    const now = Date.now();
-    if (!burst && now - lastFireflyAt < 75) return;
-    lastFireflyAt = now;
-
-    if (!target || target === document || target === document.documentElement || target === document.body || target === window) {
-      const docEl = document.documentElement;
-      const viewH = window.innerHeight;
-      const maxScrollY = Math.max(1, docEl.scrollHeight - viewH);
-      const ratioY = Math.min(1, Math.max(0, window.scrollY / maxScrollY));
-      const thumbY = 24 + ratioY * Math.max(20, viewH - 48);
-      spawnFireflyParticlesAt(0, thumbY, false, burst, true);
-      return;
-    }
-
-    if (target.getBoundingClientRect) {
-      const rect = target.getBoundingClientRect();
-      const canScrollX = target.scrollWidth > target.clientWidth + 4;
-      const canScrollY = target.scrollHeight > target.clientHeight + 4;
-
-      if (canScrollX) {
-        const maxScrollLeft = Math.max(1, target.scrollWidth - target.clientWidth);
-        const ratioX = Math.min(1, Math.max(0, target.scrollLeft / maxScrollLeft));
-        const thumbX = rect.left + 16 + ratioX * Math.max(10, rect.width - 32);
-        const barY = rect.bottom - 3;
-        spawnFireflyParticlesAt(thumbX, barY, true, burst, false);
-      }
-      if (canScrollY) {
-        const maxScrollTop = Math.max(1, target.scrollHeight - target.clientHeight);
-        const ratioY = Math.min(1, Math.max(0, target.scrollTop / maxScrollTop));
-        const thumbY = rect.top + 16 + ratioY * Math.max(10, rect.height - 32);
-        const barX = rect.right - 3;
-        spawnFireflyParticlesAt(barX, thumbY, false, burst, false);
-      }
-    }
-  }
-
-  document.addEventListener('scroll', (e) => {
-    handleUniversalScrollParticle(e.target, false);
-  }, { capture: true, passive: true });
-
-  window.addEventListener('mouseup', (e) => {
-    if (window.innerWidth - e.clientX <= 24) {
-      handleUniversalScrollParticle(document, true);
-    }
-  });
-
-  window.addEventListener('touchend', (e) => {
-    const scrollable = e.target?.closest?.('.main-cat-bar, .ph-chart-scroll-box, nav, .modal-box, .admin-ticket-list');
-    if (scrollable) {
-      handleUniversalScrollParticle(scrollable, true);
-    }
-  }, { passive: true });
-}
-
-function showPostWritePage(editPostObj = null) {
-  if (!currentUser && supabaseClient) {
-    alert('로그인이 필요한 기능입니다.');
+function showPostWritePage(editPost = null) {
+  if (!currentUser) {
+    alert('게시글 작성을 위해 먼저 로그인해 주세요.');
     openModal('loginModal');
     return;
   }
-  const form = document.getElementById('standalonePostForm');
-  form.reset();
-  document.getElementById('writeOptNotice').style.display = isUserAdmin(currentUser) ? 'block' : 'none';
-  const headingEl = document.getElementById('postWriteHeading');
-  const submitBtn = document.getElementById('btnSubmitPost');
-  const editorEl = document.getElementById('writeContentEditor');
 
-  if (editPostObj) {
-    editingPostId = editPostObj.id;
-    const stats = getPostStats(editPostObj);
-    if (headingEl) headingEl.innerText = '커뮤니티 게시글 수정';
-    if (submitBtn) submitBtn.innerText = '수정 내용 저장';
-    document.getElementById('writeCategorySelect').value = stats.editedCategory || editPostObj.category || '자유수다';
-    if (document.getElementById('writePluginTag')) document.getElementById('writePluginTag').value = stats.pluginTag || '';
-    document.getElementById('writeTitle').value = stats.editedTitle || editPostObj.title || '';
-    const rawBody = stats.editedContent || editPostObj.content || '';
-    if (editorEl) editorEl.innerHTML = storedTextToWysiwygHtml(rawBody);
-    document.getElementById('editorGuideOverlay').style.opacity = '0';
-  } else {
-    editingPostId = null;
-    if (headingEl) headingEl.innerText = '프로듀서 커뮤니티 글 작성';
-    if (submitBtn) submitBtn.innerText = '작성 완료 및 등록';
-    if (editorEl) editorEl.innerHTML = '';
-    document.getElementById('editorGuideOverlay').style.opacity = '0.8';
-  }
-  updateToolbarActiveState();
+  editingPostId = editPost ? editPost.id : null;
+  document.getElementById('postWriteHeading').textContent = editPost ? '커뮤니티 게시글 수정' : '프로듀서 커뮤니티 글 작성';
+  document.getElementById('btnSubmitPost').textContent = editPost ? '수정 내용 저장' : '작성 완료 및 등록';
+
+  document.getElementById('writeCategorySelect').value = editPost ? (editPost.category || '자유수다') : '자유수다';
+  document.getElementById('writePluginTag').value = editPost ? (editPost.plugin_tag || '') : '';
+  document.getElementById('writeTitle').value = editPost ? (editPost.title || '') : '';
+  document.getElementById('writeContentEditor').innerHTML = editPost ? (editPost.content || '') : '';
+
+  handleEditorTyping();
   showPage('postWrite');
 }
 
-function cancelPostWrite() { editingPostId = null; showPage('community'); }
-
-function handleEditorTyping() {
-  const editorEl = document.getElementById('writeContentEditor');
-  const overlay = document.getElementById('editorGuideOverlay');
-  if (!editorEl || !overlay) return;
-  const textLen = (editorEl.innerText || '').replace(/\u200B/g, '').trim().length;
-  overlay.style.opacity = textLen > 0 ? '0' : '0.8';
-  updateToolbarActiveState();
-}
-
-function updateToolbarActiveState() {
-  try {
-    const boldBtn = document.getElementById('btnToolBold');
-    const underBtn = document.getElementById('btnToolUnderline');
-    if (boldBtn) boldBtn.classList.toggle('active', document.queryCommandState('bold'));
-    if (underBtn) underBtn.classList.toggle('active', document.queryCommandState('underline'));
-  } catch (e) {}
-}
-
-function formatEditorText(command) {
-  const editorEl = document.getElementById('writeContentEditor');
-  if (!editorEl) return;
-  editorEl.focus();
-  if (command === 'bold' || command === 'underline') {
-    document.execCommand(command, false, null);
-  }
-  handleEditorTyping();
-}
-
-function insertTextAtEditorCursor(text) {
-  const editorEl = document.getElementById('writeContentEditor');
-  if (!editorEl) return;
-  editorEl.focus();
-  if (!document.execCommand('insertText', false, text)) {
-    editorEl.innerHTML += escapeHtml(text).replace(/\n/g, '<br>');
-  }
-  handleEditorTyping();
-}
-
-function insertEditorLink() {
-  const url = prompt('삽입할 웹 링크 URL을 입력하세요 (https:// 포함):', 'https://');
-  if (!url || !/^https?:\/\//i.test(url.trim())) return;
-  insertTextAtEditorCursor(` [링크](${url.trim()}) `);
-}
-
-function insertEditorMedia(type) {
-  let label = '이미지 URL';
-  if (type === 'video') label = '유튜브 영상 URL';
-  if (type === 'audio') label = 'SoundCloud 링크 또는 오디오(.mp3/.wav) URL';
-  const url = prompt(`첨부할 ${label}을 입력하세요 (https:// 포함):`, 'https://');
-  if (!url || !/^https?:\/\//i.test(url.trim())) return;
-  if (type === 'image') insertTextAtEditorCursor(`\n![이미지첨부](${url.trim()})\n`);
-  else if (type === 'audio') insertTextAtEditorCursor(`\n[오디오링크](${url.trim()})\n`);
-  else insertTextAtEditorCursor(`\n[동영상링크](${url.trim()})\n`);
+function cancelPostWrite() {
+  editingPostId = null;
+  showPage('community');
 }
 
 async function handleStandalonePostSubmit(e) {
   e.preventDefault();
-  const btn = document.getElementById('btnSubmitPost');
-  await withSubmitLock('postSubmit', btn, async () => {
-    const category = document.getElementById('writeCategorySelect').value;
-    const pluginTag = document.getElementById('writePluginTag')?.value.trim() || '';
-    const title = document.getElementById('writeTitle').value.trim();
-    const editorEl = document.getElementById('writeContentEditor');
-    const content = serializeWysiwygEditor(editorEl);
+  if (!currentUser) { openModal('loginModal'); return; }
 
-    if (!content) { alert('본문 내용을 입력해 주세요.'); editorEl?.focus(); return; }
-    if (category === '공지사항' && !isUserAdmin(currentUser)) { alert('공지사항은 관리자만 작성할 수 있습니다.'); return; }
+  const category = document.getElementById('writeCategorySelect').value;
+  const pluginTag = document.getElementById('writePluginTag').value.trim();
+  const title = document.getElementById('writeTitle').value.trim();
+  const rawHtml = document.getElementById('writeContentEditor').innerHTML;
+  const cleanHtml = sanitizeRichEditorHtml(rawHtml);
 
-    if (editingPostId !== null) {
-      const metaMap = getPostMetaMap();
-      const key = String(editingPostId);
-      metaMap[key] = { ...(metaMap[key] || {}), editedCategory: category, editedTitle: title, editedContent: content, pluginTag, daw: currentUserDaw };
-      savePostMetaMap(metaMap);
-      if (supabaseClient) {
-        try {
-          const numId = !isNaN(Number(editingPostId)) ? Number(editingPostId) : editingPostId;
-          await supabaseClient.from('posts').update({ category, title, content }).eq('id', numId);
-        } catch (err) {}
-      }
-      const target = rawCommunityPosts.find(p => String(p.id) === String(editingPostId));
-      if (target) { target.category = category; target.title = title; target.content = content; }
-      const finishedId = editingPostId;
-      editingPostId = null;
-      alert('게시글이 수정되었습니다.');
-      openPostDetail(finishedId);
-      return;
-    }
-
-    if (!supabaseClient) {
-      rawCommunityPosts.unshift({
-        id: Date.now(), category, author_nickname: originalNickname || '@aftrdry',
-        author_daw: currentUserDaw, plugin_tag: pluginTag, title, content,
-        views: 1, likes_count: 0, created_at: new Date().toISOString()
-      });
-      alert('게시글이 등록되었습니다.');
-      showPage('community');
-      return;
-    }
-
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) { alert('로그인이 만료되었습니다.'); openModal('loginModal'); return; }
-    const user = session.user;
-    const nickname = originalNickname || user.user_metadata?.nickname || '@' + user.email.split('@')[0];
-    const { data: insertedData, error } = await supabaseClient.from('posts').insert([{ user_id: user.id, author_nickname: nickname, category, title, content }]).select().maybeSingle();
-    if (error) {
-      alert('게시글 작성 실패: ' + error.message);
-    } else {
-      if (insertedData && insertedData.id) {
-        const metaMap = getPostMetaMap();
-        metaMap[String(insertedData.id)] = { daw: currentUserDaw, pluginTag, extraViews: 1, extraLikes: 0 };
-        savePostMetaMap(metaMap);
-      }
-      alert('게시글이 등록되었습니다.');
-      showPage('community');
-      await fetchCommunityPosts();
-    }
-  });
-}
-
-function isUserOwnerOfPost(post) {
-  if (!currentUser || !post) return false;
-  const emailPrefix = currentUser.email ? currentUser.email.split('@')[0] : '';
-  const userNick = originalNickname || currentUser.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
-  if (isUserAdmin(currentUser)) return true;
-  if (post.user_id && String(currentUser.id) === String(post.user_id)) return true;
-  if (post.author_nickname) {
-    const cleanAuthor = post.author_nickname.replace(/^@/, '');
-    const cleanUser = userNick.replace(/^@/, '');
-    if (cleanAuthor === cleanUser || cleanAuthor === emailPrefix) return true;
+  if (!title || stripHtmlToPlainText(cleanHtml).length === 0) {
+    alert('제목과 본문 내용을 모두 입력해 주세요.');
+    return;
   }
-  return false;
+
+  const btn = document.getElementById('btnSubmitPost');
+  btn.disabled = true;
+  btn.textContent = '등록 중...';
+
+  const authorNick = (currentProfile && currentProfile.nickname) || currentUser.email.split('@')[0];
+  const authorDaw = (currentProfile && currentProfile.main_daw) || 'Logic Pro';
+
+  if (editingPostId) {
+    const { error } = await supabaseClient
+      .from('posts')
+      .update({
+        category,
+        plugin_tag: pluginTag,
+        title,
+        content: cleanHtml
+      })
+      .eq('id', editingPostId);
+
+    btn.disabled = false;
+    btn.textContent = '작성 완료 및 등록';
+
+    if (error) {
+      alert('게시글 수정 오류: ' + error.message);
+      return;
+    }
+    const targetId = editingPostId;
+    editingPostId = null;
+    await fetchCommunityPosts();
+    openPostDetail(targetId);
+  } else {
+    const { error } = await supabaseClient
+      .from('posts')
+      .insert([{
+        user_id: currentUser.id,
+        author_nickname: authorNick,
+        author_daw: authorDaw,
+        category,
+        plugin_tag: pluginTag,
+        title,
+        content: cleanHtml,
+        views: 0,
+        upvotes: 0
+      }]);
+
+    btn.disabled = false;
+    btn.textContent = '작성 완료 및 등록';
+
+    if (error) {
+      alert('게시글 등록 오류: ' + error.message);
+      return;
+    }
+    await fetchCommunityPosts();
+    showPage('community');
+  }
 }
 
-function openPostDetail(id, skipHistory = false) {
-  const post = rawCommunityPosts.find(p => String(p.id) === String(id));
+async function openPostDetail(postId) {
+  const post = communityPosts.find(p => String(p.id) === String(postId));
   if (!post) return;
-  currentOpenPostId = post.id;
-  const metaMap = getPostMetaMap();
-  const strId = String(post.id);
-  metaMap[strId] = { ...(metaMap[strId] || {}), extraViews: ((metaMap[strId] && metaMap[strId].extraViews) || 0) + 1 };
-  savePostMetaMap(metaMap);
+  currentViewingPostId = post.id;
 
-  const stats = getPostStats(post);
-  const displayCategory = stats.editedCategory || post.category;
-  const displayTitle = stats.editedTitle || post.title;
-  const displayContent = stats.editedContent || post.content;
-  const container = document.getElementById('postDetailContainer');
-  const actionBtns = document.getElementById('postDetailActionBtns');
-  const dateStr = new Date(post.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const isMyPost = isUserOwnerOfPost(post);
-  const safeId = typeof post.id === 'string' ? `'${post.id}'` : post.id;
-  const isScrapped = getScrappedPostIds().includes(strId);
+  post.views = (post.views || 0) + 1;
+  supabaseClient.from('posts').update({ views: post.views }).eq('id', post.id).then(() => {});
 
-  actionBtns.innerHTML = `
-    <button type="button" class="nav-btn" onclick="openReportModal('post', ${safeId}, '${escapeHtml(displayTitle)}')">신고하기</button>
-    ${isMyPost ? `<button type="button" class="nav-btn" onclick="triggerEditCurrentPost(${safeId})">수정하기</button>` : ''}
-    ${isMyPost ? `<button type="button" class="nav-btn danger-outline-btn" onclick="deletePost(${safeId})">삭제하기</button>` : ''}
-  `;
-  container.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem;">
-      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem;">
-        <span class="comm-category-badge ${displayCategory === '공지사항' ? 'notice' : ''}">${escapeHtml(displayCategory)}</span>
-        <span class="comm-author" style="font-size:0.95rem;">${escapeHtml(post.author_nickname)}</span>
-        ${stats.daw ? `<span class="comm-daw-badge">${escapeHtml(stats.daw)}</span>` : ''}
-        ${stats.pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(stats.pluginTag)}</span>` : ''}
+  const isAuthor = currentUser && String(currentUser.id) === String(post.user_id);
+  const isAdmin = currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase());
+  const isUpvoted = postUpvotesSet.has(String(post.id));
+  const isScrapped = postScrapsSet.has(String(post.id));
+
+  const actionBtns = [];
+  if (isAuthor) {
+    actionBtns.push(`<button type="button" class="nav-btn" onclick="editCurrentPost('${post.id}')">수정</button>`);
+  }
+  if (isAuthor || isAdmin) {
+    actionBtns.push(`<button type="button" class="nav-btn danger-outline-btn" onclick="deleteCommunityPost('${post.id}')">삭제</button>`);
+  }
+  actionBtns.push(`<button type="button" class="nav-btn" onclick="openReportModal('post', '${post.id}', '${escapeHtml(post.title)}')">신고</button>`);
+  document.getElementById('postDetailActionBtns').innerHTML = actionBtns.join('');
+
+  const detailHtml = `
+    <div style="margin-bottom:1.1rem;">
+      <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+        <span class="comm-category-badge ${post.category === '공지사항' ? 'notice' : ''}">${escapeHtml(post.category || '자유수다')}</span>
+        ${post.plugin_tag ? `<span class="comm-plugin-tag">#${escapeHtml(post.plugin_tag)}</span>` : ''}
       </div>
-      <div style="font-size:0.8rem; color:var(--text-secondary);">
-        <span>조회 ${stats.views}</span> · <span>${escapeHtml(dateStr)}</span>
+      <h2 style="font-size:1.55rem; font-weight:700; color:var(--text-primary); line-height:1.35; margin-bottom:0.65rem;">${escapeHtml(post.title)}</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:0.82rem; color:var(--text-secondary); padding-bottom:1rem; border-bottom:1px solid var(--silver-hairline);">
+        <div>
+          <span class="comm-author">${escapeHtml(post.author_nickname || 'Producer')}</span>
+          ${post.author_daw ? `<span class="comm-daw-badge">${escapeHtml(post.author_daw)}</span>` : ''}
+          <span>${formatDateFull(post.created_at)}</span>
+        </div>
+        <div>조회수 ${post.views || 0}</div>
       </div>
     </div>
-    <h2 style="font-size:1.6rem; font-weight:700; margin-bottom:1.1rem; color:var(--text-primary); line-height:1.4;">${escapeHtml(displayTitle)}</h2>
-    <div style="font-size:0.96rem; color:var(--text-primary); font-weight:400; line-height:1.85; white-space: pre-wrap; padding: 1.4rem 0; border-top:1px solid var(--border-color);">${renderSafeContent(displayContent)}</div>
+
+    <div style="font-size:0.96rem; line-height:1.78; color:var(--text-primary); min-height:140px; padding:0.5rem 0 1.2rem;">
+      ${renderFormattedContentWithMedia(post.content)}
+    </div>
+
     <div class="post-upvote-bar">
-      <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
-        <button type="button" id="btnPostUpvote" class="upvote-action-btn ${stats.voted ? 'voted' : ''}" onclick="togglePostUpvote(${safeId})">
-          <span>유익한 글 추천</span>
-          <span id="postUpvoteCountText" style="color:var(--accent-gold);">${stats.likes}</span>
-        </button>
-        <button type="button" id="btnPostScrap" class="upvote-action-btn ${isScrapped ? 'voted' : ''}" onclick="toggleScrapPost(${safeId}, event)">
-          ${isScrapped ? '스크랩됨' : '+ 스크랩'}
-        </button>
-      </div>
-      <span style="font-size:0.8rem; color:var(--text-secondary);">도움이 되었다면 추천 또는 스크랩해 두세요.</span>
+      <button type="button" class="upvote-action-btn ${isUpvoted ? 'voted' : ''}" onclick="togglePostUpvote('${post.id}')">
+        ▲ 추천하기 (${post.upvotes || 0})
+      </button>
+      <button type="button" class="upvote-action-btn ${isScrapped ? 'voted' : ''}" onclick="togglePostScrap('${post.id}')">
+        ${isScrapped ? '★ 스크랩 완료' : '☆ 게시글 스크랩'}
+      </button>
     </div>
   `;
+
+  document.getElementById('postDetailContainer').innerHTML = detailHtml;
   renderPostComments(post.id);
-  showPage('postDetail', skipHistory);
+  showPage('postDetail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function triggerEditCurrentPost(id) {
-  const post = rawCommunityPosts.find(p => String(p.id) === String(id));
+function editCurrentPost(postId) {
+  const post = communityPosts.find(p => String(p.id) === String(postId));
   if (post) showPostWritePage(post);
 }
 
-function togglePostUpvote(postId) {
-  const post = rawCommunityPosts.find(p => String(p.id) === String(postId));
-  if (!post) return;
-  const map = getPostMetaMap();
-  const key = String(post.id);
-  const current = map[key] || {};
-  const nextVoted = !current.voted;
-  map[key] = { ...current, voted: nextVoted, extraLikes: Math.max(0, (Number(current.extraLikes) || 0) + (nextVoted ? 1 : -1)) };
-  savePostMetaMap(map);
-  const stats = getPostStats(post);
-  document.getElementById('btnPostUpvote')?.classList.toggle('voted', stats.voted);
-  const countEl = document.getElementById('postUpvoteCountText');
-  if (countEl) countEl.innerText = stats.likes;
-}
-
-async function renderPostComments(postId) {
-  const listEl = document.getElementById('postCommentsList');
-  const badgeEl = document.getElementById('postCommentCountBadge');
-  if (!listEl) return;
-  const strPostId = String(postId);
-  if (supabaseClient) {
-    try {
-      const numId = !isNaN(Number(postId)) ? Number(postId) : postId;
-      const { data, error } = await supabaseClient.from('comments').select('*').eq('post_id', numId).order('created_at', { ascending: true });
-      if (!error && data) postCommentsCache[strPostId] = data;
-    } catch (e) {}
-  }
-  const dbList = postCommentsCache[strPostId] || [];
-  const localList = (getLocalCommentsMap())[strPostId] || [];
-  const merged = [];
-  const seen = new Set();
-  dbList.concat(localList).forEach(c => {
-    const key = String(c.id || c.created_at);
-    if (!seen.has(key)) { seen.add(key); merged.push(c); }
-  });
-  if (badgeEl) badgeEl.innerText = merged.length;
-  if (merged.length === 0) {
-    listEl.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-secondary); font-size:0.85rem; background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px;">등록된 댓글이 없습니다.</div>`;
+async function deleteCommunityPost(postId) {
+  if (!confirm('이 게시글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.')) return;
+  const { error } = await supabaseClient.from('posts').delete().eq('id', postId);
+  if (error) {
+    alert('게시글 삭제 실패: ' + error.message);
     return;
   }
-  listEl.innerHTML = merged.map(c => {
-    const cDate = new Date(c.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
-    const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
-    const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
-    const safeCommentId = typeof c.id === 'string' ? `'${c.id}'` : c.id;
-    const shortSnippet = String(c.content || '').substring(0, 30);
+  await fetchCommunityPosts();
+  if (document.getElementById('adminView').style.display === 'block') {
+    renderAdminDashboard();
+  } else {
+    showPage('community');
+  }
+}
+
+/* =========================================================
+   [SECTION 08] Comments, Upvotes, Scraps, Reports & 1:1 Inquiries
+   ========================================================= */
+function renderPostComments(postId) {
+  const list = postCommentsMap[String(postId)] || [];
+  document.getElementById('postCommentCountBadge').textContent = list.length;
+  const container = document.getElementById('postCommentsList');
+
+  if (list.length === 0) {
+    container.innerHTML = `<p style="font-size:0.84rem; color:var(--text-secondary); padding:0.8rem 0;">아직 등록된 댓글이 없습니다. 첫 번째 피드백을 남겨주세요.</p>`;
+    return;
+  }
+
+  const isAdmin = currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase());
+
+  container.innerHTML = list.map(c => {
+    const canDelete = isAdmin || (currentUser && String(currentUser.id) === String(c.user_id));
     return `
       <div class="comm-comment-item">
         <div class="comm-comment-top">
           <div>
-            <span class="comm-author" style="font-size:0.86rem;">${escapeHtml(c.author_nickname)}</span>
+            <span class="comm-author">${escapeHtml(c.author_nickname || 'Producer')}</span>
             ${c.author_daw ? `<span class="comm-daw-badge">${escapeHtml(c.author_daw)}</span>` : ''}
-            <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
+            <span style="font-size:0.75rem; color:var(--text-secondary);">${formatDateShort(c.created_at)}</span>
           </div>
-          <div style="display:flex; gap:0.35rem;">
-            <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, '${escapeHtml(shortSnippet)}')">신고</button>
-            ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem('${escapeHtml(strPostId)}', ${safeCommentId})">삭제</button>` : ''}
+          <div style="display:flex; gap:0.4rem;">
+            ${canDelete ? `<button type="button" class="nav-btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="deleteCommunityComment('${c.id}', '${postId}')">삭제</button>` : ''}
+            <button type="button" class="nav-btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="openReportModal('comment', '${c.id}', '${escapeHtml((c.content || '').slice(0, 30))}')">신고</button>
           </div>
         </div>
-        <div class="comm-comment-body">${renderSafeContent(c.content)}</div>
+        <div class="comm-comment-body">${escapeHtml(c.content)}</div>
       </div>
     `;
   }).join('');
@@ -1895,649 +1846,408 @@ async function renderPostComments(postId) {
 
 async function handleCommentSubmit(e) {
   e.preventDefault();
-  if (!currentUser && supabaseClient) { alert('댓글을 작성하려면 로그인이 필요합니다.'); openModal('loginModal'); return; }
-  if (currentOpenPostId === null) return;
+  if (!currentUser) {
+    alert('댓글 작성을 위해 먼저 로그인해 주세요.');
+    openModal('loginModal');
+    return;
+  }
+  if (!currentViewingPostId) return;
+
+  const textarea = document.getElementById('commentInputText');
+  const content = textarea.value.trim();
+  if (!content) return;
+
   const btn = document.getElementById('btnSubmitComment');
-  await withSubmitLock('commentSubmit', btn, async () => {
-    const inputEl = document.getElementById('commentInputText');
-    const content = inputEl.value.trim();
-    if (!content) return;
-    const strPostId = String(currentOpenPostId);
-    const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : 'producer';
-    const nickname = originalNickname || currentUser?.user_metadata?.nickname || '@' + emailPrefix;
-    let savedDbComment = null;
-    if (supabaseClient && currentUser) {
-      try {
-        const numPostId = !isNaN(Number(currentOpenPostId)) ? Number(currentOpenPostId) : currentOpenPostId;
-        const { data, error } = await supabaseClient.from('comments').insert([{ post_id: numPostId, user_id: currentUser.id, author_nickname: nickname, author_daw: currentUserDaw, content }]).select().maybeSingle();
-        if (!error && data) savedDbComment = data;
-      } catch (err) {}
-    }
-    if (!savedDbComment) {
-      const localMap = getLocalCommentsMap();
-      if (!localMap[strPostId]) localMap[strPostId] = [];
-      localMap[strPostId].push({ id: 'local_' + Date.now(), post_id: currentOpenPostId, user_id: currentUser?.id || 'local', author_nickname: nickname, author_daw: currentUserDaw, content, created_at: new Date().toISOString() });
-      saveLocalCommentsMap(localMap);
-    }
-    inputEl.value = '';
-    await renderPostComments(currentOpenPostId);
-  });
-}
+  btn.disabled = true;
+  btn.textContent = '등록 중...';
 
-async function deleteCommentItem(postId, commentId) {
-  if (!confirm('이 댓글을 삭제하시겠습니까?')) return;
-  const strPostId = String(postId);
-  const localMap = getLocalCommentsMap();
-  if (localMap[strPostId]) {
-    localMap[strPostId] = localMap[strPostId].filter(c => String(c.id) !== String(commentId));
-    saveLocalCommentsMap(localMap);
-  }
-  if (postCommentsCache[strPostId]) {
-    postCommentsCache[strPostId] = postCommentsCache[strPostId].filter(c => String(c.id) !== String(commentId));
-  }
-  if (supabaseClient && !String(commentId).startsWith('local_')) {
-    try {
-      const numCid = !isNaN(Number(commentId)) ? Number(commentId) : commentId;
-      await supabaseClient.from('comments').delete().eq('id', numCid);
-    } catch (e) {}
-  }
-  if (currentOpenPostId && String(currentOpenPostId) === strPostId) await renderPostComments(postId);
-}
+  const authorNick = (currentProfile && currentProfile.nickname) || currentUser.email.split('@')[0];
+  const authorDaw = (currentProfile && currentProfile.main_daw) || 'Logic Pro';
 
-async function deletePost(id) {
-  if (!confirm('정말 이 게시글을 삭제하시겠습니까?')) return;
-  markIdAsDeleted(DELETED_POSTS_STORAGE_KEY, id);
-  rawCommunityPosts = rawCommunityPosts.filter(p => String(p.id) !== String(id));
-  if (supabaseClient) {
-    try {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        const numId = !isNaN(Number(id)) ? Number(id) : id;
-        const { data, error } = await supabaseClient.from('posts').delete().eq('id', numId).select();
-        if (!error && (!data || data.length === 0)) {
-          await supabaseClient.from('posts').delete().match({ id: numId, user_id: session.user.id });
-        }
-      }
-    } catch (err) {}
-  }
-  alert('게시글이 삭제되었습니다.');
-  updateScrappedPostCountBadge();
-  showPage('community');
-  renderCommunityPosts();
-}
+  const { error } = await supabaseClient
+    .from('comments')
+    .insert([{
+      post_id: currentViewingPostId,
+      user_id: currentUser.id,
+      author_nickname: authorNick,
+      author_daw: authorDaw,
+      content
+    }]);
 
-/* ============================================================================
-   [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   ============================================================================ */
-function switchMyPageTab(tabName, el) {
-  document.querySelectorAll('#myPageView .cat-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  document.getElementById('mpTabProfile').style.display = tabName === 'profile' ? 'block' : 'none';
-  document.getElementById('mpTabSecurity').style.display = tabName === 'security' ? 'block' : 'none';
-  document.getElementById('mpTabActivity').style.display = tabName === 'activity' ? 'block' : 'none';
-  if (tabName === 'activity') {
-    pullLatestCloudPreferences().then(() => fetchMyActivityPosts());
-  }
-}
+  btn.disabled = false;
+  btn.textContent = '댓글 등록';
 
-async function initMyPageData() {
-  if (!supabaseClient) {
-    originalNickname = '@aftrdry';
-    document.getElementById('myPageEmail').value = 'aftrdry@outlook.kr';
-    document.getElementById('myPageNickname').value = originalNickname;
-    document.getElementById('myPageDaw').value = currentUserDaw;
-    onNicknameInputChanged();
+  if (error) {
+    alert('댓글 등록 오류: ' + error.message);
     return;
   }
-  try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
-    currentUser = session.user;
-    document.getElementById('myPageEmail').value = currentUser.email || '';
-    const { data } = await supabaseClient.from('profiles').select('nickname, main_daw').eq('id', currentUser.id).maybeSingle();
-    if (data && data.nickname) {
-      originalNickname = data.nickname;
-      document.getElementById('myPageNickname').value = originalNickname;
-      if (data.main_daw) { currentUserDaw = data.main_daw; document.getElementById('myPageDaw').value = data.main_daw; }
-    } else {
-      originalNickname = currentUser.user_metadata?.nickname || '@' + currentUser.email.split('@')[0];
-      document.getElementById('myPageNickname').value = originalNickname;
-    }
-    onNicknameInputChanged();
-    if (document.getElementById('mpTabActivity')?.style.display !== 'none') {
-      fetchMyActivityPosts();
-    }
-  } catch (err) {}
+
+  textarea.value = '';
+  await fetchCommunityPosts();
+  renderPostComments(currentViewingPostId);
 }
 
-function onNicknameInputChanged() {
-  const inputVal = document.getElementById('myPageNickname').value.trim();
-  const msgEl = document.getElementById('nicknameCheckMsg');
-  const saveBtn = document.getElementById('btnSaveProfile');
-  if (inputVal === originalNickname) {
-    isNicknameVerified = true;
-    msgEl.style.color = 'var(--text-secondary)';
-    msgEl.innerText = '현재 본인의 닉네임입니다.';
-    saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
-  } else {
-    isNicknameVerified = false;
-    msgEl.style.color = '#e74c3c';
-    msgEl.innerText = '닉네임 변경 시 [중복 확인] 버튼을 눌러주세요.';
-    saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
-  }
-}
-
-async function checkNicknameDuplicate() {
-  const nickname = document.getElementById('myPageNickname').value.trim();
-  const msgEl = document.getElementById('nicknameCheckMsg');
-  const saveBtn = document.getElementById('btnSaveProfile');
-  if (!nickname) { alert('닉네임을 입력해 주세요.'); return; }
-  if (nickname === originalNickname || !supabaseClient) {
-    isNicknameVerified = true;
-    msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = '사용 가능한 닉네임입니다.';
-    saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
+async function deleteCommunityComment(commentId, postId) {
+  if (!confirm('댓글을 삭제하시겠습니까?')) return;
+  const { error } = await supabaseClient.from('comments').delete().eq('id', commentId);
+  if (error) {
+    alert('댓글 삭제 오류: ' + error.message);
     return;
   }
-  const { data } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
-  if (data) {
-    isNicknameVerified = false;
-    msgEl.style.color = '#e74c3c';
-    msgEl.innerText = '이미 사용 중인 닉네임입니다.';
-    saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
+  await fetchCommunityPosts();
+  if (postId) renderPostComments(postId);
+  if (document.getElementById('adminView').style.display === 'block') {
+    renderAdminDashboard();
+  }
+}
+
+async function togglePostUpvote(postId) {
+  if (!currentUser) {
+    alert('추천 기능은 로그인 후 이용할 수 있습니다.');
+    openModal('loginModal');
+    return;
+  }
+  const post = communityPosts.find(p => String(p.id) === String(postId));
+  if (!post) return;
+
+  const key = String(postId);
+  if (postUpvotesSet.has(key)) {
+    postUpvotesSet.delete(key);
+    post.upvotes = Math.max(0, (post.upvotes || 0) - 1);
   } else {
-    isNicknameVerified = true;
-    msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = '사용 가능한 닉네임입니다.';
-    saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
+    postUpvotesSet.add(key);
+    post.upvotes = (post.upvotes || 0) + 1;
   }
+  persistUserLocalBookmarksAndScraps();
+  await supabaseClient.from('posts').update({ upvotes: post.upvotes }).eq('id', post.id);
+  openPostDetail(post.id);
 }
 
-async function handleProfileUpdateSubmit(e) {
-  e.preventDefault();
-  const saveBtn = document.getElementById('btnSaveProfile');
-  await withSubmitLock('profileUpdate', saveBtn, async () => {
-    const nickname = document.getElementById('myPageNickname').value.trim();
-    const main_daw = document.getElementById('myPageDaw').value;
-    currentUserDaw = main_daw;
-    try { localStorage.setItem('plugazit_user_daw', main_daw); } catch (err) {}
-    if (!isNicknameVerified) { alert('닉네임 중복 확인을 완료해 주세요.'); return; }
-    if (!supabaseClient) { alert('프로필이 저장되었습니다.'); return; }
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
-    const { error } = await supabaseClient.from('profiles').upsert({ id: session.user.id, email: session.user.email, nickname, main_daw, updated_at: new Date() });
-    if (error) alert('저장 실패: ' + error.message);
-    else { alert('프로필 정보가 저장되었습니다.'); originalNickname = nickname; }
-  });
-}
-
-async function handlePasswordChangeSubmit(e) {
-  e.preventDefault();
-  const btn = document.getElementById('btnChangePw');
-  await withSubmitLock('pwChange', btn, async () => {
-    const newPassword = document.getElementById('newPassword').value;
-    const confirmNewPw = document.getElementById('confirmNewPassword').value;
-    if (newPassword !== confirmNewPw) { alert('새 비밀번호가 일치하지 않습니다.'); return; }
-    if (newPassword.length < 6) { alert('비밀번호는 6자리 이상이어야 합니다.'); return; }
-    if (!supabaseClient) { alert('비밀번호가 변경되었습니다.'); return; }
-    const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-    if (error) alert('비밀번호 변경 실패: ' + error.message);
-    else { alert('비밀번호가 변경되었습니다.'); e.target.reset(); }
-  });
-}
-
-async function handleAccountDeleteRequest() {
-  if (!confirm('정말 회원 탈퇴를 진행하시겠습니까?\n탈퇴 즉시 데이터가 파기되며 복구할 수 없습니다.')) return;
-  if (supabaseClient) {
-    try {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        await supabaseClient.from('posts').delete().eq('user_id', session.user.id);
-        await supabaseClient.from('profiles').delete().eq('id', session.user.id);
-        await supabaseClient.auth.signOut();
-      }
-    } catch (err) {}
+function togglePostScrap(postId) {
+  const key = String(postId);
+  if (postScrapsSet.has(key)) {
+    postScrapsSet.delete(key);
+  } else {
+    postScrapsSet.add(key);
   }
-  alert('회원 탈퇴 처리가 완료되었습니다.');
-  location.reload();
+  persistUserLocalBookmarksAndScraps();
+  openPostDetail(post.id);
 }
 
-async function fetchMyActivityPosts() {
-  const savedDealsEl = document.getElementById('mySavedDealsList');
-  const listEl = document.getElementById('myActivityList');
-  const scrapEl = document.getElementById('myScrappedList');
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const scrappedIds = getScrappedPostIds();
-  const savedDealIds = getSavedDealIds();
-
-  if (savedDealsEl) {
-    const mySavedDeals = dealsData.filter(d => savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
-    savedDealsEl.innerHTML = mySavedDeals.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">관심 등록한 딜 상품이 없습니다.</p>`
-      : mySavedDeals.map(d => {
-          const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
-          const krw = d.discountPrice === 0 ? "0원 (무료)" : `약 ${(d.discountPrice * USD_TO_KRW).toLocaleString()}원`;
-          return `
-            <div class="comm-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.85rem; flex-wrap:nowrap;" onclick="openDealDetailModal(${safeDealId})">
-              <div style="min-width:0; flex:1;">
-                <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-                  <span class="brand-name">${escapeHtml(d.brand)}</span>
-                  <span class="tag-badge tag-discount">${escapeHtml(d.discountRate)}</span>
-                </div>
-                <h4 style="margin:0.3rem 0 0.15rem 0; font-size:1.02rem; font-weight:700; word-break:keep-all;">${escapeHtml(d.title)}</h4>
-                <p style="font-size:0.84rem; color:var(--accent-gold); font-weight:600;">$${escapeHtml(d.discountPrice)} (${krw})</p>
-              </div>
-              <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">관심 해제</button>
-            </div>
-          `;
-        }).join('');
+function renderMySavedDeals() {
+  const el = document.getElementById('mySavedDealsList');
+  const savedList = dealsData.filter(d => savedDealsSet.has(String(d.id)));
+  if (savedList.length === 0) {
+    el.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:1.5rem;">관심 등록한 스토어 딜이 없습니다.</p>`;
+    return;
   }
+  el.innerHTML = savedList.map(d => `
+    <div class="comm-card" style="display:flex; justify-content:space-between; align-items:center;" onclick="openDealDetailModal('${d.id}')">
+      <div>
+        <div style="font-size:0.75rem; color:var(--text-secondary);">${escapeHtml(d.brand)}</div>
+        <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(d.title)}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.7rem;">
+        <span style="font-weight:700;">${d.isFree ? 'FREE' : `$${d.disc}`}</span>
+        <button type="button" class="nav-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="toggleDealBookmark('${d.id}', event); renderMySavedDeals();">해제</button>
+      </div>
+    </div>
+  `).join('');
+}
 
-  if (rawCommunityPosts.length === 0) await fetchCommunityPosts();
+async function loadMyActivityPosts() {
+  const el = document.getElementById('myActivityList');
+  if (!currentUser) return;
+  if (communityPosts.length === 0) await fetchCommunityPosts();
 
-  const myPosts = rawCommunityPosts.filter(p => isUserOwnerOfPost(p) && !deletedIds.includes(String(p.id)));
-  if (listEl) {
-    listEl.innerHTML = myPosts.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">작성한 게시글이 없습니다.</p>`
-      : myPosts.map(p => {
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
-          const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(stats.editedCategory || p.category)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString('ko-KR'))} · 추천 ${stats.likes} · 조회 ${stats.views}</p></div>`;
-        }).join('');
+  const mine = communityPosts.filter(p => String(p.user_id) === String(currentUser.id));
+  if (mine.length === 0) {
+    el.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:1.5rem;">작성한 커뮤니티 게시글이 없습니다.</p>`;
+    return;
   }
+  el.innerHTML = mine.map(p => `
+    <div class="comm-card" onclick="openPostDetail('${p.id}')">
+      <span class="comm-category-badge">${escapeHtml(p.category || '자유수다')}</span>
+      <strong style="font-size:0.95rem;">${escapeHtml(p.title)}</strong>
+      <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.35rem;">${formatDateShort(p.created_at)} · 조회 ${p.views || 0} · 추천 ${p.upvotes || 0}</div>
+    </div>
+  `).join('');
+}
 
-  if (scrapEl) {
-    const myScrapped = rawCommunityPosts.filter(p => scrappedIds.includes(String(p.id)) && !deletedIds.includes(String(p.id)));
-    scrapEl.innerHTML = myScrapped.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">스크랩한 게시글이 없습니다.</p>`
-      : myScrapped.map(p => {
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
-          const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(stats.editedCategory || p.category)}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
-        }).join('');
+function renderMyScrappedPosts() {
+  const el = document.getElementById('myScrappedList');
+  const scrapped = communityPosts.filter(p => postScrapsSet.has(String(p.id)));
+  if (scrapped.length === 0) {
+    el.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:1.5rem;">스크랩한 게시글이 없습니다.</p>`;
+    return;
   }
+  el.innerHTML = scrapped.map(p => `
+    <div class="comm-card" onclick="openPostDetail('${p.id}')">
+      <span class="comm-category-badge">${escapeHtml(p.category || '자유수다')}</span>
+      <strong style="font-size:0.95rem;">${escapeHtml(p.title)}</strong>
+      <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.35rem;">작성자: ${escapeHtml(p.author_nickname || 'Producer')}</div>
+    </div>
+  `).join('');
 }
 
-async function checkUserSession() {
-  if (!supabaseClient) return;
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  currentUser = session?.user || null;
-  updateUIAuthStatus(currentUser);
-  updateCartCountBadge();
-  if (currentUser) {
-    await pullLatestCloudPreferences();
-    updateSavedDealCountBadge();
-    updateScrappedPostCountBadge();
-    updateCartCountBadge();
-    renderDeals();
-    startRealtimePreferenceSync();
-    try {
-      const { data } = await supabaseClient.from('profiles').select('nickname, main_daw').eq('id', currentUser.id).maybeSingle();
-      if (data?.nickname) originalNickname = data.nickname;
-      if (data?.main_daw) currentUserDaw = data.main_daw;
-    } catch (e) {}
-  }
-}
-
-function updateUIAuthStatus(user) {
-  currentUser = user;
-  document.getElementById('authNav').style.display = user ? 'none' : 'flex';
-  document.getElementById('userNav').style.display = user ? 'flex' : 'none';
-  const adminBtn = document.getElementById('navAdminBtn');
-  if (adminBtn) adminBtn.style.display = isUserAdmin(user) ? 'block' : 'none';
-  updateCartCountBadge();
-}
-
-async function handleLoginSubmit(e) {
-  e.preventDefault();
-  const btn = document.getElementById('btnLoginSubmit');
-  await withSubmitLock('login', btn, async () => {
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    if (!supabaseClient) { closeModal('loginModal'); updateUIAuthStatus({ email }); alert('환영합니다.'); return; }
-    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) alert('로그인 실패: 이메일 또는 비밀번호를 확인해 주세요.');
-    else { closeModal('loginModal'); await checkUserSession(); alert('로그인되었습니다.'); }
-  });
-}
-
-async function handleSignupSubmit(e) {
-  e.preventDefault();
-  const btn = document.getElementById('btnSignupSubmit');
-  await withSubmitLock('signup', btn, async () => {
-    const nickname = document.getElementById('signupNickname').value.trim();
-    const email = document.getElementById('signupEmail').value.trim().toLowerCase();
-    const password = document.getElementById('signupPassword').value;
-    if (!supabaseClient) { closeModal('signupModal'); alert('회원가입 완료.'); return; }
-
-    try {
-      const { data: existingEmail } = await supabaseClient.from('profiles').select('id').ilike('email', email).maybeSingle();
-      if (existingEmail) {
-        alert('이미 가입된 이메일 계정입니다. 로그인 창에서 로그인해 주세요.');
-        return;
-      }
-      const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
-      if (existingNick) {
-        alert('이미 사용 중인 프로듀서 닉네임입니다. 다른 닉네임을 입력해 주세요.');
-        return;
-      }
-    } catch (err) {}
-
-    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
-    if (error) {
-      if (/already registered|already exists/i.test(error.message)) {
-        alert('이미 가입된 이메일 계정입니다. 로그인해 주세요.');
-      } else {
-        alert('회원가입 실패: ' + error.message);
-      }
-      return;
-    }
-
-    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      alert('이미 가입된 이메일 계정입니다. 로그인하거나 비밀번호 재설정을 이용해 주세요.');
-      return;
-    }
-
-    closeModal('signupModal');
-    alert('가입 완료. 이메일 인증 확인 후 로그인해 주세요.');
-  });
-}
-
-async function handleResetPasswordSubmit(e) {
-  e.preventDefault();
-  const email = document.getElementById('resetEmail').value.trim();
-  if (!supabaseClient) { alert('재설정 메일 발송됨.'); closeModal('resetPwModal'); return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://plugazit.com' });
-  if (error) alert('요청 실패: ' + error.message);
-  else { alert('비밀번호 재설정 메일이 발송되었습니다.'); closeModal('resetPwModal'); }
-}
-
-async function handleFindEmailSubmit(e) {
-  e.preventDefault();
-  const nickname = document.getElementById('findNickname').value.trim();
-  if (!supabaseClient) { alert('이메일 힌트: af***@outlook.kr'); closeModal('findEmailModal'); return; }
-  const { data } = await supabaseClient.from('profiles').select('email, nickname').eq('nickname', nickname).maybeSingle();
-  if (!data) alert('해당 닉네임의 회원을 찾을 수 없습니다.');
-  else {
-    const parts = data.email.split('@');
-    const masked = parts[0].substring(0, 2) + '*'.repeat(Math.max(2, parts[0].length - 2)) + '@' + parts[1];
-    alert(`가입 이메일 힌트: [ ${masked} ]`);
-    closeModal('findEmailModal');
-  }
-}
-
-async function handleLogout() {
-  if (supabaseClient) await supabaseClient.auth.signOut();
-  alert('로그아웃 되었습니다.');
-  location.reload();
-}
-
-async function handleDealSubmit(e) {
-  e.preventDefault();
-  if (!isUserAdmin(currentUser) && supabaseClient) { alert('관리자 권한이 없습니다.'); return; }
-  const btn = document.getElementById('btnSubmitDeal');
-  await withSubmitLock('dealSubmit', btn, async () => {
-    const brand = document.getElementById('dealBrand').value.trim();
-    const title = document.getElementById('dealTitle').value.trim();
-    const cat = document.getElementById('dealMainCat').value;
-    const sub = document.getElementById('dealSubCat')?.value.trim() || "전체";
-    const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
-    const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
-    const desc = "";
-    const storeUrl = document.getElementById('dealUrl').value.trim();
-    const customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
-    const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
-    const ytId = extractYoutubeId(ytInput) || "d9W2j2_y4v8";
-    const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
-    const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
-    const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
-    const resolvedImgUrl = customImg || `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`;
-    let insertedRowId = null;
-
-    if (supabaseClient) {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session || !isUserAdmin(session.user)) { alert('관리자 세션이 유효하지 않습니다.'); return; }
-      const { data, error } = await supabaseClient.from('deals').insert([{
-        brand, title, cat, sub, description: desc, original_price: orig, discount_price: disc,
-        store_url: storeUrl, img_url: customImg || null, youtube_id: ytId, days_left: 7,
-        seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
-      }]).select().maybeSingle();
-      if (error) { alert('DB 저장 실패: ' + error.message); return; }
-      if (data && data.id) insertedRowId = data.id;
-    }
-
-    const newDeal = {
-      id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
-      brand, title, cat, sub, desc, original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-      storeUrl, daysLeft: 7, imgUrl: resolvedImgUrl, backupImgUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-      youtubeId: ytId, ytQuery: `${brand} ${title} official demo`,
-      bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
-    };
-    dealsData.unshift(newDeal);
-    resolveLiveYoutubeAndOfficialImage(newDeal);
-    updateSavedDealCountBadge();
-    updateCartCountBadge();
-    renderDeals();
-    alert('새로운 딜 정보가 등록되었습니다.');
-    e.target.reset();
-    showPage('deals');
-  });
-}
-
-function openReportModal(targetType, targetId, targetTitle) {
-  if (!currentUser && supabaseClient) { alert('신고 기능을 이용하려면 로그인이 필요합니다.'); openModal('loginModal'); return; }
-  currentReportTarget = { targetType, targetId, targetTitle };
-  const summaryEl = document.getElementById('reportTargetSummary');
-  if (summaryEl) summaryEl.innerText = `신고 대상 (${targetType === 'comment' ? '댓글' : '게시글'}): ${targetTitle}`;
-  document.getElementById('reportForm')?.reset();
+function openReportModal(targetType, targetId, summaryText) {
+  currentReportTarget = { targetType, targetId, summaryText };
+  document.getElementById('reportTargetSummary').textContent = `신고 대상: [${targetType === 'post' ? '게시글' : '댓글'}] ${summaryText}`;
+  document.getElementById('reportDetailInput').value = '';
   openModal('reportModal');
 }
 
 async function handleReportSubmit(e) {
   e.preventDefault();
   if (!currentReportTarget) return;
+
+  const reason = document.getElementById('reportReasonSelect').value;
+  const detail = document.getElementById('reportDetailInput').value.trim();
+
   const btn = document.getElementById('btnSubmitReport');
-  await withSubmitLock('reportSubmit', btn, async () => {
-    const reason = document.getElementById('reportReasonSelect').value;
-    const detail = document.getElementById('reportDetailInput').value.trim();
-    const reporterEmail = currentUser?.email || 'guest@plugazit.com';
-    const newReport = {
-      id: 'rep_' + Date.now(), targetType: currentReportTarget.targetType, targetId: currentReportTarget.targetId,
-      targetTitle: currentReportTarget.targetTitle, postId: currentOpenPostId, reason, detail, reporterEmail,
-      created_at: new Date().toISOString()
-    };
-    if (supabaseClient && currentUser) {
-      try {
-        await supabaseClient.from('reports').insert([{
-          target_type: newReport.targetType, target_id: String(newReport.targetId),
-          target_title: newReport.targetTitle, reason: newReport.reason, detail: newReport.detail, reporter_email: newReport.reporterEmail
-        }]);
-      } catch (err) {}
-    }
-    const reportList = getLocalReportsList();
-    reportList.unshift(newReport);
-    saveLocalReportsList(reportList);
-    closeModal('reportModal');
-    alert('신고가 접수되었습니다.');
-  });
+  btn.disabled = true;
+  btn.textContent = '접수 중...';
+
+  await supabaseClient.from('community_reports').insert([{
+    reporter_id: currentUser ? currentUser.id : null,
+    target_type: currentReportTarget.targetType,
+    target_id: String(currentReportTarget.targetId),
+    target_summary: currentReportTarget.summaryText,
+    reason,
+    detail
+  }]);
+
+  btn.disabled = false;
+  btn.textContent = '신고 접수하기';
+  closeModal('reportModal');
+  alert('신고가 정상적으로 접수되었습니다. 관리자 검토 후 조치하겠습니다.');
 }
 
-function openInquiryModal(defaultCategory = '') {
-  const form = document.getElementById('inquiryForm');
-  if (form) form.reset();
-  const catSelect = document.getElementById('inquiryCategory');
-  if (catSelect && defaultCategory) catSelect.value = defaultCategory;
-  const emailInput = document.getElementById('inquiryReplyEmail');
-  if (emailInput && currentUser?.email) emailInput.value = currentUser.email;
+function openInquiryModal() {
+  if (currentUser && currentUser.email) {
+    document.getElementById('inquiryReplyEmail').value = currentUser.email;
+  }
   openModal('inquiryModal');
 }
 
 async function handleInquirySubmit(e) {
   e.preventDefault();
+  const category = document.getElementById('inquiryCategory').value;
+  const replyEmail = document.getElementById('inquiryReplyEmail').value.trim();
+  const title = document.getElementById('inquiryTitle').value.trim();
+  const content = document.getElementById('inquiryContent').value.trim();
+
   const btn = document.getElementById('btnSubmitInquiry');
-  await withSubmitLock('inquirySubmit', btn, async () => {
-    const category = document.getElementById('inquiryCategory').value;
-    const replyEmail = document.getElementById('inquiryReplyEmail').value.trim();
-    const title = document.getElementById('inquiryTitle').value.trim();
-    const content = document.getElementById('inquiryContent').value.trim();
-    if (!replyEmail || !title || !content) return;
-    const newInquiry = {
-      id: 'inq_' + Date.now(), category, replyEmail, title, content,
-      userNickname: originalNickname || currentUser?.user_metadata?.nickname || 'Guest',
-      created_at: new Date().toISOString()
-    };
-    if (supabaseClient) {
-      try {
-        await supabaseClient.from('inquiries').insert([{
-          category: newInquiry.category, reply_email: newInquiry.replyEmail,
-          title: newInquiry.title, content: newInquiry.content, user_nickname: newInquiry.userNickname
-        }]);
-      } catch (err) {}
-    }
-    const list = getLocalInquiriesList();
-    list.unshift(newInquiry);
-    saveLocalInquiriesList(list);
-    closeModal('inquiryModal');
-    alert('관리자에게 1:1 문의가 접수되었습니다.');
-  });
+  btn.disabled = true;
+  btn.textContent = '접수 중...';
+
+  await supabaseClient.from('admin_inquiries').insert([{
+    user_id: currentUser ? currentUser.id : null,
+    category,
+    reply_email: replyEmail,
+    title,
+    content
+  }]);
+
+  btn.disabled = false;
+  btn.textContent = '문의 접수하기';
+  document.getElementById('inquiryForm').reset();
+  closeModal('inquiryModal');
+  alert('관리자 1:1 문의가 접수되었습니다. 입력하신 이메일로 회신드리겠습니다.');
 }
 
 async function renderAdminDashboard() {
-  if (!isUserAdmin(currentUser) && supabaseClient) return;
   await fetchCommunityPosts();
 
-  const reportsEl = document.getElementById('adminReportsList');
-  const inquiriesEl = document.getElementById('adminInquiriesList');
-  const allPostsEl = document.getElementById('adminAllPostsList');
-  const allCommentsEl = document.getElementById('adminAllCommentsList');
-  let reports = getLocalReportsList();
-  let inquiries = getLocalInquiriesList();
+  const { data: reports } = await supabaseClient
+    .from('community_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
+  adminReportsData = reports || [];
 
-  if (supabaseClient) {
-    try {
-      const { data: dbReports } = await supabaseClient.from('reports').select('*').order('created_at', { ascending: false });
-      if (dbReports) {
-        const seen = new Set(reports.map(r => String(r.id)));
-        dbReports.forEach(r => {
-          const key = 'db_rep_' + r.id;
-          if (!seen.has(key)) reports.push({ id: key, targetType: r.target_type || 'post', targetId: r.target_id, targetTitle: r.target_title || '', reason: r.reason || '', detail: r.detail || '', reporterEmail: r.reporter_email || '', created_at: r.created_at });
-        });
-      }
-    } catch (e) {}
-    try {
-      const { data: dbInq } = await supabaseClient.from('inquiries').select('*').order('created_at', { ascending: false });
-      if (dbInq) {
-        const seen = new Set(inquiries.map(i => String(i.id)));
-        dbInq.forEach(i => {
-          const key = 'db_inq_' + i.id;
-          if (!seen.has(key)) inquiries.push({ id: key, category: i.category || '문의', replyEmail: i.reply_email || '', title: i.title || '', content: i.content || '', userNickname: i.user_nickname || '', created_at: i.created_at });
-        });
-      }
-    } catch (e) {}
-  }
+  const { data: inquiries } = await supabaseClient
+    .from('admin_inquiries')
+    .select('*')
+    .order('created_at', { ascending: false });
+  adminInquiriesData = inquiries || [];
 
-  const repCountEl = document.getElementById('adminReportCount');
-  const inqCountEl = document.getElementById('adminInquiryCount');
-  if (repCountEl) repCountEl.innerText = reports.length;
-  if (inqCountEl) inqCountEl.innerText = inquiries.length;
+  const { data: allComments } = await supabaseClient
+    .from('comments')
+    .select('*')
+    .order('created_at', { ascending: false });
+  adminAllCommentsData = allComments || [];
 
-  if (reportsEl) {
-    reportsEl.innerHTML = reports.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">접수된 신고 내역이 없습니다.</div>`
-      : reports.map(r => {
-          const safeTargetId = typeof r.targetId === 'string' ? `'${r.targetId}'` : r.targetId;
-          const safePostId = typeof r.postId === 'string' ? `'${r.postId}'` : (r.postId || safeTargetId);
-          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge" style="background:rgba(231,76,60,0.18); color:#e74c3c;">[${r.targetType === 'comment' ? '댓글' : '게시글'}] ${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">대상: ${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">상세: ${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">글 보기</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">게시글 삭제</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">댓글 삭제</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">처리 완료</button></div></div>`;
-        }).join('');
-  }
+  document.getElementById('adminReportCount').textContent = adminReportsData.length;
+  document.getElementById('adminInquiryCount').textContent = adminInquiriesData.length;
+  document.getElementById('adminAllPostsCount').textContent = communityPosts.length;
+  document.getElementById('adminAllCommentsCount').textContent = adminAllCommentsData.length;
 
-  if (inquiriesEl) {
-    inquiriesEl.innerHTML = inquiries.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">접수된 문의 내역이 없습니다.</div>`
-      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit 답변] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">메일 답장</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">답변 완료</button></div></div></div>`).join('');
-  }
+  document.getElementById('adminReportsList').innerHTML = adminReportsData.length === 0
+    ? `<p style="font-size:0.82rem; color:var(--text-secondary);">접수된 신고 내역이 없습니다.</p>`
+    : adminReportsData.map(r => `
+      <div class="admin-ticket-card">
+        <div class="admin-ticket-top">
+          <strong style="font-size:0.84rem; color:#e74c3c;">${escapeHtml(r.reason)}</strong>
+          <span style="font-size:0.74rem; color:var(--text-secondary);">${formatDateShort(r.created_at)}</span>
+        </div>
+        <div style="font-size:0.8rem; margin-top:0.35rem; color:var(--text-primary);">${escapeHtml(r.target_summary || '')}</div>
+        ${r.detail ? `<div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.25rem;">${escapeHtml(r.detail)}</div>` : ''}
+      </div>
+    `).join('');
 
-  const deletedPostIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const activePosts = rawCommunityPosts.filter(p => !deletedPostIds.includes(String(p.id)));
-  const allPostsCountEl = document.getElementById('adminAllPostsCount');
-  if (allPostsCountEl) allPostsCountEl.innerText = activePosts.length;
-  if (allPostsEl) {
-    allPostsEl.innerHTML = activePosts.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">등록된 게시글이 없습니다.</div>`
-      : activePosts.map(p => {
-          const stats = getPostStats(p);
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(p.author_nickname)}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">열람</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">삭제</button></div></div>`;
-        }).join('');
-  }
+  document.getElementById('adminInquiriesList').innerHTML = adminInquiriesData.length === 0
+    ? `<p style="font-size:0.82rem; color:var(--text-secondary);">접수된 1:1 문의 내역이 없습니다.</p>`
+    : adminInquiriesData.map(q => `
+      <div class="admin-ticket-card">
+        <div class="admin-ticket-top">
+          <strong style="font-size:0.84rem;">[${escapeHtml(q.category)}] ${escapeHtml(q.title)}</strong>
+          <span style="font-size:0.74rem; color:var(--text-secondary);">${formatDateShort(q.created_at)}</span>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.2rem;">회신: ${escapeHtml(q.reply_email)}</div>
+        <div style="font-size:0.82rem; margin-top:0.4rem; white-space:pre-wrap;">${escapeHtml(q.content)}</div>
+      </div>
+    `).join('');
 
-  const allComments = [];
-  const seenCommentKeys = new Set();
-  const localMap = getLocalCommentsMap();
-  [postCommentsCache, localMap].forEach(sourceMap => {
-    Object.keys(sourceMap).forEach(pid => {
-      (sourceMap[pid] || []).forEach(c => {
-        const k = String(c.id || c.created_at);
-        if (!seenCommentKeys.has(k)) { seenCommentKeys.add(k); allComments.push({ ...c, _postId: pid }); }
-      });
-    });
-  });
+  document.getElementById('adminAllPostsList').innerHTML = communityPosts.map(p => `
+    <div class="admin-ticket-card">
+      <div class="admin-ticket-top">
+        <strong style="font-size:0.84rem; cursor:pointer;" onclick="openPostDetail('${p.id}')">${escapeHtml(p.title)}</strong>
+        <button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="deleteCommunityPost('${p.id}')">삭제</button>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.25rem;">${escapeHtml(p.author_nickname || 'Producer')} · ${formatDateShort(p.created_at)}</div>
+    </div>
+  `).join('');
 
-  const allCommentsCountEl = document.getElementById('adminAllCommentsCount');
-  if (allCommentsCountEl) allCommentsCountEl.innerText = allComments.length;
-  if (allCommentsEl) {
-    allCommentsEl.innerHTML = allComments.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">등록된 댓글이 없습니다.</div>`
-      : allComments.map(c => {
-          const safeCid = typeof c.id === 'string' ? `'${c.id}'` : c.id;
-          const safePid = typeof c._postId === 'string' ? `'${c._postId}'` : c._postId;
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(c.author_nickname)}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">원문</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">삭제</button></div></div>`;
-        }).join('');
-  }
+  document.getElementById('adminAllCommentsList').innerHTML = adminAllCommentsData.map(c => `
+    <div class="admin-ticket-card">
+      <div class="admin-ticket-top">
+        <span style="font-size:0.8rem; font-weight:600;">${escapeHtml(c.author_nickname || 'Producer')}</span>
+        <button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="deleteCommunityComment('${c.id}', null)">삭제</button>
+      </div>
+      <div style="font-size:0.8rem; margin-top:0.3rem; color:var(--text-primary);">${escapeHtml(c.content)}</div>
+    </div>
+  `).join('');
 }
 
-async function adminForceDeletePost(postId, reportId = null) {
-  await deletePost(postId);
-  if (reportId) resolveAdminReport(reportId);
-  showPage('admin');
-}
-
-async function adminForceDeleteComment(postId, commentId, reportId = null) {
-  await deleteCommentItem(postId, commentId);
-  if (reportId) resolveAdminReport(reportId);
-  renderAdminDashboard();
-}
-
-function resolveAdminReport(reportId) {
-  saveLocalReportsList(getLocalReportsList().filter(r => String(r.id) !== String(reportId)));
-  renderAdminDashboard();
-}
-
-function resolveAdminInquiry(inquiryId) {
-  saveLocalInquiriesList(getLocalInquiriesList().filter(i => String(i.id) !== String(inquiryId)));
-  renderAdminDashboard();
-}
-
-/* ============================================================================
-   [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
-   ============================================================================ */
-document.addEventListener('DOMContentLoaded', async () => {
+/* =========================================================
+   [SECTION 09] Cart (장바구니) & Global Initialization
+   ========================================================= */
+function loadCartFromStorage() {
   try {
-    const savedTheme = localStorage.getItem('plugazit_theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
-    const savedDaw = localStorage.getItem('plugazit_user_daw');
-    if (savedDaw) currentUserDaw = savedDaw;
-    window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
-  } catch (e) {}
+    const raw = localStorage.getItem(getSafeStorageKey('plugazit_deal_bag'));
+    cartDealIds = raw ? JSON.parse(raw).map(String) : [];
+  } catch (e) {
+    cartDealIds = [];
+  }
+  updateCartBadge();
+}
 
-  setupEnhancedEditorAndEffects();
-  renderSubCategories();
-  updateSavedDealCountBadge();
-  updateScrappedPostCountBadge();
-  updateCartCountBadge();
-  renderDeals();
-  await checkUserSession();
+function saveCartToStorage() {
+  localStorage.setItem(getSafeStorageKey('plugazit_deal_bag'), JSON.stringify(cartDealIds));
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartCountBadge');
+  if (badge) badge.textContent = cartDealIds.length;
+}
+
+function addToCart(dealId, event) {
+  if (event) event.stopPropagation();
+  const key = String(dealId);
+  if (!cartDealIds.includes(key)) {
+    cartDealIds.push(key);
+    saveCartToStorage();
+  }
+  openCartModal();
+}
+
+function removeFromCart(dealId) {
+  const key = String(dealId);
+  cartDealIds = cartDealIds.filter(id => id !== key);
+  saveCartToStorage();
+  renderCartModalItems();
+}
+
+function clearCartItems() {
+  cartDealIds = [];
+  saveCartToStorage();
+  renderCartModalItems();
+}
+
+function openCartModal() {
+  renderCartModalItems();
+  openModal('cartModal');
+}
+
+function renderCartModalItems() {
+  const listEl = document.getElementById('cartItemsList');
+  const totalEl = document.getElementById('cartTotalPriceText');
+  if (!listEl || !totalEl) return;
+
+  const items = cartDealIds
+    .map(id => dealsData.find(d => String(d.id) === String(id)))
+    .filter(Boolean);
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<p style="text-align:center; color:var(--text-secondary); font-size:0.86rem; padding:1.8rem 0;">장바구니가 비어 있습니다. 관심 있는 플러그인 딜을 담아보세요.</p>`;
+    totalEl.textContent = '$0';
+    return;
+  }
+
+  let totalUsd = 0;
+  listEl.innerHTML = items.map(d => {
+    const price = d.isFree ? 0 : (Number(d.disc) || 0);
+    totalUsd += price;
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem 0.9rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:0.72rem; color:var(--text-secondary); text-transform:uppercase;">${escapeHtml(d.brand)}</div>
+          <div style="font-size:0.9rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(d.title)}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-shrink:0;">
+          <strong style="font-size:0.92rem;">${d.isFree ? 'FREE' : `$${price}`}</strong>
+          <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.28rem 0.6rem; font-size:0.74rem; text-decoration:none;">이동</a>
+          <button type="button" class="nav-btn" style="padding:0.28rem 0.5rem; font-size:0.74rem;" onclick="removeFromCart('${d.id}')">×</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  totalEl.textContent = `$${totalUsd.toLocaleString()} (약 ₩${Math.round(totalUsd * USD_TO_KRW).toLocaleString()})`;
+}
+
+function formatDateShort(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return '';
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}.${mm}.${dd}`;
+}
+
+function formatDateFull(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${formatDateShort(isoStr)} ${hh}:${min}`;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const savedTheme = localStorage.getItem('plugazit_theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+
+  await syncAuthState();
   await fetchDealsFromSupabase();
-  dealsData.forEach(d => resolveLiveYoutubeAndOfficialImage(d));
+  fetchCommunityPosts();
+
+  supabaseClient.auth.onAuthStateChange(async () => {
+    await syncAuthState();
+    renderDeals();
+  });
 });
