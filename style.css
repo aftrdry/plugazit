@@ -413,29 +413,19 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 
 .plugin-img-wrapper {
   width: 100%; aspect-ratio: 16 / 9; height: auto;
-  background: #000000;
+  background: #090909;
   display: flex; align-items: center; justify-content: center;
-  padding: 0; border-bottom: 1px solid var(--silver-hairline); position: relative; overflow: hidden;
+  padding: 0.65rem; border-bottom: 1px solid var(--silver-hairline); position: relative; overflow: hidden;
 }
 [data-theme="light"] .plugin-img-wrapper { background: #f5f5f5; }
 .deals-grid.list-mode .plugin-img-wrapper {
-  width: 160px; height: 90px; aspect-ratio: 16 / 9; padding: 0; border-bottom: none; border: 1px solid var(--silver-hairline); border-radius: 3px; flex-shrink: 0;
+  width: 160px; height: 90px; aspect-ratio: 16 / 9; padding: 0.35rem; border-bottom: none; border: 1px solid var(--silver-hairline); border-radius: 3px; flex-shrink: 0;
 }
 .plugin-img-wrapper img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 0;
+  width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 2px;
   z-index: 2; transition: transform 0.25s ease;
 }
-.plugin-img-wrapper img.brand-logo-fallback-img {
-  width: auto; height: auto; max-width: 70%; max-height: 62%;
-  object-fit: contain;
-}
-[data-theme="dark"] .plugin-img-wrapper img.brand-logo-fallback-img {
-  filter: invert(1);
-}
-[data-theme="light"] .plugin-img-wrapper img.brand-logo-fallback-img {
-  filter: none;
-}
-.deal-card:hover .plugin-img-wrapper img:not(.brand-logo-fallback-img) { transform: scale(1.015); }
+.deal-card:hover .plugin-img-wrapper img { transform: scale(1.02); }
 
 .plugin-ui-fallback {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -749,7 +739,6 @@ footer a:hover { text-decoration: underline; }
 }
 .modal-close:hover { color: var(--text-primary); border-color: var(--silver-hairline-hover); transform: translateY(-1px); }
 
-/* 상세 모달 우측 상단 닫기 버튼을 헤더 배지·하트 라인과 수평 정렬 */
 .modal-box.large-detail-modal > .modal-close {
   top: 2.35rem;
   right: 2.6rem;
@@ -822,7 +811,7 @@ footer a:hover { text-decoration: underline; }
   align-items: stretch; margin-bottom: 1.5rem;
 }
 .detail-hero-img {
-  aspect-ratio: 16 / 9 !important; height: auto !important; border-radius: 3px; border: 1px solid var(--silver-hairline); background: #000000;
+  aspect-ratio: 16 / 9 !important; height: auto !important; border-radius: 3px; border: 1px solid var(--silver-hairline); background: #090909;
 }
 [data-theme="light"] .detail-hero-img { background: #f5f5f5; }
 .detail-summary-panel {
@@ -911,7 +900,6 @@ footer a:hover { text-decoration: underline; }
 .ph-season-bar-track { width: 100%; height: 2px; background: var(--silver-hairline); border-radius: 0; margin-top: 0.38rem; overflow: hidden; }
 .ph-season-bar-fill { height: 100%; background: var(--text-primary); border-radius: 0; }
 
-/* 우측 하단 상시 고정: 페이지 최상단 이동 반투명 플로팅 버튼 */
 .scroll-to-top-fab {
   position: fixed;
   right: max(1.5rem, env(safe-area-inset-right));
@@ -944,9 +932,8 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* =========================================================
-   [SECTION 08] Responsive Media Queries (iPad / Mobile / Landscape)
+   [SECTION 08] Responsive Media Queries (Mobile / iPad / PC)
    ========================================================= */
-/* 아이패드 및 중간 태블릿 구간 (769px ~ 1180px) */
 @media (max-width: 1180px) and (min-width: 769px) {
   header {
     padding: 0 1.5rem;
