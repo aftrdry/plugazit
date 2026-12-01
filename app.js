@@ -104,13 +104,32 @@ function getDealPeriodInfo(deal) {
 
 function isRepresentativeDealImage(url, deal = null) {
   const s = String(url || '').trim();
-  if (!/^https?:\/\//i.test(s)) return false;
+  if (!/^https?:\/\//i.test(s) && !s.startsWith('data:image/svg+xml')) return false;
   const low = s.toLowerCase();
   if (low.includes('plugazit.png')) return false;
   if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
   if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
   if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
   return true;
+}
+
+function createStudioUiPlateDataUrl(brand, title, sub) {
+  const safeBrand = escapeHtml(brand || 'PLUGIN').toUpperCase();
+  const safeTitle = escapeHtml(title || 'VST Processor');
+  const safeSub = escapeHtml(sub || 'AUDIO UI');
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+      <rect width="640" height="360" fill="#090909"/>
+      <rect x="16" y="16" width="608" height="328" rx="6" fill="#101010" stroke="#2a2a2a" stroke-width="1.5"/>
+      <line x1="16" y1="60" x2="624" y2="60" stroke="#242424" stroke-width="1"/>
+      <text x="36" y="43" fill="#b8b8b8" font-family="Pretendard, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">${safeBrand}</text>
+      <text x="604" y="43" fill="#7c7c7c" font-family="Pretendard, Arial, sans-serif" font-size="11" text-anchor="end">${safeSub}</text>
+      <text x="320" y="182" fill="#ffffff" font-family="Pretendard, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle">${safeTitle}</text>
+      <line x1="140" y1="212" x2="500" y2="212" stroke="#2a2a2a" stroke-width="1"/>
+      <text x="320" y="244" fill="#9a9a9a" font-family="Pretendard, Arial, sans-serif" font-size="13" text-anchor="middle">${safeBrand} · Studio Plugin UI</text>
+    </svg>
+  `.trim();
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function renderSafeContent(rawText) {
@@ -696,7 +715,7 @@ function getFallbackRepresentativeImage(deal) {
   if (brandKey && REPRESENTATIVE_UI_BY_KEY[brandKey]) {
     return REPRESENTATIVE_UI_BY_KEY[brandKey];
   }
-  return "";
+  return createStudioUiPlateDataUrl(deal?.brand, deal?.title, deal?.sub);
 }
 
 function ensureDealRepresentativeImage(deal) {
@@ -705,11 +724,8 @@ function ensureDealRepresentativeImage(deal) {
     return deal.imgUrl.trim();
   }
   const rep = getFallbackRepresentativeImage(deal);
-  if (rep) {
-    deal.imgUrl = rep;
-    return rep;
-  }
-  return "";
+  deal.imgUrl = rep;
+  return rep;
 }
 
 const dealsData = [
@@ -1105,17 +1121,17 @@ function verifyImageNotDummy(imgEl, dealId) {
 
 function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
-  const repUrl = getFallbackRepresentativeImage(deal);
+  const plateUrl = createStudioUiPlateDataUrl(deal?.brand, deal?.title, deal?.sub);
   const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
   if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
     imgEl.dataset.fallbackStep = '1';
     imgEl.src = deal.backupImgUrl;
     return;
   }
-  if (deal && step <= 1 && repUrl && imgEl.src !== repUrl) {
+  if (step <= 1 && imgEl.src !== plateUrl) {
     imgEl.dataset.fallbackStep = '2';
-    deal.imgUrl = repUrl;
-    imgEl.src = repUrl;
+    if (deal) deal.imgUrl = plateUrl;
+    imgEl.src = plateUrl;
     return;
   }
   imgEl.style.display = 'none';
@@ -1326,7 +1342,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const demoVideoHtml = validVideoId ? `
     <div style="margin-top:1.4rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
-        <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 &amp; 사운드 리뷰</h4>
+        <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
         <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--text-secondary); text-decoration:none;">YouTube 공식 데모 검색 →</a>
       </div>
       <div class="youtube-video-container" style="margin-bottom:0.4rem;">
@@ -2369,7 +2385,7 @@ async function handleDealSubmit(e) {
 
     if (!isRepresentativeDealImage(customImg, { brand, title }) && /^https?:\/\//i.test(storeUrl)) {
       const autoFetched = await fetchOfficialProductImage(storeUrl, { brand, title });
-      customImg = autoFetched || getFallbackRepresentativeImage({ brand, title });
+      customImg = autoFetched || getFallbackRepresentativeImage({ brand, title, sub });
     }
 
     if (supabaseClient) {
