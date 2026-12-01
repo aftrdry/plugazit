@@ -16,7 +16,7 @@
 /* ============================================================================
    [SECTION 01] 전역 설정, 상수 및 상태 변수 (Config & State)
    ============================================================================ */
-const SUPABASE_URL = "[https://pxmkzyhayxsvbbftncwy.supabase.co](https://pxmkzyhayxsvbbftncwy.supabase.co)";
+const SUPABASE_URL = "https://pxmkzyhayxsvbbftncwy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_J0LQJ-qjr5ISX1jRKaQ7-A_GwABw8XP";
 let supabaseClient = null;
 const ADMIN_EMAILS = ["aftrdry@outlook.kr", "aftrdry@outlook.com", "sharpmson774@gmail.com"];
@@ -107,12 +107,8 @@ function isRepresentativeDealImage(url, deal = null) {
   if (!/^https?:\/\//i.test(s)) return false;
   const low = s.toLowerCase();
   if (low.includes('plugazit.png')) return false;
-  if (/(icon|favicon|avatar|badge|banner|header|hero-bg|gradient|background|wallpaper|og-default|share-image|\.svg(\?|$))/i.test(low)) {
-    return false;
-  }
-  if (deal && /bundle/i.test(String(deal.title || ''))) {
-    if (/(devil-?loc|single|mini-?knob)/i.test(low)) return false;
-  }
+  if (/(favicon|avatar|og-default|share-image|\.svg(\?|$))/i.test(low)) return false;
+  if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
   return true;
 }
 
@@ -129,11 +125,11 @@ function renderSafeContent(rawText) {
   safe = safe.replace(/\[(동영상링크|오디오링크|링크)\]\((https?:\/\/[^\s)]+)\)/g, function(match, label, url) {
     const ytId = extractYoutubeId(url);
     if (ytId) {
-      return `<div class="youtube-video-container" style="margin:1rem 0;"><iframe src="[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){ytId}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+      return `<div class="youtube-video-container" style="margin:1rem 0;"><iframe src="https://www.youtube.com/embed/${ytId}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
     }
     if (/soundcloud\.com\//i.test(url)) {
       const scUrl = encodeURIComponent(url);
-      return `<div class="inline-media-box"><iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="[https://w.soundcloud.com/player/?url=$](https://w.soundcloud.com/player/?url=$){scUrl}&color=%23c2a878&auto_play=false&show_comments=true"></iframe></div>`;
+      return `<div class="inline-media-box"><iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${scUrl}&color=%23c2a878&auto_play=false&show_comments=true"></iframe></div>`;
     }
     if (/\.(mp3|wav|ogg|flac|m4a)(\?.*)?$/i.test(url)) {
       return `<div class="inline-media-box"><div style="font-size:0.76rem; color:var(--accent-gold); font-weight:600;">오디오 트랙 미리듣기</div><audio controls preload="metadata" src="${url}"></audio></div>`;
@@ -687,7 +683,7 @@ const dealsData = [
     id: 1, brand: "FabFilter", title: "Pro-Q 4 Equalizer", cat: "mixing", sub: "EQ",
     desc: "",
     original: 199, discountPrice: 149, discountRateNum: 25, discountRate: "25% OFF",
-    storeUrl: "[https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in](https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in)", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
+    storeUrl: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "FabFilter Pro-Q 4 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
@@ -706,7 +702,7 @@ const dealsData = [
     id: 2, brand: "oeksound", title: "soothe2 Resonance Suppressor", cat: "mixing", sub: "De-Esser/Dynamic",
     desc: "",
     original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
-    storeUrl: "[https://oeksound.com/plugins/soothe2/](https://oeksound.com/plugins/soothe2/)", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
+    storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "oeksound soothe2 official walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
     seasonality: [
@@ -725,7 +721,7 @@ const dealsData = [
     id: 3, brand: "Soundtoys", title: "Soundtoys 5 Bundle", cat: "fx", sub: "Modulation",
     desc: "",
     original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "[https://www.soundtoys.com/product/soundtoys-5/](https://www.soundtoys.com/product/soundtoys-5/)", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
+    storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Soundtoys 5 official demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
     seasonality: [
@@ -744,7 +740,7 @@ const dealsData = [
     id: 4, brand: "Universal Audio", title: "UAD Spark Annual", cat: "mixing", sub: "Compressor/Limiter",
     desc: "",
     original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "[https://www.uaudio.com/products/uad-spark](https://www.uaudio.com/products/uad-spark)", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
+    storeUrl: "https://www.uaudio.com/products/uad-spark", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Universal Audio UAD Spark official", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
     seasonality: [
@@ -763,7 +759,7 @@ const dealsData = [
     id: 5, brand: "Vital Audio", title: "Vital Spectral Synth", cat: "free", sub: "Free Synths",
     desc: "",
     original: 80, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "[https://vital.audio/](https://vital.audio/)", daysLeft: 99,
+    storeUrl: "https://vital.audio/", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Vital Audio synth official preview", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
@@ -781,7 +777,7 @@ const dealsData = [
     id: 6, brand: "Valhalla DSP", title: "ValhallaSupermassive", cat: "free", sub: "Free FX",
     desc: "",
     original: 50, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "[https://valhalladsp.com/shop/reverb/valhallasupermassive/](https://valhalladsp.com/shop/reverb/valhallasupermassive/)", daysLeft: 99,
+    storeUrl: "https://valhalladsp.com/shop/reverb/valhallasupermassive/", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Valhalla Supermassive official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
@@ -799,7 +795,7 @@ const dealsData = [
     id: 7, brand: "Native Instruments", title: "Komplete 15 Standard", cat: "synth", sub: "Sample Library",
     desc: "",
     original: 599, discountPrice: 299, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "[https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/](https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/)", daysLeft: 20, expiresAt: "2026-12-21T23:59:59Z",
+    storeUrl: "https://www.native-instruments.com/en/products/komplete/bundles/komplete-15-standard/", daysLeft: 20, expiresAt: "2026-12-21T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Native Instruments Komplete 15 official", bestSeasonLabel: "Summer of Sound (6월) / Holiday (12월)",
     seasonality: [
@@ -818,7 +814,7 @@ const dealsData = [
     id: 8, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
     desc: "",
     original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "[https://www.izotope.com/en/products/ozone.html](https://www.izotope.com/en/products/ozone.html)", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
+    storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "iZotope Ozone 11 official walkthrough", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
     seasonality: [
@@ -836,7 +832,7 @@ const dealsData = [
     id: 9, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
     desc: "",
     original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "[https://www.arturia.com/products/software-instruments/analoglab-v/overview](https://www.arturia.com/products/software-instruments/analoglab-v/overview)", daysLeft: 99,
+    storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
     imgUrl: "", backupImgUrl: "",
     youtubeId: "", ytQuery: "Arturia Analog Lab official sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
     seasonality: [
@@ -893,7 +889,7 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
 
   if (!resolvedUrl) {
     try {
-      const apiEndpoint = `[https://api.microlink.io/?url=$](https://api.microlink.io/?url=$){encodeURIComponent(cleanUrl)}&meta=true`;
+      const apiEndpoint = `https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`;
       const res = await fetch(apiEndpoint);
       if (res.ok) {
         const json = await res.json();
@@ -992,6 +988,7 @@ async function autoFetchDealOgImage() {
 
 async function fetchDealsFromSupabase() {
   if (!supabaseClient) {
+    renderDeals();
     hydrateMissingDealImages();
     return;
   }
@@ -1013,7 +1010,7 @@ async function fetchDealsFromSupabase() {
           id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
           cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
           original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-          storeUrl: row.store_url || "[https://www.plugazit.com](https://www.plugazit.com)", daysLeft: Number(row.days_left) || 7,
+          storeUrl: row.store_url || "https://www.plugazit.com", daysLeft: Number(row.days_left) || 7,
           expiresAt: row.expires_at || null,
           imgUrl: isRepresentativeDealImage(rawImg) ? rawImg : "",
           backupImgUrl: "",
@@ -1031,6 +1028,7 @@ async function fetchDealsFromSupabase() {
     hydrateMissingDealImages();
   } catch (err) {
     console.error(err);
+    renderDeals();
     hydrateMissingDealImages();
   }
 }
@@ -1082,8 +1080,9 @@ function handleImgError(imgEl, dealId) {
 
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
-  const searchKeyword = document.getElementById('dealSearchKeyword').value.trim().toLowerCase();
-  const sortOption = document.getElementById('dealSortOption').value;
+  if (!container) return;
+  const searchKeyword = (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase();
+  const sortOption = document.getElementById('dealSortOption')?.value || 'recommended';
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
@@ -1132,7 +1131,7 @@ function renderDeals() {
     const ctaAction = periodInfo.expired
       ? 'event.stopPropagation();'
       : `event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')`;
-    const hasImg = isRepresentativeDealImage(d.imgUrl, d);
+    const hasImg = Boolean(d.imgUrl && d.imgUrl.trim());
 
     return `
       <div class="deal-card" style="${expiredStyle}" onclick="openDealDetailModal(${safeDealId})">
@@ -1246,7 +1245,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
   const isSaved = getSavedDealIds().includes(String(deal.id));
-  const hasDetailImg = isRepresentativeDealImage(deal.imgUrl, deal);
+  const hasDetailImg = Boolean(deal.imgUrl && deal.imgUrl.trim());
   const validVideoId = extractYoutubeId(deal.youtubeId || '');
   const searchEncoded = encodeURIComponent(`${deal.brand} ${deal.title} official demo`);
 
@@ -1281,10 +1280,10 @@ function openDealDetailModal(id, skipHistory = false) {
     <div style="margin-top:1.4rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
         <h4 style="font-weight:600; font-size:0.95rem; color:var(--text-primary);">공식 데모 & 사운드 리뷰</h4>
-        <a href="[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--text-secondary); text-decoration:none;">YouTube 공식 데모 검색 →</a>
+        <a href="https://www.youtube.com/results?search_query=${searchEncoded}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; color:var(--text-secondary); text-decoration:none;">YouTube 공식 데모 검색 →</a>
       </div>
       <div class="youtube-video-container" style="margin-bottom:0.4rem;">
-        <iframe id="dealModalYoutubeIframe" src="[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){escapeHtml(validVideoId)}?rel=0&modestbranding=1" title="${escapeHtml(deal.title)} Official Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <iframe id="dealModalYoutubeIframe" src="https://www.youtube.com/embed/${escapeHtml(validVideoId)}?rel=0&modestbranding=1" title="${escapeHtml(deal.title)} Official Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
     </div>
   ` : '';
@@ -2275,7 +2274,7 @@ async function handleResetPasswordSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('resetEmail').value.trim();
   if (!supabaseClient) { alert('재설정 메일 발송됨.'); closeModal('resetPwModal'); return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: '[https://www.plugazit.com](https://www.plugazit.com)' });
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.plugazit.com' });
   if (error) alert('요청 실패: ' + error.message);
   else { alert('비밀번호 재설정 메일이 발송되었습니다.'); closeModal('resetPwModal'); }
 }
