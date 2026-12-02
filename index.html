@@ -39,7 +39,7 @@
       <img src="PlugAzit.png" alt="PlugAzit" class="brand-logo-img" />
     </a>
 
-    <!-- 주요 메뉴 탭 + Discord, Twitter + 테마 + 언어/통화 스위처 -->
+    <!-- 주요 메뉴 탭 + Discord, Twitter + 테마 -->
     <nav role="navigation" aria-label="주요 메뉴">
       <button type="button" class="nav-tab-link active" id="navDealsBtn" onclick="showPage('deals')">VST Vault</button>
       <button type="button" class="nav-tab-link" id="navCommBtn" onclick="showPage('community')">Community</button>
@@ -50,13 +50,6 @@
       <button type="button" class="toggle-switch" onclick="toggleTheme()" title="다크/라이트 테마 변경" aria-label="다크 모드 및 라이트 모드 전환">
         <span class="toggle-knob"></span>
       </button>
-
-      <div class="locale-switcher" role="group" aria-label="언어 및 통화 선택">
-        <button type="button" class="locale-btn active" data-locale="ko" onclick="setLocaleCurrency('ko', 'KRW', this)">KO · ₩</button>
-        <button type="button" class="locale-btn" data-locale="en" onclick="setLocaleCurrency('en', 'USD', this)">EN · $</button>
-        <button type="button" class="locale-btn" data-locale="ja" onclick="setLocaleCurrency('ja', 'JPY', this)">JA · ¥</button>
-        <button type="button" class="locale-btn" data-locale="zh" onclick="setLocaleCurrency('zh', 'TWD', this)">ZH · NT$</button>
-      </div>
     </nav>
 
     <!-- 우측 상단 고정 그룹: 로그인/회원가입(Admin Center/마이페이지/로그아웃) + Deal Bag 카트 -->
@@ -691,12 +684,25 @@
     </div>
   </div>
 
-  <!-- 우측 하단 상시 고정: 페이지 최상단 이동 반투명 버튼 -->
-  <button type="button" class="scroll-to-top-fab" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); document.querySelectorAll('.modal-box').forEach(el => el.scrollTo({top: 0, behavior: 'smooth'}));" title="맨 위로 이동" aria-label="페이지 맨 위로 이동">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="18 15 12 9 6 15"></polyline>
-    </svg>
-  </button>
+  <!-- 우측 하단 플로팅: 언어 스프레드 버튼 + 페이지 최상단 이동 버튼 -->
+  <div class="floating-action-cluster" id="floatingActionCluster">
+    <div class="locale-spread-menu" id="localeSpreadMenu" role="group" aria-label="언어 및 통화 선택">
+      <button type="button" class="locale-spread-item" data-locale="zh" onclick="setLocaleCurrency('zh', 'TWD', this)">ZH · NT$</button>
+      <button type="button" class="locale-spread-item" data-locale="ja" onclick="setLocaleCurrency('ja', 'JPY', this)">JA · ¥</button>
+      <button type="button" class="locale-spread-item" data-locale="en" onclick="setLocaleCurrency('en', 'USD', this)">EN · $</button>
+      <button type="button" class="locale-spread-item active" data-locale="ko" onclick="setLocaleCurrency('ko', 'KRW', this)">KO · ₩</button>
+    </div>
+
+    <button type="button" class="locale-trigger-fab" id="localeTriggerFab" onclick="toggleLocaleSpread(event)" title="언어 및 통화 전환" aria-label="언어 및 통화 전환">
+      <span id="currentLocaleFabLabel">KO</span>
+    </button>
+
+    <button type="button" class="scroll-to-top-fab" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); document.querySelectorAll('.modal-box').forEach(el => el.scrollTo({top: 0, behavior: 'smooth'}));" title="맨 위로 이동" aria-label="페이지 맨 위로 이동">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+  </div>
 
   <canvas id="ambientDragCanvas" aria-hidden="true"></canvas>
 

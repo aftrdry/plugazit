@@ -52,6 +52,7 @@ let currentCurrency = 'KRW';
 
 const I18N_DICT = {
   ko: {
+    fabShort: 'KO',
     heroSub: 'VST Plugin Deals & Producer Community',
     catAll: '전체',
     catMixing: '믹싱 / 마스터링',
@@ -118,202 +119,205 @@ const I18N_DICT = {
     footerInquiry: '관리자 문의'
   },
   en: {
-    heroSub: 'Curated VST Plugin Deals, Freeware & Producer Insights',
-    catAll: 'All',
-    catMixing: 'Mixing / Mastering',
-    catSynth: 'Synths & Instruments',
-    catFx: 'Effects & FX',
+    fabShort: 'EN',
+    heroSub: 'VST Plugin Deals & Producer Community — Curated English View',
+    catAll: '전체 (All)',
+    catMixing: '믹싱 / 마스터링 (Mix)',
+    catSynth: '가상악기 (Synth)',
+    catFx: '이펙터 (FX)',
     catFree: 'FREE',
-    catAffiliate: 'Partner & Deals',
-    searchPlaceholder: 'Search plugins, brands, keywords...',
-    sortRecommended: 'Featured',
-    sortPriceLow: 'Price: Low to High',
-    sortPriceHigh: 'Price: High to Low',
-    sortDiscountHigh: 'Biggest Discount',
-    sortEndingSoon: 'Ending Soon',
-    viewCard: 'Grid',
-    viewList: 'List',
-    buyCta: 'Go to Official Store',
-    expiredCta: 'Deal Ended',
-    freeBadge: 'Freeware',
-    freeShort: 'FREE',
-    periodExpired: 'Promotion Ended',
-    periodPerpetual: 'Always Free',
-    periodToday: 'Ends Tonight (D-1)',
-    periodUrgentPrefix: 'Ending Soon (D-',
-    periodNormalPrefix: 'Ends in D-',
-    badgeExpired: 'Ended',
-    badgePerpetual: 'Always Free',
-    badgeToday: 'Ends D-1',
-    badgeUrgentPrefix: 'D-',
-    badgeNormalPrefix: 'D-',
-    detailStoreCta: 'Open Official Store Page',
-    detailExpiredCta: 'Promotion Ended',
-    ytTitle: 'Explore Sound Demos & Reviews on YouTube',
-    ytQueryPrefix: 'Query: ',
-    ytBtn: 'Search YouTube →',
-    phTitle: 'Yearly & Seasonal Price History (2024 — 2026)',
-    phDesc: 'Hover or tap any season node to inspect historical pricing. Scroll horizontally on smaller screens.',
-    phAllRange: 'All Time',
-    ph1yRange: 'Last 1Y',
-    metricMsrp: 'MSRP',
-    metricLow: 'All-Time Low',
-    metricLowSubPrefix: 'Up to ',
-    metricCurrent: 'Current Deal Judge',
-    metricTimingLow: 'At All-Time Low',
-    metricTimingNearPrefix: 'Near Low (Diff ',
-    metricTimingAvg: 'Average Sale Price',
-    metricSeason: 'Deal Window / Peak Season',
+    catAffiliate: '브랜드 제휴 문의 (Partner)',
+    searchPlaceholder: '플러그인명·브랜드 검색 (Search plugins)...',
+    sortRecommended: '추천순 (Featured)',
+    sortPriceLow: '가격 낮은순 (Low Price)',
+    sortPriceHigh: '가격 높은순 (High Price)',
+    sortDiscountHigh: '할인율 높은순 (Top OFF)',
+    sortEndingSoon: '마감 임박순 (Ending Soon)',
+    viewCard: '카드형 (Grid)',
+    viewList: '리스트형 (List)',
+    buyCta: '공식 스토어 이동 (Store)',
+    expiredCta: '딜 종료됨 (Ended)',
+    freeBadge: '무료 배포 (Freeware)',
+    freeShort: '무료 (FREE)',
+    periodExpired: '프로모션 종료 (Ended)',
+    periodPerpetual: '상시 무료 배포 (Freeware)',
+    periodToday: '오늘 자정 마감 (D-1)',
+    periodUrgentPrefix: '마감 임박 (D-',
+    periodNormalPrefix: '세일 마감까지 D-',
+    badgeExpired: '종료됨',
+    badgePerpetual: '상시 진행',
+    badgeToday: '오늘 마감 (D-1)',
+    badgeUrgentPrefix: '마감 D-',
+    badgeNormalPrefix: '마감 D-',
+    detailStoreCta: '공식 스토어 구매 페이지 이동 (Go to Store)',
+    detailExpiredCta: '프로모션 종료 (Ended)',
+    ytTitle: 'YouTube에서 사운드 데모 및 리뷰 탐색',
+    ytQueryPrefix: '검색어: ',
+    ytBtn: 'YouTube 검색 열기 →',
+    phTitle: '연도별 · 시즌별 할인 가격 추이 (2024 — 2026)',
+    phDesc: '차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
+    phAllRange: '전체 기간 (All)',
+    ph1yRange: '최근 1년 (1Y)',
+    metricMsrp: '정가 (MSRP)',
+    metricLow: '역대 최저가 (Low)',
+    metricLowSubPrefix: '최대 ',
+    metricCurrent: '현재 가격 판정 (Avg)',
+    metricTimingLow: '역대 최저가 도달',
+    metricTimingNearPrefix: '최저가 근접 (차이 ',
+    metricTimingAvg: '평균 할인가',
+    metricSeason: '세일 마감 / 주요 시즌',
     tooltipOffPrefix: '-',
-    tooltipRegular: 'MSRP',
-    seasonFixed: 'At MSRP',
+    tooltipRegular: '정가',
+    seasonFixed: '정가 유지',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: 'Review estimated total for plugins in your deal bag.',
-    cartTotalLabel: 'Total',
-    cartClear: 'Clear',
-    cartClose: 'Close',
-    cartEmpty: 'Your deal bag is empty.',
-    cartItemStore: 'Store',
-    cartItemRemove: 'Remove',
-    noDeals: 'No matching deals found.',
-    noSavedDeals: 'No saved deals yet.',
+    cartSubDesc: '선택한 플러그인 딜의 예상 합계 금액을 확인하세요.',
+    cartTotalLabel: '합계 (Total)',
+    cartClear: '비우기',
+    cartClose: '닫기',
+    cartEmpty: '비어 있습니다.',
+    cartItemStore: '스토어',
+    cartItemRemove: '삭제',
+    noDeals: '해당되는 딜이 없습니다.',
+    noSavedDeals: '저장된 항목이 없습니다.',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: 'Terms of Service',
-    footerPrivacy: 'Privacy Policy',
-    footerInquiry: 'Contact Admin'
+    footerTerms: '서비스 이용약관',
+    footerPrivacy: '개인정보 처리방침',
+    footerInquiry: '관리자 문의'
   },
   ja: {
-    heroSub: '厳選VSTプラグインセール・フリー音源・プロデューサー向け情報',
-    catAll: 'すべて',
-    catMixing: 'ミックス / マスタリング',
-    catSynth: 'シンセ / 音源',
-    catFx: 'エフェクト',
-    catFree: '無料配布',
-    catAffiliate: '提携・セール掲載',
-    searchPlaceholder: 'プラグイン名・ブランド・キーワード検索...',
-    sortRecommended: 'おすすめ順',
-    sortPriceLow: '価格が安い順',
-    sortPriceHigh: '価格が高い順',
-    sortDiscountHigh: '割引率が高い順',
-    sortEndingSoon: '終了間近順',
-    viewCard: 'カード表示',
-    viewList: 'リスト表示',
-    buyCta: '公式ストアへ移動',
-    expiredCta: 'セール終了',
-    freeBadge: '無料配布 (Freeware)',
-    freeShort: '無料',
-    periodExpired: 'プロモーション終了',
-    periodPerpetual: '常時無料配布',
-    periodToday: '本日終了 (D-1)',
-    periodUrgentPrefix: 'まもなく終了 (D-',
-    periodNormalPrefix: '終了まであと D-',
-    badgeExpired: '終了',
-    badgePerpetual: '常時無料',
-    badgeToday: '残り1日',
-    badgeUrgentPrefix: '残 D-',
-    badgeNormalPrefix: '残 D-',
-    detailStoreCta: '公式ストア購入ページへ',
-    detailExpiredCta: 'プロモーション終了',
-    ytTitle: 'YouTubeでサウンドデモやレビューを検索',
-    ytQueryPrefix: '検索ワード: ',
-    ytBtn: 'YouTubeで検索 →',
-    phTitle: '年別・シーズン別 セール価格推移 (2024 — 2026)',
-    phDesc: '各シーズンポイントにカーソルを合わせるかタップすると当時のセール価格を確認できます。',
-    phAllRange: '全期間',
-    ph1yRange: '直近1年',
-    metricMsrp: '通常価格 (MSRP)',
-    metricLow: '過去最安値',
-    metricLowSubPrefix: '最大 ',
-    metricCurrent: '現在の価格評価',
-    metricTimingLow: '過去最安値水準',
-    metricTimingNearPrefix: '最安値圏 (差額 ',
-    metricTimingAvg: '平均セール価格',
-    metricSeason: '終了時期 / 主要セール期',
+    fabShort: 'JA',
+    heroSub: 'VST Plugin Deals & Producer Community — 日本円(JPY)表示',
+    catAll: '전체 (すべて)',
+    catMixing: '믹싱 / 마스터링 (ミックス)',
+    catSynth: '가상악기 (シンセ)',
+    catFx: '이펙터 (エフェクト)',
+    catFree: 'FREE (無料)',
+    catAffiliate: '브랜드 제휴 문의 (提携)',
+    searchPlaceholder: '플러그인명·브랜드 검색 (検索)...',
+    sortRecommended: '추천순 (おすすめ)',
+    sortPriceLow: '가격 낮은순 (安い順)',
+    sortPriceHigh: '가격 높은순 (高い順)',
+    sortDiscountHigh: '할인율 높은순 (割引順)',
+    sortEndingSoon: '마감 임박순 (終了間近)',
+    viewCard: '카드형 (カード)',
+    viewList: '리스트형 (リスト)',
+    buyCta: '공식 스토어 이동 (ストア)',
+    expiredCta: '딜 종료됨 (終了)',
+    freeBadge: '무료 배포 (無料配布)',
+    freeShort: '무료 (無料)',
+    periodExpired: '프로모션 종료 (終了)',
+    periodPerpetual: '상시 무료 배포 (常時無料)',
+    periodToday: '오늘 자정 마감 (D-1)',
+    periodUrgentPrefix: '마감 임박 (D-',
+    periodNormalPrefix: '세일 마감까지 D-',
+    badgeExpired: '종료됨',
+    badgePerpetual: '상시 진행',
+    badgeToday: '오늘 마감 (D-1)',
+    badgeUrgentPrefix: '마감 D-',
+    badgeNormalPrefix: '마감 D-',
+    detailStoreCta: '공식 스토어 구매 페이지 이동 (公式ストア)',
+    detailExpiredCta: '프로모션 종료 (終了)',
+    ytTitle: 'YouTube에서 사운드 데모 및 리뷰 탐색',
+    ytQueryPrefix: '검색어: ',
+    ytBtn: 'YouTube 검색 열기 →',
+    phTitle: '연도별 · 시즌별 할인 가격 추이 (2024 — 2026)',
+    phDesc: '차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
+    phAllRange: '전체 기간 (全期間)',
+    ph1yRange: '최근 1년 (直近1年)',
+    metricMsrp: '정가 (通常価格)',
+    metricLow: '역대 최저가 (最安値)',
+    metricLowSubPrefix: '최대 ',
+    metricCurrent: '현재 가격 판정 (平均)',
+    metricTimingLow: '역대 최저가 도달',
+    metricTimingNearPrefix: '최저가 근접 (차이 ',
+    metricTimingAvg: '평균 할인가',
+    metricSeason: '세일 마감 / 주요 시즌',
     tooltipOffPrefix: '-',
-    tooltipRegular: '通常価格',
-    seasonFixed: '通常価格',
+    tooltipRegular: '정가',
+    seasonFixed: '정가 유지',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: '選択したプラグインセールの合計目安を確認できます。',
-    cartTotalLabel: '合計',
-    cartClear: '空にする',
-    cartClose: '閉じる',
-    cartEmpty: 'リストは空です。',
-    cartItemStore: 'ストア',
-    cartItemRemove: '削除',
-    noDeals: '該当するセールがありません。',
-    noSavedDeals: '保存されたアイテムはありません。',
+    cartSubDesc: '선택한 플러그인 딜의 예상 합계 금액을 확인하세요.',
+    cartTotalLabel: '합계 (合計)',
+    cartClear: '비우기',
+    cartClose: '닫기',
+    cartEmpty: '비어 있습니다.',
+    cartItemStore: '스토어',
+    cartItemRemove: '삭제',
+    noDeals: '해당되는 딜이 없습니다.',
+    noSavedDeals: '저장된 항목이 없습니다.',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: '利用規約',
-    footerPrivacy: 'プライバシーポリシー',
-    footerInquiry: '管理者へ問い合わせ'
+    footerTerms: '서비스 이용약관',
+    footerPrivacy: '개인정보 처리방침',
+    footerInquiry: '관리자 문의'
   },
   zh: {
-    heroSub: '精選 VST 外掛優惠、免費音源與音樂製作人社群',
-    catAll: '全部',
-    catMixing: '混音 / 母帶',
-    catSynth: '合成器 / 音源',
-    catFx: '效果器',
-    catFree: '免費下載',
-    catAffiliate: '品牌合作洽談',
-    searchPlaceholder: '搜尋外掛名稱、品牌、關鍵字...',
-    sortRecommended: '精選排序',
-    sortPriceLow: '價格由低到高',
-    sortPriceHigh: '價格由高到低',
-    sortDiscountHigh: '折扣幅度最高',
-    sortEndingSoon: '即將截止',
-    viewCard: '卡片檢視',
-    viewList: '清單檢視',
-    buyCta: '前往官方商店',
-    expiredCta: '優惠已結束',
-    freeBadge: '免費下載 (Freeware)',
-    freeShort: '免費',
-    periodExpired: '促銷已結束',
-    periodPerpetual: '永久免費提供',
-    periodToday: '今日截止 (D-1)',
-    periodUrgentPrefix: '即將截止 (D-',
-    periodNormalPrefix: '距離截止 D-',
-    badgeExpired: '已結束',
-    badgePerpetual: '永久免費',
-    badgeToday: '剩 1 天',
-    badgeUrgentPrefix: '剩 D-',
-    badgeNormalPrefix: '剩 D-',
-    detailStoreCta: '前往官方購買頁面',
-    detailExpiredCta: '促銷已結束',
-    ytTitle: '前往 YouTube 搜尋音色示範與評測',
-    ytQueryPrefix: '搜尋關鍵字: ',
-    ytBtn: '開啟 YouTube 搜尋 →',
-    phTitle: '歷年與季節折扣價格走勢 (2024 — 2026)',
-    phDesc: '滑鼠移至或點擊各季節節點即可查看當時優惠價格，小螢幕可左右滑動。',
-    phAllRange: '全部期間',
-    ph1yRange: '近一年',
-    metricMsrp: '官方定價 (MSRP)',
-    metricLow: '歷史最低價',
-    metricLowSubPrefix: '最高 ',
-    metricCurrent: '目前價格評估',
-    metricTimingLow: '已達歷史最低價',
-    metricTimingNearPrefix: '接近最低價 (價差 ',
-    metricTimingAvg: '平均特價',
-    metricSeason: '截止時間 / 主要檔期',
+    fabShort: 'ZH',
+    heroSub: 'VST Plugin Deals & Producer Community — 台幣(TWD)換算',
+    catAll: '전체 (全部)',
+    catMixing: '믹싱 / 마스터링 (混音)',
+    catSynth: '가상악기 (合成器)',
+    catFx: '이펙터 (效果器)',
+    catFree: 'FREE (免費)',
+    catAffiliate: '브랜드 제휴 문의 (合作)',
+    searchPlaceholder: '플러그인명·브랜드 검색 (搜尋)...',
+    sortRecommended: '추천순 (精選)',
+    sortPriceLow: '가격 낮은순 (低價優先)',
+    sortPriceHigh: '가격 높은순 (高價優先)',
+    sortDiscountHigh: '할인율 높은순 (折扣最高)',
+    sortEndingSoon: '마감 임박순 (即將截止)',
+    viewCard: '카드형 (卡片)',
+    viewList: '리스트형 (清單)',
+    buyCta: '공식 스토어 이동 (官方商店)',
+    expiredCta: '딜 종료됨 (已結束)',
+    freeBadge: '무료 배포 (免費下載)',
+    freeShort: '무료 (免費)',
+    periodExpired: '프로모션 종료 (已結束)',
+    periodPerpetual: '상시 무료 배포 (永久免費)',
+    periodToday: '오늘 자정 마감 (D-1)',
+    periodUrgentPrefix: '마감 임박 (D-',
+    periodNormalPrefix: '세일 마감까지 D-',
+    badgeExpired: '종료됨',
+    badgePerpetual: '상시 진행',
+    badgeToday: '오늘 마감 (D-1)',
+    badgeUrgentPrefix: '마감 D-',
+    badgeNormalPrefix: '마감 D-',
+    detailStoreCta: '공식 스토어 구매 페이지 이동 (前往商店)',
+    detailExpiredCta: '프로모션 종료 (已結束)',
+    ytTitle: 'YouTube에서 사운드 데모 및 리뷰 탐색',
+    ytQueryPrefix: '검색어: ',
+    ytBtn: 'YouTube 검색 열기 →',
+    phTitle: '연도별 · 시즌별 할인 가격 추이 (2024 — 2026)',
+    phDesc: '차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
+    phAllRange: '전체 기간 (全部)',
+    ph1yRange: '최근 1년 (近一年)',
+    metricMsrp: '정가 (定價)',
+    metricLow: '역대 최저가 (最低價)',
+    metricLowSubPrefix: '최대 ',
+    metricCurrent: '현재 가격 판정 (平均)',
+    metricTimingLow: '역대 최저가 도달',
+    metricTimingNearPrefix: '최저가 근접 (차이 ',
+    metricTimingAvg: '평균 할인가',
+    metricSeason: '세일 마감 / 주요 시즌',
     tooltipOffPrefix: '-',
-    tooltipRegular: '定價',
-    seasonFixed: '維持定價',
+    tooltipRegular: '정가',
+    seasonFixed: '정가 유지',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: '查看已選外掛優惠的預估總金額。',
-    cartTotalLabel: '合計',
-    cartClear: '清空',
-    cartClose: '關閉',
-    cartEmpty: '目前沒有已選項目。',
-    cartItemStore: '商店',
-    cartItemRemove: '移除',
-    noDeals: '沒有符合條件的優惠。',
-    noSavedDeals: '尚無收藏項目。',
+    cartSubDesc: '선택한 플러그인 딜의 예상 합계 금액을 확인하세요.',
+    cartTotalLabel: '합계 (合計)',
+    cartClear: '비우기',
+    cartClose: '닫기',
+    cartEmpty: '비어 있습니다.',
+    cartItemStore: '스토어',
+    cartItemRemove: '삭제',
+    noDeals: '해당되는 딜이 없습니다.',
+    noSavedDeals: '저장된 항목이 없습니다.',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: '服務條款',
-    footerPrivacy: '隱私權政策',
-    footerInquiry: '聯繫管理員'
+    footerTerms: '서비스 이용약관',
+    footerPrivacy: '개인정보 처리방침',
+    footerInquiry: '관리자 문의'
   }
 };
 
@@ -321,6 +325,20 @@ function t(key) {
   const dict = I18N_DICT[currentLocale] || I18N_DICT.ko;
   return dict[key] !== undefined ? dict[key] : (I18N_DICT.ko[key] || key);
 }
+
+function toggleLocaleSpread(event) {
+  if (event) event.stopPropagation();
+  const cluster = document.getElementById('floatingActionCluster');
+  if (!cluster) return;
+  cluster.classList.toggle('open');
+}
+
+document.addEventListener('click', (e) => {
+  const cluster = document.getElementById('floatingActionCluster');
+  if (cluster && cluster.classList.contains('open') && !cluster.contains(e.target)) {
+    cluster.classList.remove('open');
+  }
+});
 
 function loadCachedFxRates() {
   try {
@@ -434,8 +452,10 @@ function formatSecondaryPriceText(usdAmount, currency = currentCurrency) {
 }
 
 function applyLocaleStaticUI() {
-  document.documentElement.lang = currentLocale === 'zh' ? 'zh-Hant' : currentLocale;
-  document.querySelectorAll('.locale-btn').forEach(btn => {
+  const fabLabel = document.getElementById('currentLocaleFabLabel');
+  if (fabLabel) fabLabel.textContent = t('fabShort');
+
+  document.querySelectorAll('.locale-spread-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.locale === currentLocale);
   });
 
@@ -498,9 +518,12 @@ function setLocaleCurrency(locale, currency, el) {
     localStorage.setItem(LOCALE_STORAGE_KEY, JSON.stringify({ locale: currentLocale, currency: currentCurrency }));
   } catch (e) {}
   if (el) {
-    document.querySelectorAll('.locale-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.locale-spread-item').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
   }
+  const cluster = document.getElementById('floatingActionCluster');
+  if (cluster) cluster.classList.remove('open');
+
   applyLocaleStaticUI();
   renderDeals();
   if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
@@ -1149,6 +1172,18 @@ const subCategories = {
   free: ["전체", "Free Synths", "Free FX"]
 };
 
+const EXCLUDED_BROKEN_URLS = [
+  /valhalladsp\.com/i,
+  /cherryaudio\.com/i,
+  /babyaud\.io/i
+];
+
+function isExcludedBrokenStoreUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return false;
+  return EXCLUDED_BROKEN_URLS.some(rx => rx.test(s));
+}
+
 const dealsData = [
   {
     id: 1, brand: "FabFilter", title: "Pro-Q 4 Equalizer", cat: "mixing", sub: "EQ",
@@ -1242,24 +1277,6 @@ const dealsData = [
     priceHistory: [
       { date: "2024.01", season: "Free", price: 0 }, { date: "2025.01", season: "Free", price: 0 },
       { date: "2026.01", season: "Free", price: 0 }, { date: "2026.12", season: "Current Deal", price: 0 }
-    ]
-  },
-  {
-    id: 6, brand: "Valhalla DSP", title: "Valhalla Delay", cat: "fx", sub: "Reverb/Delay",
-    desc: "",
-    original: 50, discountPrice: 50, discountRateNum: 0, discountRate: "MSRP",
-    storeUrl: "https://valhalladsp.com/shop/delay/valhalla-delay/", daysLeft: 30, expiresAt: "2026-12-31T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Valhalla Delay sound demo", bestSeasonLabel: "Fixed MSRP ($50)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer (6~7월)", avgOff: 0, note: "정가 유지" },
-      { name: "Black Friday (11월)", avgOff: 0, note: "정가 유지" },
-      { name: "Year-End (12월)", avgOff: 0, note: "정가 유지" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "MSRP", price: 50 }, { date: "2025.11", season: "MSRP", price: 50 },
-      { date: "2026.12", season: "Current Price", price: 50 }
     ]
   },
   {
@@ -1389,24 +1406,6 @@ const dealsData = [
     ]
   },
   {
-    id: 14, brand: "Cherry Audio", title: "Voltage Modular Ignite", cat: "free", sub: "Free Synths",
-    desc: "",
-    original: 79, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://cherryaudio.com/products/voltage-modular-ignite", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Cherry Audio Voltage Modular Ignite", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
-      { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
-      { name: "Black Friday (11월)", avgOff: 100, note: "상시 무료" },
-      { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
-    ],
-    priceHistory: [
-      { date: "2024.01", season: "Free", price: 0 }, { date: "2025.01", season: "Free", price: 0 },
-      { date: "2026.12", season: "Free", price: 0 }
-    ]
-  },
-  {
     id: 15, brand: "Tone Empire", title: "Locust & Hidden Gems Bundle", cat: "fx", sub: "Saturation/Tape",
     desc: "",
     original: 129, discountPrice: 39, discountRateNum: 70, discountRate: "70% OFF",
@@ -1422,24 +1421,6 @@ const dealsData = [
     priceHistory: [
       { date: "2024.11", season: "Black Friday", price: 39 }, { date: "2025.06", season: "MSRP", price: 129 },
       { date: "2025.11", season: "Black Friday", price: 39 }, { date: "2026.12", season: "Holiday Deal", price: 39 }
-    ]
-  },
-  {
-    id: 16, brand: "Baby Audio", title: "Transit 2 Multi-FX", cat: "fx", sub: "Modulation",
-    desc: "",
-    original: 99, discountPrice: 59, discountRateNum: 40, discountRate: "40% OFF",
-    storeUrl: "https://babyaud.io/products/transit", daysLeft: 13, expiresAt: "2026-12-15T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Baby Audio Transit 2 demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 25, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 30, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 40, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 40, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 59 }, { date: "2025.11", season: "Black Friday", price: 59 },
-      { date: "2026.12", season: "Holiday Deal", price: 59 }
     ]
   },
   {
@@ -1628,6 +1609,7 @@ async function fetchDealsFromSupabase() {
     const { data, error } = await supabaseClient.from('deals').select('*').order('created_at', { ascending: false });
     if (!error && Array.isArray(data)) {
       data.forEach(row => {
+        if (isExcludedBrokenStoreUrl(row.store_url)) return;
         const dbDealId = `db_${row.id}`;
         if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
         const orig = Number(row.original_price) || 0;
@@ -1717,7 +1699,7 @@ function renderDeals() {
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !deletedDealIds.includes(String(d.id)));
+  let filtered = dealsData.filter(d => !deletedDealIds.includes(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
     if (currentMainCat === 'free') filtered = filtered.filter(d => d.discountPrice === 0);
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));

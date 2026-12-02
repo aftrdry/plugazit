@@ -2,12 +2,12 @@
    PlugAzit Stylesheet Index (Cmd + F로 섹션 번호를 검색해 즉시 이동하세요)
    --------------------------------------------------------------------------
    [SECTION 01] Theme Variables, Toned-Down Red Accent & Global Reset
-   [SECTION 02] Header, Brand Logo, Navigation & Locale Switcher
+   [SECTION 02] Header, Brand Logo & Navigation Bar
    [SECTION 03] Hero Slogan, Category Chips & Filter Controls
    [SECTION 04] Deals Grid, Cards & List Mode Layout
    [SECTION 05] Community, WYSIWYG Editor, Comments & Admin Panels
    [SECTION 06] Modals, Forms & Footer
-   [SECTION 07] Deal Detail Modal, YouTube Search Link & SVG Price Chart
+   [SECTION 07] Deal Detail Modal, YouTube Link, Price Chart & Floating Spread
    [SECTION 08] Responsive Media Queries (Mobile / iPad / PC)
    ========================================================================== */
 
@@ -122,16 +122,15 @@ body {
 }
 
 /* =========================================================
-   [SECTION 02] Header, Brand Logo, Navigation & Locale Switcher
+   [SECTION 02] Header, Brand Logo & Navigation Bar
    ========================================================= */
 header {
   position: fixed; top: 0; left: 0; width: 100%; height: 86px;
   background: var(--header-bg);
   border-bottom: 1px solid var(--silver-hairline);
   display: flex; justify-content: space-between; align-items: center;
-  padding: 0 2.5rem; z-index: 1000;
+  padding: 0 3rem; z-index: 1000;
   backdrop-filter: blur(12px);
-  gap: 0.75rem;
 }
 
 .logo-container {
@@ -147,17 +146,17 @@ header {
 [data-theme="light"] .brand-logo-img { filter: none; }
 
 nav {
-  display: flex; gap: 0.4rem; align-items: center; margin-left: auto; margin-right: 0.35rem; min-width: 0;
+  display: flex; gap: 0.45rem; align-items: center; margin-left: auto; margin-right: 0.6rem; min-width: 0;
 }
 
 .header-top-right {
-  display: flex; gap: 0.45rem; align-items: center; flex-shrink: 0;
+  display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0;
 }
 
 .nav-tab-link {
   background: transparent; border: 1px solid transparent; color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 0.9rem; font-weight: 500; cursor: pointer; padding: 0.44rem 0.78rem;
+  font-size: 0.92rem; font-weight: 500; cursor: pointer; padding: 0.46rem 0.85rem;
   border-radius: 3px; transition: all 0.18s ease; text-decoration: none; display: flex; align-items: center; gap: 0.3rem;
   white-space: nowrap; flex-shrink: 0;
 }
@@ -169,8 +168,8 @@ nav {
 }
 
 .social-link-btn {
-  color: var(--text-secondary); padding: 0.44rem 0.62rem; border-radius: 3px; border: 1px solid transparent;
-  font-family: var(--font-sans); font-weight: 500; font-size: 0.85rem;
+  color: var(--text-secondary); padding: 0.46rem 0.7rem; border-radius: 3px; border: 1px solid transparent;
+  font-family: var(--font-sans); font-weight: 500; font-size: 0.88rem;
   transition: all 0.18s ease; text-decoration: none; display: flex; align-items: center; gap: 0.35rem;
   white-space: nowrap; flex-shrink: 0;
 }
@@ -179,59 +178,25 @@ nav {
 }
 
 .toggle-switch {
-  position: relative; width: 42px; height: 22px;
+  position: relative; width: 44px; height: 24px;
   background: var(--card-bg); border: 1px solid var(--silver-hairline); border-radius: 999px;
   cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease;
-  display: flex; align-items: center; padding: 3px; margin: 0 0.15rem; flex-shrink: 0;
+  display: flex; align-items: center; padding: 3px; margin: 0 0.2rem; flex-shrink: 0;
 }
 .toggle-switch:hover { border-color: var(--silver-hairline-hover); }
 .toggle-knob {
-  width: 14px; height: 14px; background: var(--text-primary); border-radius: 50%;
+  width: 16px; height: 16px; background: var(--text-primary); border-radius: 50%;
   transition: 0.25s transform cubic-bezier(0.22, 1, 0.36, 1); transform: translateX(0); display: block;
 }
 [data-theme="light"] .toggle-knob { transform: translateX(20px); }
 
-.locale-switcher {
-  display: inline-flex;
-  align-items: center;
-  background: var(--card-bg);
-  border: 1px solid var(--silver-hairline);
-  border-radius: 3px;
-  padding: 2px;
-  gap: 1px;
-  flex-shrink: 0;
-}
-.locale-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 0.28rem 0.48rem;
-  border-radius: 2px;
-  cursor: pointer;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  transition: all 0.15s ease;
-}
-.locale-btn:hover {
-  color: var(--text-primary);
-}
-.locale-btn.active {
-  background: var(--accent-color);
-  color: var(--accent-ink);
-  border-color: var(--silver-hairline-hover);
-  font-weight: 600;
-}
-
-#authNav, #userNav { display: flex; gap: 0.45rem; align-items: center; flex-shrink: 0; }
+#authNav, #userNav { display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0; }
 #authNav[style*="none"], #userNav[style*="none"] { display: none !important; }
 
 .nav-btn {
   background: var(--bg-color);
   border: 1px solid var(--silver-hairline); color: var(--text-primary);
-  font-family: var(--font-sans); font-size: 0.82rem; font-weight: 500; cursor: pointer; padding: 0.46rem 0.92rem;
+  font-family: var(--font-sans); font-size: 0.84rem; font-weight: 500; cursor: pointer; padding: 0.48rem 1.05rem;
   border-radius: 3px; transition: all 0.18s ease; white-space: nowrap; flex-shrink: 0;
 }
 .nav-btn:hover {
@@ -244,8 +209,8 @@ nav {
 .cart-header-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.46rem 0.72rem;
+  gap: 0.38rem;
+  padding: 0.48rem 0.78rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -836,7 +801,7 @@ footer a:hover { text-decoration: underline; }
 .terms-popup-content h4:first-child { margin-top: 0; }
 
 /* =========================================================
-   [SECTION 07] Deal Detail Modal, YouTube Search Link & SVG Price Chart
+   [SECTION 07] Deal Detail Modal, YouTube Link, Price Chart & Floating Spread
    ========================================================= */
 .youtube-search-card {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -960,10 +925,96 @@ footer a:hover { text-decoration: underline; }
 .ph-season-bar-track { width: 100%; height: 2px; background: var(--silver-hairline); border-radius: 0; margin-top: 0.38rem; overflow: hidden; }
 .ph-season-bar-fill { height: 100%; background: var(--sale-red); border-radius: 0; }
 
-.scroll-to-top-fab {
+/* 우측 하단 플로팅 클러스터: 언어 스프레드 + TOP 버튼 */
+.floating-action-cluster {
   position: fixed;
   right: max(1.5rem, env(safe-area-inset-right));
   bottom: max(1.6rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  z-index: 1500;
+}
+
+.locale-spread-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.38rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.95);
+  transform-origin: bottom right;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+}
+
+.floating-action-cluster.open .locale-spread-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.locale-spread-item {
+  background: var(--header-bg);
+  border: 1px solid var(--silver-hairline);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.38rem 0.72rem;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.locale-spread-item:hover {
+  background: var(--card-hover);
+  border-color: var(--silver-hairline-hover);
+  transform: translateX(-2px);
+}
+.locale-spread-item.active {
+  background: var(--sale-red-bg);
+  color: var(--sale-red);
+  border-color: var(--sale-red-border);
+}
+
+.locale-trigger-fab {
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
+  background: var(--header-bg);
+  border: 1px solid var(--silver-hairline);
+  color: var(--text-primary);
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.18s ease;
+  padding: 0;
+}
+.locale-trigger-fab:hover,
+.floating-action-cluster.open .locale-trigger-fab {
+  background: var(--card-hover);
+  border-color: var(--silver-hairline-hover);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.scroll-to-top-fab {
   width: 42px;
   height: 42px;
   border-radius: 3px;
@@ -975,7 +1026,6 @@ footer a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 1500;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition: all 0.18s ease;
@@ -994,69 +1044,62 @@ footer a:hover { text-decoration: underline; }
 /* =========================================================
    [SECTION 08] Responsive Media Queries (Mobile / iPad / PC)
    ========================================================= */
-/* 아이패드 세로/가로 단일 행(1단) 유지 구간 (769px ~ 1120px) */
-@media (max-width: 1120px) and (min-width: 769px) {
+/* 아이패드 세로 및 태블릿 구간 단일 행 유지 (769px ~ 1080px) */
+@media (max-width: 1080px) and (min-width: 769px) {
   body {
-    padding-top: 78px;
+    padding-top: 84px;
   }
   header {
-    height: 74px;
-    padding: 0 0.9rem;
-    gap: 0.35rem;
+    height: 78px;
+    padding: 0 1.1rem;
+    gap: 0.45rem;
   }
   .logo-container {
-    height: 48px;
+    height: 54px;
   }
   .brand-logo-img {
-    height: 44px;
-    transform: scale(1.04);
+    height: 50px;
+    transform: scale(1.08);
   }
   nav {
-    gap: 0.2rem;
+    gap: 0.25rem;
     margin-left: auto;
-    margin-right: 0.2rem;
+    margin-right: 0.3rem;
   }
   .nav-tab-link {
-    padding: 0.34rem 0.48rem;
-    font-size: 0.78rem;
+    padding: 0.38rem 0.58rem;
+    font-size: 0.82rem;
   }
   .social-link-btn {
-    padding: 0.34rem 0.42rem;
-    font-size: 0.76rem;
+    padding: 0.38rem 0.48rem;
+    font-size: 0.8rem;
   }
   .toggle-switch {
-    width: 36px;
-    height: 20px;
-    margin: 0 0.08rem;
+    width: 38px;
+    height: 22px;
+    margin: 0 0.1rem;
   }
   .toggle-knob {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
   [data-theme="light"] .toggle-knob {
     transform: translateX(16px);
   }
-  .locale-switcher {
-    padding: 1px;
-  }
-  .locale-btn {
-    font-size: 0.68rem;
-    padding: 0.24rem 0.38rem;
-  }
   .header-top-right {
-    gap: 0.25rem;
+    gap: 0.3rem;
   }
   #authNav, #userNav {
-    gap: 0.25rem;
+    gap: 0.3rem;
   }
   .nav-btn {
-    padding: 0.34rem 0.56rem;
-    font-size: 0.74rem;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.76rem;
   }
   .cart-header-btn {
-    padding: 0.34rem 0.5rem;
-    font-size: 0.74rem;
-    gap: 0.2rem;
+    padding: 0.38rem 0.58rem;
+    font-size: 0.76rem;
+    gap: 0.25rem;
   }
   .container {
     padding: 1.8rem 1.4rem;
@@ -1073,8 +1116,11 @@ footer a:hover { text-decoration: underline; }
 
 @media (max-width: 960px) and (orientation: landscape) {
   header {
-    padding-left: max(0.85rem, env(safe-area-inset-left)) !important;
-    padding-right: max(0.85rem, env(safe-area-inset-right)) !important;
+    padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right)) !important;
+  }
+  .header-top-right {
+    right: max(0.85rem, env(safe-area-inset-right)) !important;
   }
   .container {
     padding-left: max(1rem, env(safe-area-inset-left)) !important;
@@ -1101,7 +1147,7 @@ footer a:hover { text-decoration: underline; }
 
 @media (max-width: 768px) {
   body {
-    padding-top: 106px !important;
+    padding-top: 102px !important;
   }
 
   header {
@@ -1111,41 +1157,47 @@ footer a:hover { text-decoration: underline; }
     width: 100% !important;
     height: auto !important;
     min-height: unset !important;
-    padding: 0.65rem 0.75rem !important;
+    padding: 0.68rem 0.85rem !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 0.5rem !important;
+    gap: 0.55rem !important;
     z-index: 1000 !important;
   }
 
   .logo-container {
-    height: 30px !important;
+    height: 32px !important;
     width: fit-content !important;
     display: flex !important;
     align-items: center !important;
   }
 
   .brand-logo-img {
-    height: 32px !important;
-    transform: scale(1.22) !important;
+    height: 34px !important;
+    transform: scale(1.28) !important;
     transform-origin: left center !important;
   }
 
   .header-top-right {
     position: absolute !important;
-    top: 0.65rem !important;
-    right: 0.75rem !important;
+    top: 0.68rem !important;
+    right: 0.85rem !important;
     display: flex !important;
     align-items: center !important;
-    gap: 0.2rem !important;
+    gap: 0.22rem !important;
     z-index: 20 !important;
+  }
+
+  .header-top-right .social-link-btn {
+    padding: 0.3rem 0.42rem !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap !important;
   }
 
   #authNav, #userNav {
     position: static !important;
     align-items: center !important;
-    gap: 0.2rem !important;
+    gap: 0.22rem !important;
     margin: 0 !important;
   }
   #authNav[style*="none"], #userNav[style*="none"] {
@@ -1155,14 +1207,14 @@ footer a:hover { text-decoration: underline; }
   #authNav .nav-btn,
   #userNav .nav-btn {
     white-space: nowrap !important;
-    padding: 0.28rem 0.45rem !important;
-    font-size: 0.7rem !important;
+    padding: 0.3rem 0.5rem !important;
+    font-size: 0.72rem !important;
   }
 
   .cart-header-btn {
-    padding: 0.28rem 0.44rem !important;
-    font-size: 0.7rem !important;
-    gap: 0.2rem !important;
+    padding: 0.3rem 0.48rem !important;
+    font-size: 0.72rem !important;
+    gap: 0.24rem !important;
   }
 
   nav {
@@ -1172,40 +1224,21 @@ footer a:hover { text-decoration: underline; }
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    overflow-x: auto !important;
-    gap: 0.28rem !important;
-    padding-bottom: 2px !important;
+    overflow: visible !important;
+    gap: 0.35rem !important;
+    padding-bottom: 0 !important;
   }
 
   .nav-tab-link {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    padding: 0.32rem 0.55rem !important;
-    font-size: 0.76rem !important;
-  }
-
-  .social-link-btn {
-    padding: 0.32rem 0.42rem !important;
-    font-size: 0.74rem !important;
+    padding: 0.36rem 0.68rem !important;
+    font-size: 0.8rem !important;
   }
 
   .toggle-switch {
     flex-shrink: 0 !important;
-    width: 34px !important;
-    height: 18px !important;
-    margin: 0 0.1rem !important;
-  }
-  .toggle-knob {
-    width: 11px !important;
-    height: 11px !important;
-  }
-  [data-theme="light"] .toggle-knob {
-    transform: translateX(15px) !important;
-  }
-
-  .locale-btn {
-    font-size: 0.66rem !important;
-    padding: 0.22rem 0.34rem !important;
+    margin: 0 0 0 auto !important;
   }
 
   .container {
@@ -1228,9 +1261,14 @@ footer a:hover { text-decoration: underline; }
     margin-top: 0.35rem !important;
   }
 
-  .scroll-to-top-fab {
+  .floating-action-cluster {
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1.2rem, env(safe-area-inset-bottom));
+    gap: 0.45rem;
+  }
+
+  .locale-trigger-fab,
+  .scroll-to-top-fab {
     width: 38px;
     height: 38px;
   }
