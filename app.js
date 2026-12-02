@@ -443,12 +443,7 @@ function formatSecondaryPriceText(usdAmount, currency = currentCurrency) {
   if (baseUsd === 0) {
     return t('freeBadge');
   }
-  if (currency === 'USD') {
-    const krwRate = Number(currentFxRates.KRW) > 0 ? currentFxRates.KRW : FALLBACK_FX_RATES.KRW;
-    return `약 ₩${Math.round(baseUsd * krwRate).toLocaleString('ko-KR')}`;
-  }
-  const usdStr = Number.isInteger(baseUsd) ? `$${baseUsd.toLocaleString('en-US')}` : `$${baseUsd.toFixed(2)}`;
-  return `${formatConvertedAmount(baseUsd, currency)} (${usdStr})`;
+  return '';
 }
 
 function applyLocaleStaticUI() {
@@ -1774,7 +1769,7 @@ function renderDeals() {
                 ${origPrice ? `<span class="original-price">${escapeHtml(origPrice)}</span>` : ''}
                 <span class="discount-price">${escapeHtml(primaryPrice)}</span>
               </div>
-              <div class="krw-price">${escapeHtml(secondaryPrice)}</div>
+              ${secondaryPrice ? `<div class="krw-price">${escapeHtml(secondaryPrice)}</div>` : ''}
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
               <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
@@ -1843,9 +1838,8 @@ function switchPriceChartRange(dealId, rangeMode, btnEl) {
 function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) {
   const box = document.getElementById('phInteractiveTooltip');
   if (!box) return;
-  const convertedStr = formatConvertedAmount(priceVal, currentCurrency);
   const rateBadge = offRate > 0 ? `${t('tooltipOffPrefix')}${offRate}%` : t('tooltipRegular');
-  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">$${escapeHtml(priceVal)} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)} · ${escapeHtml(convertedStr)})</span></div>`;
+  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(priceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)})</span></div>`;
 }
 
 function openDealDetailModal(id, skipHistory = false) {
@@ -1854,7 +1848,6 @@ function openDealDetailModal(id, skipHistory = false) {
   currentOpenDealId = deal.id;
   const detailContent = document.getElementById('dealDetailContent');
   const primaryDealPrice = formatPrimaryPriceText(deal.discountPrice, currentCurrency);
-  const convertedDealPrice = formatConvertedAmount(deal.discountPrice, currentCurrency);
   const origPriceFormatted = deal.original && deal.discountPrice > 0 ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
@@ -1877,7 +1870,6 @@ function openDealDetailModal(id, skipHistory = false) {
   const latestPoint = historyArr[historyArr.length - 1];
   const latestPriceVal = Number(latestPoint.price) || 0;
   const latestOffRate = deal.original > 0 ? Math.round(((deal.original - latestPriceVal) / deal.original) * 100) : 0;
-  const latestConverted = formatConvertedAmount(latestPriceVal, currentCurrency);
 
   const seasonalityList = deal.seasonality || [];
   const seasonalityHtml = seasonalityList.map(s => `
@@ -1932,7 +1924,6 @@ function openDealDetailModal(id, skipHistory = false) {
               ${origPriceFormatted ? `<span class="original-price" style="font-size:0.9rem;">${escapeHtml(origPriceFormatted)}</span>` : ''}
               <span class="discount-price" style="font-size:1.75rem; margin-left:0.35rem;">${escapeHtml(primaryDealPrice)}</span>
             </div>
-            <div class="krw-price" style="font-size:0.92rem;">${escapeHtml(convertedDealPrice)}</div>
           </div>
           <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
             <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
@@ -1958,7 +1949,6 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricMsrp'))}</div>
           <div class="ph-metric-value">${escapeHtml(formatPrimaryPriceText(deal.original, currentCurrency))}</div>
-          <div class="ph-metric-sub">${escapeHtml(formatConvertedAmount(deal.original, currentCurrency))}</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricLow'))}</div>
@@ -1981,7 +1971,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-chart-scroll-box" id="phSvgChartContainer">${buildPriceChartSvg(deal, 'all')}</div>
         <div class="ph-tooltip-box" id="phInteractiveTooltip">
           <div><span class="ph-tooltip-date">${escapeHtml(latestPoint.date)}</span><span class="ph-tooltip-season">${escapeHtml(latestPoint.season)}</span></div>
-          <div class="ph-tooltip-price">$${escapeHtml(latestPriceVal)} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))} · ${escapeHtml(latestConverted)})</span></div>
+          <div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(latestPriceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))})</span></div>
         </div>
       </div>
 
@@ -2765,7 +2755,7 @@ async function fetchMyActivityPosts() {
                   <span class="tag-badge tag-discount">${escapeHtml(getDealBadgeLabel(d))}</span>
                 </div>
                 <h4 style="margin:0.3rem 0 0.15rem 0; font-size:1.02rem; font-weight:700; word-break:keep-all;">${escapeHtml(d.title)}</h4>
-                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatConvertedAmount(d.discountPrice, currentCurrency))}</p>
+                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatPrimaryPriceText(d.discountPrice, currentCurrency))}</p>
               </div>
               <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">관심 해제</button>
             </div>
