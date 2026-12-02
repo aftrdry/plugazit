@@ -925,14 +925,14 @@ footer a:hover { text-decoration: underline; }
 .ph-season-bar-track { width: 100%; height: 2px; background: var(--silver-hairline); border-radius: 0; margin-top: 0.38rem; overflow: hidden; }
 .ph-season-bar-fill { height: 100%; background: var(--sale-red); border-radius: 0; }
 
-/* 우측 하단 플로팅 클러스터: 언어 스프레드 + TOP 버튼 */
+/* 우측 하단 플로팅 클러스터: 우측 끝선 칼각 정렬 */
 .floating-action-cluster {
   position: fixed;
   right: max(1.5rem, env(safe-area-inset-right));
   bottom: max(1.6rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.55rem;
   z-index: 1500;
 }
@@ -945,39 +945,43 @@ footer a:hover { text-decoration: underline; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(10px) scale(0.95);
+  transform: translateY(8px);
   transform-origin: bottom right;
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
 }
 
 .floating-action-cluster.open .locale-spread-menu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 .locale-spread-item {
+  min-width: 88px;
+  height: 36px;
   background: var(--header-bg);
   border: 1px solid var(--silver-hairline);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 0.76rem;
   font-weight: 600;
-  padding: 0.38rem 0.72rem;
+  padding: 0 0.72rem;
   border-radius: 3px;
   cursor: pointer;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .locale-spread-item:hover {
   background: var(--card-hover);
   border-color: var(--silver-hairline-hover);
-  transform: translateX(-2px);
 }
 .locale-spread-item.active {
   background: var(--sale-red-bg);
@@ -1265,6 +1269,13 @@ footer a:hover { text-decoration: underline; }
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1.2rem, env(safe-area-inset-bottom));
     gap: 0.45rem;
+  }
+
+  .locale-spread-item {
+    min-width: 82px;
+    height: 34px;
+    font-size: 0.72rem;
+    padding: 0 0.65rem;
   }
 
   .locale-trigger-fab,
