@@ -10,7 +10,8 @@
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
+   - [SECTION 09] Live & Studio Tools (Stage Plot, Input List, Rider & Cue Sheet)
+   - [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 
 /* ============================================================================
@@ -243,6 +244,7 @@ const I18N_DICT = {
     confirmDelete: '삭제하시겠습니까?',
     alertSaved: '저장되었습니다.',
     alertSubmitted: '접수되었습니다.',
+    alertCopied: '클립보드에 복사되었습니다.',
     alertNotFound: '일치하는 정보가 없습니다.',
     alertNickAvailable: '사용 가능한 닉네임입니다.',
     alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
@@ -440,6 +442,7 @@ const I18N_DICT = {
     confirmDelete: 'Are you sure you want to delete this?',
     alertSaved: 'Saved successfully.',
     alertSubmitted: 'Submitted successfully.',
+    alertCopied: 'Copied to clipboard.',
     alertNotFound: 'No matching record found.',
     alertNickAvailable: 'Nickname is available.',
     alertNickUnavailable: 'Nickname is already in use.',
@@ -637,6 +640,7 @@ const I18N_DICT = {
     confirmDelete: '削除してもよろしいですか？',
     alertSaved: '保存しました。',
     alertSubmitted: '送信しました。',
+    alertCopied: 'クリップボードにコピーしました。',
     alertNotFound: '該当する情報が見つかりません。',
     alertNickAvailable: '使用可能なニックネームです。',
     alertNickUnavailable: '既に使用されているニックネームです。',
@@ -834,6 +838,7 @@ const I18N_DICT = {
     confirmDelete: '確定要刪除嗎？',
     alertSaved: '已儲存。',
     alertSubmitted: '已送出。',
+    alertCopied: '已複製到剪貼簿。',
     alertNotFound: '查無相符資料。',
     alertNickAvailable: '此暱稱可以使用。',
     alertNickUnavailable: '此暱稱已被使用。',
@@ -1583,8 +1588,14 @@ function showPage(page, skipHistory = false) {
   document.getElementById('myPageView').style.display = page === 'mypage' ? 'block' : 'none';
   document.getElementById('postWriteView').style.display = page === 'postWrite' ? 'block' : 'none';
   document.getElementById('postDetailView').style.display = page === 'postDetail' ? 'block' : 'none';
+  const studioView = document.getElementById('studioToolsView');
+  if (studioView) studioView.style.display = page === 'studio' ? 'block' : 'none';
+
   document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
   document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
+  const studioBtn = document.getElementById('navStudioBtn');
+  if (studioBtn) studioBtn.classList.toggle('active', page === 'studio');
+
   const adminBtn = document.getElementById('navAdminBtn');
   if (adminBtn) {
     adminBtn.style.display = isUserAdmin(currentUser) ? 'block' : 'none';
@@ -1599,6 +1610,7 @@ function showPage(page, skipHistory = false) {
   if (page === 'community') fetchCommunityPosts();
   else if (page === 'mypage') initMyPageData();
   else if (page === 'admin') renderAdminDashboard();
+  else if (page === 'studio') renderStudioTools();
 }
 
 function openModal(id, skipHistory = false) {
@@ -1810,7 +1822,7 @@ function extractCleanPluginSearchKeyword(deal) {
   title = title
     .replace(/\b\d{1,2}\s*%\s*(?:off|discount|save)\b/gi, '')
     .replace(/\b(?:free|freebie|freeware|sale|deal|promo|promotion|special\s+offer|limited\s+time|bundle\s+deal|flash\s+sale|exclusive|save\s+\$?\d+)\b/gi, '')
-    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
+    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s*sounds|audio\s+plugin\s*deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/[-–—:|]+\s*$/g, '')
     .replace(/\s+/g, ' ')
@@ -3547,7 +3559,568 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
+   [SECTION 09] Live & Studio Tools (Stage Plot, Input List, Rider & Cue Sheet)
+   ============================================================================ */
+const STUDIO_STATE_KEY = 'plugazit_studio_tools_v1';
+
+let studioState = {
+  activeTab: 'rider',
+  riderTitle: 'Live Set Stage Plot & Tech Rider',
+  riderDate: '',
+  audioSpec: '32ch Digital Console · Stereo IEM + 2 Wedges',
+  stageSpec: '2x 220V/16A Circuits · Drum Riser (2.4m x 1.8m)',
+  selectedMarkerId: 'm_1',
+  stageMarkers: [
+    { id: 'm_1', code: 'DRUM', label: 'Drum Kit', ch: 'CH 1-8', note: 'Riser Center', x: 50, y: 28 },
+    { id: 'm_2', code: 'BASS', label: 'Bass / DI', ch: 'CH 9', note: 'Active DI', x: 26, y: 46 },
+    { id: 'm_3', code: 'GT', label: 'Guitar', ch: 'CH 10', note: 'Amp + Mic', x: 74, y: 46 },
+    { id: 'm_4', code: 'KEYS', label: 'Synth / Keys', ch: 'CH 11-12', note: 'Stereo DI', x: 30, y: 66 },
+    { id: 'm_5', code: 'VOX', label: 'Lead Vocal', ch: 'CH 13', note: 'Boom Stand', x: 54, y: 74 }
+  ],
+  inputRows: [
+    { id: 'in_1', ch: '01', source: 'Kick', mic: 'Beta 52A', phantom: false, note: 'Short Boom' },
+    { id: 'in_2', ch: '02', source: 'Snare Top', mic: 'SM57', phantom: false, note: 'Clip' },
+    { id: 'in_3', ch: '03', source: 'Bass', mic: 'Radial J48 DI', phantom: true, note: 'Pad -15dB' },
+    { id: 'in_4', ch: '04', source: 'Synth L/R', mic: 'Stereo DI', phantom: true, note: 'Mono/Stereo' },
+    { id: 'in_5', ch: '05', source: 'Vocal', mic: 'Beta 58A', phantom: false, note: 'Straight Stand' }
+  ],
+  cueTitle: 'Rehearsal & Live Cue Sheet',
+  cueDate: '',
+  cueRows: [
+    { id: 'c_1', title: 'Intro / Click Count', bpm: '118', key: 'Am', duration: '01:15', note: 'Backing track + Strobe' },
+    { id: 'c_2', title: 'Track 01 - Main Set', bpm: '124', key: 'Fm', duration: '03:42', note: 'Lead Vox + Synth Lead' },
+    { id: 'c_3', title: 'Bridge / MC', bpm: '', key: '', duration: '01:30', note: 'FOH Vox up +3dB' }
+  ]
+};
+
+function loadStudioState() {
+  try {
+    const raw = localStorage.getItem(STUDIO_STATE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    studioState = {
+      ...studioState,
+      ...parsed,
+      stageMarkers: Array.isArray(parsed.stageMarkers) ? parsed.stageMarkers : studioState.stageMarkers,
+      inputRows: Array.isArray(parsed.inputRows) ? parsed.inputRows : studioState.inputRows,
+      cueRows: Array.isArray(parsed.cueRows) ? parsed.cueRows : studioState.cueRows
+    };
+  } catch (e) {}
+}
+
+function saveStudioState() {
+  try {
+    localStorage.setItem(STUDIO_STATE_KEY, JSON.stringify(studioState));
+  } catch (e) {}
+}
+
+function switchStudioToolTab(tabName, el) {
+  studioState.activeTab = tabName === 'cue' ? 'cue' : 'rider';
+  saveStudioState();
+  document.querySelectorAll('#studioToolsView .studio-sub-tabs .cat-chip').forEach(btn => btn.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    document.getElementById('btnStudioTabRider')?.classList.toggle('active', studioState.activeTab === 'rider');
+    document.getElementById('btnStudioTabCue')?.classList.toggle('active', studioState.activeTab === 'cue');
+  }
+  const riderPanel = document.getElementById('studioPanelRider');
+  const cuePanel = document.getElementById('studioPanelCue');
+  if (riderPanel) riderPanel.style.display = studioState.activeTab === 'rider' ? 'block' : 'none';
+  if (cuePanel) cuePanel.style.display = studioState.activeTab === 'cue' ? 'block' : 'none';
+  renderStudioTools();
+}
+
+function renderStudioTools() {
+  loadStudioState();
+  const titleEl = document.getElementById('riderShowTitleInput');
+  const dateEl = document.getElementById('riderDateInput');
+  const audioEl = document.getElementById('riderAudioSpec');
+  const stageEl = document.getElementById('riderStageSpec');
+  const cueTitleEl = document.getElementById('cueEventTitleInput');
+  const cueDateEl = document.getElementById('cueDateInput');
+
+  if (titleEl && document.activeElement !== titleEl) titleEl.value = studioState.riderTitle || '';
+  if (dateEl && document.activeElement !== dateEl) dateEl.value = studioState.riderDate || '';
+  if (audioEl && document.activeElement !== audioEl) audioEl.value = studioState.audioSpec || '';
+  if (stageEl && document.activeElement !== stageEl) stageEl.value = studioState.stageSpec || '';
+  if (cueTitleEl && document.activeElement !== cueTitleEl) cueTitleEl.value = studioState.cueTitle || '';
+  if (cueDateEl && document.activeElement !== cueDateEl) cueDateEl.value = studioState.cueDate || '';
+
+  switchStudioToolTab(studioState.activeTab);
+  renderStagePlotMarkers();
+  renderStageInspector();
+  renderInputListRows();
+  updateRiderPreview();
+  renderCueSheetRows();
+  renderCueSheetSummary();
+}
+
+function addStagePlotItem(code = 'AUX', label = 'Source') {
+  const idx = studioState.stageMarkers.length + 1;
+  const newItem = {
+    id: 'm_' + Date.now() + '_' + idx,
+    code: String(code || 'AUX').toUpperCase().slice(0, 8),
+    label: label || `Item ${idx}`,
+    ch: `CH ${idx}`,
+    note: '',
+    x: Math.min(86, Math.max(14, 22 + ((idx * 13) % 58))),
+    y: Math.min(82, Math.max(18, 28 + ((idx * 17) % 46)))
+  };
+  studioState.stageMarkers.push(newItem);
+  studioState.selectedMarkerId = newItem.id;
+  saveStudioState();
+  renderStagePlotMarkers();
+  renderStageInspector();
+  updateRiderPreview();
+}
+
+function selectStageMarker(markerId) {
+  studioState.selectedMarkerId = markerId;
+  saveStudioState();
+  renderStagePlotMarkers();
+  renderStageInspector();
+}
+
+function updateSelectedMarkerField(field, value) {
+  const target = studioState.stageMarkers.find(m => m.id === studioState.selectedMarkerId);
+  if (!target) return;
+  target[field] = value;
+  saveStudioState();
+  renderStagePlotMarkers();
+  updateRiderPreview();
+}
+
+function deleteSelectedStageMarker() {
+  if (!studioState.selectedMarkerId) return;
+  studioState.stageMarkers = studioState.stageMarkers.filter(m => m.id !== studioState.selectedMarkerId);
+  studioState.selectedMarkerId = studioState.stageMarkers[0]?.id || null;
+  saveStudioState();
+  renderStagePlotMarkers();
+  renderStageInspector();
+  updateRiderPreview();
+}
+
+function renderStageInspector() {
+  const inspector = document.getElementById('stageSelectedEditor');
+  if (!inspector) return;
+  const target = studioState.stageMarkers.find(m => m.id === studioState.selectedMarkerId);
+  if (!target) {
+    inspector.innerHTML = '';
+    return;
+  }
+  inspector.innerHTML = `
+    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+      <input type="text" class="studio-cell-input" style="max-width:95px;" value="${escapeHtml(target.code)}" placeholder="Tag" oninput="updateSelectedMarkerField('code', this.value)">
+      <input type="text" class="studio-cell-input" style="flex:1; min-width:120px;" value="${escapeHtml(target.label)}" placeholder="Label" oninput="updateSelectedMarkerField('label', this.value)">
+      <input type="text" class="studio-cell-input" style="max-width:95px;" value="${escapeHtml(target.ch)}" placeholder="CH" oninput="updateSelectedMarkerField('ch', this.value)">
+      <input type="text" class="studio-cell-input" style="flex:1; min-width:120px;" value="${escapeHtml(target.note)}" placeholder="Note" oninput="updateSelectedMarkerField('note', this.value)">
+      <button type="button" class="nav-btn danger-outline-btn studio-mini-btn" onclick="deleteSelectedStageMarker()">${escapeHtml(t('btnDeleteShort'))}</button>
+    </div>
+  `;
+}
+
+function buildMarkerNodeHtml(m, draggable = false) {
+  const isSelected = draggable && m.id === studioState.selectedMarkerId;
+  const dragAttr = draggable
+    ? `data-marker-id="${escapeHtml(m.id)}" onpointerdown="startStageMarkerDrag(event, '${escapeHtml(m.id)}')"`
+    : '';
+  const chText = m.ch ? ` · ${escapeHtml(m.ch)}` : '';
+  return `<div class="stage-marker-node ${isSelected ? 'selected' : ''}" style="left:${Number(m.x) || 50}%; top:${Number(m.y) || 50}%;" ${dragAttr}>${escapeHtml(m.code)} ${escapeHtml(m.label)}${chText}</div>`;
+}
+
+function renderStagePlotMarkers() {
+  const layer = document.getElementById('stagePlotItemsLayer');
+  if (!layer) return;
+  layer.innerHTML = studioState.stageMarkers.map(m => buildMarkerNodeHtml(m, true)).join('');
+}
+
+function startStageMarkerDrag(event, markerId) {
+  event.stopPropagation();
+  selectStageMarker(markerId);
+  const board = document.getElementById('stagePlotCanvas');
+  const marker = studioState.stageMarkers.find(m => m.id === markerId);
+  if (!board || !marker) return;
+
+  const rect = board.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const onMove = (moveEv) => {
+    const px = ((moveEv.clientX - rect.left) / rect.width) * 100;
+    const py = ((moveEv.clientY - rect.top) / rect.height) * 100;
+    marker.x = Math.min(92, Math.max(8, Math.round(px)));
+    marker.y = Math.min(86, Math.max(10, Math.round(py)));
+    renderStagePlotMarkers();
+    updateRiderPreview();
+  };
+
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    saveStudioState();
+  };
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}
+
+function addInputListRow() {
+  const nextNum = String(studioState.inputRows.length + 1).padStart(2, '0');
+  studioState.inputRows.push({
+    id: 'in_' + Date.now() + '_' + nextNum,
+    ch: nextNum,
+    source: '',
+    mic: '',
+    phantom: false,
+    note: ''
+  });
+  saveStudioState();
+  renderInputListRows();
+  updateRiderPreview();
+}
+
+function updateInputRowField(rowId, field, value) {
+  const row = studioState.inputRows.find(r => r.id === rowId);
+  if (!row) return;
+  row[field] = value;
+  saveStudioState();
+  updateRiderPreview();
+}
+
+function deleteInputRow(rowId) {
+  studioState.inputRows = studioState.inputRows.filter(r => r.id !== rowId);
+  saveStudioState();
+  renderInputListRows();
+  updateRiderPreview();
+}
+
+function renderInputListRows() {
+  const tbody = document.getElementById('inputListBody');
+  const badge = document.getElementById('inputListCountBadge');
+  if (badge) badge.innerText = studioState.inputRows.length;
+  if (!tbody) return;
+
+  tbody.innerHTML = studioState.inputRows.map(r => `
+    <tr>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.ch)}" oninput="updateInputRowField('${escapeHtml(r.id)}', 'ch', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.source)}" placeholder="Source" oninput="updateInputRowField('${escapeHtml(r.id)}', 'source', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.mic)}" placeholder="Mic / DI" oninput="updateInputRowField('${escapeHtml(r.id)}', 'mic', this.value)"></td>
+      <td style="text-align:center;"><input type="checkbox" ${r.phantom ? 'checked' : ''} onchange="updateInputRowField('${escapeHtml(r.id)}', 'phantom', this.checked)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.note)}" placeholder="Note" oninput="updateInputRowField('${escapeHtml(r.id)}', 'note', this.value)"></td>
+      <td style="text-align:center;"><button type="button" class="nav-btn danger-outline-btn studio-mini-btn" onclick="deleteInputRow('${escapeHtml(r.id)}')">×</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateRiderPreview() {
+  const titleInput = document.getElementById('riderShowTitleInput');
+  const dateInput = document.getElementById('riderDateInput');
+  const audioInput = document.getElementById('riderAudioSpec');
+  const stageInput = document.getElementById('riderStageSpec');
+
+  if (titleInput) studioState.riderTitle = titleInput.value;
+  if (dateInput) studioState.riderDate = dateInput.value;
+  if (audioInput) studioState.audioSpec = audioInput.value;
+  if (stageInput) studioState.stageSpec = stageInput.value;
+  saveStudioState();
+
+  const a4Title = document.getElementById('a4RiderTitle');
+  const a4Meta = document.getElementById('a4RiderMeta');
+  const a4Nodes = document.getElementById('a4StageNodesLayer');
+  const a4Count = document.getElementById('a4InputCount');
+  const a4Tbody = document.getElementById('a4InputTableBody');
+  const a4Audio = document.getElementById('a4AudioSpecText');
+  const a4Stage = document.getElementById('a4StageSpecText');
+
+  if (a4Title) a4Title.innerText = studioState.riderTitle.trim() || 'Stage Plot & Tech Rider';
+  if (a4Meta) a4Meta.innerText = studioState.riderDate.trim() || '';
+  if (a4Nodes) a4Nodes.innerHTML = studioState.stageMarkers.map(m => buildMarkerNodeHtml(m, false)).join('');
+  if (a4Count) a4Count.innerText = studioState.inputRows.length;
+  if (a4Tbody) {
+    a4Tbody.innerHTML = studioState.inputRows.map(r => `
+      <tr>
+        <td>${escapeHtml(r.ch)}</td>
+        <td>${escapeHtml(r.source)}</td>
+        <td>${escapeHtml(r.mic)}</td>
+        <td>${r.phantom ? '48V' : '-'}</td>
+        <td>${escapeHtml(r.note)}</td>
+      </tr>
+    `).join('');
+  }
+  if (a4Audio) a4Audio.innerText = studioState.audioSpec;
+  if (a4Stage) a4Stage.innerText = studioState.stageSpec;
+}
+
+function printA4Sheet() {
+  updateRiderPreview();
+  window.print();
+}
+
+function exportRiderToPng() {
+  updateRiderPreview();
+  const width = 1240;
+  const height = 1754;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#000000';
+  ctx.font = 'bold 18px Pretendard, sans-serif';
+  ctx.fillText('STAGE PLOT · INPUT LIST · TECH RIDER', 64, 72);
+
+  ctx.font = 'bold 32px Pretendard, sans-serif';
+  ctx.fillText(studioState.riderTitle || 'Stage Plot & Tech Rider', 64, 118);
+
+  if (studioState.riderDate) {
+    ctx.font = '500 20px Pretendard, sans-serif';
+    ctx.fillStyle = '#444444';
+    ctx.fillText(studioState.riderDate, width - 64 - ctx.measureText(studioState.riderDate).width, 114);
+  }
+
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(64, 142);
+  ctx.lineTo(width - 64, 142);
+  ctx.stroke();
+
+  const plotX = 64;
+  const plotY = 172;
+  const plotW = width - 128;
+  const plotH = 420;
+  ctx.fillStyle = '#fafafa';
+  ctx.fillRect(plotX, plotY, plotW, plotH);
+  ctx.strokeStyle = '#222222';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+  ctx.fillStyle = '#eeeeee';
+  ctx.fillRect(plotX, plotY + plotH - 34, plotW, 34);
+  ctx.fillStyle = '#333333';
+  ctx.font = 'bold 14px Pretendard, sans-serif';
+  ctx.fillText('DOWNSTAGE / FOH', plotX + plotW / 2 - 70, plotY + plotH - 12);
+
+  studioState.stageMarkers.forEach(m => {
+    const mx = plotX + ((Number(m.x) || 50) / 100) * plotW;
+    const my = plotY + ((Number(m.y) || 50) / 100) * (plotH - 36);
+    const labelStr = `${m.code} ${m.label}${m.ch ? ' · ' + m.ch : ''}`;
+    ctx.font = 'bold 16px Pretendard, sans-serif';
+    const textW = ctx.measureText(labelStr).width;
+    const boxW = textW + 24;
+    const boxH = 34;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(mx - boxW / 2, my - boxH / 2, boxW, boxH);
+    ctx.strokeStyle = '#000000';
+    ctx.strokeRect(mx - boxW / 2, my - boxH / 2, boxW, boxH);
+    ctx.fillStyle = '#000000';
+    ctx.fillText(labelStr, mx - textW / 2, my + 6);
+  });
+
+  let curY = plotY + plotH + 48;
+  ctx.font = 'bold 18px Pretendard, sans-serif';
+  ctx.fillStyle = '#000000';
+  ctx.fillText(`INPUT LIST (${studioState.inputRows.length})`, 64, curY);
+  curY += 18;
+
+  const cols = [90, 280, 260, 90, width - 128 - 700];
+  const headers = ['CH', 'Source', 'Mic / DI', '48V', 'Notes'];
+  let colX = 64;
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(64, curY, width - 128, 36);
+  ctx.strokeStyle = '#999999';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(64, curY, width - 128, 36);
+
+  headers.forEach((h, i) => {
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 15px Pretendard, sans-serif';
+    ctx.fillText(h, colX + 12, curY + 23);
+    colX += cols[i];
+  });
+  curY += 36;
+
+  studioState.inputRows.slice(0, 18).forEach(r => {
+    let rx = 64;
+    const vals = [r.ch, r.source, r.mic, r.phantom ? '48V' : '-', r.note];
+    ctx.strokeStyle = '#cccccc';
+    ctx.strokeRect(64, curY, width - 128, 34);
+    vals.forEach((v, i) => {
+      ctx.fillStyle = '#000000';
+      ctx.font = '15px Pretendard, sans-serif';
+      ctx.fillText(String(v || ''), rx + 12, curY + 22);
+      rx += cols[i];
+    });
+    curY += 34;
+  });
+
+  curY += 28;
+  const noteBoxW = (width - 152) / 2;
+  ctx.font = 'bold 16px Pretendard, sans-serif';
+  ctx.fillStyle = '#000000';
+  ctx.fillText('FOH & MONITOR', 64, curY);
+  ctx.fillText('POWER & BACKLINE', 88 + noteBoxW, curY);
+  curY += 14;
+
+  ctx.strokeStyle = '#cccccc';
+  ctx.strokeRect(64, curY, noteBoxW, 130);
+  ctx.strokeRect(88 + noteBoxW, curY, noteBoxW, 130);
+
+  ctx.font = '15px Pretendard, sans-serif';
+  ctx.fillStyle = '#222222';
+  (studioState.audioSpec || '').split('\n').slice(0, 4).forEach((line, idx) => {
+    ctx.fillText(line, 76, curY + 28 + idx * 24);
+  });
+  (studioState.stageSpec || '').split('\n').slice(0, 4).forEach((line, idx) => {
+    ctx.fillText(line, 100 + noteBoxW, curY + 28 + idx * 24);
+  });
+
+  const link = document.createElement('a');
+  const safeName = (studioState.riderTitle || 'stage-rider').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+  link.download = `${safeName}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function addCueRow() {
+  studioState.cueRows.push({
+    id: 'c_' + Date.now() + '_' + (studioState.cueRows.length + 1),
+    title: '',
+    bpm: '',
+    key: '',
+    duration: '03:00',
+    note: ''
+  });
+  saveStudioState();
+  renderCueSheetRows();
+  renderCueSheetSummary();
+}
+
+function updateCueRowField(rowId, field, value) {
+  const row = studioState.cueRows.find(r => r.id === rowId);
+  if (!row) return;
+  row[field] = value;
+  saveStudioState();
+  renderCueSheetSummary();
+}
+
+function moveCueRow(index, delta) {
+  const nextIdx = index + delta;
+  if (nextIdx < 0 || nextIdx >= studioState.cueRows.length) return;
+  const copy = [...studioState.cueRows];
+  const [moved] = copy.splice(index, 1);
+  copy.splice(nextIdx, 0, moved);
+  studioState.cueRows = copy;
+  saveStudioState();
+  renderCueSheetRows();
+}
+
+function deleteCueRow(rowId) {
+  studioState.cueRows = studioState.cueRows.filter(r => r.id !== rowId);
+  saveStudioState();
+  renderCueSheetRows();
+  renderCueSheetSummary();
+}
+
+function parseDurationToSeconds(durStr) {
+  const s = String(durStr || '').trim();
+  if (!s) return 0;
+  const parts = s.split(':').map(n => parseInt(n, 10));
+  if (parts.some(n => Number.isNaN(n) || n < 0)) return 0;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
+
+function formatSecondsToRuntime(totalSec) {
+  const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const hrs = Math.floor(sec / 3600);
+  const mins = Math.floor((sec % 3600) / 60);
+  const remSec = sec % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(remSec).padStart(2, '0');
+  if (hrs > 0) return `${String(hrs).padStart(2, '0')}:${mm}:${ss}`;
+  return `${mm}:${ss}`;
+}
+
+function renderCueSheetSummary() {
+  const titleEl = document.getElementById('cueEventTitleInput');
+  const dateEl = document.getElementById('cueDateInput');
+  if (titleEl) studioState.cueTitle = titleEl.value;
+  if (dateEl) studioState.cueDate = dateEl.value;
+  saveStudioState();
+
+  const countVal = document.getElementById('cueItemCountVal');
+  const runtimeVal = document.getElementById('cueTotalRuntimeVal');
+  if (countVal) countVal.innerText = studioState.cueRows.length;
+  const totalSec = studioState.cueRows.reduce((sum, r) => sum + parseDurationToSeconds(r.duration), 0);
+  if (runtimeVal) runtimeVal.innerText = formatSecondsToRuntime(totalSec);
+}
+
+function renderCueSheetRows() {
+  const tbody = document.getElementById('cueSheetBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = studioState.cueRows.map((r, idx) => `
+    <tr>
+      <td style="font-weight:700; color:var(--text-secondary);">${idx + 1}</td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.title)}" placeholder="Section / Song" oninput="updateCueRowField('${escapeHtml(r.id)}', 'title', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.bpm)}" placeholder="BPM" oninput="updateCueRowField('${escapeHtml(r.id)}', 'bpm', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.key)}" placeholder="Key" oninput="updateCueRowField('${escapeHtml(r.id)}', 'key', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.duration)}" placeholder="03:30" oninput="updateCueRowField('${escapeHtml(r.id)}', 'duration', this.value)"></td>
+      <td><input type="text" class="studio-cell-input" value="${escapeHtml(r.note)}" placeholder="Cue Note" oninput="updateCueRowField('${escapeHtml(r.id)}', 'note', this.value)"></td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="nav-btn studio-mini-btn" onclick="moveCueRow(${idx}, -1)">↑</button>
+        <button type="button" class="nav-btn studio-mini-btn" onclick="moveCueRow(${idx}, 1)">↓</button>
+        <button type="button" class="nav-btn danger-outline-btn studio-mini-btn" onclick="deleteCueRow('${escapeHtml(r.id)}')">×</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function buildCueMatrixLines() {
+  const header = ['#', 'Title / Section', 'BPM', 'Key', 'Time', 'Cue Note'];
+  const rows = studioState.cueRows.map((r, idx) => [
+    String(idx + 1),
+    r.title || '',
+    r.bpm || '',
+    r.key || '',
+    r.duration || '',
+    r.note || ''
+  ]);
+  const totalSec = studioState.cueRows.reduce((sum, r) => sum + parseDurationToSeconds(r.duration), 0);
+  rows.push(['', 'TOTAL', '', '', formatSecondsToRuntime(totalSec), '']);
+  return { header, rows };
+}
+
+function copyCueTableToClipboard() {
+  const { header, rows } = buildCueMatrixLines();
+  const tsv = [header, ...rows].map(cols => cols.map(c => String(c).replace(/\t|\n|\r/g, ' ')).join('\t')).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tsv).then(() => alert(t('alertCopied'))).catch(() => {});
+  }
+}
+
+function downloadCueCsv() {
+  const { header, rows } = buildCueMatrixLines();
+  const escapeCsvCell = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+  const csvContent = '\uFEFF' + [header, ...rows].map(cols => cols.map(escapeCsvCell).join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = (studioState.cueTitle || 'cue-sheet').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+  a.href = url;
+  a.download = `${safeName}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ============================================================================
+   [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -3566,6 +4139,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
 
+  loadStudioState();
   await syncFxRatesWithCache();
   applyLocaleStaticUI();
   setupEnhancedEditorAndEffects();

@@ -42,6 +42,7 @@
     <nav role="navigation" aria-label="Primary Menu">
       <button type="button" class="nav-tab-link active" id="navDealsBtn" onclick="showPage('deals')">VST Vault</button>
       <button type="button" class="nav-tab-link" id="navCommBtn" onclick="showPage('community')">Community</button>
+      <button type="button" class="nav-tab-link" id="navStudioBtn" onclick="showPage('studio')">Studio Tools</button>
 
       <a href="https://discord.gg/DWXe2pH9m" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Discord">Discord</a>
       <a href="https://x.com/plugazit" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Twitter">Twitter</a>
@@ -421,6 +422,194 @@
           <div>
             <h4 style="font-weight:600; font-size:0.9rem; margin-bottom:0.7rem; color:var(--text-secondary);">전체 댓글 관리 (<span id="adminAllCommentsCount">0</span>)</h4>
             <div id="adminAllCommentsList" class="admin-ticket-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [VIEW 07] STUDIO TOOLS VIEW (스테이지 플롯·인풋 리스트·테크라이더 & 큐시트 빌더) -->
+    <section id="studioToolsView" aria-label="Live & Studio Tools">
+      <div class="studio-top-bar">
+        <div>
+          <h2 class="studio-heading">Live & Studio Tools</h2>
+          <p class="studio-sub">Stage Plot · Input List · Tech Rider · Cue Sheet</p>
+        </div>
+        <div class="main-cat-bar studio-sub-tabs" role="tablist">
+          <button type="button" class="cat-chip active" id="btnStudioTabRider" onclick="switchStudioToolTab('rider', this)">Stage Plot & Rider</button>
+          <button type="button" class="cat-chip" id="btnStudioTabCue" onclick="switchStudioToolTab('cue', this)">Cue Sheet</button>
+        </div>
+      </div>
+
+      <!-- 2-A. Stage Plot + Input List + Tech Rider (A4 PDF / PNG 출력) -->
+      <div id="studioPanelRider" class="studio-panel">
+        <div class="studio-toolbar">
+          <div class="studio-toolbar-group">
+            <input type="text" id="riderShowTitleInput" class="studio-input" placeholder="Show / Artist / Venue" oninput="updateRiderPreview()">
+            <input type="text" id="riderDateInput" class="studio-input studio-input-sm" placeholder="Date" oninput="updateRiderPreview()">
+          </div>
+          <div class="studio-toolbar-actions">
+            <button type="button" class="nav-btn" onclick="addStagePlotItem()">+ Marker</button>
+            <button type="button" class="nav-btn" onclick="addInputListRow()">+ Input</button>
+            <button type="button" class="nav-btn" id="btnExportRiderPng" onclick="exportRiderToPng()">PNG</button>
+            <button type="button" class="btn-buy studio-action-btn" onclick="printA4Sheet('rider')">A4 PDF / Print</button>
+          </div>
+        </div>
+
+        <div class="studio-workspace-grid">
+          <!-- 좌측 편집 영역 -->
+          <div class="studio-editor-col">
+            <div class="standalone-panel-box studio-card-box">
+              <div class="studio-card-head">
+                <h3>Stage Plot</h3>
+                <div class="studio-marker-presets">
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('DRUM', 'Drum')">Drum</button>
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('BASS', 'Bass')">Bass</button>
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('GT', 'Guitar')">Guitar</button>
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('KEYS', 'Keys')">Keys</button>
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('VOX', 'Vocal')">Vocal</button>
+                  <button type="button" class="sub-chip" onclick="addStagePlotItem('MON', 'Monitor')">Monitor</button>
+                </div>
+              </div>
+
+              <div class="stage-canvas-board" id="stagePlotCanvas">
+                <div class="stage-front-line">DOWNSTAGE / FOH</div>
+                <div id="stagePlotItemsLayer" class="stage-items-layer"></div>
+              </div>
+
+              <div id="stageSelectedEditor" class="stage-item-inspector"></div>
+            </div>
+
+            <div class="standalone-panel-box studio-card-box">
+              <div class="studio-card-head">
+                <h3>Input List (<span id="inputListCountBadge">0</span> CH)</h3>
+                <button type="button" class="nav-btn studio-mini-btn" onclick="addInputListRow()">+ Add Row</button>
+              </div>
+              <div class="studio-table-wrap">
+                <table class="studio-data-table" id="inputListTable">
+                  <thead>
+                    <tr>
+                      <th style="width:64px;">CH</th>
+                      <th>Source</th>
+                      <th>Mic / DI</th>
+                      <th style="width:72px;">48V</th>
+                      <th>Notes</th>
+                      <th style="width:52px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="inputListBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="standalone-panel-box studio-card-box">
+              <div class="studio-card-head">
+                <h3>Tech Rider Notes</h3>
+              </div>
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label for="riderAudioSpec">FOH / Console / Monitors</label>
+                  <textarea id="riderAudioSpec" rows="3" oninput="updateRiderPreview()"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="riderStageSpec">Power / Risers / Backline</label>
+                  <textarea id="riderStageSpec" rows="3" oninput="updateRiderPreview()"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 A4 미리보기 시트 (인쇄 및 PNG 출력 대상) -->
+          <div class="studio-preview-col">
+            <div class="studio-preview-label">A4 Preview</div>
+            <div class="a4-sheet-paper" id="a4RiderSheet">
+              <div class="a4-sheet-header">
+                <div>
+                  <div class="a4-kicker">STAGE PLOT · INPUT LIST · TECH RIDER</div>
+                  <h3 class="a4-title" id="a4RiderTitle">Untitled Stage Plot & Rider</h3>
+                </div>
+                <div class="a4-meta" id="a4RiderMeta"></div>
+              </div>
+
+              <div class="a4-block">
+                <div class="a4-block-title">STAGE PLOT</div>
+                <div class="a4-stage-box" id="a4StagePreviewBox">
+                  <div class="a4-stage-front">DOWNSTAGE / FOH</div>
+                  <div id="a4StageNodesLayer" class="stage-items-layer"></div>
+                </div>
+              </div>
+
+              <div class="a4-block">
+                <div class="a4-block-title">INPUT LIST (<span id="a4InputCount">0</span>)</div>
+                <table class="a4-table">
+                  <thead>
+                    <tr>
+                      <th>CH</th>
+                      <th>Source</th>
+                      <th>Mic / DI</th>
+                      <th>48V</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="a4InputTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="a4-block a4-two-col">
+                <div>
+                  <div class="a4-block-title">FOH & MONITOR</div>
+                  <div class="a4-note-text" id="a4AudioSpecText"></div>
+                </div>
+                <div>
+                  <div class="a4-block-title">POWER & BACKLINE</div>
+                  <div class="a4-note-text" id="a4StageSpecText"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-B. Cue Sheet Builder (CSV 다운로드 + 표 복사) -->
+      <div id="studioPanelCue" class="studio-panel" style="display:none;">
+        <div class="studio-toolbar">
+          <div class="studio-toolbar-group">
+            <input type="text" id="cueEventTitleInput" class="studio-input" placeholder="Event / Rehearsal / Session" oninput="renderCueSheetSummary()">
+            <input type="text" id="cueDateInput" class="studio-input studio-input-sm" placeholder="Date" oninput="renderCueSheetSummary()">
+          </div>
+          <div class="studio-toolbar-actions">
+            <button type="button" class="nav-btn" onclick="addCueRow()">+ Row</button>
+            <button type="button" class="nav-btn" onclick="copyCueTableToClipboard()">Copy Table</button>
+            <button type="button" class="btn-buy studio-action-btn" onclick="downloadCueCsv()">Download CSV</button>
+          </div>
+        </div>
+
+        <div class="standalone-panel-box studio-card-box">
+          <div class="studio-summary-strip">
+            <div class="studio-stat-box">
+              <span class="studio-stat-label">ITEMS</span>
+              <strong class="studio-stat-val" id="cueItemCountVal">0</strong>
+            </div>
+            <div class="studio-stat-box">
+              <span class="studio-stat-label">TOTAL RUNTIME</span>
+              <strong class="studio-stat-val studio-stat-accent" id="cueTotalRuntimeVal">00:00</strong>
+            </div>
+          </div>
+
+          <div class="studio-table-wrap">
+            <table class="studio-data-table" id="cueSheetTable">
+              <thead>
+                <tr>
+                  <th style="width:54px;">#</th>
+                  <th>Title / Section</th>
+                  <th style="width:86px;">BPM</th>
+                  <th style="width:86px;">Key</th>
+                  <th style="width:104px;">Time (mm:ss)</th>
+                  <th>Cue / Audio / Lighting Note</th>
+                  <th style="width:94px;">Order / Del</th>
+                </tr>
+              </thead>
+              <tbody id="cueSheetBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
