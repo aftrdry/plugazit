@@ -1367,8 +1367,8 @@ async function fetchDealsFromSupabase() {
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
           ? Number(row.sale_price)
           : Number(row.discount_price);
-        const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
-        const isFreeDeal = Boolean(row.is_free) || disc === 0;
+       const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
+const isFreeDeal = Boolean(row.is_free);
 
         const expRaw = row.end_date || row.expires_at || null;
         let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
