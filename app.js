@@ -2167,6 +2167,14 @@ function renderDeals() {
   }).join('');
 }
 
+function formatAxisPriceText(usdAmount, currencyCode) {
+  const num = Number(usdAmount) || 0;
+  const code = currencyCode || currentCurrency;
+  if (code === 'KRW') return `₩${Math.round(num * fxRates.KRW).toLocaleString('ko-KR')}`;
+  if (code === 'TWD') return `NT$${Math.round(num * fxRates.TWD).toLocaleString('zh-TW')}`;
+  return `$${Math.round(num)}`;
+}
+
 function buildPriceChartSvg(deal, rangeMode = 'all') {
   const fullHistory = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
   const pointsData = rangeMode === '1y' ? fullHistory.slice(-6) : fullHistory;
