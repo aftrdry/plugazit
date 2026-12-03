@@ -15,12 +15,17 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9'
+};
+
 const parser = new Parser({
   timeout: 20000,
   headers: {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-    'Accept-Language': 'en-US,en;q=0.9'
+    ...BROWSER_HEADERS,
+    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
   }
 });
 
@@ -44,6 +49,10 @@ const EXCLUDED_URL_PATTERNS = [
   /youtu\.be/i,
   /soundcloud\.com/i,
   /reddit\.com/i,
+  /pinterest\.com/i,
+  /linkedin\.com/i,
+  /wordpress\.org/i,
+  /gravatar\.com/i,
   /mailto:/i
 ];
 
@@ -65,24 +74,28 @@ function stripHtml(html) {
     .trim();
 }
 
-function extractOfficialStoreUrl(rawHtml) {
-  const html = String(rawHtml || '');
+function extractOfficialStoreUrlFromHtml(html) {
+  const src = String(html || '');
+  // 본문 영역(entry-content)이 있으면 우선 추출
+  const articleMatch = src.match(/<div[^>]*class=["'][^"']*entry-content[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*(?:<footer|<div[^>]*class=["'][^"']*(?:post-tags|sharedaddy|related))/i);
+  const targetBlob = articleMatch ? articleMatch[1] : src;
+
   const anchorRegex = /<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   const candidates = [];
   let match;
 
-  while ((match = anchorRegex.exec(html)) !== null) {
+  while ((match = anchorRegex.exec(targetBlob)) !== null) {
     const href = match[1].trim();
     const anchorText = stripHtml(match[2]).toLowerCase();
     if (isExcludedUrl(href)) continue;
-    if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav)(\?|$)/i.test(href)) continue;
+    if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
-    let score = 0;
-    if (/(download|get\s|grab\s|buy|deal|offer|shop|store|plugin|visit|here|website|page|freebie)/i.test(anchorText)) {
+    let score = 1;
+    if (/(download|get\s|grab\s|buy|deal|offer|shop|store|plugin|visit|here|website|page|freebie|more info|product)/i.test(anchorText)) {
       score += 10;
     }
     if (/(pluginboutique|adsrsounds|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio)/i.test(href)) {
-      score += 5;
+      score += 6;
     }
     candidates.push({ href, score });
   }
@@ -90,6 +103,24 @@ function extractOfficialStoreUrl(rawHtml) {
   if (candidates.length === 0) return null;
   candidates.sort((a, b) => b.score - a.score);
   return candidates[0].href;
+}
+
+async function resolveDirectStoreUrl(item) {
+  const rssHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
+  const fromRss = extractOfficialStoreUrlFromHtml(rssHtml);
+  if (fromRss) return fromRss;
+
+  const articleUrl = String(item.link || '').trim();
+  if (!/^https?:\/\//i.test(articleUrl)) return null;
+
+  try {
+    const res = await fetch(articleUrl, { headers: BROWSER_HEADERS });
+    if (!res.ok) return null;
+    const pageHtml = await res.text();
+    return extractOfficialStoreUrlFromHtml(pageHtml);
+  } catch (e) {
+    return null;
+  }
 }
 
 function extractImageUrl(item) {
@@ -226,17 +257,6 @@ function mergePriceHistory(existingHistory, newEntry) {
   return filtered.slice(-12);
 }
 
-async function cleanupOldBlogLinks() {
-  const url = `${SUPABASE_URL}/rest/v1/deals?source_url=ilike.*bedroomproducersblog.com*`;
-  await fetch(url, {
-    method: 'DELETE',
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
-    }
-  });
-}
-
 async function getExistingDealBySourceUrl(sourceUrl) {
   const query = new URLSearchParams({
     select: 'id,price_history,affiliate_url,youtube_id,image_url',
@@ -282,8 +302,6 @@ async function saveDealRow(existingId, payload) {
 }
 
 async function syncDeals() {
-  await cleanupOldBlogLinks();
-
   let totalUpserted = 0;
   const nowIso = new Date().toISOString();
   const todayShort = nowIso.slice(0, 10).replace(/-/g, '.');
@@ -293,7 +311,7 @@ async function syncDeals() {
       for (const feedUrl of feed.urls) {
         console.log(`Fetching RSS feed: ${feed.name} (${feedUrl})`);
         const parsed = await parser.parseURL(feedUrl);
-        const items = (parsed.items || []).slice(0, 25);
+        const items = (parsed.items || []).slice(0, 20);
 
         for (const item of items) {
           const title = cleanTitle(item.title || '');
@@ -307,7 +325,7 @@ async function syncDeals() {
             continue;
           }
 
-          const officialUrl = extractOfficialStoreUrl(rawHtml);
+          const officialUrl = await resolveDirectStoreUrl(item);
           if (!officialUrl || isExcludedUrl(officialUrl)) {
             console.log(`Skipped (no direct official store URL found): ${title}`);
             continue;
@@ -347,6 +365,7 @@ async function syncDeals() {
 
           await saveDealRow(existingRow?.id || null, rowPayload);
           totalUpserted += 1;
+          console.log(`Saved: ${brand} - ${title} -> ${officialUrl}`);
         }
       }
     } catch (err) {
