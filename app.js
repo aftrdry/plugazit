@@ -1674,6 +1674,36 @@ function isExcludedBrokenStoreUrl(url) {
 
 const dealsData = [];
 
+const PLUGIN_BRAND_PATTERNS = [
+  { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea)\b/i, brand: 'iZotope' },
+  { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack)\b/i, brand: 'Soundtoys' },
+  { rx: /\b(melodyne)\b/i, brand: 'Celemony' },
+  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life)\b/i, brand: 'XLN Audio' },
+  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor)\b/i, brand: 'Universal Audio' },
+  { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher)\b/i, brand: 'UJAM' },
+  { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro)\b/i, brand: 'Sonnox' },
+  { rx: /\b(scaler\s*\d*)\b/i, brand: 'Plugin Boutique' },
+  { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms)\b/i, brand: 'BABY Audio' },
+  { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex)\b/i, brand: 'IK Multimedia' },
+  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog)\b/i, brand: 'Thenatan' },
+  { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3)\b/i, brand: 'FabFilter' },
+  { rx: /\b(serum|ott|lfo\s*tool|cthulhu)\b/i, brand: 'Xfer Records' },
+  { rx: /\b(kontakt|massive|reaktor|komplete|battery|guitar\s*rig)\b/i, brand: 'Native Instruments' },
+  { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection)\b/i, brand: 'Arturia' }
+];
+
+function resolveManufacturerBrand(rawBrand, title) {
+  const cleanBrand = String(rawBrand || '').trim();
+  const isGenericDistributor = !cleanBrand || /^(audio\s*brand|plugin\s*boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann|bedroom\s*producers\s*blog|rekkerd)$/i.test(cleanBrand);
+  if (!isGenericDistributor) return cleanBrand;
+
+  const titleStr = String(title || '');
+  for (const entry of PLUGIN_BRAND_PATTERNS) {
+    if (entry.rx.test(titleStr)) return entry.brand;
+  }
+  return cleanBrand || 'Audio Brand';
+}
+
 function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
   const valid = Array.isArray(rawHistory)
     ? rawHistory
@@ -1721,12 +1751,7 @@ function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   const history = normalizePriceHistoryPoints([], orig, disc, null);
   return {
     bestSeasonLabel: "Promo",
-    seasonality: [
-      { name: "Spring", avgOff: Math.round(rateNum * 0.5) },
-      { name: "Summer", avgOff: rateNum },
-      { name: "Black Friday", avgOff: rateNum },
-      { name: "Year-End", avgOff: rateNum }
-    ],
+    seasonality: null,
     priceHistory: history
   };
 }
@@ -1738,7 +1763,7 @@ function extractCleanPluginSearchKeyword(deal) {
   title = title
     .replace(/\b\d{1,2}\s*%\s*(?:off|discount|save)\b/gi, '')
     .replace(/\b(?:free|freebie|freeware|sale|deal|promo|promotion|special\s+offer|limited\s+time|bundle\s+deal|flash\s+sale|exclusive|save\s+\$?\d+)\b/gi, '')
-    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s+sounds|audio\s+plugin\s+deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
+    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/[-–—:|]+\s*$/g, '')
     .replace(/\s+/g, ' ')
@@ -1767,21 +1792,56 @@ function buildCrossStoreLinks(deal) {
 }
 
 function mapDbCategoryToFrontend(row, isFreeDeal) {
+  const raw = `${row.category || ''} ${row.sub || ''} ${row.title || ''}`.toLowerCase();
+
   if (isFreeDeal) {
-    const rawCat = String(row.category || row.cat || '').toLowerCase();
-    return { cat: 'free', sub: /synth|instrument|piano|drum|sample/.test(rawCat) ? 'Free Synths' : 'Free FX' };
+    return {
+      cat: 'free',
+      sub: /\b(synth|synthesizer|kontakt|piano|pianist|guitarist|bassist|drum|drums|drummer|orchestral|sample|instrument|minimoog|speldosa|total\s*vi)\b/.test(raw)
+        ? 'Free Synths'
+        : 'Free FX'
+    };
   }
-  if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat)) {
-    return { cat: row.cat, sub: row.sub || '전체' };
+
+  if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat) && row.sub && row.sub !== '전체') {
+    return { cat: row.cat, sub: row.sub };
   }
-  const raw = `${row.category || ''} ${row.title || ''}`.toLowerCase();
-  if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument)\b/.test(raw)) {
-    return { cat: 'synth', sub: row.sub || 'Analog/Synth' };
+
+  if (/\b(melodyne|vocalsynth|alterboy|little\s*alterboy|pitch|vocal|autotune|auto-?tune|harmonizer|formant)\b/.test(raw)) {
+    return { cat: 'fx', sub: 'Pitch/Vocal' };
   }
-  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|vocal|channel strip)\b/.test(raw)) {
-    return { cat: 'mixing', sub: row.sub || 'EQ' };
+  if (/\b(drum|drums|drummer|percussion|beatmaker|drum\s*butter)\b/.test(raw)) {
+    return { cat: 'synth', sub: 'Drum/Percussion' };
   }
-  return { cat: 'fx', sub: row.sub || 'Modulation' };
+  if (/\b(orchestral|cinematic|symphonic|cinedream|speldosa|strings|brass)\b/.test(raw)) {
+    return { cat: 'synth', sub: 'Cinematic/Orchestral' };
+  }
+  if (/\b(kontakt|sample|library|piano|pianist|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
+    return { cat: 'synth', sub: 'Sample Library' };
+  }
+  if (/\b(synth|synthesizer|minimoog|analog\s*machines|instrument|serum|pigments|massive|polymax)\b/.test(raw)) {
+    return { cat: 'synth', sub: 'Analog/Synth' };
+  }
+  if (/\b(mastering|ozone|inflator|oxford\s*inflator|maximizer)\b/.test(raw)) {
+    return { cat: 'mixing', sub: 'Mastering Chain' };
+  }
+  if (/\b(saturat|tape|decapitator|distort|warmth|tube|console|fusion)\b/.test(raw)) {
+    return { cat: 'mixing', sub: 'Saturation/Tape' };
+  }
+  if (/\b(reverb|delay|echoboy|crystalline|echo|space)\b/.test(raw)) {
+    return { cat: 'mixing', sub: 'Reverb/Delay' };
+  }
+  if (/\b(comp|compressor|limiter|dynamic|1176|la-?2a|distressor)\b/.test(raw)) {
+    return { cat: 'mixing', sub: 'Compressor/Limiter' };
+  }
+  if (/\b(eq|equalizer|pro-?q|pultec)\b/.test(raw)) {
+    return { cat: 'mixing', sub: 'EQ' };
+  }
+  if (/\b(scaler|analyzer|meter|utility|midi|chord)\b/.test(raw)) {
+    return { cat: 'fx', sub: 'Utility/Analyzer' };
+  }
+
+  return { cat: 'fx', sub: 'Modulation' };
 }
 
 async function fetchOfficialProductImage(targetUrl, deal = null) {
@@ -1920,6 +1980,7 @@ async function fetchDealsFromSupabase() {
         const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
 
         const { cat, sub } = mapDbCategoryToFrontend(row, isFreeDeal);
+        const resolvedBrand = resolveManufacturerBrand(row.brand || row.distributor, row.title);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
         const rawImg = row.image_url || row.img_url || "";
@@ -1929,11 +1990,14 @@ async function fetchDealsFromSupabase() {
           isFreeDeal ? 0 : disc,
           row.created_at
         );
+        const validSeasonality = Array.isArray(row.seasonality) && row.seasonality.length > 0
+          ? row.seasonality
+          : null;
 
         dealsData.push({
           id: dbDealId,
           dbRowId: row.id,
-          brand: row.brand || row.distributor || "Audio Brand",
+          brand: resolvedBrand,
           title: row.title || "Plugin Deal",
           cat,
           sub,
@@ -1948,9 +2012,9 @@ async function fetchDealsFromSupabase() {
           isActive: row.is_active !== false,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
-          ytQuery: ytInput || `${row.brand || ""} ${row.title || ""}`.trim(),
+          ytQuery: ytInput || `${resolvedBrand} ${row.title || ""}`.trim(),
           bestSeasonLabel: isFreeDeal ? t('periodPerpetual') : defaults.bestSeasonLabel,
-          seasonality: row.seasonality || defaults.seasonality,
+          seasonality: validSeasonality,
           priceHistory: normalizedHistory
         });
       });
@@ -2106,8 +2170,12 @@ function renderDeals() {
 function buildPriceChartSvg(deal, rangeMode = 'all') {
   const fullHistory = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
   const pointsData = rangeMode === '1y' ? fullHistory.slice(-6) : fullHistory;
-  const svgW = Math.max(680, pointsData.length * 84);
-  const svgH = 220, padL = 50, padR = 30, padT = 24, padB = 38;
+  const svgW = Math.max(660, pointsData.length * 88);
+  const svgH = 220;
+  const padL = currentCurrency === 'KRW' ? 74 : (currentCurrency === 'TWD' ? 66 : 58);
+  const padR = 46;
+  const padT = 24;
+  const padB = 38;
   const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
   const prices = pointsData.map(p => Number(p.price) || 0);
   const maxVal = Math.max(Number(deal.original) || 100, ...prices);
@@ -2118,9 +2186,10 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
 
   let gridLinesHtml = '';
   for (let i = 0; i <= 3; i++) {
-    const gVal = Math.round((valSpan * i) / 3);
+    const gVal = (valSpan * i) / 3;
     const gy = getY(gVal).toFixed(1);
-    gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">$${gVal}</text>`;
+    const axisLabel = formatAxisPriceText(gVal, currentCurrency);
+    gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="10.5" text-anchor="end">${escapeHtml(axisLabel)}</text>`;
   }
 
   const coords = pointsData.map((pt, idx) => ({ x: Number(getX(idx).toFixed(1)), y: Number(getY(Number(pt.price) || 0).toFixed(1)), ...pt }));
@@ -2136,10 +2205,11 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
     const dotColor = isCurrent ? 'var(--sale-red)' : (isLowest ? '#a3a3a3' : 'var(--text-primary)');
     const offRate = deal.original > 0 ? Math.round(((deal.original - priceNum) / deal.original) * 100) : 0;
     const showLabel = pointsData.length <= 6 || idx % 2 === 0 || isCurrent;
-    return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="middle">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" /></g>`;
+    const textAnchor = idx === 0 && coords.length > 1 ? 'start' : (isCurrent && coords.length > 1 ? 'end' : 'middle');
+    return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="${textAnchor}">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" /></g>`;
   }).join('');
 
-  return `<svg class="ph-svg-chart" style="min-width:${svgW}px;" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="phAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--sale-red)" stop-opacity="0.22" /><stop offset="100%" stop-color="var(--sale-red)" stop-opacity="0.0" /></linearGradient></defs>${gridLinesHtml}<path d="${areaPath}" fill="url(#phAreaGrad)" /><polyline fill="none" stroke="var(--sale-red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />${nodesHtml}</svg>`;
+  return `<svg class="ph-svg-chart" style="width:100%; min-width:520px;" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="phAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--sale-red)" stop-opacity="0.22" /><stop offset="100%" stop-color="var(--sale-red)" stop-opacity="0.0" /></linearGradient></defs>${gridLinesHtml}<path d="${areaPath}" fill="url(#phAreaGrad)" /><polyline fill="none" stroke="var(--sale-red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />${nodesHtml}</svg>`;
 }
 
 function switchPriceChartRange(dealId, rangeMode, btnEl) {
@@ -2175,26 +2245,38 @@ function openDealDetailModal(id, skipHistory = false) {
   const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`;
 
   const historyArr = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
+  const hasRichHistory = historyArr.length >= 3;
+  const saleOnlyPoints = historyArr.filter(h => (Number(h.price) || 0) < (Number(deal.original) || Infinity));
+  const refPoints = saleOnlyPoints.length > 0 ? saleOnlyPoints : historyArr;
+
   const allTimeLow = Math.min(...historyArr.map(h => Number(h.price) || 0));
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
-  const avgSaleUsd = historyArr.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, historyArr.length);
+  const avgSaleUsd = refPoints.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, refPoints.length);
   const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
   const diffLowFormatted = formatPrimaryPriceText(Math.max(0, deal.discountPrice - allTimeLow), currentCurrency);
   const timingEvaluation = deal.discountPrice <= allTimeLow
     ? t('metricTimingLow')
     : (deal.discountPrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg'));
+
+  const statusCardMainValue = timingEvaluation;
+  const statusCardSubValue = hasRichHistory
+    ? `${t('metricAvgSaleSub')}${formatPrimaryPriceText(avgSaleUsd, currentCurrency)}`
+    : t('metricInitialTrack');
+
   const latestPoint = historyArr[historyArr.length - 1];
   const latestPriceVal = Number(latestPoint.price) || 0;
   const latestOffRate = deal.original > 0 ? Math.round(((deal.original - latestPriceVal) / deal.original) * 100) : 0;
 
-  const seasonalityList = deal.seasonality || [];
-  const seasonalityHtml = seasonalityList.map(s => `
-    <div class="ph-season-item">
-      <div class="ph-season-name">${escapeHtml(s.name)}</div>
-      <div class="ph-season-rate">${s.avgOff > 0 ? `${escapeHtml(s.avgOff)}${escapeHtml(t('seasonOffSuffix'))}` : escapeHtml(t('seasonFixed'))}</div>
-      <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${Math.min(100, Number(s.avgOff) || 0)}%;"></div></div>
-    </div>
-  `).join('');
+  const seasonalityList = Array.isArray(deal.seasonality) && deal.seasonality.length > 0 ? deal.seasonality : [];
+  const seasonalityBlockHtml = seasonalityList.length > 0
+    ? `<div class="ph-seasonality-grid">${seasonalityList.map(s => `
+        <div class="ph-season-item">
+          <div class="ph-season-name">${escapeHtml(s.name)}</div>
+          <div class="ph-season-rate">${s.avgOff > 0 ? `${escapeHtml(s.avgOff)}${escapeHtml(t('seasonOffSuffix'))}` : escapeHtml(t('seasonFixed'))}</div>
+          <div class="ph-season-bar-track"><div class="ph-season-bar-fill" style="width:${Math.min(100, Number(s.avgOff) || 0)}%;"></div></div>
+        </div>
+      `).join('')}</div>`
+    : '';
 
   const adminDeleteBtnHtml = isUserAdmin(currentUser)
     ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button>`
@@ -2286,8 +2368,8 @@ function openDealDetailModal(id, skipHistory = false) {
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricCurrent'))}</div>
-          <div class="ph-metric-value">${escapeHtml(formatPrimaryPriceText(avgSaleUsd, currentCurrency))}</div>
-          <div class="ph-metric-sub">${escapeHtml(timingEvaluation)}</div>
+          <div class="ph-metric-value" style="font-size:0.88rem; line-height:1.35; color:var(--text-primary);">${escapeHtml(statusCardMainValue)}</div>
+          <div class="ph-metric-sub">${escapeHtml(statusCardSubValue)}</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricSeason'))}</div>
@@ -2304,7 +2386,7 @@ function openDealDetailModal(id, skipHistory = false) {
         </div>
       </div>
 
-      <div class="ph-seasonality-grid">${seasonalityHtml}</div>
+      ${seasonalityBlockHtml}
     </div>
 
     ${crossStoreCompareHtml}
@@ -3144,8 +3226,9 @@ async function handleDealSubmit(e) {
   if (!isUserAdmin(currentUser) && supabaseClient) return;
   const btn = document.getElementById('btnSubmitDeal');
   await withSubmitLock('dealSubmit', btn, async () => {
-    const brand = document.getElementById('dealBrand').value.trim();
+    const rawBrand = document.getElementById('dealBrand').value.trim();
     const title = document.getElementById('dealTitle').value.trim();
+    const brand = resolveManufacturerBrand(rawBrand, title);
     const cat = document.getElementById('dealMainCat').value;
     const sub = document.getElementById('dealSubCat')?.value.trim() || "전체";
     const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
@@ -3171,7 +3254,7 @@ async function handleDealSubmit(e) {
         brand, title, cat, sub, description: "", original_price: orig, discount_price: disc,
         store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
         expires_at: disc === 0 ? null : expiresAtIso, is_active: true,
-        seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
+        seasonality: null, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
       if (error) { alert(error.message); return; }
       if (data && data.id) insertedRowId = data.id;
@@ -3183,7 +3266,7 @@ async function handleDealSubmit(e) {
       storeUrl, daysLeft: disc === 0 ? 99 : 14, expiresAt: disc === 0 ? null : expiresAtIso, isActive: true,
       imgUrl: customImg, backupImgUrl: "",
       ytQuery: ytInput || `${brand} ${title}`.trim(),
-      bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
+      bestSeasonLabel: defaults.bestSeasonLabel, seasonality: null, priceHistory: defaults.priceHistory
     });
     updateSavedDealCountBadge();
     updateCartCountBadge();
