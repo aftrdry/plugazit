@@ -6,7 +6,7 @@
    - [SECTION 02] 보안, 텍스트 파싱, 통화 포맷 및 에디터 유틸리티 (Security, FX & Utils)
    - [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
    - [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   - [SECTION 05] VST 딜 데이터, UI 추출 & 가격 차트 엔진 (Deals & Price Chart)
+   - [SECTION 05] VST 딜 데이터, UI 추출, 교차 스토어 비교 & 가격 차트 엔진
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
@@ -88,6 +88,7 @@ const I18N_DICT = {
     badgeNormalPrefix: 'D-',
     detailStoreCta: '공식 스토어 이동',
     detailExpiredCta: '종료됨',
+    compareTitle: '타 스토어 교차 최저가 비교',
     ytTitle: 'YouTube 데모 · 리뷰',
     ytQueryPrefix: '',
     ytBtn: '검색 →',
@@ -99,9 +100,9 @@ const I18N_DICT = {
     metricLow: '최저가',
     metricLowSubPrefix: '',
     metricCurrent: '가격 판정',
-    metricTimingLow: '역대 최저가',
-    metricTimingNearPrefix: '최저가 근접 (차이 ',
-    metricTimingAvg: '프로모션가',
+    metricTimingLow: '역대 최저가 타이밍',
+    metricTimingNearPrefix: '핵심 세일 구간 (차이 ',
+    metricTimingAvg: '공식 프로모션가',
     metricSeason: '마감 / 시즌',
     tooltipOffPrefix: '-',
     tooltipRegular: '정가',
@@ -236,7 +237,14 @@ const I18N_DICT = {
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '서비스 이용약관',
     footerPrivacy: '개인정보 처리방침',
-    footerInquiry: '관리자 문의'
+    footerInquiry: '관리자 문의',
+    confirmDelete: '삭제하시겠습니까?',
+    alertSaved: '저장되었습니다.',
+    alertSubmitted: '접수되었습니다.',
+    alertNotFound: '일치하는 정보가 없습니다.',
+    alertNickAvailable: '사용 가능한 닉네임입니다.',
+    alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
+    alertEmailExists: '이미 가입된 이메일입니다.'
   },
   en: {
     fabShort: 'EN',
@@ -275,6 +283,7 @@ const I18N_DICT = {
     badgeNormalPrefix: 'D-',
     detailStoreCta: 'Open Official Store',
     detailExpiredCta: 'Ended',
+    compareTitle: 'Cross-Store Price Comparison',
     ytTitle: 'YouTube Demos & Reviews',
     ytQueryPrefix: '',
     ytBtn: 'Search →',
@@ -286,9 +295,9 @@ const I18N_DICT = {
     metricLow: 'Lowest',
     metricLowSubPrefix: '',
     metricCurrent: 'Price Status',
-    metricTimingLow: 'All-Time Low',
-    metricTimingNearPrefix: 'Near Low (Diff ',
-    metricTimingAvg: 'Promo Price',
+    metricTimingLow: 'All-Time Low Timing',
+    metricTimingNearPrefix: 'Prime Sale Tier (Diff ',
+    metricTimingAvg: 'Official Promo Price',
     metricSeason: 'Ends / Season',
     tooltipOffPrefix: '-',
     tooltipRegular: 'MSRP',
@@ -423,7 +432,14 @@ const I18N_DICT = {
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: 'Terms of Service',
     footerPrivacy: 'Privacy Policy',
-    footerInquiry: 'Contact Admin'
+    footerInquiry: 'Contact Admin',
+    confirmDelete: 'Are you sure you want to delete this?',
+    alertSaved: 'Saved successfully.',
+    alertSubmitted: 'Submitted successfully.',
+    alertNotFound: 'No matching record found.',
+    alertNickAvailable: 'Nickname is available.',
+    alertNickUnavailable: 'Nickname is already in use.',
+    alertEmailExists: 'Email is already registered.'
   },
   ja: {
     fabShort: 'JA',
@@ -462,6 +478,7 @@ const I18N_DICT = {
     badgeNormalPrefix: 'D-',
     detailStoreCta: '公式ストアへ',
     detailExpiredCta: '終了',
+    compareTitle: '他ストア最安値比較',
     ytTitle: 'YouTube デモ・レビュー',
     ytQueryPrefix: '',
     ytBtn: '検索 →',
@@ -473,9 +490,9 @@ const I18N_DICT = {
     metricLow: '最安値',
     metricLowSubPrefix: '',
     metricCurrent: '価格判定',
-    metricTimingLow: '過去最安値',
-    metricTimingNearPrefix: '最安値圏 (差額 ',
-    metricTimingAvg: 'セール中',
+    metricTimingLow: '過去最安値タイミング',
+    metricTimingNearPrefix: '主要セール圏 (差額 ',
+    metricTimingAvg: '公式プロモーション価格',
     metricSeason: '終了 / 時期',
     tooltipOffPrefix: '-',
     tooltipRegular: '通常価格',
@@ -610,7 +627,14 @@ const I18N_DICT = {
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '利用規約',
     footerPrivacy: 'プライバシーポリシー',
-    footerInquiry: '管理者へ問い合わせ'
+    footerInquiry: '管理者へ問い合わせ',
+    confirmDelete: '削除してもよろしいですか？',
+    alertSaved: '保存しました。',
+    alertSubmitted: '送信しました。',
+    alertNotFound: '該当する情報が見つかりません。',
+    alertNickAvailable: '使用可能なニックネームです。',
+    alertNickUnavailable: '既に使用されているニックネームです。',
+    alertEmailExists: '既に登録されているメールアドレスです。'
   },
   zh: {
     fabShort: 'ZH',
@@ -649,6 +673,7 @@ const I18N_DICT = {
     badgeNormalPrefix: 'D-',
     detailStoreCta: '前往官方商店',
     detailExpiredCta: '已結束',
+    compareTitle: '跨商店最低價比較',
     ytTitle: 'YouTube 音色與評測',
     ytQueryPrefix: '',
     ytBtn: '搜尋 →',
@@ -660,9 +685,9 @@ const I18N_DICT = {
     metricLow: '最低價',
     metricLowSubPrefix: '',
     metricCurrent: '價格判定',
-    metricTimingLow: '歷史最低價',
-    metricTimingNearPrefix: '接近最低價 (',
-    metricTimingAvg: '優惠中',
+    metricTimingLow: '歷史最低價時機',
+    metricTimingNearPrefix: '核心特價區間 (差額 ',
+    metricTimingAvg: '官方優惠價',
     metricSeason: '截止 / 檔期',
     tooltipOffPrefix: '-',
     tooltipRegular: '定價',
@@ -797,13 +822,27 @@ const I18N_DICT = {
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '服務條款',
     footerPrivacy: '隱私權政策',
-    footerInquiry: '聯繫'
+    footerInquiry: '聯繫',
+    confirmDelete: '確定要刪除嗎？',
+    alertSaved: '已儲存。',
+    alertSubmitted: '已送出。',
+    alertNotFound: '查無相符資料。',
+    alertNickAvailable: '此暱稱可以使用。',
+    alertNickUnavailable: '此暱稱已被使用。',
+    alertEmailExists: '此信箱已註冊。'
   }
 };
 
 function t(key) {
   const dict = I18N_DICT[currentLocale] || I18N_DICT.ko;
   return dict[key] !== undefined ? dict[key] : (I18N_DICT.ko[key] || key);
+}
+
+function getLocaleTag() {
+  if (currentLocale === 'ko') return 'ko-KR';
+  if (currentLocale === 'ja') return 'ja-JP';
+  if (currentLocale === 'zh') return 'zh-TW';
+  return 'en-US';
 }
 
 function toggleLocaleSpread(event) {
@@ -959,6 +998,9 @@ function applyLocaleStaticUI() {
     sortSelect.options[3].textContent = t('sortDiscountHigh');
     sortSelect.options[4].textContent = t('sortEndingSoon');
   }
+
+  const commSearchInput = document.getElementById('commSearchKeyword');
+  if (commSearchInput) commSearchInput.placeholder = t('commSearchPlaceholder');
 
   const commSortSelect = document.getElementById('commSortOption');
   if (commSortSelect && commSortSelect.options.length >= 4) {
@@ -1656,14 +1698,23 @@ function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
     if (msrpPrice > valid[0].price) {
       return [{ date: startDateStr, season: 'MSRP', price: msrpPrice }, valid[0]];
     }
-    return [{ date: startDateStr, season: 'Initial', price: valid[0].price }, { date: todayStr, season: 'Current', price: currentPrice }];
+    return [
+      { date: startDateStr, season: 'Initial', price: valid[0].price },
+      { date: todayStr, season: 'Current', price: currentPrice }
+    ];
   }
 
-  if (msrpPrice > currentPrice && currentPrice > 0) {
-    return [{ date: startDateStr, season: 'MSRP', price: msrpPrice }, { date: todayStr, season: 'Current', price: currentPrice }];
+  if (msrpPrice > currentPrice) {
+    return [
+      { date: startDateStr, season: 'MSRP', price: msrpPrice },
+      { date: todayStr, season: 'Promo', price: currentPrice }
+    ];
   }
 
-  return [{ date: startDateStr, season: 'Initial', price: currentPrice }, { date: todayStr, season: 'Current', price: currentPrice }];
+  return [
+    { date: startDateStr, season: 'Initial', price: currentPrice },
+    { date: todayStr, season: 'Current', price: currentPrice }
+  ];
 }
 
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
@@ -1929,6 +1980,7 @@ function setMainCategory(cat, el) {
 
 function renderSubCategories() {
   const subBar = document.getElementById('subCatBar');
+  if (!subBar) return;
   const subs = subCategories[currentMainCat] || [];
   subBar.innerHTML = subs.map(s => {
     const label = s === '전체' ? t('catAll') : s;
@@ -2130,7 +2182,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const diffLowFormatted = formatPrimaryPriceText(Math.max(0, deal.discountPrice - allTimeLow), currentCurrency);
   const timingEvaluation = deal.discountPrice <= allTimeLow
     ? t('metricTimingLow')
-    : (deal.discountPrice <= allTimeLow * 1.1 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg'));
+    : (deal.discountPrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg'));
   const latestPoint = historyArr[historyArr.length - 1];
   const latestPriceVal = Number(latestPoint.price) || 0;
   const latestOffRate = deal.original > 0 ? Math.round(((deal.original - latestPriceVal) / deal.original) * 100) : 0;
@@ -2263,7 +2315,7 @@ function openDealDetailModal(id, skipHistory = false) {
 
 async function deleteDealItem(dealId) {
   if (!isUserAdmin(currentUser)) return;
-  if (!confirm('Delete?')) return;
+  if (!confirm(t('confirmDelete'))) return;
   const target = dealsData.find(d => String(d.id) === String(dealId));
   markIdAsDeleted(DELETED_DEALS_STORAGE_KEY, dealId);
   saveCartDealIds(getCartDealIds().filter(id => String(id) !== String(dealId)));
@@ -2277,7 +2329,7 @@ async function deleteDealItem(dealId) {
 }
 
 function filterCategory(cat) {
-  if (cat === 'affiliate') openInquiryModal('브랜드 제휴 및 광고 문의');
+  if (cat === 'affiliate') openInquiryModal(t('inqOptPartner'));
 }
 
 /* ============================================================================
@@ -2346,7 +2398,7 @@ async function fetchCommunityPosts() {
   try {
     const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
     if (error) {
-      listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">${escapeHtml(t('commEmpty'))}</div>`;
+      if (listEl) listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">${escapeHtml(t('commEmpty'))}</div>`;
     } else {
       rawCommunityPosts = (data || []).filter(p => !deletedIds.includes(String(p.id)));
       updateScrappedPostCountBadge();
@@ -2398,7 +2450,7 @@ function renderCommunityPosts() {
     return;
   }
 
-  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
+  const locTag = getLocaleTag();
 
   listEl.innerHTML = enriched.map(p => {
     const isNotice = p.category === '공지사항';
@@ -2624,7 +2676,7 @@ function openPostDetail(id, skipHistory = false) {
   const displayContent = stats.editedContent || post.content;
   const container = document.getElementById('postDetailContainer');
   const actionBtns = document.getElementById('postDetailActionBtns');
-  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
+  const locTag = getLocaleTag();
   const dateStr = new Date(post.created_at).toLocaleDateString(locTag, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const isMyPost = isUserOwnerOfPost(post);
   const safeId = typeof post.id === 'string' ? `'${post.id}'` : post.id;
@@ -2711,7 +2763,7 @@ async function renderPostComments(postId) {
     listEl.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-secondary); font-size:0.85rem; background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px;">${escapeHtml(t('commentsEmpty'))}</div>`;
     return;
   }
-  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
+  const locTag = getLocaleTag();
   listEl.innerHTML = merged.map(c => {
     const cDate = new Date(c.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
@@ -2770,7 +2822,7 @@ async function handleCommentSubmit(e) {
 }
 
 async function deleteCommentItem(postId, commentId) {
-  if (!confirm('Delete?')) return;
+  if (!confirm(t('confirmDelete'))) return;
   const strPostId = String(postId);
   const localMap = getLocalCommentsMap();
   if (localMap[strPostId]) {
@@ -2790,7 +2842,7 @@ async function deleteCommentItem(postId, commentId) {
 }
 
 async function deletePost(id) {
-  if (!confirm('Delete?')) return;
+  if (!confirm(t('confirmDelete'))) return;
   markIdAsDeleted(DELETED_POSTS_STORAGE_KEY, id);
   rawCommunityPosts = rawCommunityPosts.filter(p => String(p.id) !== String(id));
   if (supabaseClient) {
@@ -2867,7 +2919,7 @@ async function checkNicknameDuplicate() {
   if (nickname === originalNickname || !supabaseClient) {
     isNicknameVerified = true;
     msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = 'OK';
+    msgEl.innerText = t('alertNickAvailable');
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
     return;
   }
@@ -2875,12 +2927,12 @@ async function checkNicknameDuplicate() {
   if (data) {
     isNicknameVerified = false;
     msgEl.style.color = 'var(--sale-red)';
-    msgEl.innerText = 'Unavailable';
+    msgEl.innerText = t('alertNickUnavailable');
     saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
   } else {
     isNicknameVerified = true;
     msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = 'OK';
+    msgEl.innerText = t('alertNickAvailable');
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
   }
 }
@@ -2898,7 +2950,7 @@ async function handleProfileUpdateSubmit(e) {
     if (!session) return;
     const { error } = await supabaseClient.from('profiles').upsert({ id: session.user.id, email: session.user.email, nickname, main_daw, updated_at: new Date() });
     if (error) alert(error.message);
-    else { originalNickname = nickname; alert('OK'); }
+    else { originalNickname = nickname; alert(t('alertSaved')); }
   });
 }
 
@@ -2911,7 +2963,7 @@ async function handlePasswordChangeSubmit(e) {
     if (newPassword !== confirmNewPw || newPassword.length < 6 || !supabaseClient) return;
     const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
     if (error) alert(error.message);
-    else { e.target.reset(); alert('OK'); }
+    else { e.target.reset(); alert(t('alertSaved')); }
   });
 }
 
@@ -2938,7 +2990,7 @@ async function fetchMyActivityPosts() {
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const scrappedIds = getScrappedPostIds();
   const savedDealIds = getSavedDealIds();
-  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
+  const locTag = getLocaleTag();
 
   if (savedDealsEl) {
     const mySavedDeals = dealsData.filter(d => !isDealExpired(d) && savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
@@ -3043,19 +3095,19 @@ async function handleSignupSubmit(e) {
 
     try {
       const { data: existingEmail } = await supabaseClient.from('profiles').select('id').ilike('email', email).maybeSingle();
-      if (existingEmail) { alert('Email already registered.'); return; }
+      if (existingEmail) { alert(t('alertEmailExists')); return; }
       const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
-      if (existingNick) { alert('Nickname already in use.'); return; }
+      if (existingNick) { alert(t('alertNickUnavailable')); return; }
     } catch (err) {}
 
     const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
     if (error) { alert(error.message); return; }
     if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      alert('Email already registered.');
+      alert(t('alertEmailExists'));
       return;
     }
     closeModal('signupModal');
-    alert('OK');
+    alert(t('alertSubmitted'));
   });
 }
 
@@ -3065,7 +3117,7 @@ async function handleResetPasswordSubmit(e) {
   if (!supabaseClient) return;
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.plugazit.com' });
   if (error) alert(error.message);
-  else { closeModal('resetPwModal'); alert('OK'); }
+  else { closeModal('resetPwModal'); alert(t('alertSubmitted')); }
 }
 
 async function handleFindEmailSubmit(e) {
@@ -3073,7 +3125,7 @@ async function handleFindEmailSubmit(e) {
   const nickname = document.getElementById('findNickname').value.trim();
   if (!supabaseClient) return;
   const { data } = await supabaseClient.from('profiles').select('email, nickname').eq('nickname', nickname).maybeSingle();
-  if (!data) alert('Not found');
+  if (!data) alert(t('alertNotFound'));
   else {
     const parts = data.email.split('@');
     const masked = parts[0].substring(0, 2) + '*'.repeat(Math.max(2, parts[0].length - 2)) + '@' + parts[1];
@@ -3175,7 +3227,7 @@ async function handleReportSubmit(e) {
     reportList.unshift(newReport);
     saveLocalReportsList(reportList);
     closeModal('reportModal');
-    alert('OK');
+    alert(t('alertSubmitted'));
   });
 }
 
@@ -3215,7 +3267,7 @@ async function handleInquirySubmit(e) {
     list.unshift(newInquiry);
     saveLocalInquiriesList(list);
     closeModal('inquiryModal');
-    alert('OK');
+    alert(t('alertSubmitted'));
   });
 }
 
@@ -3258,20 +3310,22 @@ async function renderAdminDashboard() {
   if (repCountEl) repCountEl.innerText = reports.length;
   if (inqCountEl) inqCountEl.innerText = inquiries.length;
 
+  const locTag = getLocaleTag();
+
   if (reportsEl) {
     reportsEl.innerHTML = reports.length === 0
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : reports.map(r => {
           const safeTargetId = typeof r.targetId === 'string' ? `'${r.targetId}'` : r.targetId;
           const safePostId = typeof r.postId === 'string' ? `'${r.postId}'` : (r.postId || safeTargetId);
-          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">Done</button></div></div>`;
+          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">Done</button></div></div>`;
         }).join('');
   }
 
   if (inquiriesEl) {
     inquiriesEl.innerHTML = inquiries.length === 0
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
-      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">Done</button></div></div></div>`).join('');
+      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">Done</button></div></div></div>`).join('');
   }
 
   const deletedPostIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
