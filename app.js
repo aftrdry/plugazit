@@ -1474,6 +1474,27 @@ function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   };
 }
 
+function mapDbCategoryToFrontend(row, isFreeDeal) {
+  if (isFreeDeal) {
+    const rawCat = String(row.category || row.cat || '').toLowerCase();
+    return {
+      cat: 'free',
+      sub: /synth|instrument|piano|drum|sample/.test(rawCat) ? 'Free Synths' : 'Free FX'
+    };
+  }
+  if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat)) {
+    return { cat: row.cat, sub: row.sub || '전체' };
+  }
+  const raw = `${row.category || ''} ${row.title || ''}`.toLowerCase();
+  if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument)\b/.test(raw)) {
+    return { cat: 'synth', sub: row.sub || 'Analog/Synth' };
+  }
+  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|vocal|channel strip)\b/.test(raw)) {
+    return { cat: 'mixing', sub: row.sub || 'EQ' };
+  }
+  return { cat: 'fx', sub: row.sub || 'Modulation' };
+}
+
 async function fetchOfficialProductImage(targetUrl, deal = null) {
   const cleanUrl = String(targetUrl || '').trim();
   if (!/^https?:\/\//i.test(cleanUrl)) return '';
@@ -1529,7 +1550,7 @@ async function hydrateMissingDealImages() {
       try {
         await supabaseClient
           .from('deals')
-          .update({ img_url: fetchedImg })
+          .update({ image_url: fetchedImg })
           .eq('id', deal.dbRowId);
       } catch (e) {}
     }
@@ -1601,31 +1622,65 @@ async function fetchDealsFromSupabase() {
   }
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   try {
-    const { data, error } = await supabaseClient.from('deals').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabaseClient
+      .from('deals')
+      .select('*')
+      .order('updated_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false });
+
     if (!error && Array.isArray(data)) {
-      data.forEach(row => {
-        if (isExcludedBrokenStoreUrl(row.store_url)) return;
+      data.slice().reverse().forEach(row => {
+        if (row.is_active === false) return;
+        const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
+        if (!resolvedUrl || isExcludedBrokenStoreUrl(resolvedUrl)) return;
+
         const dbDealId = `db_${row.id}`;
         if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
+
         const orig = Number(row.original_price) || 0;
-        const disc = Number(row.discount_price) || 0;
-        const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
-        const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
+        const rawDisc = row.sale_price !== null && row.sale_price !== undefined
+          ? Number(row.sale_price)
+          : Number(row.discount_price);
+        const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
+        const isFreeDeal = Boolean(row.is_free) || disc === 0;
+
+        const dbRate = Number(row.discount_rate);
+        const rateNum = isFreeDeal
+          ? 100
+          : (Number.isFinite(dbRate) && dbRate > 0
+              ? Math.round(dbRate)
+              : (orig > disc && orig > 0 ? Math.round(((orig - disc) / orig) * 100) : 0));
+        const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
+
+        const { cat, sub } = mapDbCategoryToFrontend(row, isFreeDeal);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
-        const rawImg = row.img_url || "";
+        const rawImg = row.image_url || row.img_url || "";
+        const historyList = Array.isArray(row.price_history) && row.price_history.length > 0
+          ? row.price_history
+          : defaults.priceHistory;
+
         const mappedDeal = {
-          id: dbDealId, dbRowId: row.id, brand: row.brand || "Brand", title: row.title || "Plugin Deal",
-          cat: row.cat || "mixing", sub: row.sub || "전체", desc: "",
-          original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-          storeUrl: row.store_url || "https://www.plugazit.com", daysLeft: Number(row.days_left) || 7,
-          expiresAt: row.expires_at || null,
+          id: dbDealId,
+          dbRowId: row.id,
+          brand: row.brand || row.distributor || "Audio Brand",
+          title: row.title || "Plugin Deal",
+          cat,
+          sub,
+          desc: "",
+          original: orig,
+          discountPrice: isFreeDeal ? 0 : disc,
+          discountRateNum: rateNum,
+          discountRate: rateStr,
+          storeUrl: resolvedUrl,
+          daysLeft: isFreeDeal ? 99 : (Number(row.days_left) || 14),
+          expiresAt: row.end_date || row.expires_at || null,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
           ytQuery: ytInput || `${row.brand || ""} ${row.title || ""} demo`.trim(),
-          bestSeasonLabel: defaults.bestSeasonLabel,
+          bestSeasonLabel: isFreeDeal ? "상시 무료 배포 (Perpetual Free)" : defaults.bestSeasonLabel,
           seasonality: row.seasonality || defaults.seasonality,
-          priceHistory: row.price_history || defaults.priceHistory
+          priceHistory: historyList
         };
         dealsData.unshift(mappedDeal);
       });
