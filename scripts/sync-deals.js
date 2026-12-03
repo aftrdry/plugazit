@@ -15,17 +15,12 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const BROWSER_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9'
-};
-
 const parser = new Parser({
-  timeout: 20000,
+  timeout: 15000,
   headers: {
-    ...BROWSER_HEADERS,
-    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9'
   }
 });
 
@@ -36,11 +31,13 @@ const RSS_FEEDS = [
   }
 ];
 
-const EXCLUDED_URL_PATTERNS = [
+const BLOCKED_DOMAINS = [
   /valhalladsp\.com/i,
   /cherryaudio\.com/i,
-  /babyaud\.io/i,
-  /bedroomproducersblog\.com/i,
+  /babyaud\.io/i
+];
+
+const SOCIAL_OR_JUNK_URLS = [
   /facebook\.com/i,
   /twitter\.com/i,
   /x\.com/i,
@@ -56,10 +53,10 @@ const EXCLUDED_URL_PATTERNS = [
   /mailto:/i
 ];
 
-function isExcludedUrl(url) {
+function isBlockedDomain(url) {
   const s = String(url || '').trim();
   if (!/^https?:\/\//i.test(s)) return true;
-  return EXCLUDED_URL_PATTERNS.some(rx => rx.test(s));
+  return BLOCKED_DOMAINS.some(rx => rx.test(s));
 }
 
 function stripHtml(html) {
@@ -74,20 +71,19 @@ function stripHtml(html) {
     .trim();
 }
 
-function extractOfficialStoreUrlFromHtml(html) {
-  const src = String(html || '');
-  // 본문 영역(entry-content)이 있으면 우선 추출
-  const articleMatch = src.match(/<div[^>]*class=["'][^"']*entry-content[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*(?:<footer|<div[^>]*class=["'][^"']*(?:post-tags|sharedaddy|related))/i);
-  const targetBlob = articleMatch ? articleMatch[1] : src;
-
+function extractBestLinkFromRssItem(item) {
+  const fallbackArticleUrl = String(item.link || item.guid || '').trim();
+  const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
   const anchorRegex = /<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   const candidates = [];
   let match;
 
-  while ((match = anchorRegex.exec(targetBlob)) !== null) {
+  while ((match = anchorRegex.exec(rawHtml)) !== null) {
     const href = match[1].trim();
     const anchorText = stripHtml(match[2]).toLowerCase();
-    if (isExcludedUrl(href)) continue;
+    if (isBlockedDomain(href)) continue;
+    if (/bedroomproducersblog\.com/i.test(href)) continue;
+    if (SOCIAL_OR_JUNK_URLS.some(rx => rx.test(href))) continue;
     if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
     let score = 1;
@@ -100,27 +96,12 @@ function extractOfficialStoreUrlFromHtml(html) {
     candidates.push({ href, score });
   }
 
-  if (candidates.length === 0) return null;
-  candidates.sort((a, b) => b.score - a.score);
-  return candidates[0].href;
-}
-
-async function resolveDirectStoreUrl(item) {
-  const rssHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-  const fromRss = extractOfficialStoreUrlFromHtml(rssHtml);
-  if (fromRss) return fromRss;
-
-  const articleUrl = String(item.link || '').trim();
-  if (!/^https?:\/\//i.test(articleUrl)) return null;
-
-  try {
-    const res = await fetch(articleUrl, { headers: BROWSER_HEADERS });
-    if (!res.ok) return null;
-    const pageHtml = await res.text();
-    return extractOfficialStoreUrlFromHtml(pageHtml);
-  } catch (e) {
-    return null;
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0].href;
   }
+
+  return /^https?:\/\//i.test(fallbackArticleUrl) ? fallbackArticleUrl : null;
 }
 
 function extractImageUrl(item) {
@@ -144,13 +125,12 @@ function extractYoutubeId(text) {
   return m ? m[1] : null;
 }
 
-function isActualDealOrFreebie(title, summary) {
+function isPureNewsOrRumor(title) {
   const t = title.toLowerCase();
-  const combined = `${title} ${summary}`.toLowerCase();
-  if (/\b(arrives in|coming soon|rumor|interview|tutorial|review:|how to|top \d+|best free)\b/i.test(t) && !/\b(free|%\s*off|sale|deal|\$\d+|€\d+)\b/i.test(t)) {
-    return false;
+  if (/arrives in|coming soon|rumor|interview|how to|top \d+/i.test(t) && !/free|%\s*off|sale|deal|\$\s*\d+/i.test(t)) {
+    return true;
   }
-  return /\b(free|freebie|freeware|%\s*off|sale|deal|discount|preorder|intro\s+price|\$\s*\d+|€\s*\d+)\b/i.test(combined);
+  return false;
 }
 
 function inferCategory(text) {
@@ -164,7 +144,7 @@ function inferCategory(text) {
   return 'Effects & FX';
 }
 
-function inferBrand(title, storeUrl) {
+function inferBrand(title, targetUrl) {
   const knownBrands = [
     'FabFilter', 'oeksound', 'Soundtoys', 'Universal Audio', 'UAD',
     'Arturia', 'iZotope', 'Native Instruments', 'Minimal Audio',
@@ -184,9 +164,9 @@ function inferBrand(title, storeUrl) {
   if (verbMatch && verbMatch[1]) {
     return verbMatch[1].trim();
   }
-  if (storeUrl) {
+  if (targetUrl && !/bedroomproducersblog\.com/i.test(targetUrl)) {
     try {
-      const host = new URL(storeUrl).hostname.replace(/^www\./, '').split('.')[0];
+      const host = new URL(targetUrl).hostname.replace(/^www\./, '').split('.')[0];
       if (host && host.length >= 2) {
         return host.charAt(0).toUpperCase() + host.slice(1);
       }
@@ -317,27 +297,24 @@ async function syncDeals() {
           const title = cleanTitle(item.title || '');
           if (!title) continue;
 
+          if (isPureNewsOrRumor(title)) {
+            console.log(`Skipped news/rumor post: ${title}`);
+            continue;
+          }
+
+          const targetUrl = extractBestLinkFromRssItem(item);
+          if (!targetUrl || isBlockedDomain(targetUrl)) continue;
+
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
           const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
 
-          if (!isActualDealOrFreebie(title, summary)) {
-            console.log(`Skipped non-deal post: ${title}`);
-            continue;
-          }
-
-          const officialUrl = await resolveDirectStoreUrl(item);
-          if (!officialUrl || isExcludedUrl(officialUrl)) {
-            console.log(`Skipped (no direct official store URL found): ${title}`);
-            continue;
-          }
-
           const pricing = parsePricing(title, summary);
-          const brand = inferBrand(title, officialUrl);
+          const brand = inferBrand(title, targetUrl);
           const category = inferCategory(`${title} ${summary}`);
           const imageUrl = extractImageUrl(item);
           const youtubeId = extractYoutubeId(rawHtml);
 
-          const existingRow = await getExistingDealBySourceUrl(officialUrl);
+          const existingRow = await getExistingDealBySourceUrl(targetUrl);
 
           const historyEntry = {
             date: todayShort,
@@ -355,8 +332,8 @@ async function syncDeals() {
             discount_rate: pricing.discount_rate,
             is_free: pricing.is_free,
             image_url: imageUrl || existingRow?.image_url || null,
-            source_url: officialUrl,
-            affiliate_url: existingRow?.affiliate_url || officialUrl,
+            source_url: targetUrl,
+            affiliate_url: existingRow?.affiliate_url || targetUrl,
             price_history: mergePriceHistory(existingRow?.price_history, historyEntry),
             youtube_id: youtubeId || existingRow?.youtube_id || null,
             is_active: true,
@@ -365,7 +342,6 @@ async function syncDeals() {
 
           await saveDealRow(existingRow?.id || null, rowPayload);
           totalUpserted += 1;
-          console.log(`Saved: ${brand} - ${title} -> ${officialUrl}`);
         }
       }
     } catch (err) {
