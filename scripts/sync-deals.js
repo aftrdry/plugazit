@@ -89,11 +89,11 @@ const KNOWN_BRAND_PATTERNS = [
   { rx: /\b(drum\s*butter|db-?30|vibe\s*analog|thenatan)\b/i, brand: 'Thenatan' },
   { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3|fabfilter)\b/i, brand: 'FabFilter' },
   { rx: /\b(serum|ott|lfo\s*tool|cthulhu|xfer)\b/i, brand: 'Xfer Records' },
-  { rx: /\b(kontakt|massive|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
+  { rx: /\b(kontakt|massive|absynth|traktor|maschine|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
   { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection|arturia)\b/i, brand: 'Arturia' },
   { rx: /\b(oeksound|soothe\s*2?|spiff|bloom)\b/i, brand: 'oeksound' },
   { rx: /\b(spitfire\s*audio|albion|bbc\s*symphony|labs)\b/i, brand: 'Spitfire Audio' },
-  { rx: /\b(eventide|blackhole|h910|h3000|omnipressor|shimmerverb)\b/i, brand: 'Eventide' },
+  { rx: /\b(eventide|spliteq|blackhole|h910|h3000|omnipressor|shimmerverb)\b/i, brand: 'Eventide' },
   { rx: /\b(waves)\b/i, brand: 'Waves' },
   { rx: /\b(softube|console\s*1|tape|weiss)\b/i, brand: 'Softube' },
   { rx: /\b(slate\s*digital|virtual\s*mix\s*rack|fresh\s*air)\b/i, brand: 'Slate Digital' },
@@ -104,10 +104,11 @@ const KNOWN_BRAND_PATTERNS = [
   { rx: /\b(cableguys|shaperbox|kickstart)\b/i, brand: 'Cableguys' },
   { rx: /\b(excite\s*audio|lifeline|vision\s*4x)\b/i, brand: 'Excite Audio' },
   { rx: /\b(ssl|solid\s*state\s*logic)\b/i, brand: 'SSL' },
-  { rx: /\b(sonible|smart:eq|smart:comp|smart:limit|smart:reverb)\b/i, brand: 'sonible' },
+  { rx: /\b(sonible|pure:smooth|pure:comp|pure:eq|pure:limit|pure:reverb|smart:eq|smart:comp|smart:limit|smart:reverb)\b/i, brand: 'sonible' },
   { rx: /\b(uvi|falcon|key\s*suite|vintage\s*vault)\b/i, brand: 'UVI' },
   { rx: /\b(minimal\s*audio|current|rift|morph\s*eq)\b/i, brand: 'Minimal Audio' },
-  { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' }
+  { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' },
+  { rx: /\b(riffer\s*\d*|audiomodern)\b/i, brand: 'Audiomodern' }
 ];
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
@@ -234,6 +235,13 @@ function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   return false;
 }
 
+function isMalformedTitle(title) {
+  const t = String(title || '').trim();
+  if (t.length < 4) return true;
+  if (/^by:\s*/i.test(t)) return true;
+  return false;
+}
+
 function parseExpirationIso(textBlob) {
   const clean = stripHtml(textBlob);
   const match = clean.match(/(?:until|ends(?:\s+on)?|expires(?:\s+on)?|through)\s+([A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+202\d)?|\d{1,2}\s+[A-Za-z]{3,9}(?:\s+202\d)?|202\d-\d{2}-\d{2})/i);
@@ -259,10 +267,10 @@ function parseExpirationIso(textBlob) {
 
 function inferCategory(text) {
   const low = text.toLowerCase();
-  if (/\b(synth|synthesizer|kontakt|piano|pianist|guitarist|bassist|bass|drum|drums|drummer|percussion|orchestral|cinematic|symphonic|sample|library|instrument|rompler|strings|ensemble|komplete|minimoog|speldosa|total\s*vi)\b/.test(low)) {
+  if (/\b(synth|synthesizer|kontakt|absynth|massive|maschine|piano|pianist|guitarist|bassist|bass|drum|drums|drummer|percussion|orchestral|cinematic|symphonic|sample|library|instrument|rompler|strings|ensemble|komplete|minimoog|speldosa|total\s*vi)\b/.test(low)) {
     return 'Synths & Instruments';
   }
-  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|dynamic|reverb|delay|saturat|tape|decapitator|echoboy|crystalline|inflator|channel\s*strip|console|fusion)\b/.test(low)) {
+  if (/\b(eq|equalizer|spliteq|compressor|limiter|mastering|de-esser|dynamic|reverb|delay|saturat|tape|decapitator|echoboy|crystalline|inflator|channel\s*strip|console|fusion|pure:smooth)\b/.test(low)) {
     return 'Mixing & Mastering';
   }
   return 'Effects & FX';
@@ -294,9 +302,10 @@ function parsePricing(title, summary) {
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
   let discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
+  // $1~2 수준 번들 애드온/바우처 오파싱 방지를 위해 유료 최소 기준 $3 적용
   const priceMatches = Array.from(combined.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g))
     .map(m => parseFloat(m[1]))
-    .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
+    .filter(n => Number.isFinite(n) && n >= 3 && n <= 3000);
 
   if (isFree) {
     return {
@@ -326,9 +335,10 @@ function parsePricing(title, summary) {
     }
   }
 
-  if (!salePrice || salePrice <= 0) {
-    return null;
-  }
+  // 비정상 초저가($3 미만), 정가 동일(0% 할인), 10% 미만 미세 할인 및 96% 초과 오파싱 차단
+  if (!salePrice || salePrice < 3) return null;
+  if (originalPrice <= salePrice) return null;
+  if (discountRate < 10 || discountRate > 96) return null;
 
   return {
     original_price: originalPrice,
@@ -375,6 +385,41 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   }
 
   return list.slice(-24);
+}
+
+async function deactivateInvalidDealsInDb(nowIso) {
+  // 기존 DB에 잘못 들어간 0% 할인(정가 이하/동일) 또는 비정상 유료 초저가($3 미만) 즉시 비활성화
+  const invalidZeroDiscountQuery = new URLSearchParams({
+    is_active: 'eq.true',
+    is_free: 'eq.false',
+    discount_rate: 'lt.10'
+  });
+  await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${invalidZeroDiscountQuery.toString()}`, {
+    method: 'PATCH',
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ is_active: false, updated_at: nowIso })
+  });
+
+  const invalidLowPriceQuery = new URLSearchParams({
+    is_active: 'eq.true',
+    is_free: 'eq.false',
+    sale_price: 'lt.3'
+  });
+  await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${invalidLowPriceQuery.toString()}`, {
+    method: 'PATCH',
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ is_active: false, updated_at: nowIso })
+  });
 }
 
 async function expireStaleDealsInDb(nowIso) {
@@ -442,7 +487,7 @@ async function saveDealRow(existingId, payload) {
 
 async function upsertNormalizedDeal(candidate, nowIso, todayIsoDate) {
   const { title, brand, category, pricing, imageUrl, sourceUrl, youtubeId, expiresAt } = candidate;
-  if (!title || !sourceUrl || isBlockedDomain(sourceUrl)) return false;
+  if (!title || isMalformedTitle(title) || !sourceUrl || isBlockedDomain(sourceUrl)) return false;
 
   const existingRow = await getExistingDealBySourceUrl(sourceUrl);
   const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, pricing, todayIsoDate);
@@ -488,7 +533,7 @@ async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
       for (const prod of products) {
         const title = cleanTitle(prod.name || '');
         const sourceUrl = String(prod.permalink || '').trim();
-        if (!title || !sourceUrl || isBlockedDomain(sourceUrl)) continue;
+        if (!title || isMalformedTitle(title) || !sourceUrl || isBlockedDomain(sourceUrl)) continue;
 
         const descText = stripHtml(`${prod.short_description || ''} ${prod.description || ''}`);
         if (isConditionalFreebie(title, descText)) continue;
@@ -500,12 +545,12 @@ async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
 
         if (!Number.isFinite(rawSale) || rawSale < 0) continue;
         const isFree = rawSale === 0;
-        if (!isFree && rawReg <= rawSale) continue;
+        if (!isFree && (rawSale < 3 || rawReg <= rawSale)) continue;
 
         const discountRate = isFree
           ? 100
           : Math.round(((rawReg - rawSale) / rawReg) * 100);
-        if (!isFree && discountRate < 10) continue;
+        if (!isFree && (discountRate < 10 || discountRate > 96)) continue;
 
         const pricing = {
           original_price: isFree ? (rawReg > 0 ? rawReg : 49) : rawReg,
@@ -515,7 +560,7 @@ async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
         };
 
         const brandAttr = Array.isArray(prod.brands) && prod.brands[0]?.name ? prod.brands[0].name : '';
-        const brand = brandAttr || inferBrand(title, sourceUrl, src.name);
+        const brand = inferBrand(title, sourceUrl, brandAttr || src.name);
         const category = inferCategory(`${title} ${descText}`);
         const imageUrl = Array.isArray(prod.images) && prod.images[0]?.src ? prod.images[0].src.trim() : null;
         const expiresAt = isFree ? null : parseExpirationIso(`${title} ${descText}`);
@@ -560,7 +605,7 @@ async function syncFromRssFeeds(nowIso, todayIsoDate, seenUrls) {
 
         for (const item of items) {
           const title = cleanTitle(item.title || '');
-          if (!title) continue;
+          if (!title || isMalformedTitle(title)) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
           const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 800);
@@ -612,6 +657,7 @@ async function syncDeals() {
   const seenUrls = new Set();
 
   await expireStaleDealsInDb(nowIso);
+  await deactivateInvalidDealsInDb(nowIso);
 
   const apiSynced = await syncFromWooCommerceApis(nowIso, todayIsoDate);
   const rssSynced = await syncFromRssFeeds(nowIso, todayIsoDate, seenUrls);
