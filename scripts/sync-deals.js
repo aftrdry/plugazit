@@ -275,7 +275,8 @@ async function syncDeals() {
           price: pricing.sale_price
         };
 
-        const rowPayload = {
+const rowPayload = {
+          distributor: feed.name,
           title,
           brand,
           category,
@@ -291,7 +292,7 @@ async function syncDeals() {
           is_active: true,
           updated_at: nowIso
         };
-
+        
         await saveDealRow(existingRow?.id || null, rowPayload);
         totalUpserted += 1;
       }
