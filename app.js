@@ -6,7 +6,7 @@
    - [SECTION 02] 보안, 텍스트 파싱, 통화 포맷 및 에디터 유틸리티 (Security, FX & Utils)
    - [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
    - [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   - [SECTION 05] VST 딜 데이터, UI 추출 & 가격 차트 엔진 (Deals & Price Chart)
+   - [SECTION 05] VST 딜 데이터, UI 추출, 교차 스토어 비교 & 가격 차트 엔진
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
@@ -84,20 +84,22 @@ const I18N_DICT = {
     badgeNormalPrefix: '마감 D-',
     detailStoreCta: '공식 스토어 구매 페이지 이동',
     detailExpiredCta: '프로모션 종료',
+    compareTitle: '주요 스토어 교차 최저가·프로모션 바로 확인',
+    compareDesc: '플러그인 키워드로 주요 스토어 검색 결과를 한 번에 비교하고 가장 유리한 조건으로 이동하세요.',
     ytTitle: 'YouTube에서 사운드 데모 및 리뷰 탐색',
     ytQueryPrefix: '검색어: ',
     ytBtn: 'YouTube 검색 열기 →',
-    phTitle: '연도별 · 시즌별 할인 가격 추이 (2024 — 2026)',
-    phDesc: '차트의 각 시즌 포인트를 터치(또는 마우스 오버)하면 당시 할인가를 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
+    phTitle: '연도별 · 시즌별 할인 가격 추이',
+    phDesc: '차트의 각 포인트를 터치(또는 마우스 오버)하면 당시 가격을 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
     phAllRange: '전체 기간',
     ph1yRange: '최근 1년',
     metricMsrp: '정가 (MSRP)',
-    metricLow: '역대 최저가',
+    metricLow: '확인된 최저가',
     metricLowSubPrefix: '최대 ',
     metricCurrent: '현재 가격 판정',
-    metricTimingLow: '역대 최저가 도달',
-    metricTimingNearPrefix: '최저가 근접 (차이 ',
-    metricTimingAvg: '평균 할인가',
+    metricTimingLow: '역대 최저가 타이밍',
+    metricTimingNearPrefix: '공식 프로모션가 (최저가 차 ',
+    metricTimingAvg: '핵심 세일 구간',
     metricSeason: '세일 마감 / 주요 시즌',
     tooltipOffPrefix: '-',
     tooltipRegular: '정가',
@@ -151,20 +153,22 @@ const I18N_DICT = {
     badgeNormalPrefix: 'D-',
     detailStoreCta: 'Open Official Store Page',
     detailExpiredCta: 'Promotion Ended',
+    compareTitle: 'Cross-Store Price & Deal Check',
+    compareDesc: 'Compare live search listings across major plugin stores using the cleaned plugin keyword.',
     ytTitle: 'Explore Sound Demos & Reviews on YouTube',
     ytQueryPrefix: 'Query: ',
     ytBtn: 'Search YouTube →',
-    phTitle: 'Yearly & Seasonal Price History (2024 — 2026)',
-    phDesc: 'Hover or tap any season node to inspect historical pricing. Scroll horizontally on smaller screens.',
+    phTitle: 'Price History & Deal Trend',
+    phDesc: 'Hover or tap any node to inspect historical pricing. Scroll horizontally on smaller screens.',
     phAllRange: 'All Time',
     ph1yRange: 'Last 1Y',
     metricMsrp: 'MSRP',
-    metricLow: 'All-Time Low',
+    metricLow: 'Best Recorded Price',
     metricLowSubPrefix: 'Up to ',
-    metricCurrent: 'Average Sale Price',
-    metricTimingLow: 'At All-Time Low',
-    metricTimingNearPrefix: 'Near Low (Diff ',
-    metricTimingAvg: 'Average Sale Price',
+    metricCurrent: 'Deal Verdict',
+    metricTimingLow: 'All-Time Low Timing',
+    metricTimingNearPrefix: 'Official Promo Price (Diff ',
+    metricTimingAvg: 'Active Sale Window',
     metricSeason: 'Deal Window / Peak Season',
     tooltipOffPrefix: '-',
     tooltipRegular: 'MSRP',
@@ -218,20 +222,22 @@ const I18N_DICT = {
     badgeNormalPrefix: '残 D-',
     detailStoreCta: '公式ストア購入ページへ',
     detailExpiredCta: 'プロモーション終了',
+    compareTitle: '主要ストア横断セール検索',
+    compareDesc: '整理したプラグイン名で主要ストアの検索結果をまとめてチェックできます。',
     ytTitle: 'YouTubeでサウンドデモやレビューを検索',
     ytQueryPrefix: '検索ワード: ',
     ytBtn: 'YouTubeで検索 →',
-    phTitle: '年別・シーズン別 セール価格推移 (2024 — 2026)',
-    phDesc: '各シーズンポイントにカーソルを合わせるかタップすると当時のセール価格を確認できます。',
+    phTitle: '価格推移・セール履歴',
+    phDesc: '各ポイントにカーソルを合わせるかタップすると当時の価格を確認できます。',
     phAllRange: '全期間',
     ph1yRange: '直近1年',
     metricMsrp: '通常価格 (MSRP)',
-    metricLow: '過去最安値',
+    metricLow: '最安記録',
     metricLowSubPrefix: '最大 ',
-    metricCurrent: '平均セール価格',
-    metricTimingLow: '過去最安値水準',
-    metricTimingNearPrefix: '最安値圏 (差額 ',
-    metricTimingAvg: '平均セール価格',
+    metricCurrent: '価格判定',
+    metricTimingLow: '過去最安値タイミング',
+    metricTimingNearPrefix: '公式プロモーション価格 (差額 ',
+    metricTimingAvg: '注目セール期間',
     metricSeason: '終了時期 / 主要セール期',
     tooltipOffPrefix: '-',
     tooltipRegular: '通常価格',
@@ -285,20 +291,22 @@ const I18N_DICT = {
     badgeNormalPrefix: '剩 D-',
     detailStoreCta: '前往官方購買頁面',
     detailExpiredCta: '促銷已結束',
+    compareTitle: '多商店跨平台優惠比對',
+    compareDesc: '使用清理後的關鍵字一鍵查詢各大外掛商店的即時搜尋結果。',
     ytTitle: '前往 YouTube 搜尋音色示範與評測',
     ytQueryPrefix: '搜尋關鍵字: ',
     ytBtn: '開啟 YouTube 搜尋 →',
-    phTitle: '歷年與季節折扣價格走勢 (2024 — 2026)',
-    phDesc: '滑鼠移至或點擊各季節節點即可查看當時優惠價格，小螢幕可左右滑動。',
+    phTitle: '歷史價格走勢',
+    phDesc: '滑鼠移至或點擊各節點即可查看價格變化，小螢幕可左右滑動。',
     phAllRange: '全部期間',
     ph1yRange: '近一年',
     metricMsrp: '官方定價 (MSRP)',
     metricLow: '歷史最低價',
     metricLowSubPrefix: '最高 ',
-    metricCurrent: '平均特價',
-    metricTimingLow: '已達歷史最低價',
-    metricTimingNearPrefix: '接近最低價 (價差 ',
-    metricTimingAvg: '平均特價',
+    metricCurrent: '入手時機判定',
+    metricTimingLow: '歷史最低價入手時機',
+    metricTimingNearPrefix: '官方促銷優惠價 (價差 ',
+    metricTimingAvg: '熱門折扣檔期',
     metricSeason: '截止時間 / 主要檔期',
     tooltipOffPrefix: '-',
     tooltipRegular: '定價',
@@ -1157,7 +1165,7 @@ function setDealViewMode(mode) {
 }
 
 /* ============================================================================
-   [SECTION 05] VST 딜 데이터, UI 추출 & 가격 차트 엔진 (Deals & Price Chart)
+   [SECTION 05] VST 딜 데이터, UI 추출, 교차 스토어 비교 & 가격 차트 엔진
    ============================================================================ */
 const subCategories = {
   all: [],
@@ -1182,21 +1190,120 @@ function isExcludedBrokenStoreUrl(url) {
 
 const dealsData = [];
 
+function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
+  const valid = Array.isArray(rawHistory)
+    ? rawHistory
+        .filter(item => item && typeof item.date === 'string' && Number.isFinite(Number(item.price)))
+        .map(item => ({
+          date: item.date,
+          season: item.season || 'Promo Log',
+          price: Number(item.price)
+        }))
+    : [];
+
+  if (valid.length >= 2) {
+    return valid;
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const startDateStr = (createdIso && !Number.isNaN(new Date(createdIso).getTime()))
+    ? new Date(createdIso).toISOString().slice(0, 10)
+    : todayStr;
+  const currentPrice = Number(discUsd) >= 0 ? Number(discUsd) : 0;
+  const msrpPrice = Number(origUsd) > currentPrice ? Number(origUsd) : currentPrice;
+
+  if (valid.length === 1) {
+    if (msrpPrice > valid[0].price) {
+      return [
+        { date: startDateStr, season: 'MSRP', price: msrpPrice },
+        valid[0]
+      ];
+    }
+    return [
+      { date: startDateStr, season: 'Initial', price: valid[0].price },
+      { date: todayStr, season: 'Current Deal', price: currentPrice }
+    ];
+  }
+
+  if (msrpPrice > currentPrice && currentPrice > 0) {
+    return [
+      { date: startDateStr, season: 'MSRP', price: msrpPrice },
+      { date: todayStr, season: 'Current Deal', price: currentPrice }
+    ];
+  }
+
+  return [
+    { date: startDateStr, season: 'Release', price: currentPrice },
+    { date: todayStr, season: 'Current Deal', price: currentPrice }
+  ];
+}
+
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
+  const history = normalizePriceHistoryPoints([], orig, disc, null);
   return {
-    bestSeasonLabel: "실시간 프로모션",
+    bestSeasonLabel: "실시간 공식 프로모션",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: Math.round(rateNum * 0.5), note: "시즌 프로모션" },
       { name: "Summer (6~7월)", avgOff: rateNum, note: "정기 세일" },
       { name: "Black Friday (11월)", avgOff: rateNum, note: "블랙프라이데이" },
       { name: "Year-End (12월)", avgOff: rateNum, note: "홀리데이 세일" }
     ],
-    priceHistory: [
-      { date: "2026.06", season: "Regular", price: orig || disc },
-      { date: "2026.11", season: "Black Friday", price: disc },
-      { date: "2026.12", season: "Current Deal", price: disc }
-    ]
+    priceHistory: history
   };
+}
+
+function extractCleanPluginSearchKeyword(deal) {
+  const brand = String(deal?.brand || '').trim();
+  let title = String(deal?.title || '').trim();
+
+  title = title
+    .replace(/\b\d{1,2}\s*%\s*(?:off|discount|save)\b/gi, '')
+    .replace(/\b(?:free|freebie|freeware|sale|deal|promo|promotion|special\s+offer|limited\s+time|bundle\s+deal|flash\s+sale|exclusive|save\s+\$?\d+)\b/gi, '')
+    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s+sounds|audio\s+plugin\s+deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
+    .replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/[-–—:|]+\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const lowerTitle = title.toLowerCase();
+  const lowerBrand = brand.toLowerCase();
+  const ignoreBrand = !brand || /^(audio brand|plugin boutique|audio plugin deals|bedroom producers blog|rekkerd)$/i.test(brand);
+
+  if (!ignoreBrand && !lowerTitle.includes(lowerBrand)) {
+    return `${brand} ${title}`.trim();
+  }
+  return title || brand || 'VST Plugin';
+}
+
+function buildCrossStoreLinks(deal) {
+  const keyword = extractCleanPluginSearchKeyword(deal);
+  const encoded = encodeURIComponent(keyword);
+
+  // 추후 각 스토어 어필리에이트 승인 시 아래 URL 뒤에 제휴 파라미터만 추가하면 즉시 수익 링크로 전환됩니다.
+  const stores = [
+    {
+      name: 'ADSR Sounds',
+      tag: '추천 스토어',
+      url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}`
+    },
+    {
+      name: 'Plugin Boutique',
+      tag: '글로벌 스토어',
+      url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}`
+    },
+    {
+      name: 'Audio Plugin Deals',
+      tag: '한정 번들·딜',
+      url: `https://audioplugindeals.com/?s=${encoded}&post_type=product`
+    },
+    {
+      name: 'JRR Shop',
+      tag: '딜러 할인가',
+      url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}`
+    }
+  ];
+
+  return { keyword, stores };
 }
 
 function mapDbCategoryToFrontend(row, isFreeDeal) {
@@ -1367,8 +1474,8 @@ async function fetchDealsFromSupabase() {
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
           ? Number(row.sale_price)
           : Number(row.discount_price);
-       const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
-const isFreeDeal = Boolean(row.is_free);
+        const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
+        const isFreeDeal = Boolean(row.is_free);
 
         const expRaw = row.end_date || row.expires_at || null;
         let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
@@ -1396,9 +1503,12 @@ const isFreeDeal = Boolean(row.is_free);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
         const rawImg = row.image_url || row.img_url || "";
-        const historyList = Array.isArray(row.price_history) && row.price_history.length > 0
-          ? row.price_history
-          : defaults.priceHistory;
+        const normalizedHistory = normalizePriceHistoryPoints(
+          row.price_history,
+          orig,
+          isFreeDeal ? 0 : disc,
+          row.created_at
+        );
 
         const mappedDeal = {
           id: dbDealId,
@@ -1421,7 +1531,7 @@ const isFreeDeal = Boolean(row.is_free);
           ytQuery: ytInput || `${row.brand || ""} ${row.title || ""} demo`.trim(),
           bestSeasonLabel: isFreeDeal ? "상시 무료 배포 (Perpetual Free)" : defaults.bestSeasonLabel,
           seasonality: row.seasonality || defaults.seasonality,
-          priceHistory: historyList
+          priceHistory: normalizedHistory
         };
         dealsData.push(mappedDeal);
       });
@@ -1571,12 +1681,13 @@ function renderDeals() {
 }
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
-  const fullHistory = deal.priceHistory || [
-    { date: "2026.06", season: "Regular", price: deal.original || deal.discountPrice },
-    { date: "2026.11", season: "Black Friday", price: deal.discountPrice },
-    { date: "2026.12", season: "Current Deal", price: deal.discountPrice }
-  ];
-  const pointsData = rangeMode === '1y' ? fullHistory.slice(-5) : fullHistory;
+  const fullHistory = normalizePriceHistoryPoints(
+    deal.priceHistory,
+    deal.original,
+    deal.discountPrice,
+    null
+  );
+  const pointsData = rangeMode === '1y' ? fullHistory.slice(-6) : fullHistory;
   const svgW = Math.max(680, pointsData.length * 84);
   const svgH = 220, padL = 50, padR = 30, padT = 24, padB = 38;
   const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
@@ -1645,7 +1756,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const queryText = (deal.ytQuery && deal.ytQuery.trim()) || `${deal.brand} ${deal.title}`;
   const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`;
 
-  const historyArr = deal.priceHistory || [{ date: "2026.12", season: "Current Deal", price: deal.discountPrice }];
+  const historyArr = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
   const allTimeLow = Math.min(...historyArr.map(h => Number(h.price) || 0));
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
   const avgSaleUsd = historyArr.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, historyArr.length);
@@ -1672,6 +1783,27 @@ function openDealDetailModal(id, skipHistory = false) {
     : '';
 
   const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
+
+  const crossStoreData = buildCrossStoreLinks(deal);
+  const crossStoreButtonsHtml = crossStoreData.stores.map(st => `
+    <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="display:flex; flex-direction:column; align-items:flex-start; gap:0.15rem; padding:0.65rem 0.85rem; text-decoration:none; border:1px solid var(--silver-hairline); background:var(--bg-color);">
+      <span style="font-size:0.68rem; color:var(--sale-red); font-weight:600; letter-spacing:0.02em;">${escapeHtml(st.tag)}</span>
+      <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">${escapeHtml(st.name)} →</span>
+    </a>
+  `).join('');
+
+  const crossStoreCompareHtml = `
+    <div style="margin-top:1.25rem; padding:1.1rem; background:var(--card-bg); border:1px solid var(--border-color); border-radius:4px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.35rem;">
+        <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:var(--text-primary);">${escapeHtml(t('compareTitle'))}</h4>
+        <span style="font-size:0.74rem; color:var(--text-secondary);">Keyword: "${escapeHtml(crossStoreData.keyword)}"</span>
+      </div>
+      <p style="margin:0 0 0.85rem 0; font-size:0.78rem; color:var(--text-secondary); line-height:1.5;">${escapeHtml(t('compareDesc'))}</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.55rem;">
+        ${crossStoreButtonsHtml}
+      </div>
+    </div>
+  `;
 
   const youtubeLinkCardHtml = `
     <div class="youtube-search-card">
@@ -1748,7 +1880,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricSeason'))}</div>
           <div class="ph-metric-value" style="font-size:0.86rem; line-height:1.35;">${escapeHtml(periodInfo.label)}</div>
-          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || '실시간 프로모션')}</div>
+          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || '실시간 공식 프로모션')}</div>
         </div>
       </div>
 
@@ -1763,6 +1895,7 @@ function openDealDetailModal(id, skipHistory = false) {
       <div class="ph-seasonality-grid">${seasonalityHtml}</div>
     </div>
 
+    ${crossStoreCompareHtml}
     ${youtubeLinkCardHtml}
   `;
   openModal('dealDetailModal', skipHistory);
