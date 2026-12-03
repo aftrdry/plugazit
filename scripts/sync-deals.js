@@ -31,42 +31,24 @@ const parser = new Parser({
   headers: BROWSER_HEADERS
 });
 
-// 1차 수집원: WooCommerce 공개 Store API (RSS 405 차단을 우회하는 공식 JSON 엔드포인트)
+// 1차 수집원: WooCommerce 공개 Store API
 const WOOCOMMERCE_SOURCES = [
-  {
-    name: 'Audio Plugin Deals',
-    apiUrl: 'https://audioplugindeals.com/wp-json/wc/store/v1/products?per_page=24&on_sale=true'
-  },
   {
     name: 'ADSR Sounds',
     apiUrl: 'https://www.adsrsounds.com/wp-json/wc/store/v1/products?per_page=24&on_sale=true'
   }
 ];
 
-// 2차 수집원: 검증된 VST 딜 RSS 피드 (405 회피 파라미터 및 다중 피드)
+// 2차 수집원: 검증된 VST 딜 RSS 피드
 const RSS_FEEDS = [
   {
-    name: 'Audio Plugin Deals',
-    urls: [
-      'https://audioplugindeals.com/shop/feed/',
-      'https://audioplugindeals.com/feed/?post_type=product'
-    ],
-    requireExplicitDealSignal: false
-  },
-  {
     name: 'Rekkerd Deals',
-    urls: [
-      'https://rekkerd.org/deals/feed/',
-      'https://rekkerd.org/feed/'
-    ],
+    urls: ['https://rekkerd.org/deals/feed/'],
     requireExplicitDealSignal: true
   },
   {
     name: 'Bedroom Producers Blog',
-    urls: [
-      'https://bedroomproducersblog.com/category/news/deals/feed/',
-      'https://bedroomproducersblog.com/feed/'
-    ],
+    urls: ['https://bedroomproducersblog.com/feed/'],
     requireExplicitDealSignal: true
   }
 ];
@@ -131,12 +113,14 @@ const KNOWN_BRAND_PATTERNS = [
 async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const isSupabaseRequest = String(url).startsWith(SUPABASE_URL);
+
   try {
     return await fetch(url, {
       ...options,
       signal: controller.signal,
       headers: {
-        ...BROWSER_HEADERS,
+        ...(isSupabaseRequest ? { 'User-Agent': 'PlugAzit-SyncBot/1.0' } : BROWSER_HEADERS),
         ...(options.headers || {})
       }
     });
@@ -612,7 +596,6 @@ async function syncFromRssFeeds(nowIso, todayIsoDate, seenUrls) {
 
           if (saved) count += 1;
         }
-        // 동일 피드 그룹에서 첫 URL이 성공하면 백업 URL은 건너뛰어 실행 시간 단축
         break;
       } catch (err) {
         console.error(`RSS error (${feed.name} - ${feedUrl}): ${err.message}`);
