@@ -1,0 +1,14 @@
+{
+  "name": "plugazit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PlugAzit VST plugin deals curation and producer community",
+  "scripts": {
+    "sync:deals": "node scripts/sync-deals.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "rss-parser": "^3.13.0"
+  }
+}
