@@ -16,26 +16,57 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const DEFAULT_DEAL_TTL_DAYS = 14;
+const FETCH_TIMEOUT_MS = 10000;
+const ADSR_AFFILIATE_ID = 'plugazit';
+
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+  'Cache-Control': 'no-cache'
+};
 
 const parser = new Parser({
-  timeout: 15000,
-  headers: {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-    'Accept-Language': 'en-US,en;q=0.9'
-  }
+  timeout: FETCH_TIMEOUT_MS,
+  headers: BROWSER_HEADERS
 });
 
-// 스토어·딜 중심 피드 (일반 뉴스·사운드셋 블로그 유입 최소화)
+// 1차 수집원: WooCommerce 공개 Store API (RSS 405 차단을 우회하는 공식 JSON 엔드포인트)
+const WOOCOMMERCE_SOURCES = [
+  {
+    name: 'Audio Plugin Deals',
+    apiUrl: 'https://audioplugindeals.com/wp-json/wc/store/v1/products?per_page=24&on_sale=true'
+  },
+  {
+    name: 'ADSR Sounds',
+    apiUrl: 'https://www.adsrsounds.com/wp-json/wc/store/v1/products?per_page=24&on_sale=true'
+  }
+];
+
+// 2차 수집원: 검증된 VST 딜 RSS 피드 (405 회피 파라미터 및 다중 피드)
 const RSS_FEEDS = [
   {
     name: 'Audio Plugin Deals',
-    urls: ['https://audioplugindeals.com/feed/'],
+    urls: [
+      'https://audioplugindeals.com/shop/feed/',
+      'https://audioplugindeals.com/feed/?post_type=product'
+    ],
     requireExplicitDealSignal: false
   },
   {
+    name: 'Rekkerd Deals',
+    urls: [
+      'https://rekkerd.org/deals/feed/',
+      'https://rekkerd.org/feed/'
+    ],
+    requireExplicitDealSignal: true
+  },
+  {
     name: 'Bedroom Producers Blog',
-    urls: ['https://bedroomproducersblog.com/feed/'],
+    urls: [
+      'https://bedroomproducersblog.com/category/news/deals/feed/',
+      'https://bedroomproducersblog.com/feed/'
+    ],
     requireExplicitDealSignal: true
   }
 ];
@@ -46,7 +77,7 @@ const BLOCKED_DOMAINS = [
   /babyaud\.io/i
 ];
 
-const NON_STORE_DOMAINS = [
+const SOCIAL_AND_ASSET_DOMAINS = [
   /facebook\.com/i,
   /twitter\.com/i,
   /x\.com/i,
@@ -59,15 +90,78 @@ const NON_STORE_DOMAINS = [
   /linkedin\.com/i,
   /wordpress\.org/i,
   /gravatar\.com/i,
-  /rekkerd\.org/i,
-  /bedroomproducersblog\.com/i,
   /mailto:/i
 ];
+
+const KNOWN_BRAND_PATTERNS = [
+  { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
+  { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack|soundtoys)\b/i, brand: 'Soundtoys' },
+  { rx: /\b(melodyne|celemony)\b/i, brand: 'Celemony' },
+  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life|xln\s*audio)\b/i, brand: 'XLN Audio' },
+  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor|universal\s*audio|uad)\b/i, brand: 'Universal Audio' },
+  { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher|ujam)\b/i, brand: 'UJAM' },
+  { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro|sonnox)\b/i, brand: 'Sonnox' },
+  { rx: /\b(scaler\s*\d*|plugin\s*boutique)\b/i, brand: 'Plugin Boutique' },
+  { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms|baby\s*audio)\b/i, brand: 'BABY Audio' },
+  { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex|ik\s*multimedia)\b/i, brand: 'IK Multimedia' },
+  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog|thenatan)\b/i, brand: 'Thenatan' },
+  { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3|fabfilter)\b/i, brand: 'FabFilter' },
+  { rx: /\b(serum|ott|lfo\s*tool|cthulhu|xfer)\b/i, brand: 'Xfer Records' },
+  { rx: /\b(kontakt|massive|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
+  { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection|arturia)\b/i, brand: 'Arturia' },
+  { rx: /\b(oeksound|soothe\s*2?|spiff|bloom)\b/i, brand: 'oeksound' },
+  { rx: /\b(spitfire\s*audio|albion|bbc\s*symphony|labs)\b/i, brand: 'Spitfire Audio' },
+  { rx: /\b(eventide|blackhole|h910|h3000|omnipressor|shimmerverb)\b/i, brand: 'Eventide' },
+  { rx: /\b(waves)\b/i, brand: 'Waves' },
+  { rx: /\b(softube|console\s*1|tape|weiss)\b/i, brand: 'Softube' },
+  { rx: /\b(slate\s*digital|virtual\s*mix\s*rack|fresh\s*air)\b/i, brand: 'Slate Digital' },
+  { rx: /\b(brainworx|bx_)\b/i, brand: 'Brainworx' },
+  { rx: /\b(plugin\s*alliance)\b/i, brand: 'Plugin Alliance' },
+  { rx: /\b(kilohearts|phase\s*plant|multipass|snap\s*heap)\b/i, brand: 'Kilohearts' },
+  { rx: /\b(u-he|diva|zebra|hive|repro|satin)\b/i, brand: 'u-he' },
+  { rx: /\b(cableguys|shaperbox|kickstart)\b/i, brand: 'Cableguys' },
+  { rx: /\b(excite\s*audio|lifeline|vision\s*4x)\b/i, brand: 'Excite Audio' },
+  { rx: /\b(ssl|solid\s*state\s*logic)\b/i, brand: 'SSL' },
+  { rx: /\b(sonible|smart:eq|smart:comp|smart:limit|smart:reverb)\b/i, brand: 'sonible' },
+  { rx: /\b(uvi|falcon|key\s*suite|vintage\s*vault)\b/i, brand: 'UVI' },
+  { rx: /\b(minimal\s*audio|current|rift|morph\s*eq)\b/i, brand: 'Minimal Audio' },
+  { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' }
+];
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        ...BROWSER_HEADERS,
+        ...(options.headers || {})
+      }
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function isBlockedDomain(url) {
   const s = String(url || '').trim();
   if (!/^https?:\/\//i.test(s)) return true;
   return BLOCKED_DOMAINS.some(rx => rx.test(s));
+}
+
+function applyAffiliateTag(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!/^https?:\/\//i.test(s)) return s;
+  try {
+    const parsed = new URL(s);
+    if (/adsrsounds\.com$/i.test(parsed.hostname) && !parsed.searchParams.has('a_aid')) {
+      parsed.searchParams.set('a_aid', ADSR_AFFILIATE_ID);
+      return parsed.toString();
+    }
+  } catch (e) {}
+  return s;
 }
 
 function stripHtml(html) {
@@ -76,8 +170,8 @@ function stripHtml(html) {
     .replace(/ /gi, ' ')
     .replace(/&/gi, '&')
     .replace(/"/gi, '"')
-    .replace(/'/gi, "'")
-    .replace(/–|—/g, '-')
+    .replace(/'|'/gi, "'")
+    .replace(/–|—|–|—/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -92,15 +186,16 @@ function extractBestTargetUrl(item) {
     const href = match[1].trim();
     const anchorText = stripHtml(match[2]).toLowerCase();
     if (isBlockedDomain(href)) continue;
-    if (NON_STORE_DOMAINS.some(rx => rx.test(href))) continue;
+    if (SOCIAL_AND_ASSET_DOMAINS.some(rx => rx.test(href))) continue;
+    if (/\/(rekkerd\.org|bedroomproducersblog\.com)\//i.test(href)) continue;
     if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
     let score = 1;
-    if (/(pluginboutique|adsrsounds|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound)/i.test(href)) {
-      score += 15;
+    if (/(pluginboutique|adsrsounds|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|plugin-alliance|softube|ujam|babyaudio|celemony)/i.test(href)) {
+      score += 20;
     }
-    if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product)/i.test(anchorText)) {
-      score += 8;
+    if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product|visit)/i.test(anchorText)) {
+      score += 10;
     }
     candidates.push({ href, score });
   }
@@ -111,7 +206,7 @@ function extractBestTargetUrl(item) {
   }
 
   const fallbackLink = String(item.link || '').trim();
-  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink) && !NON_STORE_DOMAINS.some(rx => rx.test(fallbackLink))) {
+  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink) && !SOCIAL_AND_ASSET_DOMAINS.some(rx => rx.test(fallbackLink))) {
     return fallbackLink;
   }
   return null;
@@ -125,7 +220,7 @@ function extractImageUrl(item) {
   const imgMatch = rawBlob.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
   if (imgMatch && imgMatch[1]) {
     const candidate = imgMatch[1].trim();
-    if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji)/i.test(candidate)) {
+    if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|\.svg(\?|$))/i.test(candidate)) {
       return candidate;
     }
   }
@@ -150,12 +245,8 @@ function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
   const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
 
-  if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) {
-    return true;
-  }
-  if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) {
-    return true;
-  }
+  if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) return true;
+  if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) return true;
   return false;
 }
 
@@ -177,42 +268,31 @@ function parseExpirationIso(textBlob) {
     return new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
   }
   if (ts <= Date.now()) {
-    return null; // 이미 종료된 세일
+    return null;
   }
   return new Date(ts).toISOString();
 }
 
 function inferCategory(text) {
   const low = text.toLowerCase();
-  if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument|rompler|strings|ensemble|komplete)\b/.test(low)) {
+  if (/\b(synth|synthesizer|kontakt|piano|pianist|guitarist|bassist|bass|drum|drums|drummer|percussion|orchestral|cinematic|symphonic|sample|library|instrument|rompler|strings|ensemble|komplete|minimoog|speldosa|total\s*vi)\b/.test(low)) {
     return 'Synths & Instruments';
   }
-  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|vocal|channel strip|analyzer)\b/.test(low)) {
+  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|dynamic|reverb|delay|saturat|tape|decapitator|echoboy|crystalline|inflator|channel\s*strip|console|fusion)\b/.test(low)) {
     return 'Mixing & Mastering';
   }
   return 'Effects & FX';
 }
 
 function inferBrand(title, sourceUrl, feedName) {
-  const knownBrands = [
-    'FabFilter', 'oeksound', 'Soundtoys', 'Universal Audio', 'UAD',
-    'Arturia', 'iZotope', 'Native Instruments', 'Minimal Audio',
-    'Kilohearts', 'u-he', 'Spitfire Audio', 'Tone Empire', 'Goodhertz',
-    'Eventide', 'Waves', 'Plugin Boutique', 'ADSR', 'Softube', 'Slate Digital',
-    'Brainworx', 'Plugin Alliance', 'Xfer', 'Cableguys', 'Audio Assault',
-    'AIR Music', 'Excite Audio', 'Fracture Sounds', 'The Crow Hill Company',
-    'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI'
-  ];
-  for (const b of knownBrands) {
-    const rx = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-    if (rx.test(title)) {
-      return b === 'UAD' ? 'Universal Audio' : b;
-    }
+  const titleStr = String(title || '');
+  for (const entry of KNOWN_BRAND_PATTERNS) {
+    if (entry.rx.test(titleStr)) return entry.brand;
   }
   if (sourceUrl) {
     try {
       const host = new URL(sourceUrl).hostname.replace(/^www\./, '').split('.')[0];
-      if (host && host.length >= 2 && !/bedroomproducersblog|audioplugindeals|rekkerd/i.test(host)) {
+      if (host && host.length >= 2 && !/bedroomproducersblog|audioplugindeals|rekkerd|pluginboutique|adsrsounds|jrrshop/i.test(host)) {
         return host.charAt(0).toUpperCase() + host.slice(1);
       }
     } catch (e) {}
@@ -262,7 +342,6 @@ function parsePricing(title, summary) {
     }
   }
 
-  // 가격이 전혀 잡히지 않은 유료 항목은 오표기 방지를 위해 스킵
   if (!salePrice || salePrice <= 0) {
     return null;
   }
@@ -277,7 +356,9 @@ function parsePricing(title, summary) {
 
 function cleanTitle(rawTitle) {
   return stripHtml(rawTitle)
-    .replace(/\s*[-|–—]\s*(Audio Plugin Deals|Bedroom Producers Blog|BPB|Rekkerd).*$/i, '')
+    .replace(/\s*[-|–—]\s*(Audio Plugin Deals|Bedroom Producers Blog|BPB|Rekkerd|ADSR Sounds).*$/i, '')
+    .replace(/\b\d{1,2}\s*%\s*(?:off|discount|save)\b/gi, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 140);
 }
@@ -319,7 +400,7 @@ async function expireStaleDealsInDb(nowIso) {
     expires_at: `lt.${nowIso}`
   });
   const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
-  await fetch(url, {
+  await fetchWithTimeout(url, {
     method: 'PATCH',
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -338,7 +419,7 @@ async function getExistingDealBySourceUrl(sourceUrl) {
     limit: '1'
   });
   const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
@@ -358,7 +439,7 @@ async function saveDealRow(existingId, payload) {
     : `${SUPABASE_URL}/rest/v1/deals`;
   const method = existingId ? 'PATCH' : 'POST';
 
-  const res = await fetch(endpoint, {
+  const res = await fetchWithTimeout(endpoint, {
     method,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -375,19 +456,122 @@ async function saveDealRow(existingId, payload) {
   }
 }
 
-async function syncDeals() {
-  const now = new Date();
-  const nowIso = now.toISOString();
-  const todayIsoDate = nowIso.slice(0, 10);
+async function upsertNormalizedDeal(candidate, nowIso, todayIsoDate) {
+  const { title, brand, category, pricing, imageUrl, sourceUrl, youtubeId, expiresAt } = candidate;
+  if (!title || !sourceUrl || isBlockedDomain(sourceUrl)) return false;
 
-  await expireStaleDealsInDb(nowIso);
-  let totalSynced = 0;
+  const existingRow = await getExistingDealBySourceUrl(sourceUrl);
+  const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, pricing, todayIsoDate);
+  const affiliateUrl = applyAffiliateTag(existingRow?.affiliate_url || sourceUrl);
 
+  const rowPayload = {
+    title,
+    brand,
+    category,
+    original_price: pricing.original_price,
+    sale_price: pricing.sale_price,
+    discount_rate: pricing.discount_rate,
+    is_free: pricing.is_free,
+    image_url: imageUrl || existingRow?.image_url || null,
+    source_url: sourceUrl,
+    affiliate_url: affiliateUrl,
+    price_history: updatedHistory,
+    youtube_id: youtubeId || existingRow?.youtube_id || null,
+    expires_at: expiresAt,
+    is_active: true,
+    updated_at: nowIso
+  };
+
+  await saveDealRow(existingRow?.id || null, rowPayload);
+  return true;
+}
+
+async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
+  let count = 0;
+  for (const src of WOOCOMMERCE_SOURCES) {
+    try {
+      console.log(`Fetching WooCommerce API: ${src.name} -> ${src.apiUrl}`);
+      const res = await fetchWithTimeout(src.apiUrl, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) {
+        console.warn(`WooCommerce API skipped (${src.name}): HTTP ${res.status}`);
+        continue;
+      }
+      const products = await res.json();
+      if (!Array.isArray(products)) continue;
+
+      for (const prod of products) {
+        const title = cleanTitle(prod.name || '');
+        const sourceUrl = String(prod.permalink || '').trim();
+        if (!title || !sourceUrl || isBlockedDomain(sourceUrl)) continue;
+
+        const descText = stripHtml(`${prod.short_description || ''} ${prod.description || ''}`);
+        if (isConditionalFreebie(title, descText)) continue;
+
+        const minorUnit = Number(prod.prices?.currency_minor_unit ?? 2);
+        const divisor = Math.pow(10, minorUnit);
+        const rawSale = Number(prod.prices?.sale_price || prod.prices?.price || 0) / divisor;
+        const rawReg = Number(prod.prices?.regular_price || rawSale) / divisor;
+
+        if (!Number.isFinite(rawSale) || rawSale < 0) continue;
+        const isFree = rawSale === 0;
+        if (!isFree && rawReg <= rawSale) continue;
+
+        const discountRate = isFree
+          ? 100
+          : Math.round(((rawReg - rawSale) / rawReg) * 100);
+        if (!isFree && discountRate < 10) continue;
+
+        const pricing = {
+          original_price: isFree ? (rawReg > 0 ? rawReg : 49) : rawReg,
+          sale_price: rawSale,
+          discount_rate: discountRate,
+          is_free: isFree
+        };
+
+        const brandAttr = Array.isArray(prod.brands) && prod.brands[0]?.name ? prod.brands[0].name : '';
+        const brand = brandAttr || inferBrand(title, sourceUrl, src.name);
+        const category = inferCategory(`${title} ${descText}`);
+        const imageUrl = Array.isArray(prod.images) && prod.images[0]?.src ? prod.images[0].src.trim() : null;
+        const expiresAt = isFree ? null : parseExpirationIso(`${title} ${descText}`);
+        if (!isFree && !expiresAt) continue;
+
+        const saved = await upsertNormalizedDeal({
+          title,
+          brand,
+          category,
+          pricing,
+          imageUrl,
+          sourceUrl,
+          youtubeId: extractYoutubeId(`${prod.description || ''}`),
+          expiresAt
+        }, nowIso, todayIsoDate);
+
+        if (saved) count += 1;
+      }
+    } catch (err) {
+      console.error(`WooCommerce API error (${src.name}): ${err.message}`);
+    }
+  }
+  return count;
+}
+
+async function syncFromRssFeeds(nowIso, todayIsoDate, seenUrls) {
+  let count = 0;
   for (const feed of RSS_FEEDS) {
     for (const feedUrl of feed.urls) {
       try {
         console.log(`Fetching RSS: ${feed.name} -> ${feedUrl}`);
-        const parsed = await parser.parseURL(feedUrl);
+        const res = await fetchWithTimeout(feedUrl, {
+          headers: { 'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8' }
+        });
+        if (!res.ok) {
+          console.warn(`RSS skipped (${feed.name} - ${feedUrl}): HTTP ${res.status}`);
+          continue;
+        }
+        const xmlText = await res.text();
+        const parsed = await parser.parseString(xmlText);
         const items = (parsed.items || []).slice(0, 20);
 
         for (const item of items) {
@@ -395,7 +579,7 @@ async function syncDeals() {
           if (!title) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-          const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
+          const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 800);
 
           if (isConditionalFreebie(title, summary)) continue;
           if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) continue;
@@ -407,44 +591,50 @@ async function syncDeals() {
           if (!pricing.is_free && !expiresAt) continue;
 
           const sourceUrl = extractBestTargetUrl(item);
-          if (!sourceUrl || isBlockedDomain(sourceUrl)) continue;
+          if (!sourceUrl || isBlockedDomain(sourceUrl) || seenUrls.has(sourceUrl)) continue;
+          seenUrls.add(sourceUrl);
 
           const brand = inferBrand(title, sourceUrl, feed.name);
           const category = inferCategory(`${title} ${summary}`);
           const imageUrl = extractImageUrl(item);
           const youtubeId = extractYoutubeId(rawHtml);
 
-          const existingRow = await getExistingDealBySourceUrl(sourceUrl);
-          const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, pricing, todayIsoDate);
-
-          const rowPayload = {
+          const saved = await upsertNormalizedDeal({
             title,
             brand,
             category,
-            original_price: pricing.original_price,
-            sale_price: pricing.sale_price,
-            discount_rate: pricing.discount_rate,
-            is_free: pricing.is_free,
-            image_url: imageUrl || existingRow?.image_url || null,
-            source_url: sourceUrl,
-            affiliate_url: existingRow?.affiliate_url || sourceUrl,
-            price_history: updatedHistory,
-            youtube_id: youtubeId || existingRow?.youtube_id || null,
-            expires_at: expiresAt,
-            is_active: true,
-            updated_at: nowIso
-          };
+            pricing,
+            imageUrl,
+            sourceUrl,
+            youtubeId,
+            expiresAt
+          }, nowIso, todayIsoDate);
 
-          await saveDealRow(existingRow?.id || null, rowPayload);
-          totalSynced += 1;
+          if (saved) count += 1;
         }
+        // 동일 피드 그룹에서 첫 URL이 성공하면 백업 URL은 건너뛰어 실행 시간 단축
+        break;
       } catch (err) {
         console.error(`RSS error (${feed.name} - ${feedUrl}): ${err.message}`);
       }
     }
   }
+  return count;
+}
 
-  console.log(`Sync finished. Total synced deals: ${totalSynced}`);
+async function syncDeals() {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const todayIsoDate = nowIso.slice(0, 10);
+  const seenUrls = new Set();
+
+  await expireStaleDealsInDb(nowIso);
+
+  const apiSynced = await syncFromWooCommerceApis(nowIso, todayIsoDate);
+  const rssSynced = await syncFromRssFeeds(nowIso, todayIsoDate, seenUrls);
+  const totalSynced = apiSynced + rssSynced;
+
+  console.log(`Sync finished. API synced: ${apiSynced}, RSS synced: ${rssSynced}, Total: ${totalSynced}`);
 }
 
 syncDeals().catch(err => {
