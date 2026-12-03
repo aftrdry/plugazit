@@ -223,15 +223,22 @@ function isConditionalFreebie(title, summary) {
   return /\b(free\s+with\b|with\s+any\s+(?:plugin\s+boutique\s+|adsr\s+)?purchase|free\s+when\s+you\s+buy|bonus\s+with\s+purchase)\b/i.test(combined);
 }
 
+function hasExplicitFreeSignal(title, summary) {
+  const combined = `${title} ${summary}`.toLowerCase();
+  const isPackOrPreset = /\b(preset\s+pack|sample\s+pack|soundset|drum\s+kit|midi\s+pack|loop\s+pack)\b/i.test(title);
+  if (isPackOrPreset) return false;
+  return /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+fx|free\s+effect|free\s+eq|free\s+reverb|free\s+delay|free\s+compressor|free\s+instrument|free\s+download|for\s+free|is\s+now\s+free|released\s+for\s+free|available\s+for\s+free)\b/i.test(combined);
+}
+
 function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const t = title.toLowerCase();
   const s = summary.toLowerCase();
   const hasPriceOrOff = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?|\b(?:sale|deal|discount|price\s+drop|bundle)\b)/i.test(`${t} ${s}`);
-  const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
+  const freeSignal = hasExplicitFreeSignal(title, summary);
   const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
 
-  if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) return true;
-  if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) return true;
+  if (isSoundsetOrUpdate && !hasPriceOrOff && !freeSignal) return true;
+  if (requireExplicitDealSignal && !hasPriceOrOff && !freeSignal) return true;
   return false;
 }
 
@@ -295,9 +302,7 @@ function inferBrand(title, sourceUrl, feedName) {
 function parsePricing(title, summary) {
   const combined = `${title} ${summary}`;
   const conditionalFree = isConditionalFreebie(title, summary);
-  const isFree = !conditionalFree && (
-    /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free)\b/i.test(title)
-  );
+  const isFree = !conditionalFree && hasExplicitFreeSignal(title, summary);
 
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
   let discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
@@ -388,7 +393,6 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
 }
 
 async function deactivateInvalidDealsInDb(nowIso) {
-  // 기존 DB에 잘못 들어간 0% 할인(정가 이하/동일) 또는 비정상 유료 초저가($3 미만) 즉시 비활성화
   const invalidZeroDiscountQuery = new URLSearchParams({
     is_active: 'eq.true',
     is_free: 'eq.false',
