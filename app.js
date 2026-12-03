@@ -100,11 +100,11 @@ const I18N_DICT = {
     metricLow: '최저가',
     metricLowSubPrefix: '',
     metricCurrent: '가격 분석',
-metricTimingLow: '역대 최저가',
-metricTimingNearPrefix: '최저가 근접 (+',
-metricTimingAvg: '현재 세일가',
-metricAvgSaleSub: '평균 할인가 ',
-metricInitialTrack: '신규 등록 딜',
+    metricTimingLow: '역대 최저가',
+    metricTimingNearPrefix: '최저가 근접 (+',
+    metricTimingAvg: '현재 세일가',
+    metricAvgSaleSub: '평균 할인가 ',
+    metricInitialTrack: '신규 등록 딜',
     metricSeason: '마감 / 시즌',
     tooltipOffPrefix: '-',
     tooltipRegular: '정가',
@@ -297,11 +297,11 @@ metricInitialTrack: '신규 등록 딜',
     metricLow: 'Lowest',
     metricLowSubPrefix: '',
     metricCurrent: 'Price Status',
-metricTimingLow: 'All-Time Low',
-metricTimingNearPrefix: 'Near Low (+',
-metricTimingAvg: 'Promo Price',
-metricAvgSaleSub: 'Avg Sale ',
-metricInitialTrack: 'Newly Tracked',
+    metricTimingLow: 'All-Time Low',
+    metricTimingNearPrefix: 'Near Low (+',
+    metricTimingAvg: 'Promo Price',
+    metricAvgSaleSub: 'Avg Sale ',
+    metricInitialTrack: 'Newly Tracked',
     metricSeason: 'Ends / Season',
     tooltipOffPrefix: '-',
     tooltipRegular: 'MSRP',
@@ -494,11 +494,11 @@ metricInitialTrack: 'Newly Tracked',
     metricLow: '最安値',
     metricLowSubPrefix: '',
     metricCurrent: '価格分析',
-metricTimingLow: '過去最安値',
-metricTimingNearPrefix: '最安値圏 (+',
-metricTimingAvg: 'セール価格',
-metricAvgSaleSub: '平均セール ',
-metricInitialTrack: '新規追跡中',
+    metricTimingLow: '過去最安値',
+    metricTimingNearPrefix: '最安値圏 (+',
+    metricTimingAvg: 'セール価格',
+    metricAvgSaleSub: '平均セール ',
+    metricInitialTrack: '新規追跡中',
     metricSeason: '終了 / 時期',
     tooltipOffPrefix: '-',
     tooltipRegular: '通常価格',
@@ -691,11 +691,11 @@ metricInitialTrack: '新規追跡中',
     metricLow: '最低價',
     metricLowSubPrefix: '',
     metricCurrent: '價格分析',
-metricTimingLow: '歷史最低價',
-metricTimingNearPrefix: '接近最低價 (+',
-metricTimingAvg: '特價中',
-metricAvgSaleSub: '平均特價 ',
-metricInitialTrack: '新追蹤優惠',
+    metricTimingLow: '歷史最低價',
+    metricTimingNearPrefix: '接近最低價 (+',
+    metricTimingAvg: '特價中',
+    metricAvgSaleSub: '平均特價 ',
+    metricInitialTrack: '新追蹤優惠',
     metricSeason: '截止 / 檔期',
     tooltipOffPrefix: '-',
     tooltipRegular: '定價',
@@ -1114,10 +1114,15 @@ function getCartIconSvg(added = false) {
   return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${pathMarkup}</svg>`;
 }
 
+function isFreeDealItem(deal) {
+  if (!deal) return false;
+  return Boolean(deal.isFree) || Number(deal.discountPrice) === 0;
+}
+
 function isDealExpired(deal) {
   if (!deal) return true;
   if (deal.isActive === false) return true;
-  if (deal.discountPrice === 0 || Number(deal.daysLeft) >= 90) return false;
+  if (isFreeDealItem(deal) || Number(deal.daysLeft) >= 90) return false;
   if (deal.expiresAt) {
     const expTime = new Date(deal.expiresAt).getTime();
     if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
@@ -1130,7 +1135,7 @@ function getDealPeriodInfo(deal) {
     return { label: t('periodExpired'), badge: t('badgeExpired'), urgent: false, expired: true };
   }
   const days = Number(deal.daysLeft) || 0;
-  if (deal.discountPrice === 0 || days >= 90) {
+  if (isFreeDealItem(deal) || days >= 90) {
     return { label: t('periodPerpetual'), badge: t('badgePerpetual'), urgent: false, expired: false };
   }
   if (days <= 1) {
@@ -1144,7 +1149,7 @@ function getDealPeriodInfo(deal) {
 
 function getDealBadgeLabel(deal) {
   if (!deal) return '';
-  if (deal.discountPrice === 0) return t('freeShort');
+  if (isFreeDealItem(deal)) return t('freeShort');
   return deal.discountRate || `${deal.discountRateNum || 0}% OFF`;
 }
 
@@ -1309,18 +1314,19 @@ function renderCartModalContent() {
     return;
   }
 
-  const totalUsd = items.reduce((sum, d) => sum + (Number(d.discountPrice) || 0), 0);
+  const totalUsd = items.reduce((sum, d) => sum + (isFreeDealItem(d) ? 0 : (Number(d.discountPrice) || 0)), 0);
   totalEl.innerText = totalUsd === 0 ? t('freeBadge') : formatConvertedAmount(totalUsd, currentCurrency);
 
   listEl.innerHTML = items.map(d => {
     const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
     const safeStoreUrl = sanitizeUrl(d.storeUrl);
+    const effectivePrice = isFreeDealItem(d) ? 0 : d.discountPrice;
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; padding:0.8rem 1rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">
         <div style="min-width:0; flex:1; cursor:pointer;" onclick="closeModal('cartModal'); openDealDetailModal(${safeDealId});">
           <div style="font-size:0.72rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">${escapeHtml(d.brand)} · <span style="color:var(--sale-red);">${escapeHtml(getDealBadgeLabel(d))}</span></div>
           <div style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin:0.12rem 0;">${escapeHtml(d.title)}</div>
-          <div style="font-size:0.84rem; color:var(--sale-red); font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(formatPrimaryPriceText(d.discountPrice, currentCurrency))}</div>
+          <div style="font-size:0.84rem; color:var(--sale-red); font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(formatPrimaryPriceText(effectivePrice, currentCurrency))}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-shrink:0;">
           <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">${escapeHtml(t('cartItemStore'))}</a>
@@ -1669,9 +1675,7 @@ const subCategories = {
 const EXCLUDED_BROKEN_URLS = [
   /valhalladsp\.com/i,
   /cherryaudio\.com/i,
-  /babyaud\.io/i,
-  /rekkerd\.org/i,
-  /bedroomproducersblog\.com/i
+  /babyaud\.io/i
 ];
 
 function isExcludedBrokenStoreUrl(url) {
@@ -1955,6 +1959,9 @@ async function fetchDealsFromSupabase() {
     if (!error && Array.isArray(data)) {
       data.forEach(row => {
         if (row.is_active === false) return;
+        const rawTitle = String(row.title || '').trim();
+        if (!rawTitle || /^by:\s*/i.test(rawTitle)) return;
+
         const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
         if (!resolvedUrl || isExcludedBrokenStoreUrl(resolvedUrl)) return;
 
@@ -1963,7 +1970,7 @@ async function fetchDealsFromSupabase() {
           ? Number(row.sale_price)
           : Number(row.discount_price);
         const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
-        const isFreeDeal = Boolean(row.is_free);
+        const isFreeDeal = Boolean(row.is_free) || disc === 0;
 
         const expRaw = row.end_date || row.expires_at || null;
         let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
@@ -1988,9 +1995,9 @@ async function fetchDealsFromSupabase() {
         const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
 
         const { cat, sub } = mapDbCategoryToFrontend(row, isFreeDeal);
-        const resolvedBrand = resolveManufacturerBrand(row.brand || row.distributor, row.title);
+        const resolvedBrand = resolveManufacturerBrand(row.brand || row.distributor, rawTitle);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
-        const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
+        const defaults = buildDefaultSeasonalityAndHistory(orig, isFreeDeal ? 0 : disc, rateNum);
         const rawImg = row.image_url || row.img_url || "";
         const normalizedHistory = normalizePriceHistoryPoints(
           row.price_history,
@@ -2006,12 +2013,13 @@ async function fetchDealsFromSupabase() {
           id: dbDealId,
           dbRowId: row.id,
           brand: resolvedBrand,
-          title: row.title || "Plugin Deal",
+          title: rawTitle,
           cat,
           sub,
           desc: "",
           original: orig,
           discountPrice: isFreeDeal ? 0 : disc,
+          isFree: isFreeDeal,
           discountRateNum: rateNum,
           discountRate: rateStr,
           storeUrl: resolvedUrl,
@@ -2020,7 +2028,7 @@ async function fetchDealsFromSupabase() {
           isActive: row.is_active !== false,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
-          ytQuery: ytInput || `${resolvedBrand} ${row.title || ""}`.trim(),
+          ytQuery: ytInput || `${resolvedBrand} ${rawTitle}`.trim(),
           bestSeasonLabel: isFreeDeal ? t('periodPerpetual') : defaults.bestSeasonLabel,
           seasonality: validSeasonality,
           priceHistory: normalizedHistory
@@ -2097,7 +2105,7 @@ function renderDeals() {
 
   let filtered = dealsData.filter(d => !isDealExpired(d) && !deletedDealIds.includes(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
-    if (currentMainCat === 'free') filtered = filtered.filter(d => d.discountPrice === 0);
+    if (currentMainCat === 'free') filtered = filtered.filter(d => isFreeDealItem(d));
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
     else filtered = filtered.filter(d => d.cat === currentMainCat);
   }
@@ -2109,8 +2117,10 @@ function renderDeals() {
   }
 
   filtered.sort((a, b) => {
-    if (sortOption === 'priceLow') return a.discountPrice - b.discountPrice;
-    if (sortOption === 'priceHigh') return b.discountPrice - a.discountPrice;
+    const priceA = isFreeDealItem(a) ? 0 : a.discountPrice;
+    const priceB = isFreeDealItem(b) ? 0 : b.discountPrice;
+    if (sortOption === 'priceLow') return priceA - priceB;
+    if (sortOption === 'priceHigh') return priceB - priceA;
     if (sortOption === 'discountHigh') return b.discountRateNum - a.discountRateNum;
     if (sortOption === 'endingSoon') return (Number(a.daysLeft) || 999) - (Number(b.daysLeft) || 999);
     return 0;
@@ -2123,10 +2133,12 @@ function renderDeals() {
   }
 
   container.innerHTML = filtered.map(d => {
-    const primaryPrice = formatPrimaryPriceText(d.discountPrice, currentCurrency);
-    const secondaryPrice = formatSecondaryPriceText(d.discountPrice);
-    const origPrice = d.original && d.discountPrice > 0 ? formatPrimaryPriceText(d.original, currentCurrency) : '';
-    const tagClass = d.discountPrice === 0 ? 'tag-free' : 'tag-discount';
+    const isFree = isFreeDealItem(d);
+    const effectivePrice = isFree ? 0 : d.discountPrice;
+    const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
+    const secondaryPrice = formatSecondaryPriceText(effectivePrice);
+    const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency) : '';
+    const tagClass = isFree ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
     const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
     const safeStoreUrl = sanitizeUrl(d.storeUrl);
@@ -2185,7 +2197,8 @@ function formatAxisPriceText(usdAmount, currencyCode) {
 }
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
-  const fullHistory = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
+  const effectivePrice = isFreeDealItem(deal) ? 0 : deal.discountPrice;
+  const fullHistory = normalizePriceHistoryPoints(deal.priceHistory, deal.original, effectivePrice, null);
   const pointsData = rangeMode === '1y' ? fullHistory.slice(-6) : fullHistory;
   const svgW = Math.max(660, pointsData.length * 88);
   const svgH = 220;
@@ -2249,9 +2262,11 @@ function openDealDetailModal(id, skipHistory = false) {
   const deal = dealsData.find(d => String(d.id) === String(id));
   if (!deal || isDealExpired(deal)) return;
   currentOpenDealId = deal.id;
+  const isFree = isFreeDealItem(deal);
+  const effectivePrice = isFree ? 0 : deal.discountPrice;
   const detailContent = document.getElementById('dealDetailContent');
-  const primaryDealPrice = formatPrimaryPriceText(deal.discountPrice, currentCurrency);
-  const origPriceFormatted = deal.original && deal.discountPrice > 0 ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
+  const primaryDealPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
+  const origPriceFormatted = deal.original && !isFree ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
@@ -2261,7 +2276,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const queryText = (deal.ytQuery && deal.ytQuery.trim()) || `${deal.brand} ${deal.title}`;
   const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`;
 
-  const historyArr = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
+  const historyArr = normalizePriceHistoryPoints(deal.priceHistory, deal.original, effectivePrice, null);
   const hasRichHistory = historyArr.length >= 3;
   const saleOnlyPoints = historyArr.filter(h => (Number(h.price) || 0) < (Number(deal.original) || Infinity));
   const refPoints = saleOnlyPoints.length > 0 ? saleOnlyPoints : historyArr;
@@ -2270,12 +2285,12 @@ function openDealDetailModal(id, skipHistory = false) {
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
   const avgSaleUsd = refPoints.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, refPoints.length);
   const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
-  const diffLowFormatted = formatPrimaryPriceText(Math.max(0, deal.discountPrice - allTimeLow), currentCurrency);
+  const diffLowFormatted = formatPrimaryPriceText(Math.max(0, effectivePrice - allTimeLow), currentCurrency);
   const timingEvaluation = !hasRichHistory
-  ? t('metricTimingAvg')
-  : (deal.discountPrice <= allTimeLow
-      ? t('metricTimingLow')
-      : (deal.discountPrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg')));
+    ? t('metricTimingAvg')
+    : (effectivePrice <= allTimeLow
+        ? t('metricTimingLow')
+        : (effectivePrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg')));
 
   const statusCardMainValue = timingEvaluation;
   const statusCardSubValue = hasRichHistory
@@ -3099,6 +3114,7 @@ async function fetchMyActivityPosts() {
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoSavedDeals'))}</p>`
       : mySavedDeals.map(d => {
           const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
+          const effectivePrice = isFreeDealItem(d) ? 0 : d.discountPrice;
           return `
             <div class="comm-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.85rem; flex-wrap:nowrap;" onclick="openDealDetailModal(${safeDealId})">
               <div style="min-width:0; flex:1;">
@@ -3107,7 +3123,7 @@ async function fetchMyActivityPosts() {
                   <span class="tag-badge tag-discount">${escapeHtml(getDealBadgeLabel(d))}</span>
                 </div>
                 <h4 style="margin:0.3rem 0 0.15rem 0; font-size:1.02rem; font-weight:700; word-break:keep-all;">${escapeHtml(d.title)}</h4>
-                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatPrimaryPriceText(d.discountPrice, currentCurrency))}</p>
+                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatPrimaryPriceText(effectivePrice, currentCurrency))}</p>
               </div>
               <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">${escapeHtml(t('mpSavedRemove'))}</button>
             </div>
@@ -3255,8 +3271,9 @@ async function handleDealSubmit(e) {
     const storeUrl = document.getElementById('dealUrl').value.trim();
     let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
-    const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
-    const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
+    const isFree = disc === 0;
+    const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (isFree ? 100 : 0);
+    const rateStr = isFree ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
     const expiresAtIso = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
     let insertedRowId = null;
@@ -3272,7 +3289,7 @@ async function handleDealSubmit(e) {
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: "", original_price: orig, discount_price: disc,
         store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
-        expires_at: disc === 0 ? null : expiresAtIso, is_active: true,
+        expires_at: isFree ? null : expiresAtIso, is_active: true, is_free: isFree,
         seasonality: null, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
       if (error) { alert(error.message); return; }
@@ -3281,8 +3298,8 @@ async function handleDealSubmit(e) {
 
     dealsData.unshift({
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
-      brand, title, cat, sub, desc: "", original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-      storeUrl, daysLeft: disc === 0 ? 99 : 14, expiresAt: disc === 0 ? null : expiresAtIso, isActive: true,
+      brand, title, cat, sub, desc: "", original: orig, discountPrice: disc, isFree, discountRateNum: rateNum, discountRate: rateStr,
+      storeUrl, daysLeft: isFree ? 99 : 14, expiresAt: isFree ? null : expiresAtIso, isActive: true,
       imgUrl: customImg, backupImgUrl: "",
       ytQuery: ytInput || `${brand} ${title}`.trim(),
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: null, priceHistory: defaults.priceHistory
