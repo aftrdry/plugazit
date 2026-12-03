@@ -1114,8 +1114,18 @@ function getCartIconSvg(added = false) {
   return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;">${pathMarkup}</svg>`;
 }
 
+function hasPositivePaidPriceInDeal(deal) {
+  const txt = `${deal?.title || ''} ${deal?.desc || ''}`;
+  const matches = [...txt.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g)];
+  return matches.some(m => {
+    const val = parseFloat(m[1]);
+    return Number.isFinite(val) && val > 0;
+  });
+}
+
 function isFreeDealItem(deal) {
   if (!deal) return false;
+  if (hasPositivePaidPriceInDeal(deal) && Number(deal.discountPrice) > 0) return false;
   return Boolean(deal.isFree) || Number(deal.discountPrice) === 0;
 }
 
@@ -1687,32 +1697,57 @@ function isExcludedBrokenStoreUrl(url) {
 const dealsData = [];
 
 const PLUGIN_BRAND_PATTERNS = [
-  { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea)\b/i, brand: 'iZotope' },
-  { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack)\b/i, brand: 'Soundtoys' },
-  { rx: /\b(melodyne)\b/i, brand: 'Celemony' },
-  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life)\b/i, brand: 'XLN Audio' },
-  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor)\b/i, brand: 'Universal Audio' },
-  { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher)\b/i, brand: 'UJAM' },
-  { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro)\b/i, brand: 'Sonnox' },
-  { rx: /\b(scaler\s*\d*)\b/i, brand: 'Plugin Boutique' },
-  { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms)\b/i, brand: 'BABY Audio' },
-  { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex)\b/i, brand: 'IK Multimedia' },
-  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog)\b/i, brand: 'Thenatan' },
-  { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3)\b/i, brand: 'FabFilter' },
-  { rx: /\b(serum|ott|lfo\s*tool|cthulhu)\b/i, brand: 'Xfer Records' },
-  { rx: /\b(kontakt|massive|reaktor|komplete|battery|guitar\s*rig)\b/i, brand: 'Native Instruments' },
-  { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection)\b/i, brand: 'Arturia' }
+  { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
+  { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack|soundtoys)\b/i, brand: 'Soundtoys' },
+  { rx: /\b(melodyne|celemony)\b/i, brand: 'Celemony' },
+  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life|xln\s*audio)\b/i, brand: 'XLN Audio' },
+  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor|universal\s*audio|uad)\b/i, brand: 'Universal Audio' },
+  { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher|ujam)\b/i, brand: 'UJAM' },
+  { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro|sonnox)\b/i, brand: 'Sonnox' },
+  { rx: /\b(scaler\s*\d*|plugin\s*boutique)\b/i, brand: 'Plugin Boutique' },
+  { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms|baby\s*audio)\b/i, brand: 'BABY Audio' },
+  { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex|ik\s*multimedia)\b/i, brand: 'IK Multimedia' },
+  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog|thenatan)\b/i, brand: 'Thenatan' },
+  { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3|fabfilter)\b/i, brand: 'FabFilter' },
+  { rx: /\b(serum|ott|lfo\s*tool|cthulhu|xfer)\b/i, brand: 'Xfer Records' },
+  { rx: /\b(kontakt|massive|absynth|maschine|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
+  { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection|arturia)\b/i, brand: 'Arturia' },
+  { rx: /\b(oeksound|soothe\s*2?|spiff|bloom)\b/i, brand: 'oeksound' },
+  { rx: /\b(spitfire\s*audio|albion|bbc\s*symphony|labs)\b/i, brand: 'Spitfire Audio' },
+  { rx: /\b(eventide|spliteq|blackhole|h910|h3000|omnipressor|shimmerverb)\b/i, brand: 'Eventide' },
+  { rx: /\b(kilohearts|phase\s*plant|multipass|snap\s*heap)\b/i, brand: 'Kilohearts' },
+  { rx: /\b(u-he|diva|zebra|hive|repro|satin|tyrelln6)\b/i, brand: 'u-he' },
+  { rx: /\b(cableguys|shaperbox|kickstart)\b/i, brand: 'Cableguys' },
+  { rx: /\b(excite\s*audio|lifeline|vision\s*4x)\b/i, brand: 'Excite Audio' },
+  { rx: /\b(sonible|pure:smooth|pure:comp|pure:eq|pure:limit|pure:reverb|smart:eq|smart:comp|smart:limit|smart:reverb)\b/i, brand: 'sonible' },
+  { rx: /\b(uvi|falcon|key\s*suite|vintage\s*vault)\b/i, brand: 'UVI' },
+  { rx: /\b(minimal\s*audio|current|rift|morph\s*eq)\b/i, brand: 'Minimal Audio' },
+  { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' },
+  { rx: /\b(vital)\b/i, brand: 'Vital Audio' },
+  { rx: /\b(surge\s*xt)\b/i, brand: 'Surge Synth Team' },
+  { rx: /\b(ample\s*guitar|ample\s*bass)\b/i, brand: 'Ample Sound' },
+  { rx: /\b(dexed)\b/i, brand: 'Digital Suburban' },
+  { rx: /\b(helm)\b/i, brand: 'Matt Tytel' }
 ];
 
 function resolveManufacturerBrand(rawBrand, title) {
   const cleanBrand = String(rawBrand || '').trim();
-  const isGenericDistributor = !cleanBrand || /^(audio\s*brand|plugin\s*boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann|bedroom\s*producers\s*blog|rekkerd)$/i.test(cleanBrand);
+  const isGenericDistributor = !cleanBrand || /^(audio\s*brand|plugin\s*boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann|bedroom\s*producers\s*blog|bpb|rekkerd|rekkerd\s*deals)$/i.test(cleanBrand);
   if (!isGenericDistributor) return cleanBrand;
 
   const titleStr = String(title || '');
   for (const entry of PLUGIN_BRAND_PATTERNS) {
     if (entry.rx.test(titleStr)) return entry.brand;
   }
+
+  const prefixMatch = titleStr.match(/^([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,3})\s+(?:offers?|releases?|introduces?|launches?|gives?\s+away|drops?|updates?)\b/i);
+  if (prefixMatch && prefixMatch[1]) {
+    const candidate = prefixMatch[1].trim();
+    if (!/^(audio\s*brand|plugin\s*boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|bedroom\s*producers\s*blog|bpb|rekkerd)$/i.test(candidate)) {
+      return candidate;
+    }
+  }
+
   return cleanBrand || 'Audio Brand';
 }
 
@@ -1809,7 +1844,7 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (isFreeDeal) {
     return {
       cat: 'free',
-      sub: /\b(synth|synthesizer|kontakt|piano|pianist|guitarist|bassist|drum|drums|drummer|orchestral|sample|instrument|minimoog|speldosa|total\s*vi)\b/.test(raw)
+      sub: /\b(synth|synthesizer|kontakt|piano|pianist|guitar|guitarist|bassist|drum|drums|drummer|orchestral|sample|library|instrument|minimoog|speldosa|total\s*vi|vital|surge|dexed|helm|tyrelln6|bbc\s*symphony|labs)\b/.test(raw)
         ? 'Free Synths'
         : 'Free FX'
     };
@@ -1970,7 +2005,10 @@ async function fetchDealsFromSupabase() {
           ? Number(row.sale_price)
           : Number(row.discount_price);
         const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
-        const isFreeDeal = Boolean(row.is_free) || disc === 0;
+
+        const paidInTextMatches = [...rawTitle.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g)];
+        const hasPositivePaidPrice = paidInTextMatches.some(m => parseFloat(m[1]) > 0);
+        const isFreeDeal = (Boolean(row.is_free) || disc === 0) && !(hasPositivePaidPrice && disc > 0);
 
         const expRaw = row.end_date || row.expires_at || null;
         let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);

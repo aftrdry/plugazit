@@ -35,7 +35,7 @@ const parser = new Parser({
 const WOOCOMMERCE_SOURCES = [
   {
     name: 'ADSR Sounds',
-    apiUrl: 'https://www.adsrsounds.com/wp-json/wc/store/v1/products?per_page=24&on_sale=true'
+    apiUrl: 'https://www.adsrsounds.com/wp-json/wc/store/v1/products?per_page=36&on_sale=true'
   }
 ];
 
@@ -53,11 +53,109 @@ const RSS_FEEDS = [
   }
 ];
 
+// 수요 높은 대표 무료 가상악기 큐레이션 시드
+const CURATED_FREE_INSTRUMENTS = [
+  {
+    title: 'Vital Spectral Wavetable Synthesizer (Free)',
+    brand: 'Vital Audio',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://vital.audio/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'Surge XT Hybrid Synthesizer (Free)',
+    brand: 'Surge Synth Team',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://surge-synthesizer.github.io/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'BBC Symphony Orchestra Discover (Free)',
+    brand: 'Spitfire Audio',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://www.spitfireaudio.com/bbc-symphony-orchestra-discover',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'LABS Free Instruments Collection',
+    brand: 'Spitfire Audio',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://labs.spitfireaudio.com/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'Komplete Start Free Production Suite',
+    brand: 'Native Instruments',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://www.native-instruments.com/en/products/komplete/bundles/komplete-start/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'Ample Guitar M Lite II (Free)',
+    brand: 'Ample Sound',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://www.amplesound.net/en/pro-pd.asp?id=7',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'MT Power DrumKit 2 (Free)',
+    brand: 'MANDA AUDIO',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://www.powerdrumkit.com/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'Dexed FM Synthesizer (Free)',
+    brand: 'Digital Suburban',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://asb2m10.github.io/dexed/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'Helm Polyphonic Synthesizer (Free)',
+    brand: 'Matt Tytel',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://tytel.org/helm/',
+    imageUrl: null,
+    youtubeId: null
+  },
+  {
+    title: 'TyrellN6 Analog Synthesizer (Free)',
+    brand: 'u-he',
+    category: 'Synths & Instruments',
+    sourceUrl: 'https://u-he.com/products/tyrelln6/',
+    imageUrl: null,
+    youtubeId: null
+  }
+];
+
 const BLOCKED_DOMAINS = [
   /valhalladsp\.com/i,
   /cherryaudio\.com/i,
   /babyaud\.io/i
 ];
+
+const BLOCKED_VENDORS = new Set([
+  'BEDROOM PRODUCERS BLOG',
+  'BPB',
+  'REKKERD',
+  'REKKERD DEALS',
+  'AUDIO PLUGIN DEALS',
+  'PLUGIN BOUTIQUE',
+  'ADSR SOUNDS',
+  'JRR SHOP',
+  'SWEETWATER',
+  'THOMANN',
+  'AUDIO BRAND'
+]);
 
 const SOCIAL_AND_ASSET_DOMAINS = [
   /facebook\.com/i,
@@ -100,7 +198,7 @@ const KNOWN_BRAND_PATTERNS = [
   { rx: /\b(brainworx|bx_)\b/i, brand: 'Brainworx' },
   { rx: /\b(plugin\s*alliance)\b/i, brand: 'Plugin Alliance' },
   { rx: /\b(kilohearts|phase\s*plant|multipass|snap\s*heap)\b/i, brand: 'Kilohearts' },
-  { rx: /\b(u-he|diva|zebra|hive|repro|satin)\b/i, brand: 'u-he' },
+  { rx: /\b(u-he|diva|zebra|hive|repro|satin|tyrelln6)\b/i, brand: 'u-he' },
   { rx: /\b(cableguys|shaperbox|kickstart)\b/i, brand: 'Cableguys' },
   { rx: /\b(excite\s*audio|lifeline|vision\s*4x)\b/i, brand: 'Excite Audio' },
   { rx: /\b(ssl|solid\s*state\s*logic)\b/i, brand: 'SSL' },
@@ -108,7 +206,12 @@ const KNOWN_BRAND_PATTERNS = [
   { rx: /\b(uvi|falcon|key\s*suite|vintage\s*vault)\b/i, brand: 'UVI' },
   { rx: /\b(minimal\s*audio|current|rift|morph\s*eq)\b/i, brand: 'Minimal Audio' },
   { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' },
-  { rx: /\b(riffer\s*\d*|audiomodern)\b/i, brand: 'Audiomodern' }
+  { rx: /\b(riffer\s*\d*|audiomodern)\b/i, brand: 'Audiomodern' },
+  { rx: /\b(vital)\b/i, brand: 'Vital Audio' },
+  { rx: /\b(surge\s*xt)\b/i, brand: 'Surge Synth Team' },
+  { rx: /\b(ample\s*guitar|ample\s*bass)\b/i, brand: 'Ample Sound' },
+  { rx: /\b(dexed)\b/i, brand: 'Digital Suburban' },
+  { rx: /\b(helm)\b/i, brand: 'Matt Tytel' }
 ];
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
@@ -152,11 +255,11 @@ function applyAffiliateTag(rawUrl) {
 function stripHtml(html) {
   return String(html || '')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/ /gi, ' ')
+    .replace(/\u00a0| /gi, ' ')
     .replace(/&/gi, '&')
     .replace(/"/gi, '"')
     .replace(/'|'/gi, "'")
-    .replace(/–|—|–|—/g, '-')
+    .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -218,6 +321,18 @@ function extractYoutubeId(text) {
   return m ? m[1] : null;
 }
 
+function hasPositivePaidAmount(text) {
+  const clean = String(text || '');
+  const matches = [...clean.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g)];
+  for (const m of matches) {
+    const val = parseFloat(m[1]);
+    if (Number.isFinite(val) && val > 0) {
+      return val;
+    }
+  }
+  return null;
+}
+
 function isConditionalFreebie(title, summary) {
   const combined = `${title} ${summary}`.toLowerCase();
   return /\b(free\s+with\b|with\s+any\s+(?:plugin\s+boutique\s+|adsr\s+)?purchase|free\s+when\s+you\s+buy|bonus\s+with\s+purchase)\b/i.test(combined);
@@ -227,7 +342,7 @@ function hasExplicitFreeSignal(title, summary) {
   const combined = `${title} ${summary}`.toLowerCase();
   const isPackOrPreset = /\b(preset\s+pack|sample\s+pack|soundset|drum\s+kit|midi\s+pack|loop\s+pack)\b/i.test(title);
   if (isPackOrPreset) return false;
-  return /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+fx|free\s+effect|free\s+eq|free\s+reverb|free\s+delay|free\s+compressor|free\s+instrument|free\s+download|for\s+free|is\s+now\s+free|released\s+for\s+free|available\s+for\s+free)\b/i.test(combined);
+  return /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+fx|free\s+effect|free\s+eq|free\s+reverb|free\s+delay|free\s+compressor|free\s+instrument|free\s+piano|free\s+strings|free\s+orchestral|free\s+download|for\s+free|is\s+now\s+free|released\s+for\s+free|available\s+for\s+free)\b/i.test(combined);
 }
 
 function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
@@ -283,34 +398,65 @@ function inferCategory(text) {
   return 'Effects & FX';
 }
 
+function extractBrandFromTitlePrefix(title) {
+  const cleanTitle = String(title || '').trim();
+  const patterns = [
+    /^([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,3})\s+(?:offers?|releases?|introduces?|launches?|gives?\s+away|drops?|updates?)\b/i,
+    /^([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,3})'s\s+(?:FREE|free)\b/
+  ];
+  for (const rx of patterns) {
+    const m = cleanTitle.match(rx);
+    if (m && m[1]) {
+      const candidate = m[1].trim();
+      if (!BLOCKED_VENDORS.has(candidate.toUpperCase())) {
+        return candidate;
+      }
+    }
+  }
+  return null;
+}
+
 function inferBrand(title, sourceUrl, feedName) {
   const titleStr = String(title || '');
   for (const entry of KNOWN_BRAND_PATTERNS) {
     if (entry.rx.test(titleStr)) return entry.brand;
   }
+
+  const prefixBrand = extractBrandFromTitlePrefix(titleStr);
+  if (prefixBrand) return prefixBrand;
+
+  const cleanFeed = String(feedName || '').trim();
+  if (cleanFeed && !BLOCKED_VENDORS.has(cleanFeed.toUpperCase())) {
+    return cleanFeed;
+  }
+
   if (sourceUrl) {
     try {
       const host = new URL(sourceUrl).hostname.replace(/^www\./, '').split('.')[0];
-      if (host && host.length >= 2 && !/bedroomproducersblog|audioplugindeals|rekkerd|pluginboutique|adsrsounds|jrrshop/i.test(host)) {
+      if (host && host.length >= 2 && !BLOCKED_VENDORS.has(host.toUpperCase())) {
         return host.charAt(0).toUpperCase() + host.slice(1);
       }
     } catch (e) {}
   }
-  return feedName;
+
+  return 'Audio Brand';
 }
 
 function parsePricing(title, summary) {
   const combined = `${title} ${summary}`;
   const conditionalFree = isConditionalFreebie(title, summary);
-  const isFree = !conditionalFree && hasExplicitFreeSignal(title, summary);
+  const explicitFree = !conditionalFree && hasExplicitFreeSignal(title, summary);
+  const positivePaid = hasPositivePaidAmount(combined);
+
+  // 유료 금액이 명시되어 있으면(예: for $0.84) 무료로 오분류하지 않음
+  const isFree = explicitFree && positivePaid === null;
 
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
   let discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
-  // $1~2 수준 번들 애드온/바우처 오파싱 방지를 위해 유료 최소 기준 $3 적용
   const priceMatches = Array.from(combined.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g))
     .map(m => parseFloat(m[1]))
-    .filter(n => Number.isFinite(n) && n >= 3 && n <= 3000);
+    .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
 
   if (isFree) {
     return {
@@ -321,18 +467,19 @@ function parsePricing(title, summary) {
     };
   }
 
+  const paidCandidates = priceMatches.filter(n => n >= 3);
   let originalPrice = 0;
   let salePrice = 0;
 
-  if (priceMatches.length >= 2) {
-    const sorted = [...priceMatches].sort((a, b) => a - b);
+  if (paidCandidates.length >= 2) {
+    const sorted = [...paidCandidates].sort((a, b) => a - b);
     salePrice = sorted[0];
     originalPrice = sorted[sorted.length - 1];
     if (!discountRate && originalPrice > salePrice && originalPrice > 0) {
       discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
     }
-  } else if (priceMatches.length === 1) {
-    salePrice = priceMatches[0];
+  } else if (paidCandidates.length === 1) {
+    salePrice = paidCandidates[0];
     if (discountRate > 0 && discountRate < 100) {
       originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
     } else {
@@ -340,7 +487,6 @@ function parsePricing(title, summary) {
     }
   }
 
-  // 비정상 초저가($3 미만), 정가 동일(0% 할인), 10% 미만 미세 할인 및 96% 초과 오파싱 차단
   if (!salePrice || salePrice < 3) return null;
   if (originalPrice <= salePrice) return null;
   if (discountRate < 10 || discountRate > 96) return null;
@@ -519,6 +665,37 @@ async function upsertNormalizedDeal(candidate, nowIso, todayIsoDate) {
   return true;
 }
 
+async function syncCuratedFreeInstruments(nowIso, todayIsoDate, seenUrls) {
+  let count = 0;
+  for (const item of CURATED_FREE_INSTRUMENTS) {
+    try {
+      if (!item.sourceUrl || isBlockedDomain(item.sourceUrl) || seenUrls.has(item.sourceUrl)) continue;
+      seenUrls.add(item.sourceUrl);
+
+      const saved = await upsertNormalizedDeal({
+        title: item.title,
+        brand: inferBrand(item.title, item.sourceUrl, item.brand),
+        category: item.category || inferCategory(item.title),
+        pricing: {
+          original_price: 49,
+          sale_price: 0,
+          discount_rate: 100,
+          is_free: true
+        },
+        imageUrl: item.imageUrl || null,
+        sourceUrl: item.sourceUrl,
+        youtubeId: item.youtubeId || null,
+        expiresAt: null
+      }, nowIso, todayIsoDate);
+
+      if (saved) count += 1;
+    } catch (err) {
+      console.error(`Curated free instrument sync error (${item.title}): ${err.message}`);
+    }
+  }
+  return count;
+}
+
 async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
   let count = 0;
   for (const src of WOOCOMMERCE_SOURCES) {
@@ -548,7 +725,7 @@ async function syncFromWooCommerceApis(nowIso, todayIsoDate) {
         const rawReg = Number(prod.prices?.regular_price || rawSale) / divisor;
 
         if (!Number.isFinite(rawSale) || rawSale < 0) continue;
-        const isFree = rawSale === 0;
+        const isFree = rawSale === 0 && hasPositivePaidAmount(`${title} ${descText}`) === null;
         if (!isFree && (rawSale < 3 || rawReg <= rawSale)) continue;
 
         const discountRate = isFree
@@ -605,7 +782,7 @@ async function syncFromRssFeeds(nowIso, todayIsoDate, seenUrls) {
         }
         const xmlText = await res.text();
         const parsed = await parser.parseString(xmlText);
-        const items = (parsed.items || []).slice(0, 20);
+        const items = (parsed.items || []).slice(0, 35);
 
         for (const item of items) {
           const title = cleanTitle(item.title || '');
@@ -663,11 +840,12 @@ async function syncDeals() {
   await expireStaleDealsInDb(nowIso);
   await deactivateInvalidDealsInDb(nowIso);
 
+  const curatedSynced = await syncCuratedFreeInstruments(nowIso, todayIsoDate, seenUrls);
   const apiSynced = await syncFromWooCommerceApis(nowIso, todayIsoDate);
   const rssSynced = await syncFromRssFeeds(nowIso, todayIsoDate, seenUrls);
-  const totalSynced = apiSynced + rssSynced;
+  const totalSynced = curatedSynced + apiSynced + rssSynced;
 
-  console.log(`Sync finished. API synced: ${apiSynced}, RSS synced: ${rssSynced}, Total: ${totalSynced}`);
+  console.log(`Sync finished. Curated free: ${curatedSynced}, API synced: ${apiSynced}, RSS synced: ${rssSynced}, Total: ${totalSynced}`);
 }
 
 syncDeals().catch(err => {
