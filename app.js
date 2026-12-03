@@ -565,13 +565,14 @@ function getCartIconSvg(added = false) {
 }
 
 function isDealExpired(deal) {
-  if (!deal) return false;
+  if (!deal) return true;
+  if (deal.isActive === false) return true;
   if (deal.discountPrice === 0 || Number(deal.daysLeft) >= 90) return false;
   if (deal.expiresAt) {
     const expTime = new Date(deal.expiresAt).getTime();
-    if (!Number.isNaN(expTime) && Date.now() > expTime) return true;
+    if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
   }
-  return Number(deal.daysLeft) < 0;
+  return Number(deal.daysLeft) <= 0;
 }
 
 function getDealPeriodInfo(deal) {
@@ -722,7 +723,7 @@ function updateCartCountBadge() {
   const badgeEl = document.getElementById('cartCountBadge');
   if (!badgeEl) return;
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => String(d.id) === String(id)));
+  const validIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
   badgeEl.innerText = validIds.length;
 }
 
@@ -765,7 +766,7 @@ function renderCartModalContent() {
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const cartIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)));
   const items = cartIds
-    .map(id => dealsData.find(d => String(d.id) === String(id)))
+    .map(id => dealsData.find(d => !isDealExpired(d) && String(d.id) === String(id)))
     .filter(Boolean);
 
   if (items.length === 0) {
@@ -920,7 +921,7 @@ function updateSavedDealCountBadge() {
   const el = document.getElementById('savedDealCount');
   if (!el) return;
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validSaved = getSavedDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => String(d.id) === String(id)));
+  const validSaved = getSavedDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
   el.innerText = validSaved.length;
 }
 
@@ -1179,286 +1180,11 @@ function isExcludedBrokenStoreUrl(url) {
   return EXCLUDED_BROKEN_URLS.some(rx => rx.test(s));
 }
 
-const dealsData = [
-  {
-    id: 1, brand: "FabFilter", title: "Pro-Q 4 Equalizer", cat: "mixing", sub: "EQ",
-    desc: "",
-    original: 199, discountPrice: 149, discountRateNum: 25, discountRate: "25% OFF",
-    storeUrl: "https://www.fabfilter.com/products/pro-q-4-equalizer-plug-in", daysLeft: 18, expiresAt: "2026-12-20T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "FabFilter Pro-Q 4 demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer (7~8월)", avgOff: 20, note: "시즌 프로모션" },
-      { name: "Black Friday (11월)", avgOff: 25, note: "연례 할인" },
-      { name: "Year-End (12월)", avgOff: 25, note: "홀리데이 프로모션" }
-    ],
-    priceHistory: [
-      { date: "2025.01", season: "Release", price: 199 }, { date: "2025.07", season: "Summer", price: 159 },
-      { date: "2025.11", season: "Black Friday", price: 149 }, { date: "2026.06", season: "Mid-Year", price: 169 },
-      { date: "2026.11", season: "Black Friday", price: 149 }, { date: "2026.12", season: "Holiday Deal", price: 149 }
-    ]
-  },
-  {
-    id: 2, brand: "oeksound", title: "soothe2 Resonance Suppressor", cat: "mixing", sub: "De-Esser/Dynamic",
-    desc: "",
-    original: 219, discountPrice: 149, discountRateNum: 32, discountRate: "32% OFF",
-    storeUrl: "https://oeksound.com/plugins/soothe2/", daysLeft: 14, expiresAt: "2026-12-15T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "oeksound soothe2 walkthrough", bestSeasonLabel: "Easter (4월) / Black Friday (11월)",
-    seasonality: [
-      { name: "Easter (3~4월)", avgOff: 27, note: "스프링 프로모션" },
-      { name: "Summer (6~8월)", avgOff: 0, note: "정가 유지" },
-      { name: "Black Friday (11월)", avgOff: 32, note: "연중 최저가 구간" },
-      { name: "Year-End (12월)", avgOff: 25, note: "연말 프로모션" }
-    ],
-    priceHistory: [
-      { date: "2024.04", season: "Easter Sale", price: 159 }, { date: "2024.11", season: "Black Friday", price: 139 },
-      { date: "2025.04", season: "Spring Sale", price: 159 }, { date: "2025.11", season: "Black Friday", price: 149 },
-      { date: "2026.11", season: "Black Friday", price: 149 }, { date: "2026.12", season: "Holiday Deal", price: 149 }
-    ]
-  },
-  {
-    id: 3, brand: "Soundtoys", title: "Soundtoys 5 Bundle", cat: "fx", sub: "Modulation",
-    desc: "",
-    original: 499, discountPrice: 249, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.soundtoys.com/product/soundtoys-5/", daysLeft: 21, expiresAt: "2026-12-22T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Soundtoys 5 demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 40, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.07", season: "Summer", price: 249 }, { date: "2024.11", season: "Black Friday", price: 229 },
-      { date: "2025.07", season: "Summer", price: 249 }, { date: "2025.11", season: "Black Friday", price: 229 },
-      { date: "2026.11", season: "Black Friday", price: 249 }, { date: "2026.12", season: "Holiday Deal", price: 249 }
-    ]
-  },
-  {
-    id: 4, brand: "Universal Audio", title: "UAD Spark Annual", cat: "mixing", sub: "Compressor/Limiter",
-    desc: "",
-    original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.uaudio.com/products/uad-spark", daysLeft: 25, expiresAt: "2026-12-26T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Universal Audio UAD Spark", bestSeasonLabel: "Half-Year (6월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "스프링 프로모션" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 세일" }
-    ],
-    priceHistory: [
-      { date: "2024.06", season: "Summer", price: 99 }, { date: "2024.11", season: "Black Friday", price: 99 },
-      { date: "2025.06", season: "Summer", price: 99 }, { date: "2025.11", season: "Black Friday", price: 99 },
-      { date: "2026.11", season: "Black Friday", price: 99 }, { date: "2026.12", season: "Holiday Deal", price: 99 }
-    ]
-  },
-  {
-    id: 5, brand: "Vital Audio", title: "Vital Spectral Synth", cat: "free", sub: "Free Synths",
-    desc: "",
-    original: 80, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://vital.audio/", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Vital Audio synth preview", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 100, note: "무료 플랜" },
-      { name: "Summer (6~7월)", avgOff: 100, note: "무료 플랜" },
-      { name: "Black Friday (11월)", avgOff: 100, note: "무료 플랜" },
-      { name: "Year-End (12월)", avgOff: 100, note: "무료 플랜" }
-    ],
-    priceHistory: [
-      { date: "2024.01", season: "Free", price: 0 }, { date: "2025.01", season: "Free", price: 0 },
-      { date: "2026.01", season: "Free", price: 0 }, { date: "2026.12", season: "Current Deal", price: 0 }
-    ]
-  },
-  {
-    id: 7, brand: "Arturia", title: "Pigments Polychrome Synth", cat: "synth", sub: "Analog/Synth",
-    desc: "",
-    original: 199, discountPrice: 99, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.arturia.com/products/software-instruments/pigments/overview", daysLeft: 19, expiresAt: "2026-12-21T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Arturia Pigments sound demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 40, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 99 }, { date: "2025.06", season: "Summer", price: 119 },
-      { date: "2025.11", season: "Black Friday", price: 99 }, { date: "2026.12", season: "Holiday Deal", price: 99 }
-    ]
-  },
-  {
-    id: 8, brand: "iZotope", title: "Ozone 11 Advanced", cat: "mixing", sub: "Mastering Chain",
-    desc: "",
-    original: 399, discountPrice: 199, discountRateNum: 50, discountRate: "50% OFF",
-    storeUrl: "https://www.izotope.com/en/products/ozone.html", daysLeft: 16, expiresAt: "2026-12-17T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "iZotope Ozone 11 walkthrough", bestSeasonLabel: "Summer (6월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 30, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 50, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 50, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 50, note: "홀리데이 세일" }
-    ],
-    priceHistory: [
-      { date: "2024.06", season: "Summer", price: 199 }, { date: "2024.11", season: "Black Friday", price: 179 },
-      { date: "2025.11", season: "Black Friday", price: 199 }, { date: "2026.12", season: "Holiday Deal", price: 199 }
-    ]
-  },
-  {
-    id: 9, brand: "Arturia", title: "Analog Lab Play", cat: "free", sub: "Free Synths",
-    desc: "",
-    original: 99, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://www.arturia.com/products/software-instruments/analoglab-v/overview", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Arturia Analog Lab sound demo", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
-      { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
-      { name: "Black Friday (11월)", avgOff: 100, note: "상시 무료" },
-      { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Free", price: 0 }, { date: "2025.11", season: "Free", price: 0 },
-      { date: "2026.12", season: "Current Deal", price: 0 }
-    ]
-  },
-  {
-    id: 10, brand: "Minimal Audio", title: "Current", cat: "synth", sub: "Analog/Synth",
-    desc: "",
-    original: 199, discountPrice: 129, discountRateNum: 35, discountRate: "35% OFF",
-    storeUrl: "https://www.minimal.audio/products/current", daysLeft: 12, expiresAt: "2026-12-14T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Minimal Audio Current synth review", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 20, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 25, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 35, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 35, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2025.01", season: "Release", price: 199 }, { date: "2025.11", season: "Black Friday", price: 129 },
-      { date: "2026.11", season: "Black Friday", price: 129 }, { date: "2026.12", season: "Holiday Deal", price: 129 }
-    ]
-  },
-  {
-    id: 11, brand: "Kilohearts", title: "Phase Plant", cat: "synth", sub: "Analog/Synth",
-    desc: "",
-    original: 199, discountPrice: 119, discountRateNum: 40, discountRate: "40% OFF",
-    storeUrl: "https://kilohearts.com/products/phase_plant", daysLeft: 15, expiresAt: "2026-12-17T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Kilohearts Phase Plant synth demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 25, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 30, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 40, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 40, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 119 }, { date: "2025.11", season: "Black Friday", price: 119 },
-      { date: "2026.12", season: "Holiday Deal", price: 119 }
-    ]
-  },
-  {
-    id: 12, brand: "U-he", title: "Diva Analog Synth", cat: "synth", sub: "Analog/Synth",
-    desc: "",
-    original: 179, discountPrice: 129, discountRateNum: 28, discountRate: "28% OFF",
-    storeUrl: "https://u-he.com/products/diva/", daysLeft: 17, expiresAt: "2026-12-19T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "u-he Diva analog synth demo", bestSeasonLabel: "Year-End (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 0, note: "정가 유지" },
-      { name: "Summer (6~7월)", avgOff: 0, note: "정가 유지" },
-      { name: "Black Friday (11월)", avgOff: 0, note: "정가 유지" },
-      { name: "Year-End (12월)", avgOff: 28, note: "연말 세일" }
-    ],
-    priceHistory: [
-      { date: "2024.12", season: "Year-End", price: 129 }, { date: "2025.06", season: "MSRP", price: 179 },
-      { date: "2025.12", season: "Year-End", price: 129 }, { date: "2026.12", season: "Holiday Deal", price: 129 }
-    ]
-  },
-  {
-    id: 13, brand: "Spitfire Audio", title: "LABS Free Library", cat: "free", sub: "Free Synths",
-    desc: "",
-    original: 49, discountPrice: 0, discountRateNum: 100, discountRate: "100% FREE",
-    storeUrl: "https://labs.spitfireaudio.com/", daysLeft: 99,
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Spitfire Audio LABS sounds", bestSeasonLabel: "상시 무료 배포 (Perpetual Free)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 100, note: "상시 무료" },
-      { name: "Summer (6~7월)", avgOff: 100, note: "상시 무료" },
-      { name: "Black Friday (11월)", avgOff: 100, note: "상시 무료" },
-      { name: "Year-End (12월)", avgOff: 100, note: "상시 무료" }
-    ],
-    priceHistory: [
-      { date: "2024.01", season: "Free", price: 0 }, { date: "2025.01", season: "Free", price: 0 },
-      { date: "2026.12", season: "Free", price: 0 }
-    ]
-  },
-  {
-    id: 15, brand: "Tone Empire", title: "Locust & Hidden Gems Bundle", cat: "fx", sub: "Saturation/Tape",
-    desc: "",
-    original: 129, discountPrice: 39, discountRateNum: 70, discountRate: "70% OFF",
-    storeUrl: "https://tone-empire.com/", daysLeft: 9, expiresAt: "2026-12-11T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Tone Empire plugin saturation demo", bestSeasonLabel: "Flash / Holiday Deal",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 50, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 60, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 70, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 70, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 39 }, { date: "2025.06", season: "MSRP", price: 129 },
-      { date: "2025.11", season: "Black Friday", price: 39 }, { date: "2026.12", season: "Holiday Deal", price: 39 }
-    ]
-  },
-  {
-    id: 17, brand: "Goodhertz", title: "Vulf Compressor & Lossy Suite", cat: "mixing", sub: "Compressor/Limiter",
-    desc: "",
-    original: 199, discountPrice: 129, discountRateNum: 35, discountRate: "35% OFF",
-    storeUrl: "https://goodhertz.com/plugins/", daysLeft: 15, expiresAt: "2026-12-17T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Goodhertz Vulf Compressor demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 20, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 25, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 35, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 35, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 129 }, { date: "2025.11", season: "Black Friday", price: 129 },
-      { date: "2026.12", season: "Holiday Deal", price: 129 }
-    ]
-  },
-  {
-    id: 18, brand: "Eventide", title: "Blackhole Reverb", cat: "fx", sub: "Reverb/Delay",
-    desc: "",
-    original: 199, discountPrice: 49, discountRateNum: 75, discountRate: "75% OFF",
-    storeUrl: "https://www.eventideaudio.com/plug-ins/blackhole/", daysLeft: 11, expiresAt: "2026-12-13T23:59:59Z",
-    imgUrl: "", backupImgUrl: "",
-    ytQuery: "Eventide Blackhole reverb sound demo", bestSeasonLabel: "Black Friday (11월) / Holiday (12월)",
-    seasonality: [
-      { name: "Spring (3~4월)", avgOff: 60, note: "스프링 세일" },
-      { name: "Summer (6~7월)", avgOff: 70, note: "서머 세일" },
-      { name: "Black Friday (11월)", avgOff: 75, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: 75, note: "홀리데이 딜" }
-    ],
-    priceHistory: [
-      { date: "2024.11", season: "Black Friday", price: 49 }, { date: "2025.11", season: "Black Friday", price: 49 },
-      { date: "2026.12", season: "Holiday Deal", price: 49 }
-    ]
-  }
-];
+const dealsData = [];
 
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   return {
-    bestSeasonLabel: "Holiday (12월) / Black Friday (11월)",
+    bestSeasonLabel: "실시간 프로모션",
     seasonality: [
       { name: "Spring (3~4월)", avgOff: Math.round(rateNum * 0.5), note: "시즌 프로모션" },
       { name: "Summer (6~7월)", avgOff: rateNum, note: "정기 세일" },
@@ -1466,7 +1192,6 @@ function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
       { name: "Year-End (12월)", avgOff: rateNum, note: "홀리데이 세일" }
     ],
     priceHistory: [
-      { date: "2025.11", season: "Black Friday", price: disc },
       { date: "2026.06", season: "Regular", price: orig || disc },
       { date: "2026.11", season: "Black Friday", price: disc },
       { date: "2026.12", season: "Current Deal", price: disc }
@@ -1535,7 +1260,7 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
 }
 
 async function hydrateMissingDealImages() {
-  const targets = dealsData.filter(d => !isValidProductImageUrl(d.imgUrl, d) && /^https?:\/\//i.test(String(d.storeUrl || '')));
+  const targets = dealsData.filter(d => !isDealExpired(d) && !isValidProductImageUrl(d.imgUrl, d) && /^https?:\/\//i.test(String(d.storeUrl || '')));
   if (!targets.length) return;
 
   let anyUpdated = false;
@@ -1616,15 +1341,19 @@ async function autoFetchDealOgImage() {
 }
 
 async function fetchDealsFromSupabase() {
+  dealsData.length = 0;
   if (!supabaseClient) {
-    hydrateMissingDealImages();
+    renderDeals();
     return;
   }
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
+  const nowMs = Date.now();
+
   try {
     const { data, error } = await supabaseClient
       .from('deals')
       .select('*')
+      .eq('is_active', true)
       .order('updated_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
@@ -1634,15 +1363,26 @@ async function fetchDealsFromSupabase() {
         const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
         if (!resolvedUrl || isExcludedBrokenStoreUrl(resolvedUrl)) return;
 
-        const dbDealId = `db_${row.id}`;
-        if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
-
         const orig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
           ? Number(row.sale_price)
           : Number(row.discount_price);
         const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
         const isFreeDeal = Boolean(row.is_free) || disc === 0;
+
+        const expRaw = row.end_date || row.expires_at || null;
+        let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
+        if (!isFreeDeal && expRaw) {
+          const expMs = new Date(expRaw).getTime();
+          if (!Number.isNaN(expMs)) {
+            if (expMs <= nowMs) return;
+            computedDaysLeft = Math.max(1, Math.ceil((expMs - nowMs) / (1000 * 60 * 60 * 24)));
+          }
+        }
+        if (!isFreeDeal && computedDaysLeft <= 0) return;
+
+        const dbDealId = `db_${row.id}`;
+        if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
 
         const dbRate = Number(row.discount_rate);
         const rateNum = isFreeDeal
@@ -1673,8 +1413,9 @@ async function fetchDealsFromSupabase() {
           discountRateNum: rateNum,
           discountRate: rateStr,
           storeUrl: resolvedUrl,
-          daysLeft: isFreeDeal ? 99 : (Number(row.days_left) || 14),
-          expiresAt: row.end_date || row.expires_at || null,
+          daysLeft: computedDaysLeft,
+          expiresAt: expRaw,
+          isActive: row.is_active !== false,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
           ytQuery: ytInput || `${row.brand || ""} ${row.title || ""} demo`.trim(),
@@ -1691,7 +1432,7 @@ async function fetchDealsFromSupabase() {
     hydrateMissingDealImages();
   } catch (err) {
     console.error(err);
-    hydrateMissingDealImages();
+    renderDeals();
   }
 }
 
@@ -1749,7 +1490,7 @@ function renderDeals() {
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !deletedDealIds.includes(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
+  let filtered = dealsData.filter(d => !isDealExpired(d) && !deletedDealIds.includes(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
     if (currentMainCat === 'free') filtered = filtered.filter(d => d.discountPrice === 0);
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
@@ -1763,9 +1504,6 @@ function renderDeals() {
   }
 
   filtered.sort((a, b) => {
-    const aExp = isDealExpired(a) ? 1 : 0;
-    const bExp = isDealExpired(b) ? 1 : 0;
-    if (aExp !== bExp) return aExp - bExp;
     if (sortOption === 'priceLow') return a.discountPrice - b.discountPrice;
     if (sortOption === 'priceHigh') return b.discountPrice - a.discountPrice;
     if (sortOption === 'discountHigh') return b.discountRateNum - a.discountRateNum;
@@ -1790,15 +1528,10 @@ function renderDeals() {
     const isSaved = savedDealIds.includes(String(d.id));
     const isInCart = cartDealIds.includes(String(d.id));
     const periodInfo = getDealPeriodInfo(d);
-    const expiredStyle = periodInfo.expired ? 'opacity:0.55;' : '';
-    const ctaLabel = periodInfo.expired ? t('expiredCta') : t('buyCta');
-    const ctaAction = periodInfo.expired
-      ? 'event.stopPropagation();'
-      : `event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')`;
     const hasImg = isValidProductImageUrl(d.imgUrl, d);
 
     return `
-      <div class="deal-card" style="${expiredStyle}" onclick="openDealDetailModal(${safeDealId})">
+      <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
         <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">
           ${getHeartIconSvg(isSaved)}
         </button>
@@ -1828,7 +1561,7 @@ function renderDeals() {
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
               <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" ${periodInfo.expired ? 'disabled' : ''} onclick="${ctaAction}">${escapeHtml(ctaLabel)}</button>
+              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">${escapeHtml(t('buyCta'))}</button>
             </div>
           </div>
         </div>
@@ -1839,7 +1572,6 @@ function renderDeals() {
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
   const fullHistory = deal.priceHistory || [
-    { date: "2025.11", season: "Black Friday", price: deal.discountPrice },
     { date: "2026.06", season: "Regular", price: deal.original || deal.discountPrice },
     { date: "2026.11", season: "Black Friday", price: deal.discountPrice },
     { date: "2026.12", season: "Current Deal", price: deal.discountPrice }
@@ -1899,7 +1631,7 @@ function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) 
 
 function openDealDetailModal(id, skipHistory = false) {
   const deal = dealsData.find(d => String(d.id) === String(id));
-  if (!deal) return;
+  if (!deal || isDealExpired(deal)) return;
   currentOpenDealId = deal.id;
   const detailContent = document.getElementById('dealDetailContent');
   const primaryDealPrice = formatPrimaryPriceText(deal.discountPrice, currentCurrency);
@@ -1939,9 +1671,7 @@ function openDealDetailModal(id, skipHistory = false) {
     ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">딜 삭제</button>`
     : '';
 
-  const storeCtaHtml = periodInfo.expired
-    ? `<span class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem; opacity:0.55; pointer-events:none;">${escapeHtml(t('detailExpiredCta'))}</span>`
-    : `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
+  const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
 
   const youtubeLinkCardHtml = `
     <div class="youtube-search-card">
@@ -2018,7 +1748,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricSeason'))}</div>
           <div class="ph-metric-value" style="font-size:0.86rem; line-height:1.35;">${escapeHtml(periodInfo.label)}</div>
-          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || 'Holiday (12월)')}</div>
+          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || '실시간 프로모션')}</div>
         </div>
       </div>
 
@@ -2797,7 +2527,7 @@ async function fetchMyActivityPosts() {
   const savedDealIds = getSavedDealIds();
 
   if (savedDealsEl) {
-    const mySavedDeals = dealsData.filter(d => savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
+    const mySavedDeals = dealsData.filter(d => !isDealExpired(d) && savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
     savedDealsEl.innerHTML = mySavedDeals.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">관심 등록한 딜 상품이 없습니다.</p>`
       : mySavedDeals.map(d => {
@@ -2979,6 +2709,7 @@ async function handleDealSubmit(e) {
     const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (disc === 0 ? 100 : 0);
     const rateStr = disc === 0 ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
+    const expiresAtIso = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
     let insertedRowId = null;
 
     if (!isValidProductImageUrl(customImg, { brand, title }) && /^https?:\/\//i.test(storeUrl)) {
@@ -2992,6 +2723,7 @@ async function handleDealSubmit(e) {
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: desc, original_price: orig, discount_price: disc,
         store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
+        expires_at: disc === 0 ? null : expiresAtIso, is_active: true,
         seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
       if (error) { alert('DB 저장 실패: ' + error.message); return; }
@@ -3001,7 +2733,8 @@ async function handleDealSubmit(e) {
     const newDeal = {
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
       brand, title, cat, sub, desc, original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
-      storeUrl, daysLeft: 14, imgUrl: customImg, backupImgUrl: "",
+      storeUrl, daysLeft: disc === 0 ? 99 : 14, expiresAt: disc === 0 ? null : expiresAtIso, isActive: true,
+      imgUrl: customImg, backupImgUrl: "",
       ytQuery: ytInput || `${brand} ${title} demo`.trim(),
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
     };
