@@ -1629,7 +1629,7 @@ async function fetchDealsFromSupabase() {
       .order('created_at', { ascending: false });
 
     if (!error && Array.isArray(data)) {
-      data.slice().reverse().forEach(row => {
+      data.forEach(row => {
         if (row.is_active === false) return;
         const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
         if (!resolvedUrl || isExcludedBrokenStoreUrl(resolvedUrl)) return;
@@ -1682,7 +1682,7 @@ async function fetchDealsFromSupabase() {
           seasonality: row.seasonality || defaults.seasonality,
           priceHistory: historyList
         };
-        dealsData.unshift(mappedDeal);
+        dealsData.push(mappedDeal);
       });
     }
     updateSavedDealCountBadge();

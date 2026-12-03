@@ -28,26 +28,28 @@ const RSS_FEEDS = [
   {
     name: 'Bedroom Producers Blog',
     urls: ['https://bedroomproducersblog.com/feed/']
-  },
-  {
-    name: 'Audio Plugin Deals',
-    urls: [
-      'https://audioplugin.deals/feed/',
-      'https://audioplugin.deals/feed/rss2/',
-      'https://audioplugin.deals/category/deals/feed/'
-    ]
   }
 ];
 
 const EXCLUDED_URL_PATTERNS = [
   /valhalladsp\.com/i,
   /cherryaudio\.com/i,
-  /babyaud\.io/i
+  /babyaud\.io/i,
+  /bedroomproducersblog\.com/i,
+  /facebook\.com/i,
+  /twitter\.com/i,
+  /x\.com/i,
+  /instagram\.com/i,
+  /youtube\.com/i,
+  /youtu\.be/i,
+  /soundcloud\.com/i,
+  /reddit\.com/i,
+  /mailto:/i
 ];
 
 function isExcludedUrl(url) {
   const s = String(url || '').trim();
-  if (!s) return true;
+  if (!/^https?:\/\//i.test(s)) return true;
   return EXCLUDED_URL_PATTERNS.some(rx => rx.test(s));
 }
 
@@ -58,8 +60,36 @@ function stripHtml(html) {
     .replace(/&/gi, '&')
     .replace(/"/gi, '"')
     .replace(/'/gi, "'")
+    .replace(/–|—/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function extractOfficialStoreUrl(rawHtml) {
+  const html = String(rawHtml || '');
+  const anchorRegex = /<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  const candidates = [];
+  let match;
+
+  while ((match = anchorRegex.exec(html)) !== null) {
+    const href = match[1].trim();
+    const anchorText = stripHtml(match[2]).toLowerCase();
+    if (isExcludedUrl(href)) continue;
+    if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav)(\?|$)/i.test(href)) continue;
+
+    let score = 0;
+    if (/(download|get\s|grab\s|buy|deal|offer|shop|store|plugin|visit|here|website|page|freebie)/i.test(anchorText)) {
+      score += 10;
+    }
+    if (/(pluginboutique|adsrsounds|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio)/i.test(href)) {
+      score += 5;
+    }
+    candidates.push({ href, score });
+  }
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0].href;
 }
 
 function extractImageUrl(item) {
@@ -83,76 +113,90 @@ function extractYoutubeId(text) {
   return m ? m[1] : null;
 }
 
+function isActualDealOrFreebie(title, summary) {
+  const t = title.toLowerCase();
+  const combined = `${title} ${summary}`.toLowerCase();
+  if (/\b(arrives in|coming soon|rumor|interview|tutorial|review:|how to|top \d+|best free)\b/i.test(t) && !/\b(free|%\s*off|sale|deal|\$\d+|€\d+)\b/i.test(t)) {
+    return false;
+  }
+  return /\b(free|freebie|freeware|%\s*off|sale|deal|discount|preorder|intro\s+price|\$\s*\d+|€\s*\d+)\b/i.test(combined);
+}
+
 function inferCategory(text) {
   const low = text.toLowerCase();
-  if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument|rompler)\b|신스|악기|샘플/.test(low)) {
+  if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument|rompler|strings|ensemble)\b|신스|악기|샘플/.test(low)) {
     return 'Synths & Instruments';
   }
-  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|vocal|channel strip)\b|믹싱|마스터링|컴프|리미터/.test(low)) {
+  if (/\b(eq|equalizer|compressor|limiter|mastering|de-esser|vocal|channel strip|analyzer)\b|믹싱|마스터링|컴프|리미터/.test(low)) {
     return 'Mixing & Mastering';
-  }
-  if (/\b(reverb|delay|chorus|phaser|flanger|distortion|saturation|tape|filter|fx|effect)\b|이펙터|딜레이|리버브/.test(low)) {
-    return 'Effects & FX';
   }
   return 'Effects & FX';
 }
 
-function inferBrand(title, text) {
+function inferBrand(title, storeUrl) {
   const knownBrands = [
     'FabFilter', 'oeksound', 'Soundtoys', 'Universal Audio', 'UAD',
     'Arturia', 'iZotope', 'Native Instruments', 'Minimal Audio',
     'Kilohearts', 'u-he', 'Spitfire Audio', 'Tone Empire', 'Goodhertz',
     'Eventide', 'Waves', 'Plugin Boutique', 'ADSR', 'Softube', 'Slate Digital',
-    'Brainworx', 'Plugin Alliance', 'Xfer', 'Cableguys', 'Slate + Ash'
+    'Brainworx', 'Plugin Alliance', 'Xfer', 'Cableguys', 'Audio Assault',
+    'AIR Music', 'Excite Audio', 'Fracture Sounds', 'The Crow Hill Company',
+    'NUSofting', 'Godlike Loops', '2B Played Music', 'Boz Digital Labs', 'UJAM', 'MNTRA'
   ];
   for (const b of knownBrands) {
     const rx = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-    if (rx.test(title) || rx.test(text)) {
+    if (rx.test(title)) {
       return b === 'UAD' ? 'Universal Audio' : b;
     }
   }
-  const prefixMatch = title.match(/^([A-Za-z0-9&.\- ]{2,24}?)\s+[-–:|]/);
-  if (prefixMatch && prefixMatch[1]) {
-    return prefixMatch[1].trim();
+  const verbMatch = title.match(/^([A-Za-z0-9&.\- ]{2,26}?)\s+(?:releases|offers|launches|brings|opens|introduces|announces)\b/i);
+  if (verbMatch && verbMatch[1]) {
+    return verbMatch[1].trim();
+  }
+  if (storeUrl) {
+    try {
+      const host = new URL(storeUrl).hostname.replace(/^www\./, '').split('.')[0];
+      if (host && host.length >= 2) {
+        return host.charAt(0).toUpperCase() + host.slice(1);
+      }
+    } catch (e) {}
   }
   return 'Audio Brand';
 }
 
 function parsePricing(title, summary) {
   const combined = `${title} ${summary}`;
-  const isFree = /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free)\b|\bfree\b(?=\s+(for|until|today|download|plugin|synth|bundle))/i.test(combined);
+  const isFree = /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free|free\s+with)\b/i.test(title)
+    || /\b(download\s+for\s+free|100%\s*free|freeware)\b/i.test(summary);
 
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
   let discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
-  const dollarMatches = Array.from(combined.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g))
+  const priceMatches = Array.from(combined.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g))
     .map(m => parseFloat(m[1]))
-    .filter(n => Number.isFinite(n) && n >= 0 && n <= 2000);
+    .filter(n => Number.isFinite(n) && n > 0 && n <= 2000);
 
-  let originalPrice = 0;
-  let salePrice = 0;
-
-  if (isFree || /\bfree\b/i.test(title)) {
-    salePrice = 0;
-    discountRate = 100;
-    originalPrice = dollarMatches.length > 0 ? Math.max(...dollarMatches) : 49;
+  if (isFree) {
     return {
-      original_price: originalPrice,
-      sale_price: salePrice,
-      discount_rate: discountRate,
+      original_price: priceMatches.length > 0 ? Math.max(...priceMatches) : 49,
+      sale_price: 0,
+      discount_rate: 100,
       is_free: true
     };
   }
 
-  if (dollarMatches.length >= 2) {
-    const sorted = [...dollarMatches].sort((a, b) => a - b);
+  let originalPrice = 0;
+  let salePrice = 0;
+
+  if (priceMatches.length >= 2) {
+    const sorted = [...priceMatches].sort((a, b) => a - b);
     salePrice = sorted[0];
     originalPrice = sorted[sorted.length - 1];
     if (!discountRate && originalPrice > salePrice && originalPrice > 0) {
       discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
     }
-  } else if (dollarMatches.length === 1) {
-    salePrice = dollarMatches[0];
+  } else if (priceMatches.length === 1) {
+    salePrice = priceMatches[0];
     if (discountRate > 0 && discountRate < 100) {
       originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
     } else {
@@ -182,19 +226,15 @@ function mergePriceHistory(existingHistory, newEntry) {
   return filtered.slice(-12);
 }
 
-async function fetchFeedWithFallback(feed) {
-  let lastError = null;
-  for (const feedUrl of feed.urls) {
-    try {
-      console.log(`Fetching RSS feed: ${feed.name} (${feedUrl})`);
-      const parsed = await parser.parseURL(feedUrl);
-      return parsed;
-    } catch (err) {
-      lastError = err;
-      console.warn(`Feed attempt failed (${feed.name} - ${feedUrl}): ${err.message}`);
+async function cleanupOldBlogLinks() {
+  const url = `${SUPABASE_URL}/rest/v1/deals?source_url=ilike.*bedroomproducersblog.com*`;
+  await fetch(url, {
+    method: 'DELETE',
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
     }
-  }
-  throw lastError || new Error(`All URLs failed for ${feed.name}`);
+  });
 }
 
 async function getExistingDealBySourceUrl(sourceUrl) {
@@ -242,59 +282,72 @@ async function saveDealRow(existingId, payload) {
 }
 
 async function syncDeals() {
+  await cleanupOldBlogLinks();
+
   let totalUpserted = 0;
   const nowIso = new Date().toISOString();
   const todayShort = nowIso.slice(0, 10).replace(/-/g, '.');
 
   for (const feed of RSS_FEEDS) {
     try {
-      const parsed = await fetchFeedWithFallback(feed);
-      const items = (parsed.items || []).slice(0, 25);
+      for (const feedUrl of feed.urls) {
+        console.log(`Fetching RSS feed: ${feed.name} (${feedUrl})`);
+        const parsed = await parser.parseURL(feedUrl);
+        const items = (parsed.items || []).slice(0, 25);
 
-      for (const item of items) {
-        const sourceUrl = String(item.link || item.guid || '').trim();
-        if (!/^https?:\/\//i.test(sourceUrl)) continue;
-        if (isExcludedUrl(sourceUrl)) continue;
+        for (const item of items) {
+          const title = cleanTitle(item.title || '');
+          if (!title) continue;
 
-        const title = cleanTitle(item.title || '');
-        if (!title) continue;
+          const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
+          const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
 
-        const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-        const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
-        const pricing = parsePricing(title, summary);
-        const brand = inferBrand(title, `${title} ${summary}`);
-        const category = inferCategory(`${title} ${summary}`);
-        const imageUrl = extractImageUrl(item);
-        const youtubeId = extractYoutubeId(rawHtml);
+          if (!isActualDealOrFreebie(title, summary)) {
+            console.log(`Skipped non-deal post: ${title}`);
+            continue;
+          }
 
-        const existingRow = await getExistingDealBySourceUrl(sourceUrl);
+          const officialUrl = extractOfficialStoreUrl(rawHtml);
+          if (!officialUrl || isExcludedUrl(officialUrl)) {
+            console.log(`Skipped (no direct official store URL found): ${title}`);
+            continue;
+          }
 
-        const historyEntry = {
-          date: todayShort,
-          season: feed.name,
-          price: pricing.sale_price
-        };
+          const pricing = parsePricing(title, summary);
+          const brand = inferBrand(title, officialUrl);
+          const category = inferCategory(`${title} ${summary}`);
+          const imageUrl = extractImageUrl(item);
+          const youtubeId = extractYoutubeId(rawHtml);
 
-const rowPayload = {
-          distributor: feed.name,
-          title,
-          brand,
-          category,
-          original_price: pricing.original_price,
-          sale_price: pricing.sale_price,
-          discount_rate: pricing.discount_rate,
-          is_free: pricing.is_free,
-          image_url: imageUrl || existingRow?.image_url || null,
-          source_url: sourceUrl,
-          affiliate_url: existingRow?.affiliate_url || sourceUrl,
-          price_history: mergePriceHistory(existingRow?.price_history, historyEntry),
-          youtube_id: youtubeId || existingRow?.youtube_id || null,
-          is_active: true,
-          updated_at: nowIso
-        };
-        
-        await saveDealRow(existingRow?.id || null, rowPayload);
-        totalUpserted += 1;
+          const existingRow = await getExistingDealBySourceUrl(officialUrl);
+
+          const historyEntry = {
+            date: todayShort,
+            season: feed.name,
+            price: pricing.sale_price
+          };
+
+          const rowPayload = {
+            distributor: feed.name,
+            title,
+            brand,
+            category,
+            original_price: pricing.original_price,
+            sale_price: pricing.sale_price,
+            discount_rate: pricing.discount_rate,
+            is_free: pricing.is_free,
+            image_url: imageUrl || existingRow?.image_url || null,
+            source_url: officialUrl,
+            affiliate_url: existingRow?.affiliate_url || officialUrl,
+            price_history: mergePriceHistory(existingRow?.price_history, historyEntry),
+            youtube_id: youtubeId || existingRow?.youtube_id || null,
+            is_active: true,
+            updated_at: nowIso
+          };
+
+          await saveDealRow(existingRow?.id || null, rowPayload);
+          totalUpserted += 1;
+        }
       }
     } catch (err) {
       console.error(`Feed error (${feed.name}): ${err.message}`);
