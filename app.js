@@ -1096,10 +1096,22 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function parseSafeHttpUrl(rawUrl) {
+  if (!rawUrl) return null;
+  const trimmed = String(rawUrl).trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  if (/[\s"'<>]/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch (e) {
+    return null;
+  }
+}
+
 function sanitizeUrl(url) {
-  if (!url) return '#';
-  const trimmed = String(url).trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : '#';
+  return parseSafeHttpUrl(url) || '#';
 }
 
 function getHeartIconSvg(filled = false) {
@@ -1164,9 +1176,9 @@ function getDealBadgeLabel(deal) {
 }
 
 function isValidProductImageUrl(url, deal = null) {
-  const s = String(url || '').trim();
-  if (!/^https?:\/\//i.test(s)) return false;
-  const low = s.toLowerCase();
+  const safeHref = parseSafeHttpUrl(url);
+  if (!safeHref) return false;
+  const low = safeHref.toLowerCase();
   if (low.includes('plugazit.png')) return false;
   if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
   if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
@@ -1183,16 +1195,23 @@ function renderSafeContent(rawText) {
   safe = safe.replace(/\*{4}/g, '').replace(/\[밑줄\]\[\/밑줄\]/g, '');
   safe = safe.replace(/\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]/g, '');
 
-  safe = safe.replace(/!\[이미지첨부\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$1" alt="Media" referrerpolicy="no-referrer" style="max-width:100%; border-radius:8px; margin:0.8rem 0; display:block;">');
-  safe = safe.replace(/\[(동영상링크|오디오링크|링크)\]\((https?:\/\/[^\s)]+)\)/g, function(match, label, url) {
-    if (/soundcloud\.com\//i.test(url)) {
-      const scUrl = encodeURIComponent(url);
+  safe = safe.replace(/!\[이미지첨부\]\(([^\s)]+)\)/g, function(match, rawUrl) {
+    const validUrl = parseSafeHttpUrl(rawUrl);
+    if (!validUrl) return escapeHtml(match);
+    return `<img src="${escapeHtml(validUrl)}" alt="Media" referrerpolicy="no-referrer" style="max-width:100%; border-radius:8px; margin:0.8rem 0; display:block;">`;
+  });
+
+  safe = safe.replace(/\[(동영상링크|오디오링크|링크)\]\(([^\s)]+)\)/g, function(match, label, rawUrl) {
+    const validUrl = parseSafeHttpUrl(rawUrl);
+    if (!validUrl) return escapeHtml(match);
+    if (/^https:\/\/(w\.)?soundcloud\.com\//i.test(validUrl)) {
+      const scUrl = encodeURIComponent(validUrl);
       return `<div class="inline-media-box"><iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${scUrl}&color=%23d96b6b&auto_play=false&show_comments=true"></iframe></div>`;
     }
-    if (/\.(mp3|wav|ogg|flac|m4a)(\?.*)?$/i.test(url)) {
-      return `<div class="inline-media-box"><audio controls preload="metadata" src="${url}"></audio></div>`;
+    if (/\.(mp3|wav|ogg|flac|m4a)(\?.*)?$/i.test(validUrl)) {
+      return `<div class="inline-media-box"><audio controls preload="metadata" src="${escapeHtml(validUrl)}"></audio></div>`;
     }
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--sale-red); text-decoration:underline; font-weight:600;">${escapeHtml(url)}</a>`;
+    return `<a href="${escapeHtml(validUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--sale-red); text-decoration:underline; font-weight:600;">${escapeHtml(validUrl)}</a>`;
   });
   return safe;
 }
@@ -1252,23 +1271,34 @@ async function withSubmitLock(lockKey, btnEl, asyncFn) {
 /* ============================================================================
    [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
    ============================================================================ */
-const DELETED_POSTS_STORAGE_KEY = 'plugazit_deleted_post_ids_v1';
-const DELETED_DEALS_STORAGE_KEY = 'plugazit_deleted_deal_ids_v1';
 const SAVED_DEALS_STORAGE_KEY = 'plugazit_saved_deal_ids_v1';
 const SCRAPPED_POSTS_STORAGE_KEY = 'plugazit_scrapped_post_ids_v1';
 const CART_ITEMS_STORAGE_PREFIX = 'plugazit_cart_deal_ids_v1_';
 const PREFS_UPDATED_AT_KEY = 'plugazit_prefs_updated_at_v1';
-const POST_META_STORAGE_KEY = 'plugazit_post_meta_v1';
-const LOCAL_COMMENTS_STORAGE_KEY = 'plugazit_local_comments_v1';
-const LOCAL_REPORTS_STORAGE_KEY = 'plugazit_local_reports_v1';
-const LOCAL_INQUIRIES_STORAGE_KEY = 'plugazit_local_inquiries_v1';
+
+const sessionDeletedPosts = new Set();
+const sessionDeletedDeals = new Set();
+const sessionPostMeta = new Map();
+const sessionLocalComments = new Map();
+const sessionLocalReports = [];
+const sessionLocalInquiries = [];
+
+function getIdList(storageKey) {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch (e) {
+    return [];
+  }
+}
 
 function getCurrentCartStorageKey() {
   const accountKey = currentUser?.id ? String(currentUser.id) : (currentUser?.email ? currentUser.email.toLowerCase() : 'guest');
   return `${CART_ITEMS_STORAGE_PREFIX}${accountKey}`;
 }
 
-function getCartDealIds() { return getDeletedIds(getCurrentCartStorageKey()); }
+function getCartDealIds() { return getIdList(getCurrentCartStorageKey()); }
 function saveCartDealIds(list) {
   try { localStorage.setItem(getCurrentCartStorageKey(), JSON.stringify(list)); } catch (e) {}
 }
@@ -1276,8 +1306,7 @@ function saveCartDealIds(list) {
 function updateCartCountBadge() {
   const badgeEl = document.getElementById('cartCountBadge');
   if (!badgeEl) return;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
+  const validIds = getCartDealIds().filter(id => !sessionDeletedDeals.has(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
   badgeEl.innerText = validIds.length;
 }
 
@@ -1312,8 +1341,7 @@ function renderCartModalContent() {
   const totalEl = document.getElementById('cartTotalPriceText');
   if (!listEl || !totalEl) return;
 
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const cartIds = getCartDealIds().filter(id => !deletedDealIds.includes(String(id)));
+  const cartIds = getCartDealIds().filter(id => !sessionDeletedDeals.has(String(id)));
   const items = cartIds
     .map(id => dealsData.find(d => !isDealExpired(d) && String(d.id) === String(id)))
     .filter(Boolean);
@@ -1345,17 +1373,6 @@ function renderCartModalContent() {
       </div>
     `;
   }).join('');
-}
-
-function getDeletedIds(storageKey) {
-  try { const raw = localStorage.getItem(storageKey); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
-function markIdAsDeleted(storageKey, id) {
-  try {
-    const list = getDeletedIds(storageKey);
-    const strId = String(id);
-    if (!list.includes(strId)) { list.push(strId); localStorage.setItem(storageKey, JSON.stringify(list)); }
-  } catch (e) {}
 }
 
 async function syncUserPreferencesToCloud() {
@@ -1442,7 +1459,7 @@ function startRealtimePreferenceSync() {
   }, 4000);
 }
 
-function getSavedDealIds() { return getDeletedIds(SAVED_DEALS_STORAGE_KEY); }
+function getSavedDealIds() { return getIdList(SAVED_DEALS_STORAGE_KEY); }
 function toggleSaveDeal(dealId, event) {
   if (event) event.stopPropagation();
   try {
@@ -1462,12 +1479,11 @@ function toggleSaveDeal(dealId, event) {
 function updateSavedDealCountBadge() {
   const el = document.getElementById('savedDealCount');
   if (!el) return;
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
-  const validSaved = getSavedDealIds().filter(id => !deletedDealIds.includes(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
+  const validSaved = getSavedDealIds().filter(id => !sessionDeletedDeals.has(String(id)) && dealsData.some(d => !isDealExpired(d) && String(d.id) === String(id)));
   el.innerText = validSaved.length;
 }
 
-function getScrappedPostIds() { return getDeletedIds(SCRAPPED_POSTS_STORAGE_KEY); }
+function getScrappedPostIds() { return getIdList(SCRAPPED_POSTS_STORAGE_KEY); }
 function toggleScrapPost(postId, event) {
   if (event) event.stopPropagation();
   try {
@@ -1492,31 +1508,31 @@ function toggleScrapPost(postId, event) {
 function updateScrappedPostCountBadge() {
   const el = document.getElementById('scrappedPostCount');
   if (!el) return;
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const valid = getScrappedPostIds().filter(id => !deletedIds.includes(String(id)));
+  const valid = getScrappedPostIds().filter(id => !sessionDeletedPosts.has(String(id)));
   el.innerText = valid.length;
 }
-function getLocalReportsList() {
-  try { const raw = localStorage.getItem(LOCAL_REPORTS_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
+
+function getLocalReportsList() { return [...sessionLocalReports]; }
 function saveLocalReportsList(list) {
-  try { localStorage.setItem(LOCAL_REPORTS_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  sessionLocalReports.length = 0;
+  if (Array.isArray(list)) sessionLocalReports.push(...list);
 }
-function getLocalInquiriesList() {
-  try { const raw = localStorage.getItem(LOCAL_INQUIRIES_STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
-}
+function getLocalInquiriesList() { return [...sessionLocalInquiries]; }
 function saveLocalInquiriesList(list) {
-  try { localStorage.setItem(LOCAL_INQUIRIES_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  sessionLocalInquiries.length = 0;
+  if (Array.isArray(list)) sessionLocalInquiries.push(...list);
 }
 function getPostMetaMap() {
-  try { const raw = localStorage.getItem(POST_META_STORAGE_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
+  return Object.fromEntries(sessionPostMeta.entries());
 }
 function savePostMetaMap(map) {
-  try { localStorage.setItem(POST_META_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+  sessionPostMeta.clear();
+  if (map && typeof map === 'object') {
+    Object.keys(map).forEach(k => sessionPostMeta.set(String(k), map[k]));
+  }
 }
 function getPostStats(post) {
-  const map = getPostMetaMap();
-  const meta = map[String(post.id)] || {};
+  const meta = sessionPostMeta.get(String(post.id)) || {};
   const views = (Number(post.views) || 0) + (Number(meta.extraViews) || 0);
   const likes = (Number(post.likes_count) || 0) + (Number(meta.extraLikes) || 0);
   const voted = Boolean(meta.voted);
@@ -1525,10 +1541,13 @@ function getPostStats(post) {
   return { views, likes, voted, daw, pluginTag, editedTitle: meta.editedTitle, editedContent: meta.editedContent, editedCategory: meta.editedCategory };
 }
 function getLocalCommentsMap() {
-  try { const raw = localStorage.getItem(LOCAL_COMMENTS_STORAGE_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
+  return Object.fromEntries(sessionLocalComments.entries());
 }
 function saveLocalCommentsMap(map) {
-  try { localStorage.setItem(LOCAL_COMMENTS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+  sessionLocalComments.clear();
+  if (map && typeof map === 'object') {
+    Object.keys(map).forEach(k => sessionLocalComments.set(String(k), map[k]));
+  }
 }
 
 /* ============================================================================
@@ -1810,7 +1829,7 @@ function extractCleanPluginSearchKeyword(deal) {
   title = title
     .replace(/\b\d{1,2}\s*%\s*(?:off|discount|save)\b/gi, '')
     .replace(/\b(?:free|freebie|freeware|sale|deal|promo|promotion|special\s+offer|limited\s+time|bundle\s+deal|flash\s+sale|exclusive|save\s+\$?\d+)\b/gi, '')
-    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s*sounds|audio\s*plugin\s*deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
+    .replace(/\b(?:at|on|via)\s+(?:plugin\s+boutique|adsr\s*sounds|audio\s+plugin\s*deals|jrr\s*shop|sweetwater|thomann)\b/gi, '')
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/[-–—:|]+\s*$/g, '')
     .replace(/\s+/g, ' ')
@@ -1892,8 +1911,8 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
 }
 
 async function fetchOfficialProductImage(targetUrl, deal = null) {
-  const cleanUrl = String(targetUrl || '').trim();
-  if (!/^https?:\/\//i.test(cleanUrl)) return '';
+  const cleanUrl = parseSafeHttpUrl(targetUrl);
+  if (!cleanUrl) return '';
   const cacheKey = `${cleanUrl}::${deal?.title || ''}`;
   if (dealAutoImageCache.has(cacheKey)) return dealAutoImageCache.get(cacheKey);
 
@@ -1923,7 +1942,7 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
 }
 
 async function hydrateMissingDealImages() {
-  const targets = dealsData.filter(d => !isDealExpired(d) && !isValidProductImageUrl(d.imgUrl, d) && /^https?:\/\//i.test(String(d.storeUrl || '')));
+  const targets = dealsData.filter(d => !isDealExpired(d) && !isValidProductImageUrl(d.imgUrl, d) && parseSafeHttpUrl(d.storeUrl));
   if (!targets.length) return;
 
   let anyUpdated = false;
@@ -1952,7 +1971,7 @@ async function autoFetchDealOgImage() {
   const btn = document.getElementById('btnAutoFetchDealImg');
 
   const storeUrl = urlInput ? urlInput.value.trim() : '';
-  if (!/^https?:\/\//i.test(storeUrl)) {
+  if (!parseSafeHttpUrl(storeUrl)) {
     if (statusEl) { statusEl.style.color = 'var(--sale-red)'; statusEl.textContent = 'URL'; }
     urlInput?.focus();
     return;
@@ -1980,7 +1999,6 @@ async function autoFetchDealOgImage() {
 async function fetchDealsFromSupabase() {
   dealsData.length = 0;
   if (!supabaseClient) { renderDeals(); return; }
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const nowMs = Date.now();
 
   try {
@@ -1998,7 +2016,7 @@ async function fetchDealsFromSupabase() {
         if (!rawTitle || /^by:\s*/i.test(rawTitle)) return;
 
         const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
-        if (!resolvedUrl || isExcludedBrokenStoreUrl(resolvedUrl)) return;
+        if (!resolvedUrl || !parseSafeHttpUrl(resolvedUrl) || isExcludedBrokenStoreUrl(resolvedUrl)) return;
 
         const orig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
@@ -2022,7 +2040,7 @@ async function fetchDealsFromSupabase() {
         if (!isFreeDeal && computedDaysLeft <= 0) return;
 
         const dbDealId = `db_${row.id}`;
-        if (deletedDealIds.includes(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
+        if (sessionDeletedDeals.has(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
 
         const dbRate = Number(row.discount_rate);
         const rateNum = isFreeDeal
@@ -2137,11 +2155,10 @@ function renderDeals() {
   if (!container) return;
   const searchKeyword = (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase();
   const sortOption = document.getElementById('dealSortOption')?.value || 'recommended';
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !isDealExpired(d) && !deletedDealIds.includes(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
+  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
     if (currentMainCat === 'free') filtered = filtered.filter(d => isFreeDealItem(d));
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
@@ -2471,7 +2488,7 @@ async function deleteDealItem(dealId) {
   if (!isUserAdmin(currentUser)) return;
   if (!confirm(t('confirmDelete'))) return;
   const target = dealsData.find(d => String(d.id) === String(dealId));
-  markIdAsDeleted(DELETED_DEALS_STORAGE_KEY, dealId);
+  sessionDeletedDeals.add(String(dealId));
   saveCartDealIds(getCartDealIds().filter(id => String(id) !== String(dealId)));
   if (target && target.dbRowId && supabaseClient) {
     try { await supabaseClient.from('deals').delete().eq('id', target.dbRowId); } catch (e) {}
@@ -2513,7 +2530,7 @@ function setCommunityCategory(cat, el) {
 function getCommentCountForPost(postId) {
   const strId = String(postId);
   const dbComments = postCommentsCache[strId] || [];
-  const localComments = (getLocalCommentsMap())[strId] || [];
+  const localComments = sessionLocalComments.get(strId) || [];
   const combinedIds = new Set();
   let count = 0;
   dbComments.concat(localComments).forEach(c => {
@@ -2541,10 +2558,9 @@ async function fetchAllCommentsSummary() {
 
 async function fetchCommunityPosts() {
   const listEl = document.getElementById('communityList');
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
   await fetchAllCommentsSummary();
   if (!supabaseClient) {
-    rawCommunityPosts = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id)));
+    rawCommunityPosts = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id)));
     updateScrappedPostCountBadge();
     renderCommunityPosts();
     return;
@@ -2554,7 +2570,7 @@ async function fetchCommunityPosts() {
     if (error) {
       if (listEl) listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">${escapeHtml(t('commEmpty'))}</div>`;
     } else {
-      rawCommunityPosts = (data || []).filter(p => !deletedIds.includes(String(p.id)));
+      rawCommunityPosts = (data || []).filter(p => !sessionDeletedPosts.has(String(p.id)));
       updateScrappedPostCountBadge();
       renderCommunityPosts();
     }
@@ -2566,10 +2582,9 @@ function renderCommunityPosts() {
   if (!listEl) return;
   const keyword = (document.getElementById('commSearchKeyword')?.value || '').trim().toLowerCase();
   const sortBy = document.getElementById('commSortOption')?.value || 'latest';
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
   const scrappedIds = getScrappedPostIds();
 
-  let enriched = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id))).map(p => {
+  let enriched = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id))).map(p => {
     const stats = getPostStats(p);
     return {
       ...p,
@@ -2734,16 +2749,18 @@ function insertTextAtEditorCursor(text) {
 
 function insertEditorLink() {
   const url = prompt('https://', 'https://');
-  if (!url || !/^https?:\/\//i.test(url.trim())) return;
-  insertTextAtEditorCursor(` [링크](${url.trim()}) `);
+  const valid = parseSafeHttpUrl(url);
+  if (!valid) return;
+  insertTextAtEditorCursor(` [링크](${valid}) `);
 }
 
 function insertEditorMedia(type) {
   const url = prompt('https://', 'https://');
-  if (!url || !/^https?:\/\//i.test(url.trim())) return;
-  if (type === 'image') insertTextAtEditorCursor(`\n![이미지첨부](${url.trim()})\n`);
-  else if (type === 'audio') insertTextAtEditorCursor(`\n[오디오링크](${url.trim()})\n`);
-  else insertTextAtEditorCursor(`\n[동영상링크](${url.trim()})\n`);
+  const valid = parseSafeHttpUrl(url);
+  if (!valid) return;
+  if (type === 'image') insertTextAtEditorCursor(`\n![이미지첨부](${valid})\n`);
+  else if (type === 'audio') insertTextAtEditorCursor(`\n[오디오링크](${valid})\n`);
+  else insertTextAtEditorCursor(`\n[동영상링크](${valid})\n`);
 }
 
 async function handleStandalonePostSubmit(e) {
@@ -2760,10 +2777,8 @@ async function handleStandalonePostSubmit(e) {
     if (category === '공지사항' && !isUserAdmin(currentUser)) return;
 
     if (editingPostId !== null) {
-      const metaMap = getPostMetaMap();
       const key = String(editingPostId);
-      metaMap[key] = { ...(metaMap[key] || {}), editedCategory: category, editedTitle: title, editedContent: content, pluginTag, daw: currentUserDaw };
-      savePostMetaMap(metaMap);
+      sessionPostMeta.set(key, { ...(sessionPostMeta.get(key) || {}), editedCategory: category, editedTitle: title, editedContent: content, pluginTag, daw: currentUserDaw });
       if (supabaseClient) {
         try {
           const numId = !isNaN(Number(editingPostId)) ? Number(editingPostId) : editingPostId;
@@ -2788,9 +2803,7 @@ async function handleStandalonePostSubmit(e) {
       alert(error.message);
     } else {
       if (insertedData && insertedData.id) {
-        const metaMap = getPostMetaMap();
-        metaMap[String(insertedData.id)] = { daw: currentUserDaw, pluginTag, extraViews: 1, extraLikes: 0 };
-        savePostMetaMap(metaMap);
+        sessionPostMeta.set(String(insertedData.id), { daw: currentUserDaw, pluginTag, extraViews: 1, extraLikes: 0 });
       }
       showPage('community');
       await fetchCommunityPosts();
@@ -2816,14 +2829,12 @@ function openPostDetail(id, skipHistory = false) {
   const post = rawCommunityPosts.find(p => String(p.id) === String(id));
   if (!post) return;
   currentOpenPostId = post.id;
+  const strId = String(post.id);
   if (!skipHistory) {
-    const metaMap = getPostMetaMap();
-    const strId = String(post.id);
-    metaMap[strId] = { ...(metaMap[strId] || {}), extraViews: ((metaMap[strId] && metaMap[strId].extraViews) || 0) + 1 };
-    savePostMetaMap(metaMap);
+    const prevMeta = sessionPostMeta.get(strId) || {};
+    sessionPostMeta.set(strId, { ...prevMeta, extraViews: (Number(prevMeta.extraViews) || 0) + 1 });
   }
 
-  const strId = String(post.id);
   const stats = getPostStats(post);
   const displayCategory = stats.editedCategory || post.category;
   const displayTitle = stats.editedTitle || post.title;
@@ -2880,12 +2891,10 @@ function triggerEditCurrentPost(id) {
 function togglePostUpvote(postId) {
   const post = rawCommunityPosts.find(p => String(p.id) === String(postId));
   if (!post) return;
-  const map = getPostMetaMap();
   const key = String(post.id);
-  const current = map[key] || {};
+  const current = sessionPostMeta.get(key) || {};
   const nextVoted = !current.voted;
-  map[key] = { ...current, voted: nextVoted, extraLikes: Math.max(0, (Number(current.extraLikes) || 0) + (nextVoted ? 1 : -1)) };
-  savePostMetaMap(map);
+  sessionPostMeta.set(key, { ...current, voted: nextVoted, extraLikes: Math.max(0, (Number(current.extraLikes) || 0) + (nextVoted ? 1 : -1)) });
   const stats = getPostStats(post);
   document.getElementById('btnPostUpvote')?.classList.toggle('voted', stats.voted);
   const countEl = document.getElementById('postUpvoteCountText');
@@ -2905,7 +2914,7 @@ async function renderPostComments(postId) {
     } catch (e) {}
   }
   const dbList = postCommentsCache[strPostId] || [];
-  const localList = (getLocalCommentsMap())[strPostId] || [];
+  const localList = sessionLocalComments.get(strPostId) || [];
   const merged = [];
   const seen = new Set();
   dbList.concat(localList).forEach(c => {
@@ -2965,10 +2974,9 @@ async function handleCommentSubmit(e) {
       } catch (err) {}
     }
     if (!savedDbComment) {
-      const localMap = getLocalCommentsMap();
-      if (!localMap[strPostId]) localMap[strPostId] = [];
-      localMap[strPostId].push({ id: 'local_' + Date.now(), post_id: currentOpenPostId, user_id: currentUser?.id || 'local', author_nickname: nickname, author_daw: currentUserDaw, content, created_at: new Date().toISOString() });
-      saveLocalCommentsMap(localMap);
+      const existing = sessionLocalComments.get(strPostId) || [];
+      existing.push({ id: 'local_' + Date.now(), post_id: currentOpenPostId, user_id: currentUser?.id || 'local', author_nickname: nickname, author_daw: currentUserDaw, content, created_at: new Date().toISOString() });
+      sessionLocalComments.set(strPostId, existing);
     }
     inputEl.value = '';
     await renderPostComments(currentOpenPostId);
@@ -2978,10 +2986,8 @@ async function handleCommentSubmit(e) {
 async function deleteCommentItem(postId, commentId) {
   if (!confirm(t('confirmDelete'))) return;
   const strPostId = String(postId);
-  const localMap = getLocalCommentsMap();
-  if (localMap[strPostId]) {
-    localMap[strPostId] = localMap[strPostId].filter(c => String(c.id) !== String(commentId));
-    saveLocalCommentsMap(localMap);
+  if (sessionLocalComments.has(strPostId)) {
+    sessionLocalComments.set(strPostId, sessionLocalComments.get(strPostId).filter(c => String(c.id) !== String(commentId)));
   }
   if (postCommentsCache[strPostId]) {
     postCommentsCache[strPostId] = postCommentsCache[strPostId].filter(c => String(c.id) !== String(commentId));
@@ -2997,7 +3003,7 @@ async function deleteCommentItem(postId, commentId) {
 
 async function deletePost(id) {
   if (!confirm(t('confirmDelete'))) return;
-  markIdAsDeleted(DELETED_POSTS_STORAGE_KEY, id);
+  sessionDeletedPosts.add(String(id));
   rawCommunityPosts = rawCommunityPosts.filter(p => String(p.id) !== String(id));
   if (supabaseClient) {
     try {
@@ -3112,9 +3118,17 @@ async function handlePasswordChangeSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('btnChangePw');
   await withSubmitLock('pwChange', btn, async () => {
+    const curPassword = document.getElementById('currentPassword').value;
     const newPassword = document.getElementById('newPassword').value;
     const confirmNewPw = document.getElementById('confirmNewPassword').value;
-    if (newPassword !== confirmNewPw || newPassword.length < 6 || !supabaseClient) return;
+    if (!curPassword || newPassword !== confirmNewPw || newPassword.length < 6 || !supabaseClient) return;
+    if (currentUser?.email) {
+      const { error: reauthErr } = await supabaseClient.auth.signInWithPassword({
+        email: currentUser.email,
+        password: curPassword
+      });
+      if (reauthErr) { alert(reauthErr.message); return; }
+    }
     const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
     if (error) alert(error.message);
     else { e.target.reset(); alert(t('alertSaved')); }
@@ -3140,14 +3154,12 @@ async function fetchMyActivityPosts() {
   const savedDealsEl = document.getElementById('mySavedDealsList');
   const listEl = document.getElementById('myActivityList');
   const scrapEl = document.getElementById('myScrappedList');
-  const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const scrappedIds = getScrappedPostIds();
   const savedDealIds = getSavedDealIds();
   const locTag = getLocaleTag();
 
   if (savedDealsEl) {
-    const mySavedDeals = dealsData.filter(d => !isDealExpired(d) && savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
+    const mySavedDeals = dealsData.filter(d => !isDealExpired(d) && savedDealIds.includes(String(d.id)) && !sessionDeletedDeals.has(String(d.id)));
     savedDealsEl.innerHTML = mySavedDeals.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoSavedDeals'))}</p>`
       : mySavedDeals.map(d => {
@@ -3171,7 +3183,7 @@ async function fetchMyActivityPosts() {
 
   if (rawCommunityPosts.length === 0) await fetchCommunityPosts();
 
-  const myPosts = rawCommunityPosts.filter(p => isUserOwnerOfPost(p) && !deletedIds.includes(String(p.id)));
+  const myPosts = rawCommunityPosts.filter(p => isUserOwnerOfPost(p) && !sessionDeletedPosts.has(String(p.id)));
   if (listEl) {
     listEl.innerHTML = myPosts.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoPosts'))}</p>`
@@ -3183,7 +3195,7 @@ async function fetchMyActivityPosts() {
   }
 
   if (scrapEl) {
-    const myScrapped = rawCommunityPosts.filter(p => scrappedIds.includes(String(p.id)) && !deletedIds.includes(String(p.id)));
+    const myScrapped = rawCommunityPosts.filter(p => scrappedIds.includes(String(p.id)) && !sessionDeletedPosts.has(String(p.id)));
     scrapEl.innerHTML = myScrapped.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoScraps'))}</p>`
       : myScrapped.map(p => {
@@ -3307,6 +3319,7 @@ async function handleDealSubmit(e) {
     const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
     const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
     const storeUrl = document.getElementById('dealUrl').value.trim();
+    if (!parseSafeHttpUrl(storeUrl)) return;
     let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
     const isFree = disc === 0;
@@ -3316,7 +3329,7 @@ async function handleDealSubmit(e) {
     const expiresAtIso = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
     let insertedRowId = null;
 
-    if (!isValidProductImageUrl(customImg, { brand, title }) && /^https?:\/\//i.test(storeUrl)) {
+    if (!isValidProductImageUrl(customImg, { brand, title }) && parseSafeHttpUrl(storeUrl)) {
       const autoFetched = await fetchOfficialProductImage(storeUrl, { brand, title });
       if (autoFetched) customImg = autoFetched;
     }
@@ -3326,7 +3339,7 @@ async function handleDealSubmit(e) {
       if (!session || !isUserAdmin(session.user)) return;
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: "", original_price: orig, discount_price: disc,
-        store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
+        store_url: storeUrl, img_url: isValidProductImageUrl(customImg) ? customImg : null, youtube_id: ytInput || null, days_left: 14,
         expires_at: isFree ? null : expiresAtIso, is_active: true, is_free: isFree,
         seasonality: null, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
@@ -3338,7 +3351,7 @@ async function handleDealSubmit(e) {
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
       brand, title, cat, sub, desc: "", original: orig, discountPrice: disc, isFree, discountRateNum: rateNum, discountRate: rateStr,
       storeUrl, daysLeft: isFree ? 99 : 14, expiresAt: isFree ? null : expiresAtIso, isActive: true,
-      imgUrl: customImg, backupImgUrl: "",
+      imgUrl: isValidProductImageUrl(customImg) ? customImg : "", backupImgUrl: "",
       ytQuery: ytInput || `${brand} ${title}`.trim(),
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: null, priceHistory: defaults.priceHistory
     });
@@ -3380,9 +3393,7 @@ async function handleReportSubmit(e) {
         }]);
       } catch (err) {}
     }
-    const reportList = getLocalReportsList();
-    reportList.unshift(newReport);
-    saveLocalReportsList(reportList);
+    sessionLocalReports.unshift(newReport);
     closeModal('reportModal');
     alert(t('alertSubmitted'));
   });
@@ -3420,9 +3431,7 @@ async function handleInquirySubmit(e) {
         }]);
       } catch (err) {}
     }
-    const list = getLocalInquiriesList();
-    list.unshift(newInquiry);
-    saveLocalInquiriesList(list);
+    sessionLocalInquiries.unshift(newInquiry);
     closeModal('inquiryModal');
     alert(t('alertSubmitted'));
   });
@@ -3485,8 +3494,7 @@ async function renderAdminDashboard() {
       : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">Done</button></div></div></div>`).join('');
   }
 
-  const deletedPostIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
-  const activePosts = rawCommunityPosts.filter(p => !deletedPostIds.includes(String(p.id)));
+  const activePosts = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id)));
   const allPostsCountEl = document.getElementById('adminAllPostsCount');
   if (allPostsCountEl) allPostsCountEl.innerText = activePosts.length;
   if (allPostsEl) {
