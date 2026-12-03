@@ -2170,8 +2170,9 @@ function renderDeals() {
 function formatAxisPriceText(usdAmount, currencyCode) {
   const num = Number(usdAmount) || 0;
   const code = currencyCode || currentCurrency;
-  if (code === 'KRW') return `₩${Math.round(num * fxRates.KRW).toLocaleString('ko-KR')}`;
-  if (code === 'TWD') return `NT$${Math.round(num * fxRates.TWD).toLocaleString('zh-TW')}`;
+  if (code === 'KRW') return `₩${Math.round(num * currentFxRates.KRW).toLocaleString('ko-KR')}`;
+  if (code === 'JPY') return `¥${Math.round(num * currentFxRates.JPY).toLocaleString('ja-JP')}`;
+  if (code === 'TWD') return `NT$${Math.round(num * currentFxRates.TWD).toLocaleString('zh-TW')}`;
   return `$${Math.round(num)}`;
 }
 
