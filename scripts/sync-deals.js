@@ -1,17 +1,12 @@
 import Parser from 'rss-parser';
-import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.');
   process.exit(1);
 }
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false }
-});
 
 const parser = new Parser({
   timeout: 15000,
@@ -168,6 +163,45 @@ function mergePriceHistory(existingHistory, newEntry) {
   return filtered.slice(-12);
 }
 
+async function getExistingDealBySourceUrl(sourceUrl) {
+  const url = `${SUPABASE_URL}/rest/v1/deals?select=id,price_history,affiliate_url,youtube_id,image_url&source_url=eq.${encodeURIComponent(sourceUrl)}&limit=1`;
+  const res = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+    }
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Select failed (${res.status}): ${body}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+}
+
+async function saveDealRow(existingId, payload) {
+  const endpoint = existingId
+    ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${existingId}`
+    : `${SUPABASE_URL}/rest/v1/deals`;
+  const method = existingId ? 'PATCH' : 'POST';
+
+  const res = await fetch(endpoint, {
+    method,
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`${method} failed (${res.status}): ${body}`);
+  }
+}
+
 async function syncDeals() {
   let totalUpserted = 0;
   const nowIso = new Date().toISOString();
@@ -195,11 +229,7 @@ async function syncDeals() {
         const imageUrl = extractImageUrl(item);
         const youtubeId = extractYoutubeId(rawHtml);
 
-        const { data: existingRow } = await supabase
-          .from('deals')
-          .select('price_history, affiliate_url, youtube_id, image_url')
-          .eq('source_url', sourceUrl)
-          .maybeSingle();
+        const existingRow = await getExistingDealBySourceUrl(sourceUrl);
 
         const historyEntry = {
           date: todayShort,
@@ -224,18 +254,8 @@ async function syncDeals() {
           updated_at: nowIso
         };
 
-        const { error } = await supabase
-          .from('deals')
-          .upsert(rowPayload, {
-            onConflict: 'source_url',
-            ignoreDuplicates: false
-          });
-
-        if (error) {
-          console.error(`Failed to upsert "${title}" (${sourceUrl}):`, error.message);
-        } else {
-          totalUpserted += 1;
-        }
+        await saveDealRow(existingRow?.id || null, rowPayload);
+        totalUpserted += 1;
       }
     } catch (err) {
       console.error(`Feed error (${feed.name}):`, err.message);
