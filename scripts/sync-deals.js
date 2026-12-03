@@ -15,6 +15,8 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
+const DEFAULT_DEAL_TTL_DAYS = 14;
+
 const parser = new Parser({
   timeout: 15000,
   headers: {
@@ -24,18 +26,17 @@ const parser = new Parser({
   }
 });
 
+// 스토어·딜 중심 피드 (일반 뉴스·사운드셋 블로그 유입 최소화)
 const RSS_FEEDS = [
   {
     name: 'Audio Plugin Deals',
-    urls: ['https://audioplugindeals.com/feed/']
+    urls: ['https://audioplugindeals.com/feed/'],
+    requireExplicitDealSignal: false
   },
   {
     name: 'Bedroom Producers Blog',
-    urls: ['https://bedroomproducersblog.com/feed/']
-  },
-  {
-    name: 'Rekkerd',
-    urls: ['https://rekkerd.org/feed/']
+    urls: ['https://bedroomproducersblog.com/feed/'],
+    requireExplicitDealSignal: true
   }
 ];
 
@@ -58,6 +59,8 @@ const NON_STORE_DOMAINS = [
   /linkedin\.com/i,
   /wordpress\.org/i,
   /gravatar\.com/i,
+  /rekkerd\.org/i,
+  /bedroomproducersblog\.com/i,
   /mailto:/i
 ];
 
@@ -93,10 +96,10 @@ function extractBestTargetUrl(item) {
     if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
     let score = 1;
-    if (/(pluginboutique|adsrsounds|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio)/i.test(href)) {
-      score += 12;
+    if (/(pluginboutique|adsrsounds|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound)/i.test(href)) {
+      score += 15;
     }
-    if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product|freebie)/i.test(anchorText)) {
+    if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product)/i.test(anchorText)) {
       score += 8;
     }
     candidates.push({ href, score });
@@ -108,7 +111,7 @@ function extractBestTargetUrl(item) {
   }
 
   const fallbackLink = String(item.link || '').trim();
-  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink)) {
+  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink) && !NON_STORE_DOMAINS.some(rx => rx.test(fallbackLink))) {
     return fallbackLink;
   }
   return null;
@@ -140,11 +143,43 @@ function isConditionalFreebie(title, summary) {
   return /\b(free\s+with\b|with\s+any\s+(?:plugin\s+boutique\s+|adsr\s+)?purchase|free\s+when\s+you\s+buy|bonus\s+with\s+purchase)\b/i.test(combined);
 }
 
-function isPureNewsOrRumor(title) {
+function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const t = title.toLowerCase();
-  const hasDealSignal = /\b(free|%\s*off|sale|deal|discount|bundle|price\s+drop|\$\s*\d+|€\s*\d+|£\s*\d+)\b/i.test(t);
-  const hasNewsSignal = /\b(arrives in|coming soon|rumor|interview|how to|top \d+|update v\d|announces new)\b/i.test(t);
-  return hasNewsSignal && !hasDealSignal;
+  const s = summary.toLowerCase();
+  const hasPriceOrOff = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?|\b(?:sale|deal|discount|price\s+drop|bundle)\b)/i.test(`${t} ${s}`);
+  const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
+  const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
+
+  if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) {
+    return true;
+  }
+  if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) {
+    return true;
+  }
+  return false;
+}
+
+function parseExpirationIso(textBlob) {
+  const clean = stripHtml(textBlob);
+  const match = clean.match(/(?:until|ends(?:\s+on)?|expires(?:\s+on)?|through)\s+([A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+202\d)?|\d{1,2}\s+[A-Za-z]{3,9}(?:\s+202\d)?|202\d-\d{2}-\d{2})/i);
+  if (!match || !match[1]) {
+    return new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  }
+  let rawDate = match[1].trim();
+  if (!/202\d/.test(rawDate)) {
+    const year = new Date().getUTCFullYear();
+    rawDate = `${rawDate}, ${year} 23:59:59 UTC`;
+  } else if (!/:\d{2}/.test(rawDate)) {
+    rawDate = `${rawDate} 23:59:59 UTC`;
+  }
+  const ts = new Date(rawDate).getTime();
+  if (Number.isNaN(ts)) {
+    return new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  }
+  if (ts <= Date.now()) {
+    return null; // 이미 종료된 세일
+  }
+  return new Date(ts).toISOString();
 }
 
 function inferCategory(text) {
@@ -174,10 +209,6 @@ function inferBrand(title, sourceUrl, feedName) {
       return b === 'UAD' ? 'Universal Audio' : b;
     }
   }
-  const verbMatch = title.match(/^([A-Za-z0-9&.\- ]{2,26}?)\s+(?:releases|offers|launches|brings|opens|introduces|announces)\b/i);
-  if (verbMatch && verbMatch[1]) {
-    return verbMatch[1].trim();
-  }
   if (sourceUrl) {
     try {
       const host = new URL(sourceUrl).hostname.replace(/^www\./, '').split('.')[0];
@@ -194,7 +225,6 @@ function parsePricing(title, summary) {
   const conditionalFree = isConditionalFreebie(title, summary);
   const isFree = !conditionalFree && (
     /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free)\b/i.test(title)
-    || /\b(download\s+for\s+free|100%\s*free|freeware)\b/i.test(summary)
   );
 
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
@@ -232,6 +262,11 @@ function parsePricing(title, summary) {
     }
   }
 
+  // 가격이 전혀 잡히지 않은 유료 항목은 오표기 방지를 위해 스킵
+  if (!salePrice || salePrice <= 0) {
+    return null;
+  }
+
   return {
     original_price: originalPrice,
     sale_price: salePrice,
@@ -247,10 +282,6 @@ function cleanTitle(rawTitle) {
     .slice(0, 140);
 }
 
-/**
- * 첫 수집 시 정가(MSRP) + 오늘 할인가 2개 포인트를 세팅하고,
- * 이후 수집마다 가격이 변동되거나 새 날짜(YYYY-MM-DD)가 되면 price_history에 누적(Append)합니다.
- */
 function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   const list = Array.isArray(existingHistory)
     ? existingHistory.filter(item => item && typeof item.date === 'string' && Number.isFinite(Number(item.price)))
@@ -274,13 +305,30 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   const priceChanged = Math.abs(lastPrice - currentVal) > 0.001;
   const isNewDay = lastEntry.date !== todayIsoDate;
 
-  if (priceChanged) {
-    list.push({ date: todayIsoDate, price: currentVal });
-  } else if (isNewDay && !list.some(item => item.date === todayIsoDate && Math.abs(Number(item.price) - currentVal) < 0.001)) {
+  if (priceChanged || (isNewDay && !list.some(item => item.date === todayIsoDate && Math.abs(Number(item.price) - currentVal) < 0.001))) {
     list.push({ date: todayIsoDate, price: currentVal });
   }
 
   return list.slice(-24);
+}
+
+async function expireStaleDealsInDb(nowIso) {
+  const query = new URLSearchParams({
+    is_active: 'eq.true',
+    is_free: 'eq.false',
+    expires_at: `lt.${nowIso}`
+  });
+  const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
+  await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ is_active: false, updated_at: nowIso })
+  });
 }
 
 async function getExistingDealBySourceUrl(sourceUrl) {
@@ -330,8 +378,9 @@ async function saveDealRow(existingId, payload) {
 async function syncDeals() {
   const now = new Date();
   const nowIso = now.toISOString();
-  const todayIsoDate = nowIso.slice(0, 10); // YYYY-MM-DD
+  const todayIsoDate = nowIso.slice(0, 10);
 
+  await expireStaleDealsInDb(nowIso);
   let totalSynced = 0;
 
   for (const feed of RSS_FEEDS) {
@@ -343,17 +392,23 @@ async function syncDeals() {
 
         for (const item of items) {
           const title = cleanTitle(item.title || '');
-          if (!title || isPureNewsOrRumor(title)) continue;
+          if (!title) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
           const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
 
           if (isConditionalFreebie(title, summary)) continue;
+          if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) continue;
+
+          const pricing = parsePricing(title, summary);
+          if (!pricing) continue;
+
+          const expiresAt = pricing.is_free ? null : parseExpirationIso(`${title} ${summary}`);
+          if (!pricing.is_free && !expiresAt) continue;
 
           const sourceUrl = extractBestTargetUrl(item);
           if (!sourceUrl || isBlockedDomain(sourceUrl)) continue;
 
-          const pricing = parsePricing(title, summary);
           const brand = inferBrand(title, sourceUrl, feed.name);
           const category = inferCategory(`${title} ${summary}`);
           const imageUrl = extractImageUrl(item);
@@ -375,6 +430,7 @@ async function syncDeals() {
             affiliate_url: existingRow?.affiliate_url || sourceUrl,
             price_history: updatedHistory,
             youtube_id: youtubeId || existingRow?.youtube_id || null,
+            expires_at: expiresAt,
             is_active: true,
             updated_at: nowIso
           };
