@@ -6,7 +6,7 @@
    - [SECTION 02] 보안, 텍스트 파싱, 통화 포맷 및 에디터 유틸리티 (Security, FX & Utils)
    - [SECTION 03] 로컬 스토리지 & 멀티 디바이스 실시간 동기화 (Storage & Cloud Sync)
    - [SECTION 04] 페이지 라우팅, 히스토리(뒤로가기) & 모달 제어 (Navigation & Modals)
-   - [SECTION 05] VST 딜 데이터, UI 추출, 교차 스토어 비교 & 가격 차트 엔진
+   - [SECTION 05] VST 딜 데이터, UI 추출 & 가격 차트 엔진 (Deals & Price Chart)
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
@@ -53,6 +53,10 @@ let currentCurrency = 'KRW';
 const I18N_DICT = {
   ko: {
     fabShort: 'KO',
+    navLogin: '로그인',
+    navSignup: '회원가입',
+    navMyPage: '마이페이지',
+    navLogout: '로그아웃',
     heroSub: 'VST Plugin Deals & Producer Community',
     catAll: '전체',
     catMixing: '믹싱 / 마스터링',
@@ -60,61 +64,175 @@ const I18N_DICT = {
     catFx: '이펙터',
     catFree: 'FREE',
     catAffiliate: '브랜드 제휴 문의',
-    searchPlaceholder: '플러그인명, 브랜드, 키워드 검색...',
-    sortRecommended: '추천순 (기본)',
+    searchPlaceholder: '플러그인명, 브랜드 검색...',
+    sortRecommended: '추천순',
     sortPriceLow: '가격 낮은순',
     sortPriceHigh: '가격 높은순',
     sortDiscountHigh: '할인율 높은순',
     sortEndingSoon: '마감 임박순',
     viewCard: '카드형',
     viewList: '리스트형',
-    buyCta: '공식 스토어 이동',
-    expiredCta: '딜 종료됨',
-    freeBadge: '무료 배포 (Freeware)',
+    buyCta: '스토어 이동',
+    expiredCta: '종료됨',
+    freeBadge: '무료',
     freeShort: '무료',
-    periodExpired: '프로모션 종료',
-    periodPerpetual: '상시 무료 배포',
-    periodToday: '오늘 자정 마감 (D-1)',
-    periodUrgentPrefix: '마감 임박 (D-',
-    periodNormalPrefix: '세일 마감까지 D-',
-    badgeExpired: '종료됨',
-    badgePerpetual: '상시 진행',
-    badgeToday: '오늘 마감 (D-1)',
-    badgeUrgentPrefix: '마감 D-',
-    badgeNormalPrefix: '마감 D-',
-    detailStoreCta: '공식 스토어 구매 페이지 이동',
-    detailExpiredCta: '프로모션 종료',
-    compareTitle: '주요 스토어 교차 최저가·프로모션 바로 확인',
-    compareDesc: '플러그인 키워드로 주요 스토어 검색 결과를 한 번에 비교하고 가장 유리한 조건으로 이동하세요.',
-    ytTitle: 'YouTube에서 사운드 데모 및 리뷰 탐색',
-    ytQueryPrefix: '검색어: ',
-    ytBtn: 'YouTube 검색 열기 →',
-    phTitle: '연도별 · 시즌별 할인 가격 추이',
-    phDesc: '차트의 각 포인트를 터치(또는 마우스 오버)하면 당시 가격을 확인할 수 있으며, 모바일에서는 좌우로 스크롤할 수 있습니다.',
-    phAllRange: '전체 기간',
-    ph1yRange: '최근 1년',
-    metricMsrp: '정가 (MSRP)',
-    metricLow: '확인된 최저가',
-    metricLowSubPrefix: '최대 ',
-    metricCurrent: '현재 가격 판정',
-    metricTimingLow: '역대 최저가 타이밍',
-    metricTimingNearPrefix: '공식 프로모션가 (최저가 차 ',
-    metricTimingAvg: '핵심 세일 구간',
-    metricSeason: '세일 마감 / 주요 시즌',
+    periodExpired: '종료됨',
+    periodPerpetual: '상시 무료',
+    periodToday: 'D-1 마감',
+    periodUrgentPrefix: '마감 D-',
+    periodNormalPrefix: 'D-',
+    badgeExpired: '종료',
+    badgePerpetual: '무료',
+    badgeToday: 'D-1',
+    badgeUrgentPrefix: 'D-',
+    badgeNormalPrefix: 'D-',
+    detailStoreCta: '공식 스토어 이동',
+    detailExpiredCta: '종료됨',
+    ytTitle: 'YouTube 데모 · 리뷰',
+    ytQueryPrefix: '',
+    ytBtn: '검색 →',
+    phTitle: '가격 추이',
+    phDesc: '',
+    phAllRange: '전체',
+    ph1yRange: '1년',
+    metricMsrp: '정가',
+    metricLow: '최저가',
+    metricLowSubPrefix: '',
+    metricCurrent: '가격 판정',
+    metricTimingLow: '역대 최저가',
+    metricTimingNearPrefix: '최저가 근접 (차이 ',
+    metricTimingAvg: '프로모션가',
+    metricSeason: '마감 / 시즌',
     tooltipOffPrefix: '-',
     tooltipRegular: '정가',
-    seasonFixed: '정가 유지',
+    seasonFixed: '정가',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: '선택한 플러그인 딜의 예상 합계 금액을 확인하세요.',
+    cartSubDesc: '',
     cartTotalLabel: '합계',
     cartClear: '비우기',
     cartClose: '닫기',
     cartEmpty: '비어 있습니다.',
     cartItemStore: '스토어',
     cartItemRemove: '삭제',
-    noDeals: '해당되는 딜이 없습니다.',
+    noDeals: '딜이 없습니다.',
     noSavedDeals: '저장된 항목이 없습니다.',
+    commSubDesc: '믹싱 팁 · 플러그인 · 작업 피드백',
+    commWriteBtn: '글쓰기',
+    commCatAll: '전체',
+    commCatNotice: '공지',
+    commCatMixing: '믹싱/마스터링',
+    commCatSynth: 'VST/신스',
+    commCatFree: '자유수다',
+    commCatFeedback: '곡 피드백',
+    commCatScrappedLabel: '스크랩',
+    commSearchPlaceholder: '제목, 내용, 작성자, DAW 검색...',
+    commSortLatest: '최신순',
+    commSortPopular: '추천순',
+    commSortComments: '댓글순',
+    commSortViews: '조회순',
+    commLoading: '불러오는 중...',
+    commEmpty: '게시글이 없습니다.',
+    commEmptyScrap: '스크랩한 글이 없습니다.',
+    commUpvoteLabel: '추천',
+    commCommentLabel: '댓글',
+    commViewLabel: '조회',
+    commScrappedBadge: '스크랩됨',
+    commReadMore: '보기',
+    backToList: '목록',
+    backToStore: '스토어',
+    writeHeading: '글 작성',
+    editHeading: '글 수정',
+    writeCatLabel: '카테고리',
+    writeTagLabel: '태그 (선택)',
+    writeTagPlaceholder: 'Pro-Q 4, Serum',
+    writeTitleLabel: '제목',
+    writeTitlePlaceholder: '제목',
+    writeContentLabel: '본문',
+    toolBold: '굵게',
+    toolUnderline: '밑줄',
+    toolLink: '링크',
+    toolImage: '이미지',
+    toolVideo: '유튜브',
+    toolAudio: '오디오',
+    editorGuideTitle: '커뮤니티 안내',
+    editorGuideBody: '불법 크랙 공유 및 스팸은 삭제됩니다.',
+    editorMediaHint: 'YouTube, SoundCloud, 오디오(.mp3/.wav) 지원',
+    writeSubmitBtn: '등록',
+    editSubmitBtn: '저장',
+    btnCancel: '취소',
+    btnConfirm: '확인',
+    btnReport: '신고',
+    btnReportShort: '신고',
+    btnEdit: '수정',
+    btnDelete: '삭제',
+    btnDeleteShort: '삭제',
+    postUpvoteBtn: '추천',
+    postScrapBtn: '+ 스크랩',
+    postHelpfulHint: '',
+    commentsTitle: '댓글',
+    commentsEmpty: '댓글이 없습니다.',
+    commentPlaceholder: '댓글을 입력하세요.',
+    commentSubmitBtn: '등록',
+    mpHeading: '마이페이지',
+    mpTabProfile: '프로필',
+    mpTabSecurity: '보안',
+    mpTabActivity: '활동',
+    labelEmail: '이메일',
+    labelNickname: '닉네임',
+    labelPassword: '비밀번호',
+    labelSignupPw: '비밀번호 (6자리 이상)',
+    btnCheckDup: '중복 확인',
+    labelDaw: '주 사용 DAW',
+    btnSaveProfile: '저장',
+    labelCurPw: '현재 비밀번호',
+    labelNewPw: '새 비밀번호 (6자리 이상)',
+    labelConfirmPw: '새 비밀번호 확인',
+    btnShowPw: '보기',
+    btnHidePw: '숨기기',
+    btnChangePw: '비밀번호 변경',
+    dangerTitle: '회원 탈퇴',
+    dangerDesc: '탈퇴 시 데이터가 즉시 삭제되며 복구할 수 없습니다.',
+    btnDeleteAccount: '탈퇴 신청',
+    mpSavedDealsTitle: '관심 딜',
+    mpNoSavedDeals: '관심 딜이 없습니다.',
+    mpSavedRemove: '해제',
+    mpMyPostsTitle: '작성글',
+    mpNoPosts: '작성글이 없습니다.',
+    mpScrappedTitle: '스크랩 글',
+    mpNoScraps: '스크랩 글이 없습니다.',
+    reportHeading: '신고',
+    reportReasonLabel: '신고 사유',
+    reportOptCrack: '불법 복제(크랙/시리얼) 공유',
+    reportOptSpam: '도배/스팸/홍보',
+    reportOptAbuse: '비방/욕설',
+    reportOptCopyright: '저작권 침해',
+    reportOptOther: '기타 위반',
+    reportDetailLabel: '상세 사유 (선택)',
+    reportDetailPlaceholder: '상세 사유',
+    reportSubmitBtn: '신고 접수',
+    inqHeading: '1:1 문의',
+    inqDesc: '',
+    inqCatLabel: '문의 유형',
+    inqOptGeneral: '이용/계정 문의',
+    inqOptDeal: '딜 제보',
+    inqOptBug: '오류/건의',
+    inqOptPartner: '제휴/광고',
+    inqEmailLabel: '회신 이메일',
+    inqTitleLabel: '제목',
+    inqContentLabel: '내용',
+    inqContentPlaceholder: '문의 내용',
+    inqSubmitBtn: '접수',
+    linkFindEmail: '이메일 힌트',
+    linkResetPw: '비밀번호 재설정',
+    resetPwDesc: '비밀번호 재설정 링크를 발송합니다.',
+    resetPwBtn: '메일 발송',
+    findEmailHeading: '이메일 힌트',
+    findEmailDesc: '닉네임으로 가입 이메일 힌트를 조회합니다.',
+    findEmailBtn: '조회',
+    signupTermsConsent: '[필수] 만 14세 이상이며 약관 및 개인정보 처리방침에 동의합니다.',
+    signupSubmitBtn: '가입 완료',
+    legalHeading: '약관 및 정책',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '서비스 이용약관',
     footerPrivacy: '개인정보 처리방침',
@@ -122,6 +240,10 @@ const I18N_DICT = {
   },
   en: {
     fabShort: 'EN',
+    navLogin: 'Log In',
+    navSignup: 'Sign Up',
+    navMyPage: 'My Page',
+    navLogout: 'Log Out',
     heroSub: 'VST Plugin Deals & Producer Community',
     catAll: 'All',
     catMixing: 'Mixing / Mastering',
@@ -129,7 +251,7 @@ const I18N_DICT = {
     catFx: 'Effects & FX',
     catFree: 'FREE',
     catAffiliate: 'Partner & Deals',
-    searchPlaceholder: 'Search plugins, brands, keywords...',
+    searchPlaceholder: 'Search plugins, brands...',
     sortRecommended: 'Featured',
     sortPriceLow: 'Price: Low to High',
     sortPriceHigh: 'Price: High to Low',
@@ -137,53 +259,167 @@ const I18N_DICT = {
     sortEndingSoon: 'Ending Soon',
     viewCard: 'Grid',
     viewList: 'List',
-    buyCta: 'Go to Official Store',
-    expiredCta: 'Deal Ended',
+    buyCta: 'Official Store',
+    expiredCta: 'Ended',
     freeBadge: 'Freeware',
     freeShort: 'FREE',
-    periodExpired: 'Promotion Ended',
+    periodExpired: 'Ended',
     periodPerpetual: 'Always Free',
-    periodToday: 'Ends Tonight (D-1)',
-    periodUrgentPrefix: 'Ending Soon (D-',
-    periodNormalPrefix: 'Ends in D-',
+    periodToday: 'Ends D-1',
+    periodUrgentPrefix: 'Ends D-',
+    periodNormalPrefix: 'D-',
     badgeExpired: 'Ended',
-    badgePerpetual: 'Always Free',
-    badgeToday: 'Ends D-1',
+    badgePerpetual: 'FREE',
+    badgeToday: 'D-1',
     badgeUrgentPrefix: 'D-',
     badgeNormalPrefix: 'D-',
-    detailStoreCta: 'Open Official Store Page',
-    detailExpiredCta: 'Promotion Ended',
-    compareTitle: 'Cross-Store Price & Deal Check',
-    compareDesc: 'Compare live search listings across major plugin stores using the cleaned plugin keyword.',
-    ytTitle: 'Explore Sound Demos & Reviews on YouTube',
-    ytQueryPrefix: 'Query: ',
-    ytBtn: 'Search YouTube →',
-    phTitle: 'Price History & Deal Trend',
-    phDesc: 'Hover or tap any node to inspect historical pricing. Scroll horizontally on smaller screens.',
-    phAllRange: 'All Time',
-    ph1yRange: 'Last 1Y',
+    detailStoreCta: 'Open Official Store',
+    detailExpiredCta: 'Ended',
+    ytTitle: 'YouTube Demos & Reviews',
+    ytQueryPrefix: '',
+    ytBtn: 'Search →',
+    phTitle: 'Price History',
+    phDesc: '',
+    phAllRange: 'All',
+    ph1yRange: '1Y',
     metricMsrp: 'MSRP',
-    metricLow: 'Best Recorded Price',
-    metricLowSubPrefix: 'Up to ',
-    metricCurrent: 'Deal Verdict',
-    metricTimingLow: 'All-Time Low Timing',
-    metricTimingNearPrefix: 'Official Promo Price (Diff ',
-    metricTimingAvg: 'Active Sale Window',
-    metricSeason: 'Deal Window / Peak Season',
+    metricLow: 'Lowest',
+    metricLowSubPrefix: '',
+    metricCurrent: 'Price Status',
+    metricTimingLow: 'All-Time Low',
+    metricTimingNearPrefix: 'Near Low (Diff ',
+    metricTimingAvg: 'Promo Price',
+    metricSeason: 'Ends / Season',
     tooltipOffPrefix: '-',
     tooltipRegular: 'MSRP',
-    seasonFixed: 'At MSRP',
+    seasonFixed: 'MSRP',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: 'Review estimated total for plugins in your deal bag.',
+    cartSubDesc: '',
     cartTotalLabel: 'Total',
     cartClear: 'Clear',
     cartClose: 'Close',
-    cartEmpty: 'Your deal bag is empty.',
+    cartEmpty: 'Empty.',
     cartItemStore: 'Store',
     cartItemRemove: 'Remove',
-    noDeals: 'No matching deals found.',
-    noSavedDeals: 'No saved deals yet.',
+    noDeals: 'No deals found.',
+    noSavedDeals: 'No saved items.',
+    commSubDesc: 'Mixing · Plugins · Feedback',
+    commWriteBtn: 'Write',
+    commCatAll: 'All',
+    commCatNotice: 'Notice',
+    commCatMixing: 'Mixing/Mastering',
+    commCatSynth: 'VST/Synths',
+    commCatFree: 'General',
+    commCatFeedback: 'Feedback',
+    commCatScrappedLabel: 'Saved',
+    commSearchPlaceholder: 'Search title, content, author, DAW...',
+    commSortLatest: 'Latest',
+    commSortPopular: 'Top',
+    commSortComments: 'Comments',
+    commSortViews: 'Views',
+    commLoading: 'Loading...',
+    commEmpty: 'No posts found.',
+    commEmptyScrap: 'No saved posts.',
+    commUpvoteLabel: 'Likes',
+    commCommentLabel: 'Comments',
+    commViewLabel: 'Views',
+    commScrappedBadge: 'Saved',
+    commReadMore: 'Open',
+    backToList: 'Back',
+    backToStore: 'Store',
+    writeHeading: 'New Post',
+    editHeading: 'Edit Post',
+    writeCatLabel: 'Category',
+    writeTagLabel: 'Tag (Optional)',
+    writeTagPlaceholder: 'Pro-Q 4, Serum',
+    writeTitleLabel: 'Title',
+    writeTitlePlaceholder: 'Title',
+    writeContentLabel: 'Content',
+    toolBold: 'Bold',
+    toolUnderline: 'Underline',
+    toolLink: 'Link',
+    toolImage: 'Image',
+    toolVideo: 'YouTube',
+    toolAudio: 'Audio',
+    editorGuideTitle: 'Guidelines',
+    editorGuideBody: 'No pirated software or spam.',
+    editorMediaHint: 'YouTube, SoundCloud, audio (.mp3/.wav)',
+    writeSubmitBtn: 'Publish',
+    editSubmitBtn: 'Save',
+    btnCancel: 'Cancel',
+    btnConfirm: 'Confirm',
+    btnReport: 'Report',
+    btnReportShort: 'Report',
+    btnEdit: 'Edit',
+    btnDelete: 'Delete',
+    btnDeleteShort: 'Delete',
+    postUpvoteBtn: 'Like',
+    postScrapBtn: '+ Save',
+    postHelpfulHint: '',
+    commentsTitle: 'Comments',
+    commentsEmpty: 'No comments.',
+    commentPlaceholder: 'Write a comment.',
+    commentSubmitBtn: 'Post',
+    mpHeading: 'My Page',
+    mpTabProfile: 'Profile',
+    mpTabSecurity: 'Security',
+    mpTabActivity: 'Activity',
+    labelEmail: 'Email',
+    labelNickname: 'Nickname',
+    labelPassword: 'Password',
+    labelSignupPw: 'Password (6+ chars)',
+    btnCheckDup: 'Check',
+    labelDaw: 'Primary DAW',
+    btnSaveProfile: 'Save',
+    labelCurPw: 'Current Password',
+    labelNewPw: 'New Password (6+ chars)',
+    labelConfirmPw: 'Confirm Password',
+    btnShowPw: 'Show',
+    btnHidePw: 'Hide',
+    btnChangePw: 'Change Password',
+    dangerTitle: 'Delete Account',
+    dangerDesc: 'This permanently deletes your profile and posts.',
+    btnDeleteAccount: 'Delete Account',
+    mpSavedDealsTitle: 'Saved Deals',
+    mpNoSavedDeals: 'No saved deals.',
+    mpSavedRemove: 'Remove',
+    mpMyPostsTitle: 'My Posts',
+    mpNoPosts: 'No posts.',
+    mpScrappedTitle: 'Saved Posts',
+    mpNoScraps: 'No saved posts.',
+    reportHeading: 'Report',
+    reportReasonLabel: 'Reason',
+    reportOptCrack: 'Pirated software / crack',
+    reportOptSpam: 'Spam / promotion',
+    reportOptAbuse: 'Harassment / abuse',
+    reportOptCopyright: 'Copyright',
+    reportOptOther: 'Other',
+    reportDetailLabel: 'Details (Optional)',
+    reportDetailPlaceholder: 'Details',
+    reportSubmitBtn: 'Submit',
+    inqHeading: 'Contact',
+    inqDesc: '',
+    inqCatLabel: 'Type',
+    inqOptGeneral: 'General / Account',
+    inqOptDeal: 'Deal Tip',
+    inqOptBug: 'Bug / Request',
+    inqOptPartner: 'Partnership',
+    inqEmailLabel: 'Reply Email',
+    inqTitleLabel: 'Subject',
+    inqContentLabel: 'Message',
+    inqContentPlaceholder: 'Message',
+    inqSubmitBtn: 'Send',
+    linkFindEmail: 'Email Hint',
+    linkResetPw: 'Reset Password',
+    resetPwDesc: 'Send password reset link.',
+    resetPwBtn: 'Send Link',
+    findEmailHeading: 'Email Hint',
+    findEmailDesc: 'Look up email hint by nickname.',
+    findEmailBtn: 'Check',
+    signupTermsConsent: '[Required] I am 14+ and agree to Terms and Privacy Policy.',
+    signupSubmitBtn: 'Sign Up',
+    legalHeading: 'Terms & Privacy',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: 'Terms of Service',
     footerPrivacy: 'Privacy Policy',
@@ -191,6 +427,10 @@ const I18N_DICT = {
   },
   ja: {
     fabShort: 'JA',
+    navLogin: 'ログイン',
+    navSignup: '新規登録',
+    navMyPage: 'マイページ',
+    navLogout: 'ログアウト',
     heroSub: 'VST Plugin Deals & Producer Community',
     catAll: 'すべて',
     catMixing: 'ミックス / マスタリング',
@@ -198,61 +438,175 @@ const I18N_DICT = {
     catFx: 'エフェクト',
     catFree: '無料配布',
     catAffiliate: '提携・セール掲載',
-    searchPlaceholder: 'プラグイン名・ブランド・キーワード検索...',
-    sortRecommended: 'おすすめ順',
-    sortPriceLow: '価格が安い順',
-    sortPriceHigh: '価格が高い順',
-    sortDiscountHigh: '割引率が高い順',
-    sortEndingSoon: '終了間近順',
-    viewCard: 'カード表示',
-    viewList: 'リスト表示',
-    buyCta: '公式ストアへ移動',
-    expiredCta: 'セール終了',
-    freeBadge: '無料配布 (Freeware)',
+    searchPlaceholder: 'プラグイン名・ブランド検索...',
+    sortRecommended: 'おすすめ',
+    sortPriceLow: '安い順',
+    sortPriceHigh: '高い順',
+    sortDiscountHigh: '割引率順',
+    sortEndingSoon: '終了間近',
+    viewCard: 'カード',
+    viewList: 'リスト',
+    buyCta: 'ストアへ',
+    expiredCta: '終了',
+    freeBadge: '無料',
     freeShort: '無料',
-    periodExpired: 'プロモーション終了',
-    periodPerpetual: '常時無料配布',
-    periodToday: '本日終了 (D-1)',
-    periodUrgentPrefix: 'まもなく終了 (D-',
-    periodNormalPrefix: '終了まであと D-',
+    periodExpired: '終了',
+    periodPerpetual: '常時無料',
+    periodToday: 'D-1 終了',
+    periodUrgentPrefix: '残 D-',
+    periodNormalPrefix: 'D-',
     badgeExpired: '終了',
-    badgePerpetual: '常時無料',
-    badgeToday: '残り1日',
-    badgeUrgentPrefix: '残 D-',
-    badgeNormalPrefix: '残 D-',
-    detailStoreCta: '公式ストア購入ページへ',
-    detailExpiredCta: 'プロモーション終了',
-    compareTitle: '主要ストア横断セール検索',
-    compareDesc: '整理したプラグイン名で主要ストアの検索結果をまとめてチェックできます。',
-    ytTitle: 'YouTubeでサウンドデモやレビューを検索',
-    ytQueryPrefix: '検索ワード: ',
-    ytBtn: 'YouTubeで検索 →',
-    phTitle: '価格推移・セール履歴',
-    phDesc: '各ポイントにカーソルを合わせるかタップすると当時の価格を確認できます。',
+    badgePerpetual: '無料',
+    badgeToday: 'D-1',
+    badgeUrgentPrefix: 'D-',
+    badgeNormalPrefix: 'D-',
+    detailStoreCta: '公式ストアへ',
+    detailExpiredCta: '終了',
+    ytTitle: 'YouTube デモ・レビュー',
+    ytQueryPrefix: '',
+    ytBtn: '検索 →',
+    phTitle: '価格推移',
+    phDesc: '',
     phAllRange: '全期間',
-    ph1yRange: '直近1年',
-    metricMsrp: '通常価格 (MSRP)',
-    metricLow: '最安記録',
-    metricLowSubPrefix: '最大 ',
+    ph1yRange: '1年',
+    metricMsrp: '通常価格',
+    metricLow: '最安値',
+    metricLowSubPrefix: '',
     metricCurrent: '価格判定',
-    metricTimingLow: '過去最安値タイミング',
-    metricTimingNearPrefix: '公式プロモーション価格 (差額 ',
-    metricTimingAvg: '注目セール期間',
-    metricSeason: '終了時期 / 主要セール期',
+    metricTimingLow: '過去最安値',
+    metricTimingNearPrefix: '最安値圏 (差額 ',
+    metricTimingAvg: 'セール中',
+    metricSeason: '終了 / 時期',
     tooltipOffPrefix: '-',
     tooltipRegular: '通常価格',
     seasonFixed: '通常価格',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: '選択したプラグインセールの合計目安を確認できます。',
+    cartSubDesc: '',
     cartTotalLabel: '合計',
     cartClear: '空にする',
     cartClose: '閉じる',
-    cartEmpty: 'リストは空です。',
+    cartEmpty: '空です。',
     cartItemStore: 'ストア',
     cartItemRemove: '削除',
-    noDeals: '該当するセールがありません。',
-    noSavedDeals: '保存されたアイテムはありません。',
+    noDeals: 'セールがありません。',
+    noSavedDeals: '保存された項目はありません。',
+    commSubDesc: 'ミックス · プラグイン · フィードバック',
+    commWriteBtn: '投稿',
+    commCatAll: 'すべて',
+    commCatNotice: 'お知らせ',
+    commCatMixing: 'ミックス/マスタリング',
+    commCatSynth: 'VST/シンセ',
+    commCatFree: '雑談',
+    commCatFeedback: 'フィードバック',
+    commCatScrappedLabel: '保存済み',
+    commSearchPlaceholder: 'タイトル・本文・投稿者・DAW検索...',
+    commSortLatest: '新着',
+    commSortPopular: '人気',
+    commSortComments: 'コメント',
+    commSortViews: '閲覧',
+    commLoading: '読み込み中...',
+    commEmpty: '投稿がありません。',
+    commEmptyScrap: '保存された投稿はありません。',
+    commUpvoteLabel: 'いいね',
+    commCommentLabel: 'コメント',
+    commViewLabel: '閲覧',
+    commScrappedBadge: '保存済み',
+    commReadMore: '詳細',
+    backToList: '戻る',
+    backToStore: 'ストア',
+    writeHeading: '新規投稿',
+    editHeading: '投稿編集',
+    writeCatLabel: 'カテゴリー',
+    writeTagLabel: 'タグ (任意)',
+    writeTagPlaceholder: 'Pro-Q 4, Serum',
+    writeTitleLabel: 'タイトル',
+    writeTitlePlaceholder: 'タイトル',
+    writeContentLabel: '本文',
+    toolBold: '太字',
+    toolUnderline: '下線',
+    toolLink: 'リンク',
+    toolImage: '画像',
+    toolVideo: 'YouTube',
+    toolAudio: '音声',
+    editorGuideTitle: 'ガイドライン',
+    editorGuideBody: '不正コピーやスパムは禁止です。',
+    editorMediaHint: 'YouTube, SoundCloud, 音声(.mp3/.wav)',
+    writeSubmitBtn: '投稿する',
+    editSubmitBtn: '保存',
+    btnCancel: 'キャンセル',
+    btnConfirm: '確認',
+    btnReport: '通報',
+    btnReportShort: '通報',
+    btnEdit: '編集',
+    btnDelete: '削除',
+    btnDeleteShort: '削除',
+    postUpvoteBtn: 'いいね',
+    postScrapBtn: '+ 保存',
+    postHelpfulHint: '',
+    commentsTitle: 'コメント',
+    commentsEmpty: 'コメントはありません。',
+    commentPlaceholder: 'コメントを入力してください。',
+    commentSubmitBtn: '送信',
+    mpHeading: 'マイページ',
+    mpTabProfile: 'プロフィール',
+    mpTabSecurity: 'セキュリティ',
+    mpTabActivity: 'アクティビティ',
+    labelEmail: 'メール',
+    labelNickname: 'ニックネーム',
+    labelPassword: 'パスワード',
+    labelSignupPw: 'パスワード (6文字以上)',
+    btnCheckDup: '確認',
+    labelDaw: 'メインDAW',
+    btnSaveProfile: '保存',
+    labelCurPw: '現在のパスワード',
+    labelNewPw: '新しいパスワード (6文字以上)',
+    labelConfirmPw: 'パスワード確認',
+    btnShowPw: '表示',
+    btnHidePw: '隠す',
+    btnChangePw: 'パスワード変更',
+    dangerTitle: '退会',
+    dangerDesc: '退会するとデータは削除され復元できません。',
+    btnDeleteAccount: '退会申請',
+    mpSavedDealsTitle: 'お気に入りセール',
+    mpNoSavedDeals: 'ありません。',
+    mpSavedRemove: '解除',
+    mpMyPostsTitle: '投稿一覧',
+    mpNoPosts: 'ありません。',
+    mpScrappedTitle: '保存した投稿',
+    mpNoScraps: 'ありません。',
+    reportHeading: '通報',
+    reportReasonLabel: '理由',
+    reportOptCrack: '不正コピー共有',
+    reportOptSpam: 'スパム・宣伝',
+    reportOptAbuse: '誹謗中傷',
+    reportOptCopyright: '著作権侵害',
+    reportOptOther: 'その他',
+    reportDetailLabel: '詳細 (任意)',
+    reportDetailPlaceholder: '詳細',
+    reportSubmitBtn: '送信',
+    inqHeading: '問い合わせ',
+    inqDesc: '',
+    inqCatLabel: '種別',
+    inqOptGeneral: '利用・アカウント',
+    inqOptDeal: 'セール情報',
+    inqOptBug: '不具合・要望',
+    inqOptPartner: '提携・広告',
+    inqEmailLabel: '返信メール',
+    inqTitleLabel: '件名',
+    inqContentLabel: '内容',
+    inqContentPlaceholder: '内容',
+    inqSubmitBtn: '送信',
+    linkFindEmail: 'メールヒント',
+    linkResetPw: 'パスワード再設定',
+    resetPwDesc: '再設定リンクを送信します。',
+    resetPwBtn: '送信',
+    findEmailHeading: 'メールヒント',
+    findEmailDesc: 'ニックネームからヒントを確認します。',
+    findEmailBtn: '確認',
+    signupTermsConsent: '[必須] 14歳以上であり、利用規約とプライバシーポリシーに同意します。',
+    signupSubmitBtn: '登録完了',
+    legalHeading: '利用規約・ポリシー',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '利用規約',
     footerPrivacy: 'プライバシーポリシー',
@@ -260,6 +614,10 @@ const I18N_DICT = {
   },
   zh: {
     fabShort: 'ZH',
+    navLogin: '登入',
+    navSignup: '註冊',
+    navMyPage: '個人中心',
+    navLogout: '登出',
     heroSub: 'VST Plugin Deals & Producer Community',
     catAll: '全部',
     catMixing: '混音 / 母帶',
@@ -267,65 +625,179 @@ const I18N_DICT = {
     catFx: '效果器',
     catFree: '免費下載',
     catAffiliate: '品牌合作洽談',
-    searchPlaceholder: '搜尋外掛名稱、品牌、關鍵字...',
-    sortRecommended: '精選排序',
-    sortPriceLow: '價格由低到高',
-    sortPriceHigh: '價格由高到低',
-    sortDiscountHigh: '折扣幅度最高',
+    searchPlaceholder: '搜尋外掛、品牌...',
+    sortRecommended: '精選',
+    sortPriceLow: '價格低至高',
+    sortPriceHigh: '價格高至低',
+    sortDiscountHigh: '折扣最高',
     sortEndingSoon: '即將截止',
-    viewCard: '卡片檢視',
-    viewList: '清單檢視',
-    buyCta: '前往官方商店',
-    expiredCta: '優惠已結束',
-    freeBadge: '免費下載 (Freeware)',
+    viewCard: '卡片',
+    viewList: '清單',
+    buyCta: '前往商店',
+    expiredCta: '已結束',
+    freeBadge: '免費',
     freeShort: '免費',
-    periodExpired: '促銷已結束',
-    periodPerpetual: '永久免費提供',
-    periodToday: '今日截止 (D-1)',
-    periodUrgentPrefix: '即將截止 (D-',
-    periodNormalPrefix: '距離截止 D-',
+    periodExpired: '已結束',
+    periodPerpetual: '永久免費',
+    periodToday: 'D-1 截止',
+    periodUrgentPrefix: '剩 D-',
+    periodNormalPrefix: 'D-',
     badgeExpired: '已結束',
-    badgePerpetual: '永久免費',
-    badgeToday: '剩 1 天',
-    badgeUrgentPrefix: '剩 D-',
-    badgeNormalPrefix: '剩 D-',
-    detailStoreCta: '前往官方購買頁面',
-    detailExpiredCta: '促銷已結束',
-    compareTitle: '多商店跨平台優惠比對',
-    compareDesc: '使用清理後的關鍵字一鍵查詢各大外掛商店的即時搜尋結果。',
-    ytTitle: '前往 YouTube 搜尋音色示範與評測',
-    ytQueryPrefix: '搜尋關鍵字: ',
-    ytBtn: '開啟 YouTube 搜尋 →',
-    phTitle: '歷史價格走勢',
-    phDesc: '滑鼠移至或點擊各節點即可查看價格變化，小螢幕可左右滑動。',
-    phAllRange: '全部期間',
-    ph1yRange: '近一年',
-    metricMsrp: '官方定價 (MSRP)',
-    metricLow: '歷史最低價',
-    metricLowSubPrefix: '最高 ',
-    metricCurrent: '入手時機判定',
-    metricTimingLow: '歷史最低價入手時機',
-    metricTimingNearPrefix: '官方促銷優惠價 (價差 ',
-    metricTimingAvg: '熱門折扣檔期',
-    metricSeason: '截止時間 / 主要檔期',
+    badgePerpetual: '免費',
+    badgeToday: 'D-1',
+    badgeUrgentPrefix: 'D-',
+    badgeNormalPrefix: 'D-',
+    detailStoreCta: '前往官方商店',
+    detailExpiredCta: '已結束',
+    ytTitle: 'YouTube 音色與評測',
+    ytQueryPrefix: '',
+    ytBtn: '搜尋 →',
+    phTitle: '價格走勢',
+    phDesc: '',
+    phAllRange: '全部',
+    ph1yRange: '1年',
+    metricMsrp: '定價',
+    metricLow: '最低價',
+    metricLowSubPrefix: '',
+    metricCurrent: '價格判定',
+    metricTimingLow: '歷史最低價',
+    metricTimingNearPrefix: '接近最低價 (',
+    metricTimingAvg: '優惠中',
+    metricSeason: '截止 / 檔期',
     tooltipOffPrefix: '-',
     tooltipRegular: '定價',
-    seasonFixed: '維持定價',
+    seasonFixed: '定價',
     seasonOffSuffix: '% OFF',
     cartTitle: 'Deal Bag',
-    cartSubDesc: '查看已選外掛優惠的預估總金額。',
+    cartSubDesc: '',
     cartTotalLabel: '合計',
     cartClear: '清空',
     cartClose: '關閉',
-    cartEmpty: '目前沒有已選項目。',
+    cartEmpty: '目前沒有項目。',
     cartItemStore: '商店',
     cartItemRemove: '移除',
-    noDeals: '沒有符合條件的優惠。',
-    noSavedDeals: '尚無收藏項目。',
+    noDeals: '沒有優惠。',
+    noSavedDeals: '尚無收藏。',
+    commSubDesc: '混音 · 外掛 · 回饋',
+    commWriteBtn: '發文',
+    commCatAll: '全部',
+    commCatNotice: '公告',
+    commCatMixing: '混音/母帶',
+    commCatSynth: 'VST/合成器',
+    commCatFree: '閒聊',
+    commCatFeedback: '回饋',
+    commCatScrappedLabel: '收藏',
+    commSearchPlaceholder: '搜尋標題、內容、作者、DAW...',
+    commSortLatest: '最新',
+    commSortPopular: '推薦',
+    commSortComments: '留言',
+    commSortViews: '瀏覽',
+    commLoading: '載入中...',
+    commEmpty: '沒有文章。',
+    commEmptyScrap: '尚無收藏文章。',
+    commUpvoteLabel: '推薦',
+    commCommentLabel: '留言',
+    commViewLabel: '瀏覽',
+    commScrappedBadge: '已收藏',
+    commReadMore: '詳情',
+    backToList: '返回',
+    backToStore: '商店',
+    writeHeading: '發表文章',
+    editHeading: '編輯文章',
+    writeCatLabel: '分類',
+    writeTagLabel: '標籤 (選填)',
+    writeTagPlaceholder: 'Pro-Q 4, Serum',
+    writeTitleLabel: '標題',
+    writeTitlePlaceholder: '標題',
+    writeContentLabel: '內容',
+    toolBold: '粗體',
+    toolUnderline: '底線',
+    toolLink: '連結',
+    toolImage: '圖片',
+    toolVideo: 'YouTube',
+    toolAudio: '音訊',
+    editorGuideTitle: '發文規範',
+    editorGuideBody: '禁止盜版軟體與垃圾廣告。',
+    editorMediaHint: '支援 YouTube、SoundCloud、音訊(.mp3/.wav)',
+    writeSubmitBtn: '發佈',
+    editSubmitBtn: '儲存',
+    btnCancel: '取消',
+    btnConfirm: '確認',
+    btnReport: '檢舉',
+    btnReportShort: '檢舉',
+    btnEdit: '編輯',
+    btnDelete: '刪除',
+    btnDeleteShort: '刪除',
+    postUpvoteBtn: '推薦',
+    postScrapBtn: '+ 收藏',
+    postHelpfulHint: '',
+    commentsTitle: '留言',
+    commentsEmpty: '尚無留言。',
+    commentPlaceholder: '輸入留言...',
+    commentSubmitBtn: '送出',
+    mpHeading: '個人中心',
+    mpTabProfile: '資料',
+    mpTabSecurity: '安全',
+    mpTabActivity: '動態',
+    labelEmail: '信箱',
+    labelNickname: '暱稱',
+    labelPassword: '密碼',
+    labelSignupPw: '密碼 (6位數以上)',
+    btnCheckDup: '檢查',
+    labelDaw: '常用 DAW',
+    btnSaveProfile: '儲存',
+    labelCurPw: '目前密碼',
+    labelNewPw: '新密碼 (6位數以上)',
+    labelConfirmPw: '確認新密碼',
+    btnShowPw: '顯示',
+    btnHidePw: '隱藏',
+    btnChangePw: '變更密碼',
+    dangerTitle: '刪除帳號',
+    dangerDesc: '刪除後將清除資料且無法復原。',
+    btnDeleteAccount: '刪除帳號',
+    mpSavedDealsTitle: '收藏優惠',
+    mpNoSavedDeals: '尚無項目。',
+    mpSavedRemove: '取消',
+    mpMyPostsTitle: '我的文章',
+    mpNoPosts: '尚無文章。',
+    mpScrappedTitle: '收藏文章',
+    mpNoScraps: '尚無項目。',
+    reportHeading: '檢舉',
+    reportReasonLabel: '原因',
+    reportOptCrack: '盜版軟體 / 破解',
+    reportOptSpam: '垃圾訊息 / 廣告',
+    reportOptAbuse: '人身攻擊 / 謾罵',
+    reportOptCopyright: '版權侵害',
+    reportOptOther: '其他違規',
+    reportDetailLabel: '詳細說明 (選填)',
+    reportDetailPlaceholder: '詳細原因',
+    reportSubmitBtn: '送出',
+    inqHeading: '聯繫',
+    inqDesc: '',
+    inqCatLabel: '類型',
+    inqOptGeneral: '使用 / 帳號',
+    inqOptDeal: '優惠情報',
+    inqOptBug: '錯誤 / 建議',
+    inqOptPartner: '合作 / 廣告',
+    inqEmailLabel: '回覆信箱',
+    inqTitleLabel: '主旨',
+    inqContentLabel: '內容',
+    inqContentPlaceholder: '內容',
+    inqSubmitBtn: '送出',
+    linkFindEmail: '信箱提示',
+    linkResetPw: '重設密碼',
+    resetPwDesc: '寄送密碼重設連結至信箱。',
+    resetPwBtn: '寄送',
+    findEmailHeading: '信箱提示',
+    findEmailDesc: '輸入暱稱查詢信箱提示。',
+    findEmailBtn: '查詢',
+    signupTermsConsent: '[必填] 年滿 14 歲並同意服務條款與隱私權政策。',
+    signupSubmitBtn: '完成註冊',
+    legalHeading: '條款與政策',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
     footerTerms: '服務條款',
     footerPrivacy: '隱私權政策',
-    footerInquiry: '聯繫管理員'
+    footerInquiry: '聯繫'
   }
 };
 
@@ -401,9 +873,7 @@ async function syncFxRatesWithCache() {
 function formatConvertedAmount(usdAmount, currency = currentCurrency) {
   const safeUsd = Number(usdAmount);
   const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  if (baseUsd === 0) {
-    return t('freeBadge');
-  }
+  if (baseUsd === 0) return t('freeBadge');
 
   if (currency === 'USD') {
     const formatted = Number.isInteger(baseUsd) ? baseUsd.toLocaleString('en-US') : baseUsd.toFixed(2);
@@ -411,25 +881,20 @@ function formatConvertedAmount(usdAmount, currency = currentCurrency) {
   }
   if (currency === 'KRW') {
     const rate = Number(currentFxRates.KRW) > 0 ? currentFxRates.KRW : FALLBACK_FX_RATES.KRW;
-    const val = Math.round(baseUsd * rate);
-    return `₩${val.toLocaleString('ko-KR')}`;
+    return `₩${Math.round(baseUsd * rate).toLocaleString('ko-KR')}`;
   }
   if (currency === 'JPY') {
     const rate = Number(currentFxRates.JPY) > 0 ? currentFxRates.JPY : FALLBACK_FX_RATES.JPY;
-    const val = Math.round(baseUsd * rate);
-    return `¥${val.toLocaleString('ja-JP')}`;
+    return `¥${Math.round(baseUsd * rate).toLocaleString('ja-JP')}`;
   }
   const rate = Number(currentFxRates.TWD) > 0 ? currentFxRates.TWD : FALLBACK_FX_RATES.TWD;
-  const val = Math.round(baseUsd * rate);
-  return `NT$${val.toLocaleString('zh-Hant-TW')}`;
+  return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
 }
 
 function formatPrimaryPriceText(usdAmount, currency = currentCurrency) {
   const safeUsd = Number(usdAmount);
   const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  if (baseUsd === 0) {
-    return t('freeShort');
-  }
+  if (baseUsd === 0) return t('freeShort');
   if (currency === 'USD') {
     return Number.isInteger(baseUsd) ? `$${baseUsd.toLocaleString('en-US')}` : `$${baseUsd.toFixed(2)}`;
   }
@@ -445,21 +910,30 @@ function formatPrimaryPriceText(usdAmount, currency = currentCurrency) {
   return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
 }
 
-function formatSecondaryPriceText(usdAmount, currency = currentCurrency) {
+function formatSecondaryPriceText(usdAmount) {
   const safeUsd = Number(usdAmount);
   const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  if (baseUsd === 0) {
-    return t('freeBadge');
-  }
-  return '';
+  return baseUsd === 0 ? t('freeBadge') : '';
 }
 
 function applyLocaleStaticUI() {
+  document.documentElement.lang = currentLocale;
+
   const fabLabel = document.getElementById('currentLocaleFabLabel');
   if (fabLabel) fabLabel.textContent = t('fabShort');
 
   document.querySelectorAll('.locale-spread-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.locale === currentLocale);
+  });
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.placeholder = t(key);
   });
 
   const heroSub = document.getElementById('heroSubDescText');
@@ -486,6 +960,14 @@ function applyLocaleStaticUI() {
     sortSelect.options[4].textContent = t('sortEndingSoon');
   }
 
+  const commSortSelect = document.getElementById('commSortOption');
+  if (commSortSelect && commSortSelect.options.length >= 4) {
+    commSortSelect.options[0].textContent = t('commSortLatest');
+    commSortSelect.options[1].textContent = t('commSortPopular');
+    commSortSelect.options[2].textContent = t('commSortComments');
+    commSortSelect.options[3].textContent = t('commSortViews');
+  }
+
   const cardBtn = document.getElementById('btnCardView');
   const listBtn = document.getElementById('btnListView');
   if (cardBtn) cardBtn.textContent = t('viewCard');
@@ -497,7 +979,10 @@ function applyLocaleStaticUI() {
   const btnClearCart = document.getElementById('btnClearCart');
   const btnCloseCart = document.getElementById('btnCloseCart');
   if (cartTitle) cartTitle.textContent = t('cartTitle');
-  if (cartSubDesc) cartSubDesc.textContent = t('cartSubDesc');
+  if (cartSubDesc) {
+    cartSubDesc.textContent = t('cartSubDesc');
+    cartSubDesc.style.display = t('cartSubDesc') ? 'block' : 'none';
+  }
   if (cartTotalLabel) cartTotalLabel.textContent = t('cartTotalLabel');
   if (btnClearCart) btnClearCart.textContent = t('cartClear');
   if (btnCloseCart) btnCloseCart.textContent = t('cartClose');
@@ -528,12 +1013,19 @@ function setLocaleCurrency(locale, currency, el) {
   if (cluster) cluster.classList.remove('open');
 
   applyLocaleStaticUI();
+  renderSubCategories();
   renderDeals();
   if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
     openDealDetailModal(currentOpenDealId, true);
   }
   if (document.getElementById('cartModal')?.classList.contains('active')) {
     renderCartModalContent();
+  }
+  if (currentActivePage === 'community') {
+    renderCommunityPosts();
+  }
+  if (currentActivePage === 'postDetail' && currentOpenPostId !== null) {
+    openPostDetail(currentOpenPostId, true);
   }
   if (currentActivePage === 'mypage') {
     fetchMyActivityPosts();
@@ -595,7 +1087,7 @@ function getDealPeriodInfo(deal) {
     return { label: t('periodToday'), badge: t('badgeToday'), urgent: true, expired: false };
   }
   if (days <= 3) {
-    return { label: `${t('periodUrgentPrefix')}${days})`, badge: `${t('badgeUrgentPrefix')}${days}`, urgent: true, expired: false };
+    return { label: `${t('periodUrgentPrefix')}${days}`, badge: `${t('badgeUrgentPrefix')}${days}`, urgent: true, expired: false };
   }
   return { label: `${t('periodNormalPrefix')}${days}`, badge: `${t('badgeNormalPrefix')}${days}`, urgent: false, expired: false };
 }
@@ -626,16 +1118,16 @@ function renderSafeContent(rawText) {
   safe = safe.replace(/\*{4}/g, '').replace(/\[밑줄\]\[\/밑줄\]/g, '');
   safe = safe.replace(/\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]/g, '');
 
-  safe = safe.replace(/!\[이미지첨부\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$1" alt="첨부 이미지" referrerpolicy="no-referrer" style="max-width:100%; border-radius:8px; margin:0.8rem 0; display:block;">');
+  safe = safe.replace(/!\[이미지첨부\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$1" alt="Media" referrerpolicy="no-referrer" style="max-width:100%; border-radius:8px; margin:0.8rem 0; display:block;">');
   safe = safe.replace(/\[(동영상링크|오디오링크|링크)\]\((https?:\/\/[^\s)]+)\)/g, function(match, label, url) {
     if (/soundcloud\.com\//i.test(url)) {
       const scUrl = encodeURIComponent(url);
       return `<div class="inline-media-box"><iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${scUrl}&color=%23d96b6b&auto_play=false&show_comments=true"></iframe></div>`;
     }
     if (/\.(mp3|wav|ogg|flac|m4a)(\?.*)?$/i.test(url)) {
-      return `<div class="inline-media-box"><div style="font-size:0.76rem; color:var(--sale-red); font-weight:600;">오디오 트랙 미리듣기</div><audio controls preload="metadata" src="${url}"></audio></div>`;
+      return `<div class="inline-media-box"><audio controls preload="metadata" src="${url}"></audio></div>`;
     }
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--sale-red); text-decoration:underline; font-weight:600;">[${label} 열기]</a>`;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--sale-red); text-decoration:underline; font-weight:600;">${escapeHtml(url)}</a>`;
   });
   return safe;
 }
@@ -653,16 +1145,11 @@ function serializeWysiwygEditor(rootEl) {
       inner += walk(child);
     });
 
-    if (tag === 'b' || tag === 'strong') {
-      return inner ? `**${inner}**` : '';
-    }
-    if (tag === 'u') {
-      return inner ? `[밑줄]${inner}[/밑줄]` : '';
-    }
+    if (tag === 'b' || tag === 'strong') return inner ? `**${inner}**` : '';
+    if (tag === 'u') return inner ? `[밑줄]${inner}[/밑줄]` : '';
     if (tag === 'div' || tag === 'p') {
       const prev = node.previousSibling;
-      const prefix = prev ? '\n' : '';
-      return prefix + inner;
+      return (prev ? '\n' : '') + inner;
     }
     return inner;
   }
@@ -681,8 +1168,7 @@ function storedTextToWysiwygHtml(rawText) {
   html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
   html = html.replace(/\[밑줄\]([\s\S]+?)\[\/밑줄\]/g, '<u>$1</u>');
   html = html.replace(/\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]/g, '');
-  html = html.replace(/\n/g, '<br>');
-  return html;
+  return html.replace(/\n/g, '<br>');
 }
 
 const activeLocks = new Set();
@@ -690,7 +1176,7 @@ async function withSubmitLock(lockKey, btnEl, asyncFn) {
   if (activeLocks.has(lockKey)) return;
   activeLocks.add(lockKey);
   const origText = btnEl ? btnEl.innerText : '';
-  if (btnEl) { btnEl.disabled = true; btnEl.innerText = '처리 중...'; }
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = '...'; }
   try { await asyncFn(); }
   finally {
     activeLocks.delete(lockKey);
@@ -717,14 +1203,9 @@ function getCurrentCartStorageKey() {
   return `${CART_ITEMS_STORAGE_PREFIX}${accountKey}`;
 }
 
-function getCartDealIds() {
-  return getDeletedIds(getCurrentCartStorageKey());
-}
-
+function getCartDealIds() { return getDeletedIds(getCurrentCartStorageKey()); }
 function saveCartDealIds(list) {
-  try {
-    localStorage.setItem(getCurrentCartStorageKey(), JSON.stringify(list));
-  } catch (e) {}
+  try { localStorage.setItem(getCurrentCartStorageKey(), JSON.stringify(list)); } catch (e) {}
 }
 
 function updateCartCountBadge() {
@@ -745,13 +1226,8 @@ function toggleCartDeal(dealId, event) {
   saveCartDealIds(list);
   updateCartCountBadge();
   renderDeals();
-  if (String(currentOpenDealId) === strId) {
-    openDealDetailModal(dealId, true);
-  }
-  const cartModal = document.getElementById('cartModal');
-  if (cartModal && cartModal.classList.contains('active')) {
-    renderCartModalContent();
-  }
+  if (String(currentOpenDealId) === strId) openDealDetailModal(dealId, true);
+  if (document.getElementById('cartModal')?.classList.contains('active')) renderCartModalContent();
 }
 
 function clearCartItems() {
@@ -824,11 +1300,7 @@ async function syncUserPreferencesToCloud() {
     const nowTs = Date.now();
     localStorage.setItem(PREFS_UPDATED_AT_KEY, String(nowTs));
     await supabaseClient.auth.updateUser({
-      data: {
-        saved_deals: savedDeals,
-        scrapped_posts: scrappedPosts,
-        prefs_updated_at: nowTs
-      }
+      data: { saved_deals: savedDeals, scrapped_posts: scrappedPosts, prefs_updated_at: nowTs }
     });
   } catch (e) {}
 }
@@ -900,9 +1372,7 @@ function startRealtimePreferenceSync() {
     if (document.visibilityState === 'visible') pullLatestCloudPreferences();
   });
   realtimePrefSyncTimer = setInterval(() => {
-    if (document.visibilityState === 'visible' && currentUser) {
-      pullLatestCloudPreferences();
-    }
+    if (document.visibilityState === 'visible' && currentUser) pullLatestCloudPreferences();
   }, 4000);
 }
 
@@ -918,9 +1388,7 @@ function toggleSaveDeal(dealId, event) {
     localStorage.setItem(PREFS_UPDATED_AT_KEY, String(Date.now()));
     updateSavedDealCountBadge();
     renderDeals();
-    if (String(currentOpenDealId) === strId) {
-      openDealDetailModal(dealId, true);
-    }
+    if (String(currentOpenDealId) === strId) openDealDetailModal(dealId, true);
     if (currentActivePage === 'mypage') fetchMyActivityPosts();
     syncUserPreferencesToCloud();
   } catch (e) {}
@@ -948,7 +1416,7 @@ function toggleScrapPost(postId, event) {
     if (btn) {
       const nowScrapped = list.includes(strId);
       btn.classList.toggle('voted', nowScrapped);
-      btn.innerText = nowScrapped ? '스크랩됨' : '+ 스크랩';
+      btn.innerText = nowScrapped ? t('commScrappedBadge') : t('postScrapBtn');
     }
     if (currentCommCat === 'scrapped') renderCommunityPosts();
     if (currentActivePage === 'mypage') fetchMyActivityPosts();
@@ -1003,8 +1471,8 @@ function saveLocalCommentsMap(map) {
 function togglePasswordVisibility(inputId, btnEl) {
   const input = document.getElementById(inputId);
   if (!input) return;
-  if (input.type === 'password') { input.type = 'text'; btnEl.innerText = '숨기기'; }
-  else { input.type = 'password'; btnEl.innerText = '보기'; }
+  if (input.type === 'password') { input.type = 'text'; btnEl.innerText = t('btnHidePw'); }
+  else { input.type = 'password'; btnEl.innerText = t('btnShowPw'); }
 }
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme');
@@ -1034,14 +1502,11 @@ function isUserAdmin(user) {
 
 function pushAppHistoryState(stateObj) {
   if (isHandlingPopState) return;
-  try {
-    window.history.pushState(stateObj, '', window.location.pathname);
-  } catch (e) {}
+  try { window.history.pushState(stateObj, '', window.location.pathname); } catch (e) {}
 }
 
 function showPage(page, skipHistory = false) {
   if (page === 'admin' && !isUserAdmin(currentUser)) {
-    alert('관리자 권한이 필요한 페이지입니다.');
     showPage('deals', true);
     return;
   }
@@ -1070,20 +1535,6 @@ function showPage(page, skipHistory = false) {
   else if (page === 'admin') renderAdminDashboard();
 }
 
-function navigateToDealCategory(cat) {
-  showPage('deals');
-  const chips = Array.from(document.querySelectorAll('#dealsView .main-cat-bar .cat-chip'));
-  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
-  setMainCategory(cat, targetChip || null);
-}
-
-function navigateToCommunityCategory(cat) {
-  showPage('community');
-  const chips = Array.from(document.querySelectorAll('#communityView .main-cat-bar .cat-chip'));
-  const targetChip = chips.find(btn => (btn.getAttribute('onclick') || '').includes(`'${cat}'`));
-  setCommunityCategory(cat, targetChip || null);
-}
-
 function openModal(id, skipHistory = false) {
   const modal = document.getElementById(id);
   if (!modal) return;
@@ -1097,15 +1548,11 @@ function closeModal(id) {
   const modal = document.getElementById(id);
   if (!modal) return;
   modal.classList.remove('active');
-  if (id === 'dealDetailModal') {
-    currentOpenDealId = null;
-  }
+  if (id === 'dealDetailModal') currentOpenDealId = null;
 }
 
 function checkModalBackdropClose(event, modalId) {
-  if (event.target.id === modalId || event.target.classList.contains('modal-overlay')) {
-    closeModal(modalId);
-  }
+  if (event.target.id === modalId || event.target.classList.contains('modal-overlay')) closeModal(modalId);
 }
 
 window.addEventListener('popstate', (event) => {
@@ -1114,22 +1561,15 @@ window.addEventListener('popstate', (event) => {
     const activeModals = document.querySelectorAll('.modal-overlay.active');
     if (activeModals.length > 0) {
       activeModals.forEach(m => closeModal(m.id));
-      isHandlingPopState = false;
       return;
     }
     const st = event.state;
     if (st && st.page) {
-      if (st.page === 'postDetail' && st.postId) {
-        openPostDetail(st.postId, true);
-      } else {
-        showPage(st.page, true);
-      }
+      if (st.page === 'postDetail' && st.postId) openPostDetail(st.postId, true);
+      else showPage(st.page, true);
       if (st.modalId) {
-        if (st.modalId === 'dealDetailModal' && st.dealId) {
-          openDealDetailModal(st.dealId, true);
-        } else {
-          openModal(st.modalId, true);
-        }
+        if (st.modalId === 'dealDetailModal' && st.dealId) openDealDetailModal(st.dealId, true);
+        else openModal(st.modalId, true);
       }
     } else {
       showPage('deals', true);
@@ -1169,7 +1609,7 @@ function setDealViewMode(mode) {
    ============================================================================ */
 const subCategories = {
   all: [],
-  saved: ["전체 보기"],
+  saved: ["All"],
   mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain"],
   synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
   fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation"],
@@ -1179,7 +1619,9 @@ const subCategories = {
 const EXCLUDED_BROKEN_URLS = [
   /valhalladsp\.com/i,
   /cherryaudio\.com/i,
-  /babyaud\.io/i
+  /babyaud\.io/i,
+  /rekkerd\.org/i,
+  /bedroomproducersblog\.com/i
 ];
 
 function isExcludedBrokenStoreUrl(url) {
@@ -1196,14 +1638,12 @@ function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
         .filter(item => item && typeof item.date === 'string' && Number.isFinite(Number(item.price)))
         .map(item => ({
           date: item.date,
-          season: item.season || 'Promo Log',
+          season: item.season || 'Promo',
           price: Number(item.price)
         }))
     : [];
 
-  if (valid.length >= 2) {
-    return valid;
-  }
+  if (valid.length >= 2) return valid;
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const startDateStr = (createdIso && !Number.isNaN(new Date(createdIso).getTime()))
@@ -1214,39 +1654,27 @@ function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
 
   if (valid.length === 1) {
     if (msrpPrice > valid[0].price) {
-      return [
-        { date: startDateStr, season: 'MSRP', price: msrpPrice },
-        valid[0]
-      ];
+      return [{ date: startDateStr, season: 'MSRP', price: msrpPrice }, valid[0]];
     }
-    return [
-      { date: startDateStr, season: 'Initial', price: valid[0].price },
-      { date: todayStr, season: 'Current Deal', price: currentPrice }
-    ];
+    return [{ date: startDateStr, season: 'Initial', price: valid[0].price }, { date: todayStr, season: 'Current', price: currentPrice }];
   }
 
   if (msrpPrice > currentPrice && currentPrice > 0) {
-    return [
-      { date: startDateStr, season: 'MSRP', price: msrpPrice },
-      { date: todayStr, season: 'Current Deal', price: currentPrice }
-    ];
+    return [{ date: startDateStr, season: 'MSRP', price: msrpPrice }, { date: todayStr, season: 'Current', price: currentPrice }];
   }
 
-  return [
-    { date: startDateStr, season: 'Release', price: currentPrice },
-    { date: todayStr, season: 'Current Deal', price: currentPrice }
-  ];
+  return [{ date: startDateStr, season: 'Initial', price: currentPrice }, { date: todayStr, season: 'Current', price: currentPrice }];
 }
 
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
   const history = normalizePriceHistoryPoints([], orig, disc, null);
   return {
-    bestSeasonLabel: "실시간 공식 프로모션",
+    bestSeasonLabel: "Promo",
     seasonality: [
-      { name: "Spring (3~4월)", avgOff: Math.round(rateNum * 0.5), note: "시즌 프로모션" },
-      { name: "Summer (6~7월)", avgOff: rateNum, note: "정기 세일" },
-      { name: "Black Friday (11월)", avgOff: rateNum, note: "블랙프라이데이" },
-      { name: "Year-End (12월)", avgOff: rateNum, note: "홀리데이 세일" }
+      { name: "Spring", avgOff: Math.round(rateNum * 0.5) },
+      { name: "Summer", avgOff: rateNum },
+      { name: "Black Friday", avgOff: rateNum },
+      { name: "Year-End", avgOff: rateNum }
     ],
     priceHistory: history
   };
@@ -1269,9 +1697,7 @@ function extractCleanPluginSearchKeyword(deal) {
   const lowerBrand = brand.toLowerCase();
   const ignoreBrand = !brand || /^(audio brand|plugin boutique|audio plugin deals|bedroom producers blog|rekkerd)$/i.test(brand);
 
-  if (!ignoreBrand && !lowerTitle.includes(lowerBrand)) {
-    return `${brand} ${title}`.trim();
-  }
+  if (!ignoreBrand && !lowerTitle.includes(lowerBrand)) return `${brand} ${title}`.trim();
   return title || brand || 'VST Plugin';
 }
 
@@ -1279,28 +1705,11 @@ function buildCrossStoreLinks(deal) {
   const keyword = extractCleanPluginSearchKeyword(deal);
   const encoded = encodeURIComponent(keyword);
 
-  // 추후 각 스토어 어필리에이트 승인 시 아래 URL 뒤에 제휴 파라미터만 추가하면 즉시 수익 링크로 전환됩니다.
   const stores = [
-    {
-      name: 'ADSR Sounds',
-      tag: '추천 스토어',
-      url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}`
-    },
-    {
-      name: 'Plugin Boutique',
-      tag: '글로벌 스토어',
-      url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}`
-    },
-    {
-      name: 'Audio Plugin Deals',
-      tag: '한정 번들·딜',
-      url: `https://audioplugindeals.com/?s=${encoded}&post_type=product`
-    },
-    {
-      name: 'JRR Shop',
-      tag: '딜러 할인가',
-      url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}`
-    }
+    { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
+    { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
+    { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
+    { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
   ];
 
   return { keyword, stores };
@@ -1309,10 +1718,7 @@ function buildCrossStoreLinks(deal) {
 function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (isFreeDeal) {
     const rawCat = String(row.category || row.cat || '').toLowerCase();
-    return {
-      cat: 'free',
-      sub: /synth|instrument|piano|drum|sample/.test(rawCat) ? 'Free Synths' : 'Free FX'
-    };
+    return { cat: 'free', sub: /synth|instrument|piano|drum|sample/.test(rawCat) ? 'Free Synths' : 'Free FX' };
   }
   if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat)) {
     return { cat: row.cat, sub: row.sub || '전체' };
@@ -1331,33 +1737,25 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
   const cleanUrl = String(targetUrl || '').trim();
   if (!/^https?:\/\//i.test(cleanUrl)) return '';
   const cacheKey = `${cleanUrl}::${deal?.title || ''}`;
-  if (dealAutoImageCache.has(cacheKey)) {
-    return dealAutoImageCache.get(cacheKey);
-  }
+  if (dealAutoImageCache.has(cacheKey)) return dealAutoImageCache.get(cacheKey);
 
   let resolvedUrl = '';
-
   if (supabaseClient) {
     try {
       const { data, error } = await supabaseClient.functions.invoke('fetch-og-image', {
         body: { url: cleanUrl, title: deal?.title || '', brand: deal?.brand || '' }
       });
-      if (!error && data && isValidProductImageUrl(data.imageUrl, deal)) {
-        resolvedUrl = data.imageUrl.trim();
-      }
+      if (!error && data && isValidProductImageUrl(data.imageUrl, deal)) resolvedUrl = data.imageUrl.trim();
     } catch (e) {}
   }
 
   if (!resolvedUrl) {
     try {
-      const apiEndpoint = `https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`;
-      const res = await fetch(apiEndpoint);
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`);
       if (res.ok) {
         const json = await res.json();
         const candidate = json?.data?.image?.url || '';
-        if (isValidProductImageUrl(candidate, deal)) {
-          resolvedUrl = candidate.trim();
-        }
+        if (isValidProductImageUrl(candidate, deal)) resolvedUrl = candidate.trim();
       }
     } catch (e) {}
   }
@@ -1374,17 +1772,10 @@ async function hydrateMissingDealImages() {
   await Promise.all(targets.map(async (deal) => {
     const fetchedImg = await fetchOfficialProductImage(deal.storeUrl, deal);
     if (!fetchedImg) return;
-
     deal.imgUrl = fetchedImg;
     anyUpdated = true;
-
     if (deal.dbRowId && supabaseClient) {
-      try {
-        await supabaseClient
-          .from('deals')
-          .update({ image_url: fetchedImg })
-          .eq('id', deal.dbRowId);
-      } catch (e) {}
+      try { await supabaseClient.from('deals').update({ image_url: fetchedImg }).eq('id', deal.dbRowId); } catch (e) {}
     }
   }));
 
@@ -1404,23 +1795,12 @@ async function autoFetchDealOgImage() {
 
   const storeUrl = urlInput ? urlInput.value.trim() : '';
   if (!/^https?:\/\//i.test(storeUrl)) {
-    if (statusEl) {
-      statusEl.style.color = 'var(--sale-red)';
-      statusEl.textContent = '먼저 하단의 [공식 스토어 / 제휴 링크 URL]을 입력해 주세요.';
-    }
-    if (urlInput) urlInput.focus();
+    if (statusEl) { statusEl.style.color = 'var(--sale-red)'; statusEl.textContent = 'URL'; }
+    urlInput?.focus();
     return;
   }
 
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = '추출 중...';
-  }
-  if (statusEl) {
-    statusEl.style.color = 'var(--text-secondary)';
-    statusEl.textContent = '공식 스토어 페이지에서 제품 UI 이미지를 추출하는 중입니다...';
-  }
-
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
   try {
     const draftDeal = {
       brand: document.getElementById('dealBrand')?.value.trim() || '',
@@ -1429,30 +1809,19 @@ async function autoFetchDealOgImage() {
     const fetched = await fetchOfficialProductImage(storeUrl, draftDeal);
     if (fetched) {
       if (imgInput) imgInput.value = fetched;
-      if (statusEl) {
-        statusEl.style.color = '#38b778';
-        statusEl.textContent = '공식 제품 UI 이미지 추출 완료!';
-      }
-    } else {
-      if (statusEl) {
-        statusEl.style.color = 'var(--sale-red)';
-        statusEl.textContent = '자동 추출 가능한 UI 스크린샷이 없어 기본 제품 타이틀 카드가 표시됩니다. (직접 URL 입력 가능)';
-      }
+      if (statusEl) { statusEl.style.color = '#38b778'; statusEl.textContent = 'OK'; }
+    } else if (statusEl) {
+      statusEl.style.color = 'var(--sale-red)';
+      statusEl.textContent = 'N/A';
     }
   } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'UI 자동 추출';
-    }
+    if (btn) { btn.disabled = false; btn.textContent = 'UI'; }
   }
 }
 
 async function fetchDealsFromSupabase() {
   dealsData.length = 0;
-  if (!supabaseClient) {
-    renderDeals();
-    return;
-  }
+  if (!supabaseClient) { renderDeals(); return; }
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const nowMs = Date.now();
 
@@ -1510,7 +1879,7 @@ async function fetchDealsFromSupabase() {
           row.created_at
         );
 
-        const mappedDeal = {
+        dealsData.push({
           id: dbDealId,
           dbRowId: row.id,
           brand: row.brand || row.distributor || "Audio Brand",
@@ -1528,12 +1897,11 @@ async function fetchDealsFromSupabase() {
           isActive: row.is_active !== false,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
           backupImgUrl: "",
-          ytQuery: ytInput || `${row.brand || ""} ${row.title || ""} demo`.trim(),
-          bestSeasonLabel: isFreeDeal ? "상시 무료 배포 (Perpetual Free)" : defaults.bestSeasonLabel,
+          ytQuery: ytInput || `${row.brand || ""} ${row.title || ""}`.trim(),
+          bestSeasonLabel: isFreeDeal ? t('periodPerpetual') : defaults.bestSeasonLabel,
           seasonality: row.seasonality || defaults.seasonality,
           priceHistory: normalizedHistory
-        };
-        dealsData.push(mappedDeal);
+        });
       });
     }
     updateSavedDealCountBadge();
@@ -1562,7 +1930,10 @@ function setMainCategory(cat, el) {
 function renderSubCategories() {
   const subBar = document.getElementById('subCatBar');
   const subs = subCategories[currentMainCat] || [];
-  subBar.innerHTML = subs.map(s => `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory('${s}', this)">${escapeHtml(s)}</button>`).join('');
+  subBar.innerHTML = subs.map(s => {
+    const label = s === '전체' ? t('catAll') : s;
+    return `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory('${s}', this)">${escapeHtml(label)}</button>`;
+  }).join('');
 }
 
 function setSubCategory(sub, el) {
@@ -1606,7 +1977,7 @@ function renderDeals() {
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
     else filtered = filtered.filter(d => d.cat === currentMainCat);
   }
-  if (currentSubCat && currentSubCat !== '전체' && currentSubCat !== '전체 보기') {
+  if (currentSubCat && currentSubCat !== '전체' && currentSubCat !== 'All') {
     filtered = filtered.filter(d => d.sub === currentSubCat);
   }
   if (searchKeyword !== '') {
@@ -1629,7 +2000,7 @@ function renderDeals() {
 
   container.innerHTML = filtered.map(d => {
     const primaryPrice = formatPrimaryPriceText(d.discountPrice, currentCurrency);
-    const secondaryPrice = formatSecondaryPriceText(d.discountPrice, currentCurrency);
+    const secondaryPrice = formatSecondaryPriceText(d.discountPrice);
     const origPrice = d.original && d.discountPrice > 0 ? formatPrimaryPriceText(d.original, currentCurrency) : '';
     const tagClass = d.discountPrice === 0 ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
@@ -1642,12 +2013,12 @@ function renderDeals() {
 
     return `
       <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
-        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">
+        <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="Save" onclick="toggleSaveDeal(${safeDealId}, event)">
           ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
           <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)} UI" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
@@ -1670,7 +2041,7 @@ function renderDeals() {
               ${secondaryPrice ? `<div class="krw-price">${escapeHtml(secondaryPrice)}</div>` : ''}
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
-              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
+              <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
               <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">${escapeHtml(t('buyCta'))}</button>
             </div>
           </div>
@@ -1681,12 +2052,7 @@ function renderDeals() {
 }
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
-  const fullHistory = normalizePriceHistoryPoints(
-    deal.priceHistory,
-    deal.original,
-    deal.discountPrice,
-    null
-  );
+  const fullHistory = normalizePriceHistoryPoints(deal.priceHistory, deal.original, deal.discountPrice, null);
   const pointsData = rangeMode === '1y' ? fullHistory.slice(-6) : fullHistory;
   const svgW = Math.max(680, pointsData.length * 84);
   const svgH = 220, padL = 50, padR = 30, padT = 24, padB = 38;
@@ -1779,27 +2145,23 @@ function openDealDetailModal(id, skipHistory = false) {
   `).join('');
 
   const adminDeleteBtnHtml = isUserAdmin(currentUser)
-    ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">딜 삭제</button>`
+    ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button>`
     : '';
 
   const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
 
   const crossStoreData = buildCrossStoreLinks(deal);
   const crossStoreButtonsHtml = crossStoreData.stores.map(st => `
-    <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="display:flex; flex-direction:column; align-items:flex-start; gap:0.15rem; padding:0.65rem 0.85rem; text-decoration:none; border:1px solid var(--silver-hairline); background:var(--bg-color);">
-      <span style="font-size:0.68rem; color:var(--sale-red); font-weight:600; letter-spacing:0.02em;">${escapeHtml(st.tag)}</span>
-      <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">${escapeHtml(st.name)} →</span>
-    </a>
+    <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.62rem 0.85rem; text-decoration:none; text-align:center; font-weight:600;">${escapeHtml(st.name)} →</a>
   `).join('');
 
   const crossStoreCompareHtml = `
-    <div style="margin-top:1.25rem; padding:1.1rem; background:var(--card-bg); border:1px solid var(--border-color); border-radius:4px;">
-      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.35rem;">
-        <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:var(--text-primary);">${escapeHtml(t('compareTitle'))}</h4>
-        <span style="font-size:0.74rem; color:var(--text-secondary);">Keyword: "${escapeHtml(crossStoreData.keyword)}"</span>
+    <div style="margin-top:1.25rem; padding:1rem 1.1rem; background:var(--card-bg); border:1px solid var(--border-color); border-radius:4px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+        <h4 style="margin:0; font-size:0.92rem; font-weight:700; color:var(--text-primary);">${escapeHtml(t('compareTitle'))}</h4>
+        <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(crossStoreData.keyword)}</span>
       </div>
-      <p style="margin:0 0 0.85rem 0; font-size:0.78rem; color:var(--text-secondary); line-height:1.5;">${escapeHtml(t('compareDesc'))}</p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.55rem;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.5rem;">
         ${crossStoreButtonsHtml}
       </div>
     </div>
@@ -1808,8 +2170,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const youtubeLinkCardHtml = `
     <div class="youtube-search-card">
       <div>
-        <div style="font-size:0.92rem; font-weight:600; color:var(--text-primary);">${escapeHtml(t('ytTitle'))}</div>
-        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.15rem;">${escapeHtml(t('ytQueryPrefix'))}"${escapeHtml(queryText)}"</div>
+        <div style="font-size:0.9rem; font-weight:600; color:var(--text-primary);">${escapeHtml(t('ytTitle'))}</div>
       </div>
       <a href="${escapeHtml(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="youtube-search-link-btn">${escapeHtml(t('ytBtn'))}</a>
     </div>
@@ -1823,7 +2184,7 @@ function openDealDetailModal(id, skipHistory = false) {
       </div>
       <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
         ${adminDeleteBtnHtml}
-        <button type="button" class="nav-btn ${isSaved ? 'active' : ''}" style="padding:0.32rem 0.58rem;" aria-label="${isSaved ? '관심 해제' : '관심 등록'}" onclick="toggleSaveDeal(${safeDealId}, event)">${getHeartIconSvg(isSaved)}</button>
+        <button type="button" class="nav-btn ${isSaved ? 'active' : ''}" style="padding:0.32rem 0.58rem;" aria-label="Save" onclick="toggleSaveDeal(${safeDealId}, event)">${getHeartIconSvg(isSaved)}</button>
         <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}" style="font-size:0.76rem; padding:0.3rem 0.6rem;">${escapeHtml(periodInfo.label)}</span>
         <span class="tag-badge tag-discount" style="font-size:0.82rem; padding:0.34rem 0.72rem;">${escapeHtml(getDealBadgeLabel(deal))}</span>
       </div>
@@ -1832,7 +2193,7 @@ function openDealDetailModal(id, skipHistory = false) {
     <div class="detail-hero-grid">
       <div class="plugin-img-wrapper detail-hero-img">
         <div class="plugin-ui-fallback" style="display:${hasDetailImg ? 'none' : 'flex'};">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
-        ${hasDetailImg ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl.trim())}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)} UI" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+        ${hasDetailImg ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl.trim())}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)}" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
       </div>
       <div class="detail-summary-panel">
         <div>
@@ -1843,7 +2204,7 @@ function openDealDetailModal(id, skipHistory = false) {
             </div>
           </div>
           <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
-            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" aria-label="${isInCart ? '견적함에서 제거' : '견적함에 담기'}" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
+            <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
             ${storeCtaHtml}
           </div>
         </div>
@@ -1854,7 +2215,6 @@ function openDealDetailModal(id, skipHistory = false) {
       <div class="ph-header-bar">
         <div class="ph-title-group">
           <h4>${escapeHtml(t('phTitle'))}</h4>
-          <p>${escapeHtml(t('phDesc'))}</p>
         </div>
         <div class="ph-range-tabs">
           <button type="button" class="ph-range-btn active" onclick="switchPriceChartRange(${safeDealId}, 'all', this)">${escapeHtml(t('phAllRange'))}</button>
@@ -1870,7 +2230,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricLow'))}</div>
           <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatPrimaryPriceText(allTimeLow, currentCurrency))}</div>
-          <div class="ph-metric-sub">${escapeHtml(t('metricLowSubPrefix'))}${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
+          <div class="ph-metric-sub">${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricCurrent'))}</div>
@@ -1880,7 +2240,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricSeason'))}</div>
           <div class="ph-metric-value" style="font-size:0.86rem; line-height:1.35;">${escapeHtml(periodInfo.label)}</div>
-          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || '실시간 공식 프로모션')}</div>
+          <div class="ph-metric-sub">${escapeHtml(deal.bestSeasonLabel || 'Promo')}</div>
         </div>
       </div>
 
@@ -1902,8 +2262,8 @@ function openDealDetailModal(id, skipHistory = false) {
 }
 
 async function deleteDealItem(dealId) {
-  if (!isUserAdmin(currentUser)) { alert('관리자 권한이 없습니다.'); return; }
-  if (!confirm('이 딜 상품을 목록에서 삭제하시겠습니까?')) return;
+  if (!isUserAdmin(currentUser)) return;
+  if (!confirm('Delete?')) return;
   const target = dealsData.find(d => String(d.id) === String(dealId));
   markIdAsDeleted(DELETED_DEALS_STORAGE_KEY, dealId);
   saveCartDealIds(getCartDealIds().filter(id => String(id) !== String(dealId)));
@@ -1914,7 +2274,6 @@ async function deleteDealItem(dealId) {
   updateSavedDealCountBadge();
   updateCartCountBadge();
   renderDeals();
-  alert('해당 딜이 삭제되었습니다.');
 }
 
 function filterCategory(cat) {
@@ -1926,6 +2285,17 @@ function filterCategory(cat) {
    ============================================================================ */
 let currentCommCat = 'all';
 let postCommentsCache = {};
+
+function getCategoryDisplayLabel(cat) {
+  const map = {
+    '공지사항': 'commCatNotice',
+    '믹싱/마스터링': 'commCatMixing',
+    'VST/신스': 'commCatSynth',
+    '자유수다': 'commCatFree',
+    '곡피드백': 'commCatFeedback'
+  };
+  return map[cat] ? t(map[cat]) : (cat || t('commCatFree'));
+}
 
 function setCommunityCategory(cat, el) {
   document.querySelectorAll('#communityView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
@@ -1968,12 +2338,6 @@ async function fetchCommunityPosts() {
   const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
   await fetchAllCommentsSummary();
   if (!supabaseClient) {
-    if (rawCommunityPosts.length === 0) {
-      rawCommunityPosts = [
-        { id: 1, category: "공지사항", author_nickname: "@aftrdry", author_daw: "Logic Pro", plugin_tag: "PlugAzit", title: "PlugAzit 공식 아지트 개설 및 커뮤니티 이용 안내", content: "프로듀서들을 위한 VST 딜 큐레이션 및 사운드 커뮤니티 공간에 오신 것을 환영합니다.", views: 42, likes_count: 12, created_at: new Date().toISOString() },
-        { id: 2, category: "믹싱/마스터링", author_nickname: "@aftrdry", author_daw: "Ableton Live", plugin_tag: "Pro-Q 4", title: "FabFilter Pro-Q 4 Dynamic EQ로 보컬-악기 마스킹 잡는 실전 팁", content: "보컬 핵심 대역인 2.5kHz와 중저역 250Hz 영역에 Sidechain 연동 후 Dynamic EQ를 걸어주면 보컬이 선명하게 앞으로 나옵니다.", views: 28, likes_count: 9, created_at: new Date().toISOString() }
-      ];
-    }
     rawCommunityPosts = rawCommunityPosts.filter(p => !deletedIds.includes(String(p.id)));
     updateScrappedPostCountBadge();
     renderCommunityPosts();
@@ -1982,7 +2346,7 @@ async function fetchCommunityPosts() {
   try {
     const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
     if (error) {
-      listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">게시글 목록을 불러오지 못했습니다.</div>`;
+      listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">${escapeHtml(t('commEmpty'))}</div>`;
     } else {
       rawCommunityPosts = (data || []).filter(p => !deletedIds.includes(String(p.id)));
       updateScrappedPostCountBadge();
@@ -1993,7 +2357,8 @@ async function fetchCommunityPosts() {
 
 function renderCommunityPosts() {
   const listEl = document.getElementById('communityList');
-  const keyword = document.getElementById('commSearchKeyword').value.trim().toLowerCase();
+  if (!listEl) return;
+  const keyword = (document.getElementById('commSearchKeyword')?.value || '').trim().toLowerCase();
   const sortBy = document.getElementById('commSortOption')?.value || 'latest';
   const deletedIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
   const scrappedIds = getScrappedPostIds();
@@ -2028,16 +2393,18 @@ function renderCommunityPosts() {
   });
 
   if (enriched.length === 0) {
-    const emptyMsg = currentCommCat === 'scrapped' ? '스크랩한 커뮤니티 게시글이 없습니다.' : '조건에 해당하는 게시글이 없습니다.';
-    listEl.innerHTML = `<div style="text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border-color);">${emptyMsg}</div>`;
+    const emptyMsg = currentCommCat === 'scrapped' ? t('commEmptyScrap') : t('commEmpty');
+    listEl.innerHTML = `<div style="text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border-color);">${escapeHtml(emptyMsg)}</div>`;
     return;
   }
+
+  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
 
   listEl.innerHTML = enriched.map(p => {
     const isNotice = p.category === '공지사항';
     const cardClass = isNotice ? 'comm-card notice-card' : 'comm-card';
     const badgeClass = isNotice ? 'comm-category-badge notice' : 'comm-category-badge';
-    const dateStr = new Date(p.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const dateStr = new Date(p.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
     const plainPreview = String(p.content || '').replace(/\[밑줄\]|\[\/밑줄\]|\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]|\*\*/g, '');
     const isScrapped = scrappedIds.includes(String(p.id));
@@ -2045,7 +2412,7 @@ function renderCommunityPosts() {
       <div class="${cardClass}" onclick="openPostDetail(${safeId})">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.2rem;">
-            <span class="${badgeClass}">${escapeHtml(p.category || '자유수다')}</span>
+            <span class="${badgeClass}">${escapeHtml(getCategoryDisplayLabel(p.category))}</span>
             <span class="comm-author">${escapeHtml(p.author_nickname)}</span>
             ${p._daw ? `<span class="comm-daw-badge">${escapeHtml(p._daw)}</span>` : ''}
             ${p._pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(p._pluginTag)}</span>` : ''}
@@ -2056,12 +2423,12 @@ function renderCommunityPosts() {
         <p style="font-size:0.86rem; color:var(--text-secondary); font-weight:400; line-height:1.55; white-space: pre-wrap; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(plainPreview)}</p>
         <div class="comm-card-footer">
           <div class="comm-stats-group">
-            <span>추천 ${p._likes}</span>
-            <span>댓글 ${p._comments}</span>
-            <span>조회 ${p._views}</span>
-            ${isScrapped ? `<span style="color:var(--sale-red);">스크랩됨</span>` : ''}
+            <span>${escapeHtml(t('commUpvoteLabel'))} ${p._likes}</span>
+            <span>${escapeHtml(t('commCommentLabel'))} ${p._comments}</span>
+            <span>${escapeHtml(t('commViewLabel'))} ${p._views}</span>
+            ${isScrapped ? `<span style="color:var(--sale-red);">${escapeHtml(t('commScrappedBadge'))}</span>` : ''}
           </div>
-          <span style="color:var(--accent-gold);">상세 보기</span>
+          <span style="color:var(--accent-gold);">${escapeHtml(t('commReadMore'))}</span>
         </div>
       </div>
     `;
@@ -2072,11 +2439,6 @@ function renderCommunityPosts() {
    [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    ============================================================================ */
 function setupEnhancedEditorAndEffects() {
-  ['btnToolColor', 'btnToolHighlight', 'editorTextColorSelect', 'editorHighlightSelect'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.remove();
-  });
-
   const editorEl = document.getElementById('writeContentEditor');
   if (editorEl && !editorEl.dataset.enterBound) {
     editorEl.dataset.enterBound = '1';
@@ -2090,63 +2452,10 @@ function setupEnhancedEditorAndEffects() {
       }
     });
   }
-
-  let holdRepeatTimer = null;
-  let holdLastKey = '';
-  let holdNativeRepeatFired = false;
-
-  document.addEventListener('keydown', (e) => {
-    const target = e.target;
-    if (!target) return;
-    if (target.id === 'writeContentEditor' && e.key === 'Enter') return;
-    const isEditable = target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'INPUT';
-    if (!isEditable) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (e.repeat) {
-      holdNativeRepeatFired = true;
-      return;
-    }
-
-    if (e.key && e.key.length === 1) {
-      holdLastKey = e.key;
-      holdNativeRepeatFired = false;
-      clearInterval(holdRepeatTimer);
-      const startTime = Date.now();
-      holdRepeatTimer = setInterval(() => {
-        if (holdNativeRepeatFired) {
-          clearInterval(holdRepeatTimer);
-          return;
-        }
-        if (Date.now() - startTime < 350) return;
-        if (document.activeElement !== target) {
-          clearInterval(holdRepeatTimer);
-          return;
-        }
-        if (target.isContentEditable) {
-          document.execCommand('insertText', false, holdLastKey);
-          handleEditorTyping();
-        } else if (typeof target.selectionStart === 'number') {
-          const st = target.selectionStart;
-          const en = target.selectionEnd;
-          target.value = target.value.slice(0, st) + holdLastKey + target.value.slice(en);
-          target.selectionStart = target.selectionEnd = st + holdLastKey.length;
-        }
-      }, 45);
-    }
-  });
-
-  ['keyup', 'blur'].forEach(ev => {
-    window.addEventListener(ev, () => {
-      clearInterval(holdRepeatTimer);
-      holdRepeatTimer = null;
-    });
-  });
 }
 
 function showPostWritePage(editPostObj = null) {
   if (!currentUser && supabaseClient) {
-    alert('로그인이 필요한 기능입니다.');
     openModal('loginModal');
     return;
   }
@@ -2160,8 +2469,8 @@ function showPostWritePage(editPostObj = null) {
   if (editPostObj) {
     editingPostId = editPostObj.id;
     const stats = getPostStats(editPostObj);
-    if (headingEl) headingEl.innerText = '커뮤니티 게시글 수정';
-    if (submitBtn) submitBtn.innerText = '수정 내용 저장';
+    if (headingEl) headingEl.innerText = t('editHeading');
+    if (submitBtn) submitBtn.innerText = t('editSubmitBtn');
     document.getElementById('writeCategorySelect').value = stats.editedCategory || editPostObj.category || '자유수다';
     if (document.getElementById('writePluginTag')) document.getElementById('writePluginTag').value = stats.pluginTag || '';
     document.getElementById('writeTitle').value = stats.editedTitle || editPostObj.title || '';
@@ -2170,8 +2479,8 @@ function showPostWritePage(editPostObj = null) {
     document.getElementById('editorGuideOverlay').style.opacity = '0';
   } else {
     editingPostId = null;
-    if (headingEl) headingEl.innerText = '프로듀서 커뮤니티 글 작성';
-    if (submitBtn) submitBtn.innerText = '작성 완료 및 등록';
+    if (headingEl) headingEl.innerText = t('writeHeading');
+    if (submitBtn) submitBtn.innerText = t('writeSubmitBtn');
     if (editorEl) editorEl.innerHTML = '';
     document.getElementById('editorGuideOverlay').style.opacity = '0.8';
   }
@@ -2203,9 +2512,7 @@ function formatEditorText(command) {
   const editorEl = document.getElementById('writeContentEditor');
   if (!editorEl) return;
   editorEl.focus();
-  if (command === 'bold' || command === 'underline') {
-    document.execCommand(command, false, null);
-  }
+  if (command === 'bold' || command === 'underline') document.execCommand(command, false, null);
   handleEditorTyping();
 }
 
@@ -2220,16 +2527,13 @@ function insertTextAtEditorCursor(text) {
 }
 
 function insertEditorLink() {
-  const url = prompt('삽입할 웹 링크 URL을 입력하세요 (https:// 포함):', 'https://');
+  const url = prompt('https://', 'https://');
   if (!url || !/^https?:\/\//i.test(url.trim())) return;
   insertTextAtEditorCursor(` [링크](${url.trim()}) `);
 }
 
 function insertEditorMedia(type) {
-  let label = '이미지 URL';
-  if (type === 'video') label = '유튜브 영상 URL';
-  if (type === 'audio') label = 'SoundCloud 링크 또는 오디오(.mp3/.wav) URL';
-  const url = prompt(`첨부할 ${label}을 입력하세요 (https:// 포함):`, 'https://');
+  const url = prompt('https://', 'https://');
   if (!url || !/^https?:\/\//i.test(url.trim())) return;
   if (type === 'image') insertTextAtEditorCursor(`\n![이미지첨부](${url.trim()})\n`);
   else if (type === 'audio') insertTextAtEditorCursor(`\n[오디오링크](${url.trim()})\n`);
@@ -2246,8 +2550,8 @@ async function handleStandalonePostSubmit(e) {
     const editorEl = document.getElementById('writeContentEditor');
     const content = serializeWysiwygEditor(editorEl);
 
-    if (!content) { alert('본문 내용을 입력해 주세요.'); editorEl?.focus(); return; }
-    if (category === '공지사항' && !isUserAdmin(currentUser)) { alert('공지사항은 관리자만 작성할 수 있습니다.'); return; }
+    if (!content) { editorEl?.focus(); return; }
+    if (category === '공지사항' && !isUserAdmin(currentUser)) return;
 
     if (editingPostId !== null) {
       const metaMap = getPostMetaMap();
@@ -2264,36 +2568,24 @@ async function handleStandalonePostSubmit(e) {
       if (target) { target.category = category; target.title = title; target.content = content; }
       const finishedId = editingPostId;
       editingPostId = null;
-      alert('게시글이 수정되었습니다.');
       openPostDetail(finishedId);
       return;
     }
 
-    if (!supabaseClient) {
-      rawCommunityPosts.unshift({
-        id: Date.now(), category, author_nickname: originalNickname || '@aftrdry',
-        author_daw: currentUserDaw, plugin_tag: pluginTag, title, content,
-        views: 1, likes_count: 0, created_at: new Date().toISOString()
-      });
-      alert('게시글이 등록되었습니다.');
-      showPage('community');
-      return;
-    }
-
+    if (!supabaseClient) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) { alert('로그인이 만료되었습니다.'); openModal('loginModal'); return; }
+    if (!session) { openModal('loginModal'); return; }
     const user = session.user;
     const nickname = originalNickname || user.user_metadata?.nickname || '@' + user.email.split('@')[0];
     const { data: insertedData, error } = await supabaseClient.from('posts').insert([{ user_id: user.id, author_nickname: nickname, category, title, content }]).select().maybeSingle();
     if (error) {
-      alert('게시글 작성 실패: ' + error.message);
+      alert(error.message);
     } else {
       if (insertedData && insertedData.id) {
         const metaMap = getPostMetaMap();
         metaMap[String(insertedData.id)] = { daw: currentUserDaw, pluginTag, extraViews: 1, extraLikes: 0 };
         savePostMetaMap(metaMap);
       }
-      alert('게시글이 등록되었습니다.');
       showPage('community');
       await fetchCommunityPosts();
     }
@@ -2318,37 +2610,41 @@ function openPostDetail(id, skipHistory = false) {
   const post = rawCommunityPosts.find(p => String(p.id) === String(id));
   if (!post) return;
   currentOpenPostId = post.id;
-  const metaMap = getPostMetaMap();
-  const strId = String(post.id);
-  metaMap[strId] = { ...(metaMap[strId] || {}), extraViews: ((metaMap[strId] && metaMap[strId].extraViews) || 0) + 1 };
-  savePostMetaMap(metaMap);
+  if (!skipHistory) {
+    const metaMap = getPostMetaMap();
+    const strId = String(post.id);
+    metaMap[strId] = { ...(metaMap[strId] || {}), extraViews: ((metaMap[strId] && metaMap[strId].extraViews) || 0) + 1 };
+    savePostMetaMap(metaMap);
+  }
 
+  const strId = String(post.id);
   const stats = getPostStats(post);
   const displayCategory = stats.editedCategory || post.category;
   const displayTitle = stats.editedTitle || post.title;
   const displayContent = stats.editedContent || post.content;
   const container = document.getElementById('postDetailContainer');
   const actionBtns = document.getElementById('postDetailActionBtns');
-  const dateStr = new Date(post.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
+  const dateStr = new Date(post.created_at).toLocaleDateString(locTag, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const isMyPost = isUserOwnerOfPost(post);
   const safeId = typeof post.id === 'string' ? `'${post.id}'` : post.id;
   const isScrapped = getScrappedPostIds().includes(strId);
 
   actionBtns.innerHTML = `
-    <button type="button" class="nav-btn" onclick="openReportModal('post', ${safeId}, '${escapeHtml(displayTitle)}')">신고하기</button>
-    ${isMyPost ? `<button type="button" class="nav-btn" onclick="triggerEditCurrentPost(${safeId})">수정하기</button>` : ''}
-    ${isMyPost ? `<button type="button" class="nav-btn danger-outline-btn" onclick="deletePost(${safeId})">삭제하기</button>` : ''}
+    <button type="button" class="nav-btn" onclick="openReportModal('post', ${safeId}, '${escapeHtml(displayTitle)}')">${escapeHtml(t('btnReport'))}</button>
+    ${isMyPost ? `<button type="button" class="nav-btn" onclick="triggerEditCurrentPost(${safeId})">${escapeHtml(t('btnEdit'))}</button>` : ''}
+    ${isMyPost ? `<button type="button" class="nav-btn danger-outline-btn" onclick="deletePost(${safeId})">${escapeHtml(t('btnDelete'))}</button>` : ''}
   `;
   container.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem;">
       <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem;">
-        <span class="comm-category-badge ${displayCategory === '공지사항' ? 'notice' : ''}">${escapeHtml(displayCategory)}</span>
+        <span class="comm-category-badge ${displayCategory === '공지사항' ? 'notice' : ''}">${escapeHtml(getCategoryDisplayLabel(displayCategory))}</span>
         <span class="comm-author" style="font-size:0.95rem;">${escapeHtml(post.author_nickname)}</span>
         ${stats.daw ? `<span class="comm-daw-badge">${escapeHtml(stats.daw)}</span>` : ''}
         ${stats.pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(stats.pluginTag)}</span>` : ''}
       </div>
       <div style="font-size:0.8rem; color:var(--text-secondary);">
-        <span>조회 ${stats.views}</span> · <span>${escapeHtml(dateStr)}</span>
+        <span>${escapeHtml(t('commViewLabel'))} ${stats.views}</span> · <span>${escapeHtml(dateStr)}</span>
       </div>
     </div>
     <h2 style="font-size:1.6rem; font-weight:700; margin-bottom:1.1rem; color:var(--text-primary); line-height:1.4;">${escapeHtml(displayTitle)}</h2>
@@ -2356,14 +2652,14 @@ function openPostDetail(id, skipHistory = false) {
     <div class="post-upvote-bar">
       <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
         <button type="button" id="btnPostUpvote" class="upvote-action-btn ${stats.voted ? 'voted' : ''}" onclick="togglePostUpvote(${safeId})">
-          <span>유익한 글 추천</span>
+          <span>${escapeHtml(t('postUpvoteBtn'))}</span>
           <span id="postUpvoteCountText" style="color:var(--sale-red);">${stats.likes}</span>
         </button>
         <button type="button" id="btnPostScrap" class="upvote-action-btn ${isScrapped ? 'voted' : ''}" onclick="toggleScrapPost(${safeId}, event)">
-          ${isScrapped ? '스크랩됨' : '+ 스크랩'}
+          ${escapeHtml(isScrapped ? t('commScrappedBadge') : t('postScrapBtn'))}
         </button>
       </div>
-      <span style="font-size:0.8rem; color:var(--text-secondary);">도움이 되었다면 추천 또는 스크랩해 두세요.</span>
+      ${t('postHelpfulHint') ? `<span style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(t('postHelpfulHint'))}</span>` : ''}
     </div>
   `;
   renderPostComments(post.id);
@@ -2412,11 +2708,12 @@ async function renderPostComments(postId) {
   });
   if (badgeEl) badgeEl.innerText = merged.length;
   if (merged.length === 0) {
-    listEl.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-secondary); font-size:0.85rem; background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px;">등록된 댓글이 없습니다.</div>`;
+    listEl.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-secondary); font-size:0.85rem; background:var(--bg-color); border:1px solid var(--border-color); border-radius:8px;">${escapeHtml(t('commentsEmpty'))}</div>`;
     return;
   }
+  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
   listEl.innerHTML = merged.map(c => {
-    const cDate = new Date(c.created_at).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const cDate = new Date(c.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
     const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
     const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
@@ -2431,8 +2728,8 @@ async function renderPostComments(postId) {
             <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
           </div>
           <div style="display:flex; gap:0.35rem;">
-            <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, '${escapeHtml(shortSnippet)}')">신고</button>
-            ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem('${escapeHtml(strPostId)}', ${safeCommentId})">삭제</button>` : ''}
+            <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, '${escapeHtml(shortSnippet)}')">${escapeHtml(t('btnReportShort'))}</button>
+            ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem('${escapeHtml(strPostId)}', ${safeCommentId})">${escapeHtml(t('btnDeleteShort'))}</button>` : ''}
           </div>
         </div>
         <div class="comm-comment-body">${renderSafeContent(c.content)}</div>
@@ -2443,7 +2740,7 @@ async function renderPostComments(postId) {
 
 async function handleCommentSubmit(e) {
   e.preventDefault();
-  if (!currentUser && supabaseClient) { alert('댓글을 작성하려면 로그인이 필요합니다.'); openModal('loginModal'); return; }
+  if (!currentUser && supabaseClient) { openModal('loginModal'); return; }
   if (currentOpenPostId === null) return;
   const btn = document.getElementById('btnSubmitComment');
   await withSubmitLock('commentSubmit', btn, async () => {
@@ -2473,7 +2770,7 @@ async function handleCommentSubmit(e) {
 }
 
 async function deleteCommentItem(postId, commentId) {
-  if (!confirm('이 댓글을 삭제하시겠습니까?')) return;
+  if (!confirm('Delete?')) return;
   const strPostId = String(postId);
   const localMap = getLocalCommentsMap();
   if (localMap[strPostId]) {
@@ -2493,7 +2790,7 @@ async function deleteCommentItem(postId, commentId) {
 }
 
 async function deletePost(id) {
-  if (!confirm('정말 이 게시글을 삭제하시겠습니까?')) return;
+  if (!confirm('Delete?')) return;
   markIdAsDeleted(DELETED_POSTS_STORAGE_KEY, id);
   rawCommunityPosts = rawCommunityPosts.filter(p => String(p.id) !== String(id));
   if (supabaseClient) {
@@ -2508,7 +2805,6 @@ async function deletePost(id) {
       }
     } catch (err) {}
   }
-  alert('게시글이 삭제되었습니다.');
   updateScrappedPostCountBadge();
   showPage('community');
   renderCommunityPosts();
@@ -2523,20 +2819,11 @@ function switchMyPageTab(tabName, el) {
   document.getElementById('mpTabProfile').style.display = tabName === 'profile' ? 'block' : 'none';
   document.getElementById('mpTabSecurity').style.display = tabName === 'security' ? 'block' : 'none';
   document.getElementById('mpTabActivity').style.display = tabName === 'activity' ? 'block' : 'none';
-  if (tabName === 'activity') {
-    pullLatestCloudPreferences().then(() => fetchMyActivityPosts());
-  }
+  if (tabName === 'activity') pullLatestCloudPreferences().then(() => fetchMyActivityPosts());
 }
 
 async function initMyPageData() {
-  if (!supabaseClient) {
-    originalNickname = '@aftrdry';
-    document.getElementById('myPageEmail').value = 'aftrdry@outlook.kr';
-    document.getElementById('myPageNickname').value = originalNickname;
-    document.getElementById('myPageDaw').value = currentUserDaw;
-    onNicknameInputChanged();
-    return;
-  }
+  if (!supabaseClient) return;
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
@@ -2552,9 +2839,7 @@ async function initMyPageData() {
       document.getElementById('myPageNickname').value = originalNickname;
     }
     onNicknameInputChanged();
-    if (document.getElementById('mpTabActivity')?.style.display !== 'none') {
-      fetchMyActivityPosts();
-    }
+    if (document.getElementById('mpTabActivity')?.style.display !== 'none') fetchMyActivityPosts();
   } catch (err) {}
 }
 
@@ -2564,13 +2849,12 @@ function onNicknameInputChanged() {
   const saveBtn = document.getElementById('btnSaveProfile');
   if (inputVal === originalNickname) {
     isNicknameVerified = true;
-    msgEl.style.color = 'var(--text-secondary)';
-    msgEl.innerText = '현재 본인의 닉네임입니다.';
+    msgEl.innerText = '';
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
   } else {
     isNicknameVerified = false;
     msgEl.style.color = 'var(--sale-red)';
-    msgEl.innerText = '닉네임 변경 시 [중복 확인] 버튼을 눌러주세요.';
+    msgEl.innerText = t('btnCheckDup');
     saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
   }
 }
@@ -2579,11 +2863,11 @@ async function checkNicknameDuplicate() {
   const nickname = document.getElementById('myPageNickname').value.trim();
   const msgEl = document.getElementById('nicknameCheckMsg');
   const saveBtn = document.getElementById('btnSaveProfile');
-  if (!nickname) { alert('닉네임을 입력해 주세요.'); return; }
+  if (!nickname) return;
   if (nickname === originalNickname || !supabaseClient) {
     isNicknameVerified = true;
     msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = '사용 가능한 닉네임입니다.';
+    msgEl.innerText = 'OK';
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
     return;
   }
@@ -2591,12 +2875,12 @@ async function checkNicknameDuplicate() {
   if (data) {
     isNicknameVerified = false;
     msgEl.style.color = 'var(--sale-red)';
-    msgEl.innerText = '이미 사용 중인 닉네임입니다.';
+    msgEl.innerText = 'Unavailable';
     saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
   } else {
     isNicknameVerified = true;
     msgEl.style.color = 'var(--text-primary)';
-    msgEl.innerText = '사용 가능한 닉네임입니다.';
+    msgEl.innerText = 'OK';
     saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.style.cursor = 'pointer';
   }
 }
@@ -2609,13 +2893,12 @@ async function handleProfileUpdateSubmit(e) {
     const main_daw = document.getElementById('myPageDaw').value;
     currentUserDaw = main_daw;
     try { localStorage.setItem('plugazit_user_daw', main_daw); } catch (err) {}
-    if (!isNicknameVerified) { alert('닉네임 중복 확인을 완료해 주세요.'); return; }
-    if (!supabaseClient) { alert('프로필이 저장되었습니다.'); return; }
+    if (!isNicknameVerified || !supabaseClient) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
     const { error } = await supabaseClient.from('profiles').upsert({ id: session.user.id, email: session.user.email, nickname, main_daw, updated_at: new Date() });
-    if (error) alert('저장 실패: ' + error.message);
-    else { alert('프로필 정보가 저장되었습니다.'); originalNickname = nickname; }
+    if (error) alert(error.message);
+    else { originalNickname = nickname; alert('OK'); }
   });
 }
 
@@ -2625,17 +2908,15 @@ async function handlePasswordChangeSubmit(e) {
   await withSubmitLock('pwChange', btn, async () => {
     const newPassword = document.getElementById('newPassword').value;
     const confirmNewPw = document.getElementById('confirmNewPassword').value;
-    if (newPassword !== confirmNewPw) { alert('새 비밀번호가 일치하지 않습니다.'); return; }
-    if (newPassword.length < 6) { alert('비밀번호는 6자리 이상이어야 합니다.'); return; }
-    if (!supabaseClient) { alert('비밀번호가 변경되었습니다.'); return; }
+    if (newPassword !== confirmNewPw || newPassword.length < 6 || !supabaseClient) return;
     const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-    if (error) alert('비밀번호 변경 실패: ' + error.message);
-    else { alert('비밀번호가 변경되었습니다.'); e.target.reset(); }
+    if (error) alert(error.message);
+    else { e.target.reset(); alert('OK'); }
   });
 }
 
 async function handleAccountDeleteRequest() {
-  if (!confirm('정말 회원 탈퇴를 진행하시겠습니까?\n탈퇴 즉시 데이터가 파기되며 복구할 수 없습니다.')) return;
+  if (!confirm(t('dangerDesc'))) return;
   if (supabaseClient) {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -2646,7 +2927,6 @@ async function handleAccountDeleteRequest() {
       }
     } catch (err) {}
   }
-  alert('회원 탈퇴 처리가 완료되었습니다.');
   location.reload();
 }
 
@@ -2658,11 +2938,12 @@ async function fetchMyActivityPosts() {
   const deletedDealIds = getDeletedIds(DELETED_DEALS_STORAGE_KEY);
   const scrappedIds = getScrappedPostIds();
   const savedDealIds = getSavedDealIds();
+  const locTag = currentLocale === 'ko' ? 'ko-KR' : (currentLocale === 'ja' ? 'ja-JP' : (currentLocale === 'zh' ? 'zh-TW' : 'en-US'));
 
   if (savedDealsEl) {
     const mySavedDeals = dealsData.filter(d => !isDealExpired(d) && savedDealIds.includes(String(d.id)) && !deletedDealIds.includes(String(d.id)));
     savedDealsEl.innerHTML = mySavedDeals.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">관심 등록한 딜 상품이 없습니다.</p>`
+      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoSavedDeals'))}</p>`
       : mySavedDeals.map(d => {
           const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
           return `
@@ -2675,7 +2956,7 @@ async function fetchMyActivityPosts() {
                 <h4 style="margin:0.3rem 0 0.15rem 0; font-size:1.02rem; font-weight:700; word-break:keep-all;">${escapeHtml(d.title)}</h4>
                 <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatPrimaryPriceText(d.discountPrice, currentCurrency))}</p>
               </div>
-              <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">관심 해제</button>
+              <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">${escapeHtml(t('mpSavedRemove'))}</button>
             </div>
           `;
         }).join('');
@@ -2686,22 +2967,22 @@ async function fetchMyActivityPosts() {
   const myPosts = rawCommunityPosts.filter(p => isUserOwnerOfPost(p) && !deletedIds.includes(String(p.id)));
   if (listEl) {
     listEl.innerHTML = myPosts.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">작성한 게시글이 없습니다.</p>`
+      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoPosts'))}</p>`
       : myPosts.map(p => {
           const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
           const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(stats.editedCategory || p.category)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString('ko-KR'))} · 추천 ${stats.likes} · 조회 ${stats.views}</p></div>`;
+          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString(locTag))} · ${escapeHtml(t('commUpvoteLabel'))} ${stats.likes} · ${escapeHtml(t('commViewLabel'))} ${stats.views}</p></div>`;
         }).join('');
   }
 
   if (scrapEl) {
     const myScrapped = rawCommunityPosts.filter(p => scrappedIds.includes(String(p.id)) && !deletedIds.includes(String(p.id)));
     scrapEl.innerHTML = myScrapped.length === 0
-      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">스크랩한 게시글이 없습니다.</p>`
+      ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoScraps'))}</p>`
       : myScrapped.map(p => {
           const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
           const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(stats.editedCategory || p.category)}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
+          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
         }).join('');
   }
 }
@@ -2734,9 +3015,7 @@ function updateUIAuthStatus(user) {
   const adminBtn = document.getElementById('navAdminBtn');
   const isAdmin = isUserAdmin(user);
   if (adminBtn) adminBtn.style.display = isAdmin ? 'block' : 'none';
-  if (!isAdmin && currentActivePage === 'admin') {
-    showPage('deals', true);
-  }
+  if (!isAdmin && currentActivePage === 'admin') showPage('deals', true);
   updateCartCountBadge();
 }
 
@@ -2746,10 +3025,10 @@ async function handleLoginSubmit(e) {
   await withSubmitLock('login', btn, async () => {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
-    if (!supabaseClient) { closeModal('loginModal'); updateUIAuthStatus({ email }); alert('환영합니다.'); return; }
+    if (!supabaseClient) return;
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) alert('로그인 실패: 이메일 또는 비밀번호를 확인해 주세요.');
-    else { closeModal('loginModal'); await checkUserSession(); alert('로그인되었습니다.'); }
+    if (error) alert(error.message);
+    else { closeModal('loginModal'); await checkUserSession(); }
   });
 }
 
@@ -2760,73 +3039,57 @@ async function handleSignupSubmit(e) {
     const nickname = document.getElementById('signupNickname').value.trim();
     const email = document.getElementById('signupEmail').value.trim().toLowerCase();
     const password = document.getElementById('signupPassword').value;
-    if (!supabaseClient) { closeModal('signupModal'); alert('회원가입 완료.'); return; }
+    if (!supabaseClient) return;
 
     try {
       const { data: existingEmail } = await supabaseClient.from('profiles').select('id').ilike('email', email).maybeSingle();
-      if (existingEmail) {
-        alert('이미 가입된 이메일 계정입니다. 로그인 창에서 로그인해 주세요.');
-        return;
-      }
+      if (existingEmail) { alert('Email already registered.'); return; }
       const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
-      if (existingNick) {
-        alert('이미 사용 중인 프로듀서 닉네임입니다. 다른 닉네임을 입력해 주세요.');
-        return;
-      }
+      if (existingNick) { alert('Nickname already in use.'); return; }
     } catch (err) {}
 
     const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
-    if (error) {
-      if (/already registered|already exists/i.test(error.message)) {
-        alert('이미 가입된 이메일 계정입니다. 로그인해 주세요.');
-      } else {
-        alert('회원가입 실패: ' + error.message);
-      }
-      return;
-    }
-
+    if (error) { alert(error.message); return; }
     if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      alert('이미 가입된 이메일 계정입니다. 로그인하거나 비밀번호 재설정을 이용해 주세요.');
+      alert('Email already registered.');
       return;
     }
-
     closeModal('signupModal');
-    alert('가입 완료. 이메일 인증 확인 후 로그인해 주세요.');
+    alert('OK');
   });
 }
 
 async function handleResetPasswordSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('resetEmail').value.trim();
-  if (!supabaseClient) { alert('재설정 메일 발송됨.'); closeModal('resetPwModal'); return; }
+  if (!supabaseClient) return;
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.plugazit.com' });
-  if (error) alert('요청 실패: ' + error.message);
-  else { alert('비밀번호 재설정 메일이 발송되었습니다.'); closeModal('resetPwModal'); }
+  if (error) alert(error.message);
+  else { closeModal('resetPwModal'); alert('OK'); }
 }
 
 async function handleFindEmailSubmit(e) {
   e.preventDefault();
   const nickname = document.getElementById('findNickname').value.trim();
-  if (!supabaseClient) { alert('이메일 힌트: af***@outlook.kr'); closeModal('findEmailModal'); return; }
+  if (!supabaseClient) return;
   const { data } = await supabaseClient.from('profiles').select('email, nickname').eq('nickname', nickname).maybeSingle();
-  if (!data) alert('해당 닉네임의 회원을 찾을 수 없습니다.');
+  if (!data) alert('Not found');
   else {
     const parts = data.email.split('@');
     const masked = parts[0].substring(0, 2) + '*'.repeat(Math.max(2, parts[0].length - 2)) + '@' + parts[1];
-    alert(`가입 이메일 힌트: [ ${masked} ]`);
+    alert(masked);
     closeModal('findEmailModal');
   }
 }
 
 async function handleLogout() {
   if (supabaseClient) await supabaseClient.auth.signOut();
-  alert('로그아웃 되었습니다.');
   location.reload();
 }
 
 async function handleDealSubmit(e) {
   e.preventDefault();
-  if (!isUserAdmin(currentUser) && supabaseClient) { alert('관리자 권한이 없습니다.'); return; }
+  if (!isUserAdmin(currentUser) && supabaseClient) return;
   const btn = document.getElementById('btnSubmitDeal');
   await withSubmitLock('dealSubmit', btn, async () => {
     const brand = document.getElementById('dealBrand').value.trim();
@@ -2835,7 +3098,6 @@ async function handleDealSubmit(e) {
     const sub = document.getElementById('dealSubCat')?.value.trim() || "전체";
     const orig = parseFloat(document.getElementById('dealOrigPrice').value) || 0;
     const disc = parseFloat(document.getElementById('dealDiscPrice').value) || 0;
-    const desc = "";
     const storeUrl = document.getElementById('dealUrl').value.trim();
     let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
@@ -2852,40 +3114,38 @@ async function handleDealSubmit(e) {
 
     if (supabaseClient) {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session || !isUserAdmin(session.user)) { alert('관리자 세션이 유효하지 않습니다.'); return; }
+      if (!session || !isUserAdmin(session.user)) return;
       const { data, error } = await supabaseClient.from('deals').insert([{
-        brand, title, cat, sub, description: desc, original_price: orig, discount_price: disc,
+        brand, title, cat, sub, description: "", original_price: orig, discount_price: disc,
         store_url: storeUrl, img_url: customImg || null, youtube_id: ytInput || null, days_left: 14,
         expires_at: disc === 0 ? null : expiresAtIso, is_active: true,
         seasonality: defaults.seasonality, price_history: defaults.priceHistory, created_by: session.user.id
       }]).select().maybeSingle();
-      if (error) { alert('DB 저장 실패: ' + error.message); return; }
+      if (error) { alert(error.message); return; }
       if (data && data.id) insertedRowId = data.id;
     }
 
-    const newDeal = {
+    dealsData.unshift({
       id: insertedRowId ? `db_${insertedRowId}` : (dealsData.length + 1), dbRowId: insertedRowId,
-      brand, title, cat, sub, desc, original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
+      brand, title, cat, sub, desc: "", original: orig, discountPrice: disc, discountRateNum: rateNum, discountRate: rateStr,
       storeUrl, daysLeft: disc === 0 ? 99 : 14, expiresAt: disc === 0 ? null : expiresAtIso, isActive: true,
       imgUrl: customImg, backupImgUrl: "",
-      ytQuery: ytInput || `${brand} ${title} demo`.trim(),
+      ytQuery: ytInput || `${brand} ${title}`.trim(),
       bestSeasonLabel: defaults.bestSeasonLabel, seasonality: defaults.seasonality, priceHistory: defaults.priceHistory
-    };
-    dealsData.unshift(newDeal);
+    });
     updateSavedDealCountBadge();
     updateCartCountBadge();
     renderDeals();
-    alert('새로운 딜 정보가 등록되었습니다.');
     e.target.reset();
     showPage('deals');
   });
 }
 
 function openReportModal(targetType, targetId, targetTitle) {
-  if (!currentUser && supabaseClient) { alert('신고 기능을 이용하려면 로그인이 필요합니다.'); openModal('loginModal'); return; }
+  if (!currentUser && supabaseClient) { openModal('loginModal'); return; }
   currentReportTarget = { targetType, targetId, targetTitle };
   const summaryEl = document.getElementById('reportTargetSummary');
-  if (summaryEl) summaryEl.innerText = `신고 대상 (${targetType === 'comment' ? '댓글' : '게시글'}): ${targetTitle}`;
+  if (summaryEl) summaryEl.innerText = targetTitle;
   document.getElementById('reportForm')?.reset();
   openModal('reportModal');
 }
@@ -2915,7 +3175,7 @@ async function handleReportSubmit(e) {
     reportList.unshift(newReport);
     saveLocalReportsList(reportList);
     closeModal('reportModal');
-    alert('신고가 접수되었습니다.');
+    alert('OK');
   });
 }
 
@@ -2955,7 +3215,7 @@ async function handleInquirySubmit(e) {
     list.unshift(newInquiry);
     saveLocalInquiriesList(list);
     closeModal('inquiryModal');
-    alert('관리자에게 1:1 문의가 접수되었습니다.');
+    alert('OK');
   });
 }
 
@@ -3000,18 +3260,18 @@ async function renderAdminDashboard() {
 
   if (reportsEl) {
     reportsEl.innerHTML = reports.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">접수된 신고 내역이 없습니다.</div>`
+      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : reports.map(r => {
           const safeTargetId = typeof r.targetId === 'string' ? `'${r.targetId}'` : r.targetId;
           const safePostId = typeof r.postId === 'string' ? `'${r.postId}'` : (r.postId || safeTargetId);
-          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge" style="background:var(--sale-red-bg); color:var(--sale-red); border-color:var(--sale-red-border);">[${r.targetType === 'comment' ? '댓글' : '게시글'}] ${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">대상: ${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">상세: ${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">글 보기</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">게시글 삭제</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">댓글 삭제</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">처리 완료</button></div></div>`;
+          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">Done</button></div></div>`;
         }).join('');
   }
 
   if (inquiriesEl) {
     inquiriesEl.innerHTML = inquiries.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">접수된 문의 내역이 없습니다.</div>`
-      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit 답변] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">메일 답장</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">답변 완료</button></div></div></div>`).join('');
+      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
+      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString('ko-KR'))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">Done</button></div></div></div>`).join('');
   }
 
   const deletedPostIds = getDeletedIds(DELETED_POSTS_STORAGE_KEY);
@@ -3020,11 +3280,11 @@ async function renderAdminDashboard() {
   if (allPostsCountEl) allPostsCountEl.innerText = activePosts.length;
   if (allPostsEl) {
     allPostsEl.innerHTML = activePosts.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">등록된 게시글이 없습니다.</div>`
+      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : activePosts.map(p => {
           const stats = getPostStats(p);
           const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(p.author_nickname)}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">열람</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">삭제</button></div></div>`;
+          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(p.author_nickname)}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">Delete</button></div></div>`;
         }).join('');
   }
 
@@ -3044,11 +3304,11 @@ async function renderAdminDashboard() {
   if (allCommentsCountEl) allCommentsCountEl.innerText = allComments.length;
   if (allCommentsEl) {
     allCommentsEl.innerHTML = allComments.length === 0
-      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">등록된 댓글이 없습니다.</div>`
+      ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : allComments.map(c => {
           const safeCid = typeof c.id === 'string' ? `'${c.id}'` : c.id;
           const safePid = typeof c._postId === 'string' ? `'${c._postId}'` : c._postId;
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(c.author_nickname)}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">원문</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">삭제</button></div></div>`;
+          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(c.author_nickname)}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">Post</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">Delete</button></div></div>`;
         }).join('');
   }
 }
