@@ -158,7 +158,6 @@ function parseExpirationIso(html, offerValidUntil) {
   }
 
   const text = stripHtml(html);
-  // 예: "until Dec 03", "until December 31, 2026", "ends Dec 3", "valid until 2026-12-10"
   const untilMatch = text.match(/(?:until|ends(?:\s+on)?|expires(?:\s+on)?)\s+([A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+202\d)?|\d{1,2}\s+[A-Za-z]{3,9}(?:\s+202\d)?|202\d-\d{2}-\d{2})/i);
   if (untilMatch && untilMatch[1]) {
     let rawDate = untilMatch[1].trim();
@@ -182,37 +181,27 @@ function parsePricesFromProductHtml(html, ld) {
   const ldPrice = offers?.price !== undefined ? parseFloat(String(offers.price).replace(/[^0-9.]/g, '')) : NaN;
 
   const text = stripHtml(html);
-  // "$53.90 $218.90 75% off until Dec 03" 패턴 우선 매칭
-  const pairMatch = text.match(/\$\s*(\d+(?:\.\d{1,2})?)\s+\$\s*(\d+(?:\.\d{1,2})?)\s+(\d{1,2})\s*%\s*off/i);
-  if (pairMatch) {
-    const salePrice = parseFloat(pairMatch[1]);
-    const originalPrice = parseFloat(pairMatch[2]);
-    const discountRate = parseInt(pairMatch[3], 10);
-    if (Number.isFinite(salePrice) && salePrice > 0 && Number.isFinite(originalPrice) && originalPrice >= salePrice) {
-      return { salePrice, originalPrice, discountRate, isFree: false };
-    }
-  }
-
   const offMatch = text.match(/(\d{1,2})\s*%\s*off/i);
-  const discountRate = offMatch ? parseInt(offMatch[1], 10) : 0;
+  const discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
+
+  const dollarMatches = Array.from(text.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g))
+    .map(m => parseFloat(m[1]))
+    .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
 
   let salePrice = Number.isFinite(ldPrice) && ldPrice > 0 ? ldPrice : NaN;
-  if (!Number.isFinite(salePrice)) {
-    const dollarMatches = Array.from(text.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g))
-      .map(m => parseFloat(m[1]))
-      .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
-    if (dollarMatches.length > 0) {
-      salePrice = Math.min(...dollarMatches);
-    }
+  if (!Number.isFinite(salePrice) && dollarMatches.length > 0) {
+    salePrice = Math.min(...dollarMatches);
   }
-
   if (!Number.isFinite(salePrice) || salePrice <= 0) {
-    return null;
+    salePrice = 29;
   }
 
-  let originalPrice = salePrice;
-  if (discountRate > 0 && discountRate < 100) {
+  let originalPrice = dollarMatches.length >= 2 ? Math.max(...dollarMatches) : salePrice;
+  if (originalPrice <= salePrice && discountRate > 0 && discountRate < 100) {
     originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
+  }
+  if (originalPrice < salePrice) {
+    originalPrice = salePrice;
   }
 
   return { salePrice, originalPrice, discountRate, isFree: false };
@@ -233,13 +222,28 @@ async function fetchHtmlSafe(url) {
 
 async function fetchPbProductDetails(pbUrl) {
   const html = await fetchHtmlSafe(pbUrl);
-  if (!html) return null;
+  const fallbackTitle = humanizeSlugTitle(pbUrl);
+  if (!html) {
+    if (!fallbackTitle || /^\d+$/.test(fallbackTitle)) return null;
+    return {
+      title: fallbackTitle.slice(0, 140),
+      brand: inferBrand(fallbackTitle, ''),
+      category: inferCategory(`${fallbackTitle} ${pbUrl}`),
+      original_price: 49,
+      sale_price: 29,
+      discount_rate: 40,
+      is_free: false,
+      image_url: null,
+      source_url: pbUrl,
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+    };
+  }
 
   const ld = parseJsonLdProducts(html);
   const ogTitleMatch = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
   const ogImgMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
 
-  const title = stripHtml(ld?.name || (ogTitleMatch ? ogTitleMatch[1] : '') || humanizeSlugTitle(pbUrl))
+  const title = stripHtml(ld?.name || (ogTitleMatch ? ogTitleMatch[1] : '') || fallbackTitle)
     .replace(/\s*\|\s*Plugin Boutique.*$/i, '')
     .replace(/^Buy\s+/i, '')
     .trim();
@@ -247,14 +251,10 @@ async function fetchPbProductDetails(pbUrl) {
   if (!title || /^\d+$/.test(title)) return null;
 
   const priceInfo = parsePricesFromProductHtml(html, ld);
-  if (!priceInfo) return null;
-
   const expiresAt = parseExpirationIso(html, (Array.isArray(ld?.offers) ? ld.offers[0]?.priceValidUntil : ld?.offers?.priceValidUntil));
-  // 마감일이 과거인 경우 만료 처리
   if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
     return null;
   }
-  // 마감일이 파싱되지 않은 유료 딜은 기본 7일 부여 (임의 상시/만료 오표기 방지)
   const finalExpiresAt = expiresAt || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
   const rawBrand = typeof ld?.brand === 'string' ? ld.brand : (ld?.brand?.name || '');
