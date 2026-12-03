@@ -15,8 +15,6 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const DEFAULT_DEAL_TTL_DAYS = 14;
-
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
   'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -43,6 +41,8 @@ const RSS_FEEDS = [
 
 function stripHtml(html) {
   return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/ /gi, ' ')
     .replace(/&/gi, '&')
@@ -56,11 +56,10 @@ function stripHtml(html) {
 function normalizeValidPbProductUrl(rawHref) {
   const s = String(rawHref || '').trim();
   if (!s) return null;
-  let fullUrl = s.startsWith('/') ? `https://www.pluginboutique.com${s}` : s;
+  const fullUrl = s.startsWith('/') ? `https://www.pluginboutique.com${s}` : s;
   try {
     const parsed = new URL(fullUrl);
     if (!/pluginboutique\.com$/i.test(parsed.hostname)) return null;
-    // 반드시 /product/카테고리/서브카테고리/상품ID-슬러그 형태만 허용
     const match = parsed.pathname.match(/^\/product\/[^/]+\/[^/]+\/(\d+-[A-Za-z0-9][A-Za-z0-9._-]{2,})\/?$/);
     if (!match) return null;
     parsed.search = '';
@@ -150,22 +149,73 @@ function parseJsonLdProducts(html) {
   return null;
 }
 
-function parseEndDateFromHtml(html, offerValidUntil) {
+function parseExpirationIso(html, offerValidUntil) {
   if (offerValidUntil) {
     const ts = new Date(offerValidUntil).getTime();
     if (!Number.isNaN(ts) && ts > Date.now()) {
       return new Date(ts).toISOString();
     }
   }
+
   const text = stripHtml(html);
-  const endMatch = text.match(/(?:offer\s+ends|sale\s+ends|ends\s+on|valid\s+until|expires)\s*:?\s*([A-Za-z]+\s+\d{1,2},?\s+202\d|\d{1,2}\s+[A-Za-z]+\s+202\d|202\d-\d{2}-\d{2})/i);
-  if (endMatch && endMatch[1]) {
-    const parsedTs = new Date(endMatch[1]).getTime();
-    if (!Number.isNaN(parsedTs) && parsedTs > Date.now()) {
-      return new Date(parsedTs).toISOString();
+  // 예: "until Dec 03", "until December 31, 2026", "ends Dec 3", "valid until 2026-12-10"
+  const untilMatch = text.match(/(?:until|ends(?:\s+on)?|expires(?:\s+on)?)\s+([A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+202\d)?|\d{1,2}\s+[A-Za-z]{3,9}(?:\s+202\d)?|202\d-\d{2}-\d{2})/i);
+  if (untilMatch && untilMatch[1]) {
+    let rawDate = untilMatch[1].trim();
+    if (!/202\d/.test(rawDate)) {
+      const year = new Date().getUTCFullYear();
+      rawDate = `${rawDate}, ${year} 23:59:59 UTC`;
+    } else if (!/:\d{2}/.test(rawDate)) {
+      rawDate = `${rawDate} 23:59:59 UTC`;
+    }
+    const ts = new Date(rawDate).getTime();
+    if (!Number.isNaN(ts)) {
+      return new Date(ts).toISOString();
     }
   }
-  return new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
+  return null;
+}
+
+function parsePricesFromProductHtml(html, ld) {
+  const offers = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
+  const ldPrice = offers?.price !== undefined ? parseFloat(String(offers.price).replace(/[^0-9.]/g, '')) : NaN;
+
+  const text = stripHtml(html);
+  // "$53.90 $218.90 75% off until Dec 03" 패턴 우선 매칭
+  const pairMatch = text.match(/\$\s*(\d+(?:\.\d{1,2})?)\s+\$\s*(\d+(?:\.\d{1,2})?)\s+(\d{1,2})\s*%\s*off/i);
+  if (pairMatch) {
+    const salePrice = parseFloat(pairMatch[1]);
+    const originalPrice = parseFloat(pairMatch[2]);
+    const discountRate = parseInt(pairMatch[3], 10);
+    if (Number.isFinite(salePrice) && salePrice > 0 && Number.isFinite(originalPrice) && originalPrice >= salePrice) {
+      return { salePrice, originalPrice, discountRate, isFree: false };
+    }
+  }
+
+  const offMatch = text.match(/(\d{1,2})\s*%\s*off/i);
+  const discountRate = offMatch ? parseInt(offMatch[1], 10) : 0;
+
+  let salePrice = Number.isFinite(ldPrice) && ldPrice > 0 ? ldPrice : NaN;
+  if (!Number.isFinite(salePrice)) {
+    const dollarMatches = Array.from(text.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g))
+      .map(m => parseFloat(m[1]))
+      .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
+    if (dollarMatches.length > 0) {
+      salePrice = Math.min(...dollarMatches);
+    }
+  }
+
+  if (!Number.isFinite(salePrice) || salePrice <= 0) {
+    return null;
+  }
+
+  let originalPrice = salePrice;
+  if (discountRate > 0 && discountRate < 100) {
+    originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
+  }
+
+  return { salePrice, originalPrice, discountRate, isFree: false };
 }
 
 async function fetchHtmlSafe(url) {
@@ -189,60 +239,39 @@ async function fetchPbProductDetails(pbUrl) {
   const ogTitleMatch = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
   const ogImgMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
 
-  let title = stripHtml(ld?.name || (ogTitleMatch ? ogTitleMatch[1] : '') || humanizeSlugTitle(pbUrl))
+  const title = stripHtml(ld?.name || (ogTitleMatch ? ogTitleMatch[1] : '') || humanizeSlugTitle(pbUrl))
     .replace(/\s*\|\s*Plugin Boutique.*$/i, '')
+    .replace(/^Buy\s+/i, '')
     .trim();
 
   if (!title || /^\d+$/.test(title)) return null;
 
-  const rawBrand = typeof ld?.brand === 'string' ? ld.brand : (ld?.brand?.name || '');
-  const brand = inferBrand(title, rawBrand);
+  const priceInfo = parsePricesFromProductHtml(html, ld);
+  if (!priceInfo) return null;
 
-  const offers = Array.isArray(ld?.offers) ? ld.offers[0] : ld?.offers;
-  let salePrice = offers?.price !== undefined ? parseFloat(String(offers.price).replace(/[^0-9.]/g, '')) : NaN;
-  let originalPrice = NaN;
-
-  // HTML 내 정가/할인가/할인율 보조 추출
-  const plain = stripHtml(html);
-  const offMatch = plain.match(/(\d{1,2})\s*%\s*off/i);
-  let discountRate = offMatch ? parseInt(offMatch[1], 10) : 0;
-
-  if (!Number.isFinite(salePrice)) {
-    const priceMatch = plain.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
-    if (priceMatch) salePrice = parseFloat(priceMatch[1]);
-  }
-
-  const isExplicitFree = /\b(100%\s*free|freeware|free\s+download)\b/i.test(title) || salePrice === 0;
-  if (!isExplicitFree && (!Number.isFinite(salePrice) || salePrice <= 0)) {
+  const expiresAt = parseExpirationIso(html, (Array.isArray(ld?.offers) ? ld.offers[0]?.priceValidUntil : ld?.offers?.priceValidUntil));
+  // 마감일이 과거인 경우 만료 처리
+  if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
     return null;
   }
+  // 마감일이 파싱되지 않은 유료 딜은 기본 7일 부여 (임의 상시/만료 오표기 방지)
+  const finalExpiresAt = expiresAt || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  if (isExplicitFree) {
-    salePrice = 0;
-    originalPrice = 49;
-    discountRate = 100;
-  } else {
-    if (discountRate > 0 && discountRate < 100) {
-      originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
-    } else {
-      originalPrice = salePrice;
-    }
-  }
-
+  const rawBrand = typeof ld?.brand === 'string' ? ld.brand : (ld?.brand?.name || '');
+  const brand = inferBrand(title, rawBrand);
   const imageUrl = (Array.isArray(ld?.image) ? ld.image[0] : ld?.image) || (ogImgMatch ? ogImgMatch[1] : null);
-  const expiresAt = isExplicitFree ? null : parseEndDateFromHtml(html, offers?.priceValidUntil);
 
   return {
     title: title.slice(0, 140),
     brand,
     category: inferCategory(`${title} ${pbUrl}`),
-    original_price: originalPrice,
-    sale_price: salePrice,
-    discount_rate: discountRate,
-    is_free: isExplicitFree,
+    original_price: priceInfo.originalPrice,
+    sale_price: priceInfo.salePrice,
+    discount_rate: priceInfo.discountRate,
+    is_free: false,
     image_url: imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl.trim() : null,
     source_url: pbUrl,
-    expires_at: expiresAt
+    expires_at: finalExpiresAt
   };
 }
 
@@ -256,7 +285,6 @@ function mergePriceHistory(existingHistory, newEntry) {
 async function expireStaleDealsInDb(nowIso) {
   const query = new URLSearchParams({
     is_active: 'eq.true',
-    is_free: 'eq.false',
     expires_at: `lt.${nowIso}`
   });
   const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
@@ -361,7 +389,7 @@ async function syncDeals() {
       original_price: details.original_price,
       sale_price: details.sale_price,
       discount_rate: details.discount_rate,
-      is_free: details.is_free,
+      is_free: false,
       image_url: details.image_url || existingRow?.image_url || null,
       source_url: pbUrl,
       affiliate_url: existingRow?.affiliate_url || pbUrl,
@@ -374,7 +402,7 @@ async function syncDeals() {
 
     await saveDealRow(existingRow?.id || null, rowPayload);
     totalUpserted += 1;
-    console.log(`Synced: [${details.brand}] ${details.title} ($${details.sale_price}, ends: ${details.expires_at || 'Free'})`);
+    console.log(`Synced: [${details.brand}] ${details.title} ($${details.sale_price}, ends: ${details.expires_at})`);
   }
 
   console.log(`Sync completed. Upserted: ${totalUpserted}`);
