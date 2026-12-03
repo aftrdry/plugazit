@@ -286,7 +286,7 @@ const rowPayload = {
           is_free: pricing.is_free,
           image_url: imageUrl || existingRow?.image_url || null,
           source_url: sourceUrl,
-          affiliate_url: existingRow?.affiliate_url || null,
+          affiliate_url: existingRow?.affiliate_url || sourceUrl,
           price_history: mergePriceHistory(existingRow?.price_history, historyEntry),
           youtube_id: youtubeId || existingRow?.youtube_id || null,
           is_active: true,
