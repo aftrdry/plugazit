@@ -1,6 +1,13 @@
 import Parser from 'rss-parser';
 
-const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+function normalizeSupabaseUrl(rawUrl) {
+  let u = String(rawUrl || '').trim();
+  u = u.replace(/\/+$/, '');
+  u = u.replace(/\/rest\/v1$/i, '');
+  return u;
+}
+
+const SUPABASE_URL = normalizeSupabaseUrl(process.env.SUPABASE_URL);
 const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -9,15 +16,27 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const parser = new Parser({
-  timeout: 15000,
+  timeout: 20000,
   headers: {
-    'User-Agent': 'Mozilla/5.0 (compatible; PlugAzitSyncBot/1.0; +https://plugazit.com)'
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9'
   }
 });
 
 const RSS_FEEDS = [
-  { name: 'Audio Plugin Deals', url: 'https://audioplugin.deals/feed/' },
-  { name: 'Bedroom Producers Blog', url: 'https://bedroomproducersblog.com/feed/' }
+  {
+    name: 'Bedroom Producers Blog',
+    urls: ['https://bedroomproducersblog.com/feed/']
+  },
+  {
+    name: 'Audio Plugin Deals',
+    urls: [
+      'https://audioplugin.deals/feed/',
+      'https://audioplugin.deals/feed/rss2/',
+      'https://audioplugin.deals/category/deals/feed/'
+    ]
+  }
 ];
 
 const EXCLUDED_URL_PATTERNS = [
@@ -163,8 +182,28 @@ function mergePriceHistory(existingHistory, newEntry) {
   return filtered.slice(-12);
 }
 
+async function fetchFeedWithFallback(feed) {
+  let lastError = null;
+  for (const feedUrl of feed.urls) {
+    try {
+      console.log(`Fetching RSS feed: ${feed.name} (${feedUrl})`);
+      const parsed = await parser.parseURL(feedUrl);
+      return parsed;
+    } catch (err) {
+      lastError = err;
+      console.warn(`Feed attempt failed (${feed.name} - ${feedUrl}): ${err.message}`);
+    }
+  }
+  throw lastError || new Error(`All URLs failed for ${feed.name}`);
+}
+
 async function getExistingDealBySourceUrl(sourceUrl) {
-  const url = `${SUPABASE_URL}/rest/v1/deals?select=id,price_history,affiliate_url,youtube_id,image_url&source_url=eq.${encodeURIComponent(sourceUrl)}&limit=1`;
+  const query = new URLSearchParams({
+    select: 'id,price_history,affiliate_url,youtube_id,image_url',
+    source_url: `eq.${sourceUrl}`,
+    limit: '1'
+  });
+  const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
   const res = await fetch(url, {
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -181,7 +220,7 @@ async function getExistingDealBySourceUrl(sourceUrl) {
 
 async function saveDealRow(existingId, payload) {
   const endpoint = existingId
-    ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${existingId}`
+    ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(existingId)}`
     : `${SUPABASE_URL}/rest/v1/deals`;
   const method = existingId ? 'PATCH' : 'POST';
 
@@ -209,8 +248,7 @@ async function syncDeals() {
 
   for (const feed of RSS_FEEDS) {
     try {
-      console.log(`Fetching RSS feed: ${feed.name} (${feed.url})`);
-      const parsed = await parser.parseURL(feed.url);
+      const parsed = await fetchFeedWithFallback(feed);
       const items = (parsed.items || []).slice(0, 25);
 
       for (const item of items) {
@@ -258,7 +296,7 @@ async function syncDeals() {
         totalUpserted += 1;
       }
     } catch (err) {
-      console.error(`Feed error (${feed.name}):`, err.message);
+      console.error(`Feed error (${feed.name}): ${err.message}`);
     }
   }
 
