@@ -18,9 +18,10 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 const DEFAULT_DEAL_TTL_DAYS = 14;
 const MIN_PAID_SALE_PRICE = 5;
 const MAX_REASONABLE_DISCOUNT_RATE = 90;
+const RSS_TIMEOUT_MS = 10000;
 
 const parser = new Parser({
-  timeout: 15000,
+  timeout: RSS_TIMEOUT_MS,
   headers: {
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
@@ -28,7 +29,6 @@ const parser = new Parser({
   }
 });
 
-// 검증된 상시 무료 주류 VST 플러그인 (제조사 공식 직링크)
 const CURATED_FREE_PLUGINS = [
   {
     brand: 'Matt Tytel',
@@ -246,7 +246,6 @@ function extractBestTargetUrl(item) {
     return candidates[0].href;
   }
 
-  // item.link가 블로그 기사 URL이면 절대 폴백으로 사용하지 않고 null 반환
   const fallbackLink = String(item.link || '').trim();
   if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink)) {
     return fallbackLink;
@@ -439,6 +438,30 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   return list.slice(-24);
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = RSS_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
+  let timer;
+  try {
+    return await Promise.race([
+      parser.parseURL(feedUrl),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`RSS timeout after ${timeoutMs}ms`)), timeoutMs);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function expireStaleDealsInDb(nowIso) {
   const query = new URLSearchParams({
     is_active: 'eq.true',
@@ -446,7 +469,7 @@ async function expireStaleDealsInDb(nowIso) {
     expires_at: `lt.${nowIso}`
   });
   const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
-  await fetch(url, {
+  await fetchWithTimeout(url, {
     method: 'PATCH',
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -465,7 +488,7 @@ async function getExistingDealBySourceUrl(sourceUrl) {
     limit: '1'
   });
   const url = `${SUPABASE_URL}/rest/v1/deals?${query.toString()}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
@@ -485,7 +508,7 @@ async function saveDealRow(existingId, payload) {
     : `${SUPABASE_URL}/rest/v1/deals`;
   const method = existingId ? 'PATCH' : 'POST';
 
-  const res = await fetch(endpoint, {
+  const res = await fetchWithTimeout(endpoint, {
     method,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -510,7 +533,6 @@ async function syncDeals() {
   await expireStaleDealsInDb(nowIso);
   let totalSynced = 0;
 
-  // 1. 검증된 주류 상시 무료 VST 동기화 (공식 다운로드 페이지 직링크)
   for (const freeItem of CURATED_FREE_PLUGINS) {
     const existingRow = await getExistingDealBySourceUrl(freeItem.source_url);
     const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, freeItem, todayIsoDate);
@@ -537,12 +559,11 @@ async function syncDeals() {
     totalSynced += 1;
   }
 
-  // 2. 실시간 할인 피드 동기화 (블로그 기사 링크 제외, 공식 스토어/제조사 URL만 허용)
   for (const feed of RSS_FEEDS) {
     for (const feedUrl of feed.urls) {
       try {
         console.log(`Fetching RSS: ${feed.name} -> ${feedUrl}`);
-        const parsed = await parser.parseURL(feedUrl);
+        const parsed = await parseRssWithTimeout(feedUrl, RSS_TIMEOUT_MS);
         const items = (parsed.items || []).slice(0, 20);
 
         for (const item of items) {
@@ -602,7 +623,11 @@ async function syncDeals() {
   console.log(`Sync finished. Total synced deals: ${totalSynced}`);
 }
 
-syncDeals().catch(err => {
-  console.error('Fatal error in sync-deals:', err);
-  process.exit(1);
-});
+syncDeals()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch(err => {
+    console.error('Fatal error in sync-deals:', err);
+    process.exit(1);
+  });
