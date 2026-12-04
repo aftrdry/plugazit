@@ -1092,68 +1092,68 @@ footer a:hover { text-decoration: underline; }
 }
 
 @media (max-width: 768px) {
-  body { padding-top: 102px; }
+  body { padding-top: 102px !important; }
   header {
-    position: fixed; top: 0; left: 0; width: 100%;
-    height: auto; min-height: unset; padding: 0.68rem 0.85rem;
-    display: flex; flex-direction: column; align-items: stretch;
-    gap: 0.55rem; z-index: 1000;
+    position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important;
+    height: auto !important; min-height: unset !important; padding: 0.68rem 0.85rem !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    gap: 0.55rem !important; z-index: 1000 !important;
   }
-  .logo-container { height: 32px; width: fit-content; display: flex; align-items: center; }
-  .brand-logo-img { height: 34px; transform: scale(1.28); transform-origin: left center; }
-  .header-top-right { position: absolute; top: 0.68rem; right: 0.85rem; display: flex; align-items: center; gap: 0.22rem; z-index: 20; }
-  .header-top-right .social-link-btn { padding: 0.3rem 0.42rem; font-size: 0.74rem; white-space: nowrap; }
-  #authNav, #userNav { position: static; align-items: center; gap: 0.22rem; margin: 0; }
-  #authNav[style*="none"], #userNav[style*="none"] { display: none; }
-  #authNav .nav-btn, #userNav .nav-btn { white-space: nowrap; padding: 0.3rem 0.5rem; font-size: 0.72rem; }
-  .cart-header-btn { padding: 0.3rem 0.48rem; font-size: 0.72rem; gap: 0.24rem; }
-  nav { width: 100%; margin: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; overflow: visible; gap: 0.35rem; padding-bottom: 0; }
-  .nav-tab-link { white-space: nowrap; flex-shrink: 0; padding: 0.36rem 0.68rem; font-size: 0.8rem; }
-  .toggle-switch { flex-shrink: 0; margin: 0 0 0 auto; }
-  .container { padding: 1.15rem 1rem 3rem 1rem; }
-  .hero-slogan-section { padding: 0.45rem 0 1.15rem 0; margin-bottom: 1.25rem; }
-  .hero-title, .hero-slogan-section .hero-title { font-size: 1.75rem; line-height: 1.25; }
-  .hero-sub-desc { font-size: 0.8rem; margin-top: 0.35rem; }
+  .logo-container { height: 32px !important; width: fit-content !important; display: flex !important; align-items: center !important; }
+  .brand-logo-img { height: 34px !important; transform: scale(1.28) !important; transform-origin: left center !important; }
+  .header-top-right { position: absolute !important; top: 0.68rem !important; right: 0.85rem !important; display: flex !important; align-items: center !important; gap: 0.22rem !important; z-index: 20 !important; }
+  .header-top-right .social-link-btn { padding: 0.3rem 0.42rem !important; font-size: 0.74rem !important; white-space: nowrap !important; }
+  #authNav, #userNav { position: static !important; align-items: center !important; gap: 0.22rem !important; margin: 0 !important; }
+  #authNav[style*="none"], #userNav[style*="none"] { display: none !important; }
+  #authNav .nav-btn, #userNav .nav-btn { white-space: nowrap !important; padding: 0.3rem 0.5rem !important; font-size: 0.72rem !important; }
+  .cart-header-btn { padding: 0.3rem 0.48rem !important; font-size: 0.72rem !important; gap: 0.24rem !important; }
+  nav { width: 100% !important; margin: 0 !important; display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; overflow: visible !important; gap: 0.35rem !important; padding-bottom: 0 !important; }
+  .nav-tab-link { white-space: nowrap !important; flex-shrink: 0 !important; padding: 0.36rem 0.68rem !important; font-size: 0.8rem !important; }
+  .toggle-switch { flex-shrink: 0 !important; margin: 0 0 0 auto !important; }
+  .container { padding: 1.15rem 1rem 3rem 1rem !important; }
+  .hero-slogan-section { padding: 0.45rem 0 1.15rem 0 !important; margin-bottom: 1.25rem !important; }
+  .hero-title, .hero-slogan-section .hero-title { font-size: 1.75rem !important; line-height: 1.25 !important; }
+  .hero-sub-desc { font-size: 0.8rem !important; margin-top: 0.35rem !important; }
   .floating-action-cluster { right: max(1rem, env(safe-area-inset-right)); bottom: max(1.2rem, env(safe-area-inset-bottom)); gap: 0.45rem; }
   .locale-spread-item { min-width: 82px; height: 34px; font-size: 0.72rem; padding: 0 0.65rem; }
   .locale-trigger-fab, .scroll-to-top-fab { width: 38px; height: 38px; }
-  .admin-grid-2, .admin-grid-4 { grid-template-columns: 1fr; gap: 0.2rem; }
-  .deals-grid { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
-  .ph-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
-  .ph-metric-card { border-right: none; padding: 0.2rem; }
-  .ph-seasonality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
-  .ph-svg-chart { min-width: 600px; height: 190px; }
-  .deals-grid.list-mode { gap: 0.65rem; }
-  .deals-grid.list-mode .deal-card { flex-direction: column; align-items: stretch; padding: 1rem 1.05rem; gap: 0; }
-  .deals-grid.list-mode .plugin-img-wrapper { display: none; }
-  .deals-grid.list-mode .bookmark-toggle-btn { top: 0.95rem; right: 1rem; padding: 0.26rem 0.48rem; font-size: 0.75rem; }
-  .deals-grid.list-mode .card-header { padding-right: 3.4rem; margin-bottom: 0.25rem; }
-  .deals-grid.list-mode .deal-card-body { flex-direction: column; align-items: stretch; padding: 0; gap: 0.55rem; }
-  .deals-grid.list-mode .deal-title { font-size: 1.06rem; margin-bottom: 0.15rem; }
-  .deals-grid.list-mode .sub-cat-tag { margin-bottom: 0.25rem; }
-  .deals-grid.list-mode .deal-action-col { width: 100%; align-items: stretch; padding-top: 0; gap: 0.5rem; }
-  .deals-grid.list-mode .price-box { flex-direction: row; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--silver-hairline); padding-top: 0.55rem; margin: 0; }
-  .deals-grid.list-mode .discount-price { font-size: 1.25rem; }
-  .deals-grid.list-mode .btn-buy { padding: 0.62rem 0.85rem; font-size: 0.82rem; }
-  .filter-control-bar { flex-direction: column; align-items: stretch; gap: 0.65rem; }
-  .search-input-box { max-width: 100%; min-width: 100%; }
-  .sort-and-view-controls { width: 100%; justify-content: space-between; }
+  .admin-grid-2, .admin-grid-4 { grid-template-columns: 1fr !important; gap: 0.2rem !important; }
+  .deals-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 1.15rem !important; }
+  .ph-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.8rem !important; }
+  .ph-metric-card { border-right: none !important; padding: 0.2rem !important; }
+  .ph-seasonality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.7rem !important; }
+  .ph-svg-chart { min-width: 600px !important; height: 190px !important; }
+  .deals-grid.list-mode { gap: 0.65rem !important; }
+  .deals-grid.list-mode .deal-card { flex-direction: column !important; align-items: stretch !important; padding: 1rem 1.05rem !important; gap: 0 !important; }
+  .deals-grid.list-mode .plugin-img-wrapper { display: none !important; }
+  .deals-grid.list-mode .bookmark-toggle-btn { top: 0.95rem !important; right: 1rem !important; padding: 0.26rem 0.48rem !important; font-size: 0.75rem !important; }
+  .deals-grid.list-mode .card-header { padding-right: 3.4rem !important; margin-bottom: 0.25rem !important; }
+  .deals-grid.list-mode .deal-card-body { flex-direction: column !important; align-items: stretch !important; padding: 0 !important; gap: 0.55rem !important; }
+  .deals-grid.list-mode .deal-title { font-size: 1.06rem !important; margin-bottom: 0.15rem !important; }
+  .deals-grid.list-mode .sub-cat-tag { margin-bottom: 0.25rem !important; }
+  .deals-grid.list-mode .deal-action-col { width: 100% !important; align-items: stretch !important; padding-top: 0 !important; gap: 0.5rem !important; }
+  .deals-grid.list-mode .price-box { flex-direction: row !important; align-items: baseline !important; justify-content: space-between !important; border-top: 1px solid var(--silver-hairline) !important; padding-top: 0.55rem !important; margin: 0 !important; }
+  .deals-grid.list-mode .discount-price { font-size: 1.25rem !important; }
+  .deals-grid.list-mode .btn-buy { padding: 0.62rem 0.85rem !important; font-size: 0.82rem !important; }
+  .filter-control-bar { flex-direction: column !important; align-items: stretch !important; gap: 0.65rem !important; }
+  .search-input-box { max-width: 100% !important; min-width: 100% !important; }
+  .sort-and-view-controls { width: 100%; justify-content: space-between !important; }
   .sort-select-box { flex: 1; }
-  .sort-select-box select { width: 100%; }
-  .standalone-panel-box { padding: 1.35rem 1.1rem; }
+  .sort-select-box select { width: 100% !important; }
+  .standalone-panel-box { padding: 1.35rem 1.1rem !important; }
   #myPageView .standalone-panel-box > div:first-child,
-  #postWriteView .standalone-panel-box > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; }
-  #myPageView h2, #postWriteView h2 { font-size: 1.18rem; line-height: 1.35; word-break: keep-all; }
-  #myPageView .nav-btn, #postWriteView .nav-btn { white-space: nowrap; padding: 0.42rem 0.8rem; font-size: 0.78rem; flex-shrink: 0; }
-  #mySavedDealsList .comm-card { padding: 1.1rem 1.15rem; gap: 0.75rem; }
-  .modal-overlay { padding: 1rem 5vw; }
-  .modal-box, .modal-box.large-detail-modal { width: 90vw; max-width: 90vw; padding: 1.4rem 1.15rem; max-height: 84vh; border-radius: 4px; }
-  .modal-close { top: 1.05rem; right: 1.05rem; }
-  .modal-box.large-detail-modal > .modal-close { top: 1.35rem; right: 1.15rem; }
-  .detail-top-header { flex-direction: column; align-items: flex-start; gap: 0.6rem; padding-right: 2.8rem; }
-  .detail-main-title { font-size: 1.35rem; }
-  .detail-hero-grid { grid-template-columns: 1fr; gap: 1rem; }
-  .detail-hero-img { height: 185px; }
+  #postWriteView .standalone-panel-box > div:first-child { display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 0.65rem !important; }
+  #myPageView h2, #postWriteView h2 { font-size: 1.18rem !important; line-height: 1.35 !important; word-break: keep-all !important; }
+  #myPageView .nav-btn, #postWriteView .nav-btn { white-space: nowrap !important; padding: 0.42rem 0.8rem !important; font-size: 0.78rem !important; flex-shrink: 0 !important; }
+  #mySavedDealsList .comm-card { padding: 1.1rem 1.15rem !important; gap: 0.75rem !important; }
+  .modal-overlay { padding: 1rem 5vw !important; }
+  .modal-box, .modal-box.large-detail-modal { width: 90vw !important; max-width: 90vw !important; padding: 1.4rem 1.15rem !important; max-height: 84vh !important; border-radius: 4px !important; }
+  .modal-close { top: 1.05rem !important; right: 1.05rem !important; }
+  .modal-box.large-detail-modal > .modal-close { top: 1.35rem !important; right: 1.15rem !important; }
+  .detail-top-header { flex-direction: column !important; align-items: flex-start !important; gap: 0.6rem !important; padding-right: 2.8rem !important; }
+  .detail-main-title { font-size: 1.35rem !important; }
+  .detail-hero-grid { grid-template-columns: 1fr !important; gap: 1rem !important; }
+  .detail-hero-img { height: 185px !important; }
 }
 
 /* =========================================================
@@ -1207,8 +1207,8 @@ footer a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .motion-spread-item,
   .hero-slogan-section {
-    transform: none;
-    opacity: 1;
-    transition: none;
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
   }
 }
