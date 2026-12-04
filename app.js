@@ -3585,3 +3585,104 @@ document.addEventListener('DOMContentLoaded', async () => {
   await checkUserSession();
   await fetchDealsFromSupabase();
 });
+
+/* ============================================================================
+   [MOTION ENGINE] Apple-Style Card Spread & Scroll Row Highlight
+   ============================================================================ */
+let dealCardObserver = null;
+let scrollHighlightRaf = null;
+
+function updateScrollRowHighlight() {
+  scrollHighlightRaf = null;
+  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card.is-revealed'));
+  if (!cards.length) return;
+
+  const viewportH = window.innerHeight || document.documentElement.clientHeight;
+  const focusCenterY = viewportH * 0.46;
+  const focusBand = viewportH * 0.24;
+
+  let closestCard = null;
+  let minDistance = Infinity;
+
+  cards.forEach((card) => {
+    const rect = card.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > viewportH) {
+      card.classList.remove('is-focused');
+      return;
+    }
+    const cardCenterY = rect.top + rect.height / 2;
+    const dist = Math.abs(cardCenterY - focusCenterY);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestCard = card;
+    }
+    if (dist <= focusBand) {
+      card.classList.add('is-focused');
+    } else {
+      card.classList.remove('is-focused');
+    }
+  });
+
+  if (closestCard && !cards.some(c => c.classList.contains('is-focused'))) {
+    closestCard.classList.add('is-focused');
+  }
+}
+
+function scheduleScrollRowHighlight() {
+  if (scrollHighlightRaf) return;
+  scrollHighlightRaf = window.requestAnimationFrame(updateScrollRowHighlight);
+}
+
+function initDealCardMotion() {
+  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card'));
+  if (!cards.length) return;
+
+  if (dealCardObserver) {
+    dealCardObserver.disconnect();
+  }
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+    cards.forEach((card) => card.classList.add('is-revealed'));
+    scheduleScrollRowHighlight();
+    return;
+  }
+
+  cards.forEach((card, index) => {
+    const colIndex = index % 3;
+    const delayMs = Math.min(colIndex * 55, 165);
+    card.style.setProperty('--stagger-delay', `${delayMs}ms`);
+    card.classList.remove('is-revealed', 'is-focused');
+  });
+
+  dealCardObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          dealCardObserver.unobserve(entry.target);
+        }
+      });
+      scheduleScrollRowHighlight();
+    },
+    {
+      threshold: 0.08,
+      rootMargin: '0px 0px -24px 0px'
+    }
+  );
+
+  cards.forEach((card) => dealCardObserver.observe(card));
+  window.addEventListener('scroll', scheduleScrollRowHighlight, { passive: true });
+  window.addEventListener('resize', scheduleScrollRowHighlight, { passive: true });
+
+  window.requestAnimationFrame(() => {
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        card.classList.add('is-revealed');
+        if (dealCardObserver) dealCardObserver.unobserve(card);
+      }
+    });
+    scheduleScrollRowHighlight();
+  });
+}
