@@ -1157,7 +1157,7 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* =========================================================
-   [SECTION 09] Front-Aligned Scroll Forward Motion
+   [SECTION 09] Front-Aligned Scroll Smooth Forward Motion
    ========================================================= */
 .motion-spread-item {
   --lift-y: 0px;
@@ -1167,15 +1167,15 @@ footer a:hover { text-decoration: underline; }
   opacity: var(--lift-alpha);
   will-change: transform, opacity;
   transition:
-    transform 0.42s var(--motion-ease),
-    opacity 0.36s var(--motion-ease),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,
     background-color 0.2s ease;
 }
 
 .deal-card.motion-spread-item:hover,
 .comm-card.motion-spread-item:hover {
-  transform: translate3d(0, calc(var(--lift-y) - 2px), 0) scale(calc(var(--lift-scale) + 0.008));
+  transform: translate3d(0, calc(var(--lift-y) - 3px), 0) scale(calc(var(--lift-scale) + 0.01));
   border-color: var(--silver-hairline-hover);
   background: var(--card-hover);
 }
