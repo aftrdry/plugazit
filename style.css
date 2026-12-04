@@ -1157,7 +1157,7 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* =========================================================
-   [SECTION 09] Calm Buoyant Rise Motion (Anti-Dizziness)
+   [SECTION 09] Calm Buoyant Rise Motion (All Devices & Both Scroll Directions)
    ========================================================= */
 .motion-spread-item {
   --lift-y: 0px;
@@ -1168,9 +1168,9 @@ footer a:hover { text-decoration: underline; }
   opacity: var(--lift-alpha);
   will-change: transform, opacity;
   transition:
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.75s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
     background-color 0.3s ease;
 }
@@ -1192,6 +1192,16 @@ footer a:hover { text-decoration: underline; }
   transform: translate3d(0, -3px, 0) scale(1.006);
   border-color: var(--silver-hairline-hover);
   background: var(--card-hover);
+}
+
+@media (max-width: 768px) {
+  .motion-spread-item {
+    transition:
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

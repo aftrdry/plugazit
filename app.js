@@ -3555,7 +3555,7 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 차분하고 편안한 부력 상승 모션 (Calm Buoyant Rise)
+   [SECTION 09] 상하 양방향 + 모바일/멀티디바이스 차분한 부력 상승 모션
    ============================================================================ */
 let scrollSpreadRafId = null;
 
@@ -3580,9 +3580,16 @@ function applySettledFrontState(el) {
   el.style.setProperty('--lift-shadow', '1');
 }
 
+function getEffectiveViewportHeight() {
+  if (window.visualViewport && typeof window.visualViewport.height === 'number' && window.visualViewport.height > 0) {
+    return window.visualViewport.height;
+  }
+  return window.innerHeight || document.documentElement.clientHeight || 900;
+}
+
 function updateScrollSpreadMotion() {
   scrollSpreadRafId = null;
-  const scrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+  const scrollY = Math.max(0, window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0);
 
   const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const progress = Math.min(1, Math.max(0, scrollY / docHeight));
@@ -3603,32 +3610,38 @@ function updateScrollSpreadMotion() {
   const targets = syncSpreadTargetClasses();
   if (!targets.length) return;
 
-  const viewportH = window.innerHeight || 900;
+  const viewportH = getEffectiveViewportHeight();
+  const isMobile = viewportH <= 768 || (window.innerWidth || 1280) <= 768;
+  const maxLiftY = isMobile ? 12 : 16;
+  const minScale = isMobile ? 0.986 : 0.982;
+  const minAlpha = isMobile ? 0.65 : 0.58;
+  const revealSpan = Math.max(220, viewportH * (isMobile ? 0.45 : 0.55));
 
   targets.forEach((el) => {
     const rect = el.getBoundingClientRect();
 
-    // 화면 아래쪽에 아직 진입하지 않은 카드만 살짝 가라앉은 상태로 대기
-    if (rect.top > viewportH + 30) {
-      el.style.setProperty('--lift-y', '16px');
-      el.style.setProperty('--lift-scale', '0.982');
-      el.style.setProperty('--lift-alpha', '0.58');
+    // 화면 아래쪽에 아직 진입 전인 카드: 아래에서 살짝 가라앉은 상태로 대기
+    if (rect.top > viewportH + 24) {
+      el.style.setProperty('--lift-y', `${maxLiftY}px`);
+      el.style.setProperty('--lift-scale', `${minScale}`);
+      el.style.setProperty('--lift-alpha', `${minAlpha}`);
       el.style.setProperty('--lift-shadow', '0');
       return;
     }
 
-    // 이미 지나간 위쪽 카드는 흔들림 없이 정면 고정 유지
-    if (rect.bottom < 0) {
-      applySettledFrontState(el);
+    // 화면 위쪽으로 벗어난 카드: 위로 스크롤해 다시 내려올 때 떠오를 수 있도록 준비
+    if (rect.bottom < -24) {
+      el.style.setProperty('--lift-y', `${maxLiftY * 0.75}px`);
+      el.style.setProperty('--lift-scale', `${minScale}`);
+      el.style.setProperty('--lift-alpha', `${minAlpha}`);
+      el.style.setProperty('--lift-shadow', '0');
       return;
     }
 
-    // 뷰포트 하단에서 들어올 때 부드럽게 수면 위로 떠오르듯 안착
-    const visibleOffset = viewportH - rect.top;
-    const enterProgress = Math.max(
-      0,
-      Math.min(1, visibleOffset / Math.max(300, viewportH * 0.55))
-    );
+    // 아래에서 올라올 때와 위에서 내려올 때 모두 뷰포트 안쪽으로 들어오며 부드럽게 부상
+    const fromBottomProgress = (viewportH - rect.top) / revealSpan;
+    const fromTopProgress = rect.bottom / Math.max(180, viewportH * 0.35);
+    const enterProgress = Math.max(0, Math.min(1, Math.min(fromBottomProgress, fromTopProgress)));
     const eased = 1 - Math.pow(1 - enterProgress, 2.2);
 
     if (eased >= 0.99) {
@@ -3637,9 +3650,9 @@ function updateScrollSpreadMotion() {
     }
 
     const remain = 1 - eased;
-    const liftY = remain * 16;
-    const liftScale = 0.982 + eased * 0.018;
-    const liftAlpha = 0.58 + eased * 0.42;
+    const liftY = remain * maxLiftY;
+    const liftScale = minScale + eased * (1 - minScale);
+    const liftAlpha = minAlpha + eased * (1 - minAlpha);
 
     el.style.setProperty('--lift-y', `${liftY.toFixed(2)}px`);
     el.style.setProperty('--lift-scale', liftScale.toFixed(4));
@@ -3659,7 +3672,14 @@ function initScrollSpreadMotion() {
   updateScrollSpreadMotion();
 
   window.addEventListener('scroll', scheduleScrollSpreadUpdate, { passive: true });
+  document.addEventListener('scroll', scheduleScrollSpreadUpdate, { passive: true, capture: true });
+  window.addEventListener('touchmove', scheduleScrollSpreadUpdate, { passive: true });
   window.addEventListener('resize', scheduleScrollSpreadUpdate, { passive: true });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('scroll', scheduleScrollSpreadUpdate, { passive: true });
+    window.visualViewport.addEventListener('resize', scheduleScrollSpreadUpdate, { passive: true });
+  }
 
   const observeTargets = [
     document.getElementById('dealsContainer'),
