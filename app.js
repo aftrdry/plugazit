@@ -50,796 +50,8 @@ const LOCALE_TO_CURRENCY = {
 let currentLocale = 'ko';
 let currentCurrency = 'KRW';
 
-const I18N_DICT = {
-  ko: {
-    fabShort: 'KO',
-    navLogin: '로그인',
-    navSignup: '회원가입',
-    navMyPage: '마이페이지',
-    navLogout: '로그아웃',
-    heroSub: 'VST Plugin Deals & Producer Community',
-    catAll: '전체',
-    catMixing: '믹싱 / 마스터링',
-    catSynth: '가상악기',
-    catFx: '이펙터',
-    catFree: 'FREE',
-    catAffiliate: '브랜드 제휴 문의',
-    searchPlaceholder: '플러그인명, 브랜드 검색...',
-    sortRecommended: '추천순',
-    sortPriceLow: '가격 낮은순',
-    sortPriceHigh: '가격 높은순',
-    sortDiscountHigh: '할인율 높은순',
-    sortEndingSoon: '마감 임박순',
-    viewCard: '카드형',
-    viewList: '리스트형',
-    buyCta: '스토어 이동',
-    expiredCta: '종료됨',
-    freeBadge: '무료',
-    freeShort: '무료',
-    periodExpired: '종료됨',
-    periodPerpetual: '상시 무료',
-    periodToday: 'D-1 마감',
-    periodUrgentPrefix: '마감 D-',
-    periodNormalPrefix: 'D-',
-    badgeExpired: '종료',
-    badgePerpetual: '무료',
-    badgeToday: 'D-1',
-    badgeUrgentPrefix: 'D-',
-    badgeNormalPrefix: 'D-',
-    detailStoreCta: '공식 스토어 이동',
-    detailExpiredCta: '종료됨',
-    compareTitle: '타 스토어 교차 최저가 비교',
-    ytTitle: 'YouTube 데모 · 리뷰',
-    ytQueryPrefix: '',
-    ytBtn: '검색 →',
-    phTitle: '가격 추이',
-    phDesc: '',
-    phAllRange: '전체',
-    ph1yRange: '1년',
-    metricMsrp: '정가',
-    metricLow: '최저가',
-    metricLowSubPrefix: '',
-    metricCurrent: '가격 분석',
-    metricTimingLow: '역대 최저가',
-    metricTimingNearPrefix: '최저가 근접 (+',
-    metricTimingAvg: '현재 세일가',
-    metricAvgSaleSub: '평균 할인가 ',
-    metricInitialTrack: '신규 등록 딜',
-    metricSeason: '마감 / 시즌',
-    tooltipOffPrefix: '-',
-    tooltipRegular: '정가',
-    seasonFixed: '정가',
-    seasonOffSuffix: '% OFF',
-    cartTitle: 'Deal Bag',
-    cartSubDesc: '',
-    cartTotalLabel: '합계',
-    cartClear: '비우기',
-    cartClose: '닫기',
-    cartEmpty: '비어 있습니다.',
-    cartItemStore: '스토어',
-    cartItemRemove: '삭제',
-    noDeals: '딜이 없습니다.',
-    noSavedDeals: '저장된 항목이 없습니다.',
-    commSubDesc: '믹싱 팁 · 플러그인 · 작업 피드백',
-    commWriteBtn: '글쓰기',
-    commCatAll: '전체',
-    commCatNotice: '공지',
-    commCatMixing: '믹싱/마스터링',
-    commCatSynth: 'VST/신스',
-    commCatFree: '자유수다',
-    commCatFeedback: '곡 피드백',
-    commCatScrappedLabel: '스크랩',
-    commSearchPlaceholder: '제목, 내용, 작성자, DAW 검색...',
-    commSortLatest: '최신순',
-    commSortPopular: '추천순',
-    commSortComments: '댓글순',
-    commSortViews: '조회순',
-    commLoading: '불러오는 중...',
-    commEmpty: '게시글이 없습니다.',
-    commEmptyScrap: '스크랩한 글이 없습니다.',
-    commUpvoteLabel: '추천',
-    commCommentLabel: '댓글',
-    commViewLabel: '조회',
-    commScrappedBadge: '스크랩됨',
-    commReadMore: '보기',
-    backToList: '목록',
-    backToStore: '스토어',
-    writeHeading: '글 작성',
-    editHeading: '글 수정',
-    writeCatLabel: '카테고리',
-    writeTagLabel: '태그 (선택)',
-    writeTagPlaceholder: 'Pro-Q 4, Serum',
-    writeTitleLabel: '제목',
-    writeTitlePlaceholder: '제목',
-    writeContentLabel: '본문',
-    toolBold: '굵게',
-    toolUnderline: '밑줄',
-    toolLink: '링크',
-    toolImage: '이미지',
-    toolVideo: '유튜브',
-    toolAudio: '오디오',
-    editorGuideTitle: '커뮤니티 안내',
-    editorGuideBody: '불법 크랙 공유 및 스팸은 삭제됩니다.',
-    editorMediaHint: 'YouTube, SoundCloud, 오디오(.mp3/.wav) 지원',
-    writeSubmitBtn: '등록',
-    editSubmitBtn: '저장',
-    btnCancel: '취소',
-    btnConfirm: '확인',
-    btnReport: '신고',
-    btnReportShort: '신고',
-    btnEdit: '수정',
-    btnDelete: '삭제',
-    btnDeleteShort: '삭제',
-    postUpvoteBtn: '추천',
-    postScrapBtn: '+ 스크랩',
-    postHelpfulHint: '',
-    commentsTitle: '댓글',
-    commentsEmpty: '댓글이 없습니다.',
-    commentPlaceholder: '댓글을 입력하세요.',
-    commentSubmitBtn: '등록',
-    mpHeading: '마이페이지',
-    mpTabProfile: '프로필',
-    mpTabSecurity: '보안',
-    mpTabActivity: '활동',
-    labelEmail: '이메일',
-    labelNickname: '닉네임',
-    labelPassword: '비밀번호',
-    labelSignupPw: '비밀번호 (6자리 이상)',
-    btnCheckDup: '중복 확인',
-    labelDaw: '주 사용 DAW',
-    btnSaveProfile: '저장',
-    labelCurPw: '현재 비밀번호',
-    labelNewPw: '새 비밀번호 (6자리 이상)',
-    labelConfirmPw: '새 비밀번호 확인',
-    btnShowPw: '보기',
-    btnHidePw: '숨기기',
-    btnChangePw: '비밀번호 변경',
-    dangerTitle: '회원 탈퇴',
-    dangerDesc: '탈퇴 시 데이터가 즉시 삭제되며 복구할 수 없습니다.',
-    btnDeleteAccount: '탈퇴 신청',
-    mpSavedDealsTitle: '관심 딜',
-    mpNoSavedDeals: '관심 딜이 없습니다.',
-    mpSavedRemove: '해제',
-    mpMyPostsTitle: '작성글',
-    mpNoPosts: '작성글이 없습니다.',
-    mpScrappedTitle: '스크랩 글',
-    mpNoScraps: '스크랩 글이 없습니다.',
-    reportHeading: '신고',
-    reportReasonLabel: '신고 사유',
-    reportOptCrack: '불법 복제(크랙/시리얼) 공유',
-    reportOptSpam: '도배/스팸/홍보',
-    reportOptAbuse: '비방/욕설',
-    reportOptCopyright: '저작권 침해',
-    reportOptOther: '기타 위반',
-    reportDetailLabel: '상세 사유 (선택)',
-    reportDetailPlaceholder: '상세 사유',
-    reportSubmitBtn: '신고 접수',
-    inqHeading: '1:1 문의',
-    inqDesc: '',
-    inqCatLabel: '문의 유형',
-    inqOptGeneral: '이용/계정 문의',
-    inqOptDeal: '딜 제보',
-    inqOptBug: '오류/건의',
-    inqOptPartner: '제휴/광고',
-    inqEmailLabel: '회신 이메일',
-    inqTitleLabel: '제목',
-    inqContentLabel: '내용',
-    inqContentPlaceholder: '문의 내용',
-    inqSubmitBtn: '접수',
-    linkFindEmail: '이메일 힌트',
-    linkResetPw: '비밀번호 재설정',
-    resetPwDesc: '비밀번호 재설정 링크를 발송합니다.',
-    resetPwBtn: '메일 발송',
-    findEmailHeading: '이메일 힌트',
-    findEmailDesc: '닉네임으로 가입 이메일 힌트를 조회합니다.',
-    findEmailBtn: '조회',
-    signupTermsConsent: '[필수] 만 14세 이상이며 약관 및 개인정보 처리방침에 동의합니다.',
-    signupSubmitBtn: '가입 완료',
-    legalHeading: '약관 및 정책',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: '서비스 이용약관',
-    footerPrivacy: '개인정보 처리방침',
-    footerInquiry: '관리자 문의',
-    confirmDelete: '삭제하시겠습니까?',
-    alertSaved: '저장되었습니다.',
-    alertSubmitted: '접수되었습니다.',
-    alertNotFound: '일치하는 정보가 없습니다.',
-    alertNickAvailable: '사용 가능한 닉네임입니다.',
-    alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
-    alertEmailExists: '이미 가입된 이메일입니다.'
-  },
-  en: {
-    fabShort: 'EN',
-    navLogin: 'Log In',
-    navSignup: 'Sign Up',
-    navMyPage: 'My Page',
-    navLogout: 'Log Out',
-    heroSub: 'VST Plugin Deals & Producer Community',
-    catAll: 'All',
-    catMixing: 'Mixing / Mastering',
-    catSynth: 'Synths & Instruments',
-    catFx: 'Effects & FX',
-    catFree: 'FREE',
-    catAffiliate: 'Partner & Deals',
-    searchPlaceholder: 'Search plugins, brands...',
-    sortRecommended: 'Featured',
-    sortPriceLow: 'Price: Low to High',
-    sortPriceHigh: 'Price: High to Low',
-    sortDiscountHigh: 'Biggest Discount',
-    sortEndingSoon: 'Ending Soon',
-    viewCard: 'Grid',
-    viewList: 'List',
-    buyCta: 'Official Store',
-    expiredCta: 'Ended',
-    freeBadge: 'Freeware',
-    freeShort: 'FREE',
-    periodExpired: 'Ended',
-    periodPerpetual: 'Always Free',
-    periodToday: 'Ends D-1',
-    periodUrgentPrefix: 'Ends D-',
-    periodNormalPrefix: 'D-',
-    badgeExpired: 'Ended',
-    badgePerpetual: 'FREE',
-    badgeToday: 'D-1',
-    badgeUrgentPrefix: 'D-',
-    badgeNormalPrefix: 'D-',
-    detailStoreCta: 'Open Official Store',
-    detailExpiredCta: 'Ended',
-    compareTitle: 'Cross-Store Price Comparison',
-    ytTitle: 'YouTube Demos & Reviews',
-    ytQueryPrefix: '',
-    ytBtn: 'Search →',
-    phTitle: 'Price History',
-    phDesc: '',
-    phAllRange: 'All',
-    ph1yRange: '1Y',
-    metricMsrp: 'MSRP',
-    metricLow: 'Lowest',
-    metricLowSubPrefix: '',
-    metricCurrent: 'Price Status',
-    metricTimingLow: 'All-Time Low',
-    metricTimingNearPrefix: 'Near Low (+',
-    metricTimingAvg: 'Promo Price',
-    metricAvgSaleSub: 'Avg Sale ',
-    metricInitialTrack: 'Newly Tracked',
-    metricSeason: 'Ends / Season',
-    tooltipOffPrefix: '-',
-    tooltipRegular: 'MSRP',
-    seasonFixed: 'MSRP',
-    seasonOffSuffix: '% OFF',
-    cartTitle: 'Deal Bag',
-    cartSubDesc: '',
-    cartTotalLabel: 'Total',
-    cartClear: 'Clear',
-    cartClose: 'Close',
-    cartEmpty: 'Empty.',
-    cartItemStore: 'Store',
-    cartItemRemove: 'Remove',
-    noDeals: 'No deals found.',
-    noSavedDeals: 'No saved items.',
-    commSubDesc: 'Mixing · Plugins · Feedback',
-    commWriteBtn: 'Write',
-    commCatAll: 'All',
-    commCatNotice: 'Notice',
-    commCatMixing: 'Mixing/Mastering',
-    commCatSynth: 'VST/Synths',
-    commCatFree: 'General',
-    commCatFeedback: 'Feedback',
-    commCatScrappedLabel: 'Saved',
-    commSearchPlaceholder: 'Search title, content, author, DAW...',
-    commSortLatest: 'Latest',
-    commSortPopular: 'Top',
-    commSortComments: 'Comments',
-    commSortViews: 'Views',
-    commLoading: 'Loading...',
-    commEmpty: 'No posts found.',
-    commEmptyScrap: 'No saved posts.',
-    commUpvoteLabel: 'Likes',
-    commCommentLabel: 'Comments',
-    commViewLabel: 'Views',
-    commScrappedBadge: 'Saved',
-    commReadMore: 'Open',
-    backToList: 'Back',
-    backToStore: 'Store',
-    writeHeading: 'New Post',
-    editHeading: 'Edit Post',
-    writeCatLabel: 'Category',
-    writeTagLabel: 'Tag (Optional)',
-    writeTagPlaceholder: 'Pro-Q 4, Serum',
-    writeTitleLabel: 'Title',
-    writeTitlePlaceholder: 'Title',
-    writeContentLabel: 'Content',
-    toolBold: 'Bold',
-    toolUnderline: 'Underline',
-    toolLink: 'Link',
-    toolImage: 'Image',
-    toolVideo: 'YouTube',
-    toolAudio: 'Audio',
-    editorGuideTitle: 'Guidelines',
-    editorGuideBody: 'No pirated software or spam.',
-    editorMediaHint: 'YouTube, SoundCloud, audio (.mp3/.wav)',
-    writeSubmitBtn: 'Publish',
-    editSubmitBtn: 'Save',
-    btnCancel: 'Cancel',
-    btnConfirm: 'Confirm',
-    btnReport: 'Report',
-    btnReportShort: 'Report',
-    btnEdit: 'Edit',
-    btnDelete: 'Delete',
-    btnDeleteShort: 'Delete',
-    postUpvoteBtn: 'Like',
-    postScrapBtn: '+ Save',
-    postHelpfulHint: '',
-    commentsTitle: 'Comments',
-    commentsEmpty: 'No comments.',
-    commentPlaceholder: 'Write a comment.',
-    commentSubmitBtn: 'Post',
-    mpHeading: 'My Page',
-    mpTabProfile: 'Profile',
-    mpTabSecurity: 'Security',
-    mpTabActivity: 'Activity',
-    labelEmail: 'Email',
-    labelNickname: 'Nickname',
-    labelPassword: 'Password',
-    labelSignupPw: 'Password (6+ chars)',
-    btnCheckDup: 'Check',
-    labelDaw: 'Primary DAW',
-    btnSaveProfile: 'Save',
-    labelCurPw: 'Current Password',
-    labelNewPw: 'New Password (6+ chars)',
-    labelConfirmPw: 'Confirm Password',
-    btnShowPw: 'Show',
-    btnHidePw: 'Hide',
-    btnChangePw: 'Change Password',
-    dangerTitle: 'Delete Account',
-    dangerDesc: 'This permanently deletes your profile and posts.',
-    btnDeleteAccount: 'Delete Account',
-    mpSavedDealsTitle: 'Saved Deals',
-    mpNoSavedDeals: 'No saved deals.',
-    mpSavedRemove: 'Remove',
-    mpMyPostsTitle: 'My Posts',
-    mpNoPosts: 'No posts.',
-    mpScrappedTitle: 'Saved Posts',
-    mpNoScraps: 'No saved posts.',
-    reportHeading: 'Report',
-    reportReasonLabel: 'Reason',
-    reportOptCrack: 'Pirated software / crack',
-    reportOptSpam: 'Spam / promotion',
-    reportOptAbuse: 'Harassment / abuse',
-    reportOptCopyright: 'Copyright',
-    reportOptOther: 'Other',
-    reportDetailLabel: 'Details (Optional)',
-    reportDetailPlaceholder: 'Details',
-    reportSubmitBtn: 'Submit',
-    inqHeading: 'Contact',
-    inqDesc: '',
-    inqCatLabel: 'Type',
-    inqOptGeneral: 'General / Account',
-    inqOptDeal: 'Deal Tip',
-    inqOptBug: 'Bug / Request',
-    inqOptPartner: 'Partnership',
-    inqEmailLabel: 'Reply Email',
-    inqTitleLabel: 'Subject',
-    inqContentLabel: 'Message',
-    inqContentPlaceholder: 'Message',
-    inqSubmitBtn: 'Send',
-    linkFindEmail: 'Email Hint',
-    linkResetPw: 'Reset Password',
-    resetPwDesc: 'Send password reset link.',
-    resetPwBtn: 'Send Link',
-    findEmailHeading: 'Email Hint',
-    findEmailDesc: 'Look up email hint by nickname.',
-    findEmailBtn: 'Check',
-    signupTermsConsent: '[Required] I am 14+ and agree to Terms and Privacy Policy.',
-    signupSubmitBtn: 'Sign Up',
-    legalHeading: 'Terms & Privacy',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: 'Terms of Service',
-    footerPrivacy: 'Privacy Policy',
-    footerInquiry: 'Contact Admin',
-    confirmDelete: 'Are you sure you want to delete this?',
-    alertSaved: 'Saved successfully.',
-    alertSubmitted: 'Submitted successfully.',
-    alertNotFound: 'No matching record found.',
-    alertNickAvailable: 'Nickname is available.',
-    alertNickUnavailable: 'Nickname is already in use.',
-    alertEmailExists: 'Email is already registered.'
-  },
-  ja: {
-    fabShort: 'JA',
-    navLogin: 'ログイン',
-    navSignup: '新規登録',
-    navMyPage: 'マイページ',
-    navLogout: 'ログアウト',
-    heroSub: 'VST Plugin Deals & Producer Community',
-    catAll: 'すべて',
-    catMixing: 'ミックス / マスタリング',
-    catSynth: 'シンセ / 音源',
-    catFx: 'エフェクト',
-    catFree: '無料配布',
-    catAffiliate: '提携・セール掲載',
-    searchPlaceholder: 'プラグイン名・ブランド検索...',
-    sortRecommended: 'おすすめ',
-    sortPriceLow: '安い順',
-    sortPriceHigh: '高い順',
-    sortDiscountHigh: '割引率順',
-    sortEndingSoon: '終了間近',
-    viewCard: 'カード',
-    viewList: 'リスト',
-    buyCta: 'ストアへ',
-    expiredCta: '終了',
-    freeBadge: '無料',
-    freeShort: '無料',
-    periodExpired: '終了',
-    periodPerpetual: '常時無料',
-    periodToday: 'D-1 終了',
-    periodUrgentPrefix: '残 D-',
-    periodNormalPrefix: 'D-',
-    badgeExpired: '終了',
-    badgePerpetual: '無料',
-    badgeToday: 'D-1',
-    badgeUrgentPrefix: 'D-',
-    badgeNormalPrefix: 'D-',
-    detailStoreCta: '公式ストアへ',
-    detailExpiredCta: '終了',
-    compareTitle: '他ストア最安値比較',
-    ytTitle: 'YouTube デモ・レビュー',
-    ytQueryPrefix: '',
-    ytBtn: '検索 →',
-    phTitle: '価格推移',
-    phDesc: '',
-    phAllRange: '全期間',
-    ph1yRange: '1年',
-    metricMsrp: '通常価格',
-    metricLow: '最安値',
-    metricLowSubPrefix: '',
-    metricCurrent: '価格分析',
-    metricTimingLow: '過去最安値',
-    metricTimingNearPrefix: '最安値圏 (+',
-    metricTimingAvg: 'セール価格',
-    metricAvgSaleSub: '平均セール ',
-    metricInitialTrack: '新規追跡中',
-    metricSeason: '終了 / 時期',
-    tooltipOffPrefix: '-',
-    tooltipRegular: '通常価格',
-    seasonFixed: '通常価格',
-    seasonOffSuffix: '% OFF',
-    cartTitle: 'Deal Bag',
-    cartSubDesc: '',
-    cartTotalLabel: '合計',
-    cartClear: '空にする',
-    cartClose: '閉じる',
-    cartEmpty: '空です。',
-    cartItemStore: 'ストア',
-    cartItemRemove: '削除',
-    noDeals: 'セールがありません。',
-    noSavedDeals: '保存された項目はありません。',
-    commSubDesc: 'ミックス · プラグイン · フィードバック',
-    commWriteBtn: '投稿',
-    commCatAll: 'すべて',
-    commCatNotice: 'お知らせ',
-    commCatMixing: 'ミックス/マスタリング',
-    commCatSynth: 'VST/シンセ',
-    commCatFree: '雑談',
-    commCatFeedback: 'フィードバック',
-    commCatScrappedLabel: '保存済み',
-    commSearchPlaceholder: 'タイトル・本文・投稿者・DAW検索...',
-    commSortLatest: '新着',
-    commSortPopular: '人気',
-    commSortComments: 'コメント',
-    commSortViews: '閲覧',
-    commLoading: '読み込み中...',
-    commEmpty: '投稿がありません。',
-    commEmptyScrap: '保存された投稿はありません。',
-    commUpvoteLabel: 'いいね',
-    commCommentLabel: 'コメント',
-    commViewLabel: '閲覧',
-    commScrappedBadge: '保存済み',
-    commReadMore: '詳細',
-    backToList: '戻る',
-    backToStore: 'ストア',
-    writeHeading: '新規投稿',
-    editHeading: '投稿編集',
-    writeCatLabel: 'カテゴリー',
-    writeTagLabel: 'タグ (任意)',
-    writeTagPlaceholder: 'Pro-Q 4, Serum',
-    writeTitleLabel: 'タイトル',
-    writeTitlePlaceholder: 'タイトル',
-    writeContentLabel: '本文',
-    toolBold: '太字',
-    toolUnderline: '下線',
-    toolLink: 'リンク',
-    toolImage: '画像',
-    toolVideo: 'YouTube',
-    toolAudio: '音声',
-    editorGuideTitle: 'ガイドライン',
-    editorGuideBody: '不正コピーやスパムは禁止です。',
-    editorMediaHint: 'YouTube, SoundCloud, 音声(.mp3/.wav)',
-    writeSubmitBtn: '投稿する',
-    editSubmitBtn: '保存',
-    btnCancel: 'キャンセル',
-    btnConfirm: '確認',
-    btnReport: '通報',
-    btnReportShort: '通報',
-    btnEdit: '編集',
-    btnDelete: '削除',
-    btnDeleteShort: '削除',
-    postUpvoteBtn: 'いいね',
-    postScrapBtn: '+ 保存',
-    postHelpfulHint: '',
-    commentsTitle: 'コメント',
-    commentsEmpty: 'コメントはありません。',
-    commentPlaceholder: 'コメントを入力してください。',
-    commentSubmitBtn: '送信',
-    mpHeading: 'マイページ',
-    mpTabProfile: 'プロフィール',
-    mpTabSecurity: 'セキュリティ',
-    mpTabActivity: 'アクティビティ',
-    labelEmail: 'メール',
-    labelNickname: 'ニックネーム',
-    labelPassword: 'パスワード',
-    labelSignupPw: 'パスワード (6文字以上)',
-    btnCheckDup: '確認',
-    labelDaw: 'メインDAW',
-    btnSaveProfile: '保存',
-    labelCurPw: '現在のパスワード',
-    labelNewPw: '新しいパスワード (6文字以上)',
-    labelConfirmPw: 'パスワード確認',
-    btnShowPw: '表示',
-    btnHidePw: '隠す',
-    btnChangePw: 'パスワード変更',
-    dangerTitle: '退会',
-    dangerDesc: '退会するとデータは削除され復元できません。',
-    btnDeleteAccount: '退会申請',
-    mpSavedDealsTitle: 'お気に入りセール',
-    mpNoSavedDeals: 'ありません。',
-    mpSavedRemove: '解除',
-    mpMyPostsTitle: '投稿一覧',
-    mpNoPosts: 'ありません。',
-    mpScrappedTitle: '保存した投稿',
-    mpNoScraps: 'ありません。',
-    reportHeading: '通報',
-    reportReasonLabel: '理由',
-    reportOptCrack: '不正コピー共有',
-    reportOptSpam: 'スパム・宣伝',
-    reportOptAbuse: '誹謗中傷',
-    reportOptCopyright: '著作権侵害',
-    reportOptOther: 'その他',
-    reportDetailLabel: '詳細 (任意)',
-    reportDetailPlaceholder: '詳細',
-    reportSubmitBtn: '送信',
-    inqHeading: '問い合わせ',
-    inqDesc: '',
-    inqCatLabel: '種別',
-    inqOptGeneral: '利用・アカウント',
-    inqOptDeal: 'セール情報',
-    inqOptBug: '不具合・要望',
-    inqOptPartner: '提携・広告',
-    inqEmailLabel: '返信メール',
-    inqTitleLabel: '件名',
-    inqContentLabel: '内容',
-    inqContentPlaceholder: '内容',
-    inqSubmitBtn: '送信',
-    linkFindEmail: 'メールヒント',
-    linkResetPw: 'パスワード再設定',
-    resetPwDesc: '再設定リンクを送信します。',
-    resetPwBtn: '送信',
-    findEmailHeading: 'メールヒント',
-    findEmailDesc: 'ニックネームからヒントを確認します。',
-    findEmailBtn: '確認',
-    signupTermsConsent: '[必須] 14歳以上であり、利用規約とプライバシーポリシーに同意します。',
-    signupSubmitBtn: '登録完了',
-    legalHeading: '利用規約・ポリシー',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: '利用規約',
-    footerPrivacy: 'プライバシーポリシー',
-    footerInquiry: '管理者へ問い合わせ',
-    confirmDelete: '削除してもよろしいですか？',
-    alertSaved: '保存しました。',
-    alertSubmitted: '送信しました。',
-    alertNotFound: '該当する情報が見つかりません。',
-    alertNickAvailable: '使用可能なニックネームです。',
-    alertNickUnavailable: '既に使用されているニックネームです。',
-    alertEmailExists: '既に登録されているメールアドレスです。'
-  },
-  zh: {
-    fabShort: 'ZH',
-    navLogin: '登入',
-    navSignup: '註冊',
-    navMyPage: '個人中心',
-    navLogout: '登出',
-    heroSub: 'VST Plugin Deals & Producer Community',
-    catAll: '全部',
-    catMixing: '混音 / 母帶',
-    catSynth: '合成器 / 音源',
-    catFx: '效果器',
-    catFree: '免費下載',
-    catAffiliate: '品牌合作洽談',
-    searchPlaceholder: '搜尋外掛、品牌...',
-    sortRecommended: '精選',
-    sortPriceLow: '價格低至高',
-    sortPriceHigh: '價格高至低',
-    sortDiscountHigh: '折扣最高',
-    sortEndingSoon: '即將截止',
-    viewCard: '卡片',
-    viewList: '清單',
-    buyCta: '前往商店',
-    expiredCta: '已結束',
-    freeBadge: '免費',
-    freeShort: '免費',
-    periodExpired: '已結束',
-    periodPerpetual: '永久免費',
-    periodToday: 'D-1 截止',
-    periodUrgentPrefix: '剩 D-',
-    periodNormalPrefix: 'D-',
-    badgeExpired: '已結束',
-    badgePerpetual: '免費',
-    badgeToday: 'D-1',
-    badgeUrgentPrefix: 'D-',
-    badgeNormalPrefix: 'D-',
-    detailStoreCta: '前往官方商店',
-    detailExpiredCta: '已結束',
-    compareTitle: '跨商店最低價比較',
-    ytTitle: 'YouTube 音色與評測',
-    ytQueryPrefix: '',
-    ytBtn: '搜尋 →',
-    phTitle: '價格走勢',
-    phDesc: '',
-    phAllRange: '全部',
-    ph1yRange: '1年',
-    metricMsrp: '定價',
-    metricLow: '最低價',
-    metricLowSubPrefix: '',
-    metricCurrent: '價格分析',
-    metricTimingLow: '歷史最低價',
-    metricTimingNearPrefix: '接近最低價 (+',
-    metricTimingAvg: '特價中',
-    metricAvgSaleSub: '平均特價 ',
-    metricInitialTrack: '新追蹤優惠',
-    metricSeason: '截止 / 檔期',
-    tooltipOffPrefix: '-',
-    tooltipRegular: '定價',
-    seasonFixed: '定價',
-    seasonOffSuffix: '% OFF',
-    cartTitle: 'Deal Bag',
-    cartSubDesc: '',
-    cartTotalLabel: '合計',
-    cartClear: '清空',
-    cartClose: '關閉',
-    cartEmpty: '目前沒有項目。',
-    cartItemStore: '商店',
-    cartItemRemove: '移除',
-    noDeals: '沒有優惠。',
-    noSavedDeals: '尚無收藏。',
-    commSubDesc: '混音 · 外掛 · 回饋',
-    commWriteBtn: '發文',
-    commCatAll: '全部',
-    commCatNotice: '公告',
-    commCatMixing: '混音/母帶',
-    commCatSynth: 'VST/合成器',
-    commCatFree: '閒聊',
-    commCatFeedback: '回饋',
-    commCatScrappedLabel: '收藏',
-    commSearchPlaceholder: '搜尋標題、內容、作者、DAW...',
-    commSortLatest: '最新',
-    commSortPopular: '推薦',
-    commSortComments: '留言',
-    commSortViews: '瀏覽',
-    commLoading: '載入中...',
-    commEmpty: '沒有文章。',
-    commEmptyScrap: '尚無收藏文章。',
-    commUpvoteLabel: '推薦',
-    commCommentLabel: '留言',
-    commViewLabel: '瀏覽',
-    commScrappedBadge: '已收藏',
-    commReadMore: '詳情',
-    backToList: '返回',
-    backToStore: '商店',
-    writeHeading: '發表文章',
-    editHeading: '編輯文章',
-    writeCatLabel: '分類',
-    writeTagLabel: '標籤 (選填)',
-    writeTagPlaceholder: 'Pro-Q 4, Serum',
-    writeTitleLabel: '標題',
-    writeTitlePlaceholder: '標題',
-    writeContentLabel: '內容',
-    toolBold: '粗體',
-    toolUnderline: '底線',
-    toolLink: '連結',
-    toolImage: '圖片',
-    toolVideo: 'YouTube',
-    toolAudio: '音訊',
-    editorGuideTitle: '發文規範',
-    editorGuideBody: '禁止盜版軟體與垃圾廣告。',
-    editorMediaHint: '支援 YouTube、SoundCloud、音訊(.mp3/.wav)',
-    writeSubmitBtn: '發佈',
-    editSubmitBtn: '儲存',
-    btnCancel: '取消',
-    btnConfirm: '確認',
-    btnReport: '檢舉',
-    btnReportShort: '檢舉',
-    btnEdit: '編輯',
-    btnDelete: '刪除',
-    btnDeleteShort: '刪除',
-    postUpvoteBtn: '推薦',
-    postScrapBtn: '+ 收藏',
-    postHelpfulHint: '',
-    commentsTitle: '留言',
-    commentsEmpty: '尚無留言。',
-    commentPlaceholder: '輸入留言...',
-    commentSubmitBtn: '送出',
-    mpHeading: '個人中心',
-    mpTabProfile: '資料',
-    mpTabSecurity: '安全',
-    mpTabActivity: '動態',
-    labelEmail: '信箱',
-    labelNickname: '暱稱',
-    labelPassword: '密碼',
-    labelSignupPw: '密碼 (6位數以上)',
-    btnCheckDup: '檢查',
-    labelDaw: '常用 DAW',
-    btnSaveProfile: '儲存',
-    labelCurPw: '目前密碼',
-    labelNewPw: '新密碼 (6位數以上)',
-    labelConfirmPw: '確認新密碼',
-    btnShowPw: '顯示',
-    btnHidePw: '隱藏',
-    btnChangePw: '變更密碼',
-    dangerTitle: '刪除帳號',
-    dangerDesc: '刪除後將清除資料且無法復原。',
-    btnDeleteAccount: '刪除帳號',
-    mpSavedDealsTitle: '收藏優惠',
-    mpNoSavedDeals: '尚無項目。',
-    mpSavedRemove: '取消',
-    mpMyPostsTitle: '我的文章',
-    mpNoPosts: '尚無文章。',
-    mpScrappedTitle: '收藏文章',
-    mpNoScraps: '尚無項目。',
-    reportHeading: '檢舉',
-    reportReasonLabel: '原因',
-    reportOptCrack: '盜版軟體 / 破解',
-    reportOptSpam: '垃圾訊息 / 廣告',
-    reportOptAbuse: '人身攻擊 / 謾罵',
-    reportOptCopyright: '版權侵害',
-    reportOptOther: '其他違規',
-    reportDetailLabel: '詳細說明 (選填)',
-    reportDetailPlaceholder: '詳細原因',
-    reportSubmitBtn: '送出',
-    inqHeading: '聯繫',
-    inqDesc: '',
-    inqCatLabel: '類型',
-    inqOptGeneral: '使用 / 帳號',
-    inqOptDeal: '優惠情報',
-    inqOptBug: '錯誤 / 建議',
-    inqOptPartner: '合作 / 廣告',
-    inqEmailLabel: '回覆信箱',
-    inqTitleLabel: '主旨',
-    inqContentLabel: '內容',
-    inqContentPlaceholder: '內容',
-    inqSubmitBtn: '送出',
-    linkFindEmail: '信箱提示',
-    linkResetPw: '重設密碼',
-    resetPwDesc: '寄送密碼重設連結至信箱。',
-    resetPwBtn: '寄送',
-    findEmailHeading: '信箱提示',
-    findEmailDesc: '輸入暱稱查詢信箱提示。',
-    findEmailBtn: '查詢',
-    signupTermsConsent: '[必填] 年滿 14 歲並同意服務條款與隱私權政策。',
-    signupSubmitBtn: '完成註冊',
-    legalHeading: '條款與政策',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
-    footerTerms: '服務條款',
-    footerPrivacy: '隱私權政策',
-    footerInquiry: '聯繫',
-    confirmDelete: '確定要刪除嗎？',
-    alertSaved: '已儲存。',
-    alertSubmitted: '已送出。',
-    alertNotFound: '查無相符資料。',
-    alertNickAvailable: '此暱稱可以使用。',
-    alertNickUnavailable: '此暱稱已被使用。',
-    alertEmailExists: '此信箱已註冊。'
-  }
-};
+// [Moved to i18n.js]
+
 
 function t(key) {
   const dict = I18N_DICT[currentLocale] || I18N_DICT.ko;
@@ -917,173 +129,25 @@ async function syncFxRatesWithCache() {
   return currentFxRates;
 }
 
-function formatConvertedAmount(usdAmount, currency = currentCurrency) {
-  const safeUsd = Number(usdAmount);
-  const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  if (baseUsd === 0) return t('freeBadge');
+function formatUsdPrice(usdAmount, { currency = currentCurrency, mode = "primary" } = {}) {
+  const n = Number(usdAmount);
+  const safeUsd = Number.isFinite(n) && n >= 0 ? n : 0;
+  if (safeUsd === 0) return t(mode === "full" ? "freeBadge" : "freeShort");
 
-  if (currency === 'USD') {
-    const formatted = Number.isInteger(baseUsd) ? baseUsd.toLocaleString('en-US') : baseUsd.toFixed(2);
-    return `$${formatted} USD`;
-  }
-  if (currency === 'KRW') {
-    const rate = Number(currentFxRates.KRW) > 0 ? currentFxRates.KRW : FALLBACK_FX_RATES.KRW;
-    return `₩${Math.round(baseUsd * rate).toLocaleString('ko-KR')}`;
-  }
-  if (currency === 'JPY') {
-    const rate = Number(currentFxRates.JPY) > 0 ? currentFxRates.JPY : FALLBACK_FX_RATES.JPY;
-    return `¥${Math.round(baseUsd * rate).toLocaleString('ja-JP')}`;
-  }
-  const rate = Number(currentFxRates.TWD) > 0 ? currentFxRates.TWD : FALLBACK_FX_RATES.TWD;
-  return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
-}
-
-function formatPrimaryPriceText(usdAmount, currency = currentCurrency) {
-  const safeUsd = Number(usdAmount);
-  const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  if (baseUsd === 0) return t('freeShort');
-  if (currency === 'USD') {
-    return Number.isInteger(baseUsd) ? `$${baseUsd.toLocaleString('en-US')}` : `$${baseUsd.toFixed(2)}`;
-  }
-  if (currency === 'KRW') {
-    const rate = Number(currentFxRates.KRW) > 0 ? currentFxRates.KRW : FALLBACK_FX_RATES.KRW;
-    return `₩${Math.round(baseUsd * rate).toLocaleString('ko-KR')}`;
-  }
-  if (currency === 'JPY') {
-    const rate = Number(currentFxRates.JPY) > 0 ? currentFxRates.JPY : FALLBACK_FX_RATES.JPY;
-    return `¥${Math.round(baseUsd * rate).toLocaleString('ja-JP')}`;
-  }
-  const rate = Number(currentFxRates.TWD) > 0 ? currentFxRates.TWD : FALLBACK_FX_RATES.TWD;
-  return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
-}
-
-function formatSecondaryPriceText(usdAmount) {
-  const safeUsd = Number(usdAmount);
-  const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  return baseUsd === 0 ? t('freeBadge') : '';
-}
-
-function applyLocaleStaticUI() {
-  document.documentElement.lang = currentLocale;
-
-  const fabLabel = document.getElementById('currentLocaleFabLabel');
-  if (fabLabel) fabLabel.textContent = t('fabShort');
-
-  document.querySelectorAll('.locale-spread-item').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.locale === currentLocale);
-  });
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (key) el.textContent = t(key);
-  });
-
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (key) el.placeholder = t(key);
-  });
-
-  const heroSub = document.getElementById('heroSubDescText');
-  if (heroSub) heroSub.textContent = t('heroSub');
-
-  const dealChips = document.querySelectorAll('#dealsView .main-cat-bar .cat-chip');
-  if (dealChips[0]) dealChips[0].textContent = t('catAll');
-  if (dealChips[1]) dealChips[1].textContent = t('catMixing');
-  if (dealChips[2]) dealChips[2].textContent = t('catSynth');
-  if (dealChips[3]) dealChips[3].textContent = t('catFx');
-  if (dealChips[4]) dealChips[4].textContent = t('catFree');
-  const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
-  if (affChip) affChip.textContent = t('catAffiliate');
-
-  const searchInput = document.getElementById('dealSearchKeyword');
-  if (searchInput) searchInput.placeholder = t('searchPlaceholder');
-
-  const sortSelect = document.getElementById('dealSortOption');
-  if (sortSelect && sortSelect.options.length >= 5) {
-    sortSelect.options[0].textContent = t('sortRecommended');
-    sortSelect.options[1].textContent = t('sortPriceLow');
-    sortSelect.options[2].textContent = t('sortPriceHigh');
-    sortSelect.options[3].textContent = t('sortDiscountHigh');
-    sortSelect.options[4].textContent = t('sortEndingSoon');
+  if (currency === "USD") {
+    const num = mode === "axis"
+      ? Math.round(safeUsd).toLocaleString("en-US")
+      : (Number.isInteger(safeUsd) ? safeUsd.toLocaleString("en-US") : safeUsd.toFixed(2));
+    return mode === "full" ? `$${num} USD` : `$${num}`;
   }
 
-  const commSearchInput = document.getElementById('commSearchKeyword');
-  if (commSearchInput) commSearchInput.placeholder = t('commSearchPlaceholder');
-
-  const commSortSelect = document.getElementById('commSortOption');
-  if (commSortSelect && commSortSelect.options.length >= 4) {
-    commSortSelect.options[0].textContent = t('commSortLatest');
-    commSortSelect.options[1].textContent = t('commSortPopular');
-    commSortSelect.options[2].textContent = t('commSortComments');
-    commSortSelect.options[3].textContent = t('commSortViews');
-  }
-
-  const cardBtn = document.getElementById('btnCardView');
-  const listBtn = document.getElementById('btnListView');
-  if (cardBtn) cardBtn.textContent = t('viewCard');
-  if (listBtn) listBtn.textContent = t('viewList');
-
-  const cartTitle = document.getElementById('cartModalTitle');
-  const cartSubDesc = document.getElementById('cartModalSubDesc');
-  const cartTotalLabel = document.getElementById('cartTotalLabel');
-  const btnClearCart = document.getElementById('btnClearCart');
-  const btnCloseCart = document.getElementById('btnCloseCart');
-  if (cartTitle) cartTitle.textContent = t('cartTitle');
-  if (cartSubDesc) {
-    cartSubDesc.textContent = t('cartSubDesc');
-    cartSubDesc.style.display = t('cartSubDesc') ? 'block' : 'none';
-  }
-  if (cartTotalLabel) cartTotalLabel.textContent = t('cartTotalLabel');
-  if (btnClearCart) btnClearCart.textContent = t('cartClear');
-  if (btnCloseCart) btnCloseCart.textContent = t('cartClose');
-
-  const footerDisclosure = document.getElementById('footerAffiliateText');
-  const footerBtnTerms = document.getElementById('footerBtnTerms');
-  const footerBtnPrivacy = document.getElementById('footerBtnPrivacy');
-  const footerBtnInquiry = document.getElementById('footerBtnInquiry');
-  if (footerDisclosure) footerDisclosure.textContent = t('footerDisclosure');
-  if (footerBtnTerms) footerBtnTerms.textContent = t('footerTerms');
-  if (footerBtnPrivacy) footerBtnPrivacy.textContent = t('footerPrivacy');
-  if (footerBtnInquiry) footerBtnInquiry.textContent = t('footerInquiry');
-}
-
-function setLocaleCurrency(locale, currency, el) {
-  const nextLocale = I18N_DICT[locale] ? locale : 'ko';
-  const nextCurrency = LOCALE_TO_CURRENCY[nextLocale] || currency || 'KRW';
-  currentLocale = nextLocale;
-  currentCurrency = nextCurrency;
-  try {
-    localStorage.setItem(LOCALE_STORAGE_KEY, JSON.stringify({ locale: currentLocale, currency: currentCurrency }));
-  } catch (e) {}
-  if (el) {
-    document.querySelectorAll('.locale-spread-item').forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-  }
-  const cluster = document.getElementById('floatingActionCluster');
-  if (cluster) cluster.classList.remove('open');
-
-  applyLocaleStaticUI();
-  renderSubCategories();
-  renderDeals();
-  if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
-    openDealDetailModal(currentOpenDealId, true);
-  }
-  if (document.getElementById('cartModal')?.classList.contains('active')) {
-    renderCartModalContent();
-  }
-  if (currentActivePage === 'community') {
-    renderCommunityPosts();
-  }
-  if (currentActivePage === 'postDetail' && currentOpenPostId !== null) {
-    openPostDetail(currentOpenPostId, true);
-  }
-  if (currentActivePage === 'mypage') {
-    fetchMyActivityPosts();
-  }
-}
-
-if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const map = {
+    KRW: { sym: "₩", loc: "ko-KR", rate: currentFxRates.KRW || FALLBACK_FX_RATES.KRW },
+    JPY: { sym: "¥", loc: "ja-JP", rate: currentFxRates.JPY || FALLBACK_FX_RATES.JPY },
+    TWD: { sym: "NT$", loc: "zh-TW", rate: currentFxRates.TWD || FALLBACK_FX_RATES.TWD }
+  };
+  const cfg = map[currency] || map.KRW;
+  return `${cfg.sym}${Math.round(safeUsd * cfg.rate).toLocaleString(cfg.loc)}`;
 }
 
 /* ============================================================================
@@ -1348,12 +412,12 @@ function renderCartModalContent() {
 
   if (items.length === 0) {
     listEl.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-secondary); font-size:0.86rem; background:var(--bg-color); border:1px solid var(--silver-hairline); border-radius:3px;">${escapeHtml(t('cartEmpty'))}</div>`;
-    totalEl.innerText = formatPrimaryPriceText(0, currentCurrency);
+    totalEl.innerText = formatUsdPrice(0);
     return;
   }
 
   const totalUsd = items.reduce((sum, d) => sum + (isFreeDealItem(d) ? 0 : (Number(d.discountPrice) || 0)), 0);
-  totalEl.innerText = totalUsd === 0 ? t('freeBadge') : formatConvertedAmount(totalUsd, currentCurrency);
+  totalEl.innerText = totalUsd === 0 ? t('freeBadge') : formatUsdPrice(totalUsd, { mode: "full" });
 
   listEl.innerHTML = items.map(d => {
     const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
@@ -1364,7 +428,7 @@ function renderCartModalContent() {
         <div style="min-width:0; flex:1; cursor:pointer;" onclick="closeModal('cartModal'); openDealDetailModal(${safeDealId});">
           <div style="font-size:0.72rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">${escapeHtml(d.brand)} · <span style="color:var(--sale-red);">${escapeHtml(getDealBadgeLabel(d))}</span></div>
           <div style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin:0.12rem 0;">${escapeHtml(d.title)}</div>
-          <div style="font-size:0.84rem; color:var(--sale-red); font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(formatPrimaryPriceText(effectivePrice, currentCurrency))}</div>
+          <div style="font-size:0.84rem; color:var(--sale-red); font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(formatUsdPrice(effectivePrice))}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-shrink:0;">
           <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">${escapeHtml(t('cartItemStore'))}</a>
@@ -1715,39 +779,8 @@ function isExcludedBrokenStoreUrl(url) {
 
 const dealsData = [];
 
-const PLUGIN_BRAND_PATTERNS = [
-  { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
-  { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack|soundtoys)\b/i, brand: 'Soundtoys' },
-  { rx: /\b(melodyne|celemony)\b/i, brand: 'Celemony' },
-  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life|xln\s*audio)\b/i, brand: 'XLN Audio' },
-  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor|universal\s*audio|uad)\b/i, brand: 'Universal Audio' },
-  { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher|ujam)\b/i, brand: 'UJAM' },
-  { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro|sonnox)\b/i, brand: 'Sonnox' },
-  { rx: /\b(scaler\s*\d*|plugin\s*boutique)\b/i, brand: 'Plugin Boutique' },
-  { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms|baby\s*audio)\b/i, brand: 'BABY Audio' },
-  { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex|ik\s*multimedia)\b/i, brand: 'IK Multimedia' },
-  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog|thenatan)\b/i, brand: 'Thenatan' },
-  { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3|fabfilter)\b/i, brand: 'FabFilter' },
-  { rx: /\b(serum|ott|lfo\s*tool|cthulhu|xfer)\b/i, brand: 'Xfer Records' },
-  { rx: /\b(kontakt|massive|absynth|maschine|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
-  { rx: /\b(pigments|analog\s*lab|v\s*collection|fx\s*collection|arturia)\b/i, brand: 'Arturia' },
-  { rx: /\b(oeksound|soothe\s*2?|spiff|bloom)\b/i, brand: 'oeksound' },
-  { rx: /\b(spitfire\s*audio|albion|bbc\s*symphony|labs)\b/i, brand: 'Spitfire Audio' },
-  { rx: /\b(eventide|spliteq|blackhole|h910|h3000|omnipressor|shimmerverb)\b/i, brand: 'Eventide' },
-  { rx: /\b(kilohearts|phase\s*plant|multipass|snap\s*heap)\b/i, brand: 'Kilohearts' },
-  { rx: /\b(u-he|diva|zebra|hive|repro|satin|tyrelln6)\b/i, brand: 'u-he' },
-  { rx: /\b(cableguys|shaperbox|kickstart)\b/i, brand: 'Cableguys' },
-  { rx: /\b(excite\s*audio|lifeline|vision\s*4x)\b/i, brand: 'Excite Audio' },
-  { rx: /\b(sonible|pure:smooth|pure:comp|pure:eq|pure:limit|pure:reverb|smart:eq|smart:comp|smart:limit|smart:reverb)\b/i, brand: 'sonible' },
-  { rx: /\b(uvi|falcon|key\s*suite|vintage\s*vault)\b/i, brand: 'UVI' },
-  { rx: /\b(minimal\s*audio|current|rift|morph\s*eq)\b/i, brand: 'Minimal Audio' },
-  { rx: /\b(goodhertz|vulf\s*compressor|canopener|midside)\b/i, brand: 'Goodhertz' },
-  { rx: /\b(vital)\b/i, brand: 'Vital Audio' },
-  { rx: /\b(surge\s*xt)\b/i, brand: 'Surge Synth Team' },
-  { rx: /\b(ample\s*guitar|ample\s*bass)\b/i, brand: 'Ample Sound' },
-  { rx: /\b(dexed)\b/i, brand: 'Digital Suburban' },
-  { rx: /\b(helm)\b/i, brand: 'Matt Tytel' }
-];
+// [Moved to catalog-rules.js]
+
 
 function resolveManufacturerBrand(rawBrand, title) {
   const cleanBrand = String(rawBrand || '').trim();
@@ -1857,58 +890,7 @@ function buildCrossStoreLinks(deal) {
   return { keyword, stores };
 }
 
-function mapDbCategoryToFrontend(row, isFreeDeal) {
-  const raw = `${row.category || ''} ${row.sub || ''} ${row.title || ''}`.toLowerCase();
 
-  if (isFreeDeal) {
-    return {
-      cat: 'free',
-      sub: /\b(synth|synthesizer|kontakt|piano|pianist|guitar|guitarist|bassist|drum|drums|drummer|orchestral|sample|library|instrument|minimoog|speldosa|total\s*vi|vital|surge|dexed|helm|tyrelln6|bbc\s*symphony|labs)\b/.test(raw)
-        ? 'Free Synths'
-        : 'Free FX'
-    };
-  }
-
-  if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat) && row.sub && row.sub !== '전체') {
-    return { cat: row.cat, sub: row.sub };
-  }
-
-  if (/\b(melodyne|vocalsynth|alterboy|little\s*alterboy|pitch|vocal|autotune|auto-?tune|harmonizer|formant)\b/.test(raw)) {
-    return { cat: 'fx', sub: 'Pitch/Vocal' };
-  }
-  if (/\b(drum|drums|drummer|percussion|beatmaker|drum\s*butter)\b/.test(raw)) {
-    return { cat: 'synth', sub: 'Drum/Percussion' };
-  }
-  if (/\b(orchestral|cinematic|symphonic|cinedream|speldosa|strings|brass)\b/.test(raw)) {
-    return { cat: 'synth', sub: 'Cinematic/Orchestral' };
-  }
-  if (/\b(kontakt|sample|library|piano|pianist|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
-    return { cat: 'synth', sub: 'Sample Library' };
-  }
-  if (/\b(synth|synthesizer|minimoog|analog\s*machines|instrument|serum|pigments|massive|polymax)\b/.test(raw)) {
-    return { cat: 'synth', sub: 'Analog/Synth' };
-  }
-  if (/\b(mastering|ozone|inflator|oxford\s*inflator|maximizer)\b/.test(raw)) {
-    return { cat: 'mixing', sub: 'Mastering Chain' };
-  }
-  if (/\b(saturat|tape|decapitator|distort|warmth|tube|console|fusion)\b/.test(raw)) {
-    return { cat: 'mixing', sub: 'Saturation/Tape' };
-  }
-  if (/\b(reverb|delay|echoboy|crystalline|echo|space)\b/.test(raw)) {
-    return { cat: 'mixing', sub: 'Reverb/Delay' };
-  }
-  if (/\b(comp|compressor|limiter|dynamic|1176|la-?2a|distressor)\b/.test(raw)) {
-    return { cat: 'mixing', sub: 'Compressor/Limiter' };
-  }
-  if (/\b(eq|equalizer|pro-?q|pultec)\b/.test(raw)) {
-    return { cat: 'mixing', sub: 'EQ' };
-  }
-  if (/\b(scaler|analyzer|meter|utility|midi|chord)\b/.test(raw)) {
-    return { cat: 'fx', sub: 'Utility/Analyzer' };
-  }
-
-  return { cat: 'fx', sub: 'Modulation' };
-}
 
 async function fetchOfficialProductImage(targetUrl, deal = null) {
   const cleanUrl = parseSafeHttpUrl(targetUrl);
@@ -2190,9 +1172,9 @@ function renderDeals() {
   container.innerHTML = filtered.map(d => {
     const isFree = isFreeDealItem(d);
     const effectivePrice = isFree ? 0 : d.discountPrice;
-    const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
+    const primaryPrice = formatUsdPrice(effectivePrice);
     const secondaryPrice = formatSecondaryPriceText(effectivePrice);
-    const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency) : '';
+    const origPrice = d.original && !isFree ? formatUsdPrice(d.original) : '';
     const tagClass = isFree ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
     const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
@@ -2242,14 +1224,7 @@ function renderDeals() {
   }).join('');
 }
 
-function formatAxisPriceText(usdAmount, currencyCode) {
-  const num = Number(usdAmount) || 0;
-  const code = currencyCode || currentCurrency;
-  if (code === 'KRW') return `₩${Math.round(num * currentFxRates.KRW).toLocaleString('ko-KR')}`;
-  if (code === 'JPY') return `¥${Math.round(num * currentFxRates.JPY).toLocaleString('ja-JP')}`;
-  if (code === 'TWD') return `NT$${Math.round(num * currentFxRates.TWD).toLocaleString('zh-TW')}`;
-  return `$${Math.round(num)}`;
-}
+
 
 function buildPriceChartSvg(deal, rangeMode = 'all') {
   const effectivePrice = isFreeDealItem(deal) ? 0 : deal.discountPrice;
@@ -2273,7 +1248,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   for (let i = 0; i <= 3; i++) {
     const gVal = (valSpan * i) / 3;
     const gy = getY(gVal).toFixed(1);
-    const axisLabel = formatAxisPriceText(gVal, currentCurrency);
+    const axisLabel = formatUsdPrice(gVal, { mode: "axis" });
     gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="10.5" text-anchor="end">${escapeHtml(axisLabel)}</text>`;
   }
 
@@ -2310,7 +1285,7 @@ function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) 
   const box = document.getElementById('phInteractiveTooltip');
   if (!box) return;
   const rateBadge = offRate > 0 ? `${t('tooltipOffPrefix')}${offRate}%` : t('tooltipRegular');
-  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(priceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)})</span></div>`;
+  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">${escapeHtml(formatUsdPrice(priceVal))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)})</span></div>`;
 }
 
 function openDealDetailModal(id, skipHistory = false) {
@@ -2320,8 +1295,8 @@ function openDealDetailModal(id, skipHistory = false) {
   const isFree = isFreeDealItem(deal);
   const effectivePrice = isFree ? 0 : deal.discountPrice;
   const detailContent = document.getElementById('dealDetailContent');
-  const primaryDealPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
-  const origPriceFormatted = deal.original && !isFree ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
+  const primaryDealPrice = formatUsdPrice(effectivePrice);
+  const origPriceFormatted = deal.original && !isFree ? formatUsdPrice(deal.original) : '';
   const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
@@ -2340,7 +1315,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
   const avgSaleUsd = refPoints.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, refPoints.length);
   const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
-  const diffLowFormatted = formatPrimaryPriceText(Math.max(0, effectivePrice - allTimeLow), currentCurrency);
+  const diffLowFormatted = formatUsdPrice(Math.max(0, effectivePrice - allTimeLow), currentCurrency);
   const timingEvaluation = !hasRichHistory
     ? t('metricTimingAvg')
     : (effectivePrice <= allTimeLow
@@ -2349,7 +1324,7 @@ function openDealDetailModal(id, skipHistory = false) {
 
   const statusCardMainValue = timingEvaluation;
   const statusCardSubValue = hasRichHistory
-    ? `${t('metricAvgSaleSub')}${formatPrimaryPriceText(avgSaleUsd, currentCurrency)}`
+    ? `${t('metricAvgSaleSub')}${formatUsdPrice(avgSaleUsd)}`
     : t('metricInitialTrack');
 
   const latestPoint = historyArr[historyArr.length - 1];
@@ -2448,11 +1423,11 @@ function openDealDetailModal(id, skipHistory = false) {
       <div class="ph-metrics-grid">
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricMsrp'))}</div>
-          <div class="ph-metric-value">${escapeHtml(formatPrimaryPriceText(deal.original, currentCurrency))}</div>
+          <div class="ph-metric-value">${escapeHtml(formatUsdPrice(deal.original))}</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricLow'))}</div>
-          <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatPrimaryPriceText(allTimeLow, currentCurrency))}</div>
+          <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatUsdPrice(allTimeLow))}</div>
           <div class="ph-metric-sub">${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
         </div>
         <div class="ph-metric-card">
@@ -2471,7 +1446,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-chart-scroll-box" id="phSvgChartContainer">${buildPriceChartSvg(deal, 'all')}</div>
         <div class="ph-tooltip-box" id="phInteractiveTooltip">
           <div><span class="ph-tooltip-date">${escapeHtml(latestPoint.date)}</span><span class="ph-tooltip-season">${escapeHtml(latestPoint.season)}</span></div>
-          <div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(latestPriceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))})</span></div>
+          <div class="ph-tooltip-price">${escapeHtml(formatUsdPrice(latestPriceVal))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))})</span></div>
         </div>
       </div>
 
@@ -3173,7 +2148,7 @@ async function fetchMyActivityPosts() {
                   <span class="tag-badge tag-discount">${escapeHtml(getDealBadgeLabel(d))}</span>
                 </div>
                 <h4 style="margin:0.3rem 0 0.15rem 0; font-size:1.02rem; font-weight:700; word-break:keep-all;">${escapeHtml(d.title)}</h4>
-                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatPrimaryPriceText(effectivePrice, currentCurrency))}</p>
+                <p style="font-size:0.84rem; color:var(--sale-red); font-weight:600;">${escapeHtml(formatUsdPrice(effectivePrice))}</p>
               </div>
               <button type="button" class="nav-btn danger-outline-btn" style="padding:0.38rem 0.72rem; font-size:0.76rem; white-space:nowrap; flex-shrink:0;" onclick="toggleSaveDeal(${safeDealId}, event)">${escapeHtml(t('mpSavedRemove'))}</button>
             </div>
