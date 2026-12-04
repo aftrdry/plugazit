@@ -3555,7 +3555,7 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 정면 유지 상하 스크롤 부드러운 전진 모션 (Scroll Forward Motion)
+   [SECTION 09] 정면 유지 상하/수평 + 화면 전방(Z축) 부드러운 상승 모션
    ============================================================================ */
 let scrollSpreadRafId = null;
 let lastObservedScrollY = 0;
@@ -3570,18 +3570,17 @@ function syncSpreadTargetClasses() {
     if (!el.classList.contains('motion-spread-item')) {
       el.classList.add('motion-spread-item');
     }
-    if (!el.dataset.scrollSettled) {
-      el.dataset.scrollSettled = '0';
-    }
   });
   return targets;
 }
 
 function applySettledFrontState(el) {
+  el.style.setProperty('--lift-x', '0px');
   el.style.setProperty('--lift-y', '0px');
+  el.style.setProperty('--lift-z', '0px');
   el.style.setProperty('--lift-scale', '1');
   el.style.setProperty('--lift-alpha', '1');
-  el.dataset.scrollSettled = '1';
+  el.style.setProperty('--lift-shadow', '1');
 }
 
 function updateScrollSpreadMotion() {
@@ -3595,7 +3594,7 @@ function updateScrollSpreadMotion() {
 
   document.documentElement.style.setProperty('--scroll-y', `${Math.round(scrollY)}px`);
   document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
-  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(14, scrollY * 0.06))}px`);
+  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(16, scrollY * 0.08))}px`);
   document.documentElement.style.setProperty('--hero-parallax-alpha', '1');
 
   const cluster = document.getElementById('floatingActionCluster');
@@ -3610,41 +3609,63 @@ function updateScrollSpreadMotion() {
   if (!targets.length) return;
 
   const viewportH = window.innerHeight || 900;
+  const viewportW = window.innerWidth || 1280;
+  const isListMode = Boolean(document.getElementById('dealsContainer')?.classList.contains('list-mode'));
   const direction = deltaY >= 0 ? 1 : -1;
 
-  targets.forEach((el) => {
+  targets.forEach((el, idx) => {
     const rect = el.getBoundingClientRect();
 
-    // 뷰포트 밖에 있으면 다음 진입 시 다시 '슥' 앞으로 나올 수 있게 리셋
-    if (rect.top > viewportH + 40 || rect.bottom < -40) {
-      el.dataset.scrollSettled = '0';
-      const initialY = rect.top > viewportH ? 28 : -24;
-      el.style.setProperty('--lift-y', `${initialY}px`);
-      el.style.setProperty('--lift-scale', '0.975');
-      el.style.setProperty('--lift-alpha', '0.55');
+    // 카드의 가로 위치(왼쪽 열 / 중앙 열 / 오른쪽 열)에 따른 수평 오프셋 방향 결정
+    const centerX = rect.left + rect.width * 0.5;
+    const relX = (centerX - viewportW * 0.5) / Math.max(260, viewportW * 0.35);
+    const horizontalSign = isListMode
+      ? (idx % 2 === 0 ? -1 : 1)
+      : Math.abs(relX) < 0.18
+        ? (idx % 2 === 0 ? -0.35 : 0.35)
+        : Math.max(-1.15, Math.min(1.15, relX));
+
+    // 뷰포트 바깥 대기 상태: 뒤쪽(Z -95px) + 수직(Y) + 수평(X) 바깥에 대기
+    if (rect.top > viewportH + 50 || rect.bottom < -50) {
+      const waitY = rect.top > viewportH ? 44 : -38;
+      const waitX = horizontalSign * (isListMode ? 24 : 34);
+      el.style.setProperty('--lift-x', `${waitX.toFixed(2)}px`);
+      el.style.setProperty('--lift-y', `${waitY.toFixed(2)}px`);
+      el.style.setProperty('--lift-z', '-95px');
+      el.style.setProperty('--lift-scale', '0.905');
+      el.style.setProperty('--lift-alpha', '0.32');
+      el.style.setProperty('--lift-shadow', '0');
       return;
     }
 
-    // 화면 아래/위에서 들어오는 구간에서는 살짝 뒤에서 앞으로 스르륵 나오고,
-    // 뷰포트 안쪽에 충분히 들어오면 정면(0px, scale 1, opacity 1)으로 부드럽게 안착
+    // 화면 아래(또는 위)에서 진입하는 구간 계산
+    const visibleOffset = direction >= 0
+      ? (viewportH - rect.top)
+      : (rect.bottom);
     const enterProgress = Math.max(
       0,
-      Math.min(1, (viewportH - rect.top) / Math.max(240, viewportH * 0.42))
+      Math.min(1, visibleOffset / Math.max(280, viewportH * 0.46))
     );
-    const eased = 1 - Math.pow(1 - enterProgress, 2.6);
+    const eased = 1 - Math.pow(1 - enterProgress, 2.8);
 
-    if (eased >= 0.99) {
+    if (eased >= 0.992) {
       applySettledFrontState(el);
       return;
     }
 
-    const liftY = (1 - eased) * 26 * direction;
-    const liftScale = 0.975 + eased * 0.025;
-    const liftAlpha = 0.55 + eased * 0.45;
+    const remain = 1 - eased;
+    const liftX = remain * horizontalSign * (isListMode ? 24 : 34);
+    const liftY = remain * 42 * direction;
+    const liftZ = remain * -95;
+    const liftScale = 0.905 + eased * 0.095;
+    const liftAlpha = 0.32 + eased * 0.68;
 
+    el.style.setProperty('--lift-x', `${liftX.toFixed(2)}px`);
     el.style.setProperty('--lift-y', `${liftY.toFixed(2)}px`);
+    el.style.setProperty('--lift-z', `${liftZ.toFixed(2)}px`);
     el.style.setProperty('--lift-scale', liftScale.toFixed(4));
     el.style.setProperty('--lift-alpha', liftAlpha.toFixed(3));
+    el.style.setProperty('--lift-shadow', eased.toFixed(3));
   });
 }
 
