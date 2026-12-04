@@ -1150,7 +1150,7 @@ function isDealExpired(deal) {
     const expTime = new Date(deal.expiresAt).getTime();
     if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
   }
-  return Number(deal.daysLeft) <= 0;
+  return false;
 }
 
 function getDealPeriodInfo(deal) {
@@ -1158,7 +1158,7 @@ function getDealPeriodInfo(deal) {
     return { label: t('periodExpired'), badge: t('badgeExpired'), urgent: false, expired: true };
   }
   const days = Number(deal.daysLeft) || 0;
-  if (isFreeDealItem(deal) || days >= 90) {
+  if (isFreeDealItem(deal) || days >= 90 || !deal.expiresAt) {
     return { label: t('periodPerpetual'), badge: t('badgePerpetual'), urgent: false, expired: false };
   }
   if (days <= 1) {
@@ -1619,6 +1619,7 @@ function showPage(page, skipHistory = false) {
   if (page === 'community') fetchCommunityPosts();
   else if (page === 'mypage') initMyPageData();
   else if (page === 'admin') renderAdminDashboard();
+  else if (page === 'deals') initDealCardMotion();
 }
 
 function openModal(id, skipHistory = false) {
@@ -2038,7 +2039,6 @@ async function fetchDealsFromSupabase() {
             computedDaysLeft = Math.max(1, Math.ceil((expMs - nowMs) / (1000 * 60 * 60 * 24)));
           }
         }
-        if (!isFreeDeal && computedDaysLeft <= 0) return;
 
         const dbDealId = `db_${row.id}`;
         if (sessionDeletedDeals.has(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
@@ -3574,7 +3574,7 @@ function updateContinuousScrollMotion() {
   const isList = container.classList.contains('list-mode');
   const viewportH = window.innerHeight || document.documentElement.clientHeight;
   const focusCenterY = viewportH * 0.45;
-  const focusRadius = Math.max(220, viewportH * 0.34);
+  const focusRadius = Math.max(240, viewportH * 0.36);
 
   const clampedVel = Math.max(-28, Math.min(28, scrollVelocityPx));
   const velFactor = clampedVel / 28;
@@ -3586,7 +3586,7 @@ function updateContinuousScrollMotion() {
     const rect = card.getBoundingClientRect();
     const cardCenterY = rect.top + rect.height / 2;
     const rawOffset = (cardCenterY - focusCenterY) / focusRadius;
-    const clampedOffset = Math.max(-1.4, Math.min(1.4, rawOffset));
+    const clampedOffset = Math.max(-1.35, Math.min(1.35, rawOffset));
     const absDist = Math.abs(cardCenterY - focusCenterY);
 
     if (absDist < minCenterDist) {
@@ -3598,32 +3598,32 @@ function updateContinuousScrollMotion() {
     const smoothFocus = proximity * proximity * (3 - 2 * proximity);
 
     if (isList) {
-      const spreadY = clampedOffset * 9 - velFactor * 5;
-      const spreadX = (1 - smoothFocus) * -6 + smoothFocus * 4;
-      const scaleVal = 0.975 + smoothFocus * 0.032;
-      const opacityVal = 0.62 + smoothFocus * 0.38;
+      const spreadY = clampedOffset * 8 - velFactor * 4;
+      const spreadX = (1 - smoothFocus) * -4 + smoothFocus * 4;
+      const scaleVal = 0.985 + smoothFocus * 0.025;
+      const opacityVal = 0.88 + smoothFocus * 0.12;
 
       card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
       card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
       card.style.setProperty('--card-tilt-deg', '0deg');
       card.style.setProperty('--card-scale', scaleVal.toFixed(4));
       card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
-      card.classList.toggle('is-focused', smoothFocus >= 0.56);
+      card.classList.toggle('is-focused', smoothFocus >= 0.55);
     } else {
       const colIndex = index % 3;
       const sideSign = colIndex === 0 ? -1 : (colIndex === 2 ? 1 : 0);
-      const spreadY = clampedOffset * 18 - velFactor * 9 * (0.65 + colIndex * 0.18);
-      const spreadX = sideSign * (1 - smoothFocus) * 10;
-      const tiltDeg = Math.max(-4.2, Math.min(4.2, -clampedOffset * 3.4 - velFactor * 1.4));
-      const scaleVal = 0.945 + smoothFocus * 0.065;
-      const opacityVal = 0.52 + smoothFocus * 0.48;
+      const spreadY = clampedOffset * 16 - velFactor * 8 * (0.65 + colIndex * 0.18);
+      const spreadX = sideSign * (1 - smoothFocus) * 8;
+      const tiltDeg = Math.max(-3.6, Math.min(3.6, -clampedOffset * 2.8 - velFactor * 1.2));
+      const scaleVal = 0.968 + smoothFocus * 0.042;
+      const opacityVal = 0.86 + smoothFocus * 0.14;
 
       card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
       card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
       card.style.setProperty('--card-tilt-deg', `${tiltDeg.toFixed(2)}deg`);
       card.style.setProperty('--card-scale', scaleVal.toFixed(4));
       card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
-      card.classList.toggle('is-focused', smoothFocus >= 0.58);
+      card.classList.toggle('is-focused', smoothFocus >= 0.56);
     }
   });
 
