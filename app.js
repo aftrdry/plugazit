@@ -10,8 +10,7 @@
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 연속 상하 스크롤 스프레드 & 포커스 모션 엔진
-   - [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
+   - [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 
 /* ============================================================================
@@ -1145,10 +1144,12 @@ function isFreeDealItem(deal) {
 function isDealExpired(deal) {
   if (!deal) return true;
   if (deal.isActive === false) return true;
-  if (isFreeDealItem(deal) || Number(deal.daysLeft) >= 90 || !deal.expiresAt) return false;
-  const expTime = new Date(deal.expiresAt).getTime();
-  if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
-  return false;
+  if (isFreeDealItem(deal) || Number(deal.daysLeft) >= 90) return false;
+  if (deal.expiresAt) {
+    const expTime = new Date(deal.expiresAt).getTime();
+    if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
+  }
+  return Number(deal.daysLeft) <= 0;
 }
 
 function getDealPeriodInfo(deal) {
@@ -1156,7 +1157,7 @@ function getDealPeriodInfo(deal) {
     return { label: t('periodExpired'), badge: t('badgeExpired'), urgent: false, expired: true };
   }
   const days = Number(deal.daysLeft) || 0;
-  if (isFreeDealItem(deal) || days >= 90 || !deal.expiresAt) {
+  if (isFreeDealItem(deal) || days >= 90) {
     return { label: t('periodPerpetual'), badge: t('badgePerpetual'), urgent: false, expired: false };
   }
   if (days <= 1) {
@@ -1617,7 +1618,6 @@ function showPage(page, skipHistory = false) {
   if (page === 'community') fetchCommunityPosts();
   else if (page === 'mypage') initMyPageData();
   else if (page === 'admin') renderAdminDashboard();
-  else if (page === 'deals') initDealCardMotion();
 }
 
 function openModal(id, skipHistory = false) {
@@ -2005,17 +2005,18 @@ async function fetchDealsFromSupabase() {
     const { data, error } = await supabaseClient
       .from('deals')
       .select('*')
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
-    if (!error && Array.isArray(data) && data.length > 0) {
+    if (!error && Array.isArray(data)) {
       data.forEach(row => {
         if (row.is_active === false) return;
         const rawTitle = String(row.title || '').trim();
         if (!rawTitle || /^by:\s*/i.test(rawTitle)) return;
 
-        const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || 'https://www.pluginboutique.com').trim();
-        if (isExcludedBrokenStoreUrl(resolvedUrl)) return;
-        const safeStoreUrl = parseSafeHttpUrl(resolvedUrl) || 'https://www.pluginboutique.com';
+        const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
+        if (!resolvedUrl || !parseSafeHttpUrl(resolvedUrl) || isExcludedBrokenStoreUrl(resolvedUrl)) return;
 
         const orig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
@@ -2028,7 +2029,7 @@ async function fetchDealsFromSupabase() {
         const isFreeDeal = (Boolean(row.is_free) || disc === 0) && !(hasPositivePaidPrice && disc > 0);
 
         const expRaw = row.end_date || row.expires_at || null;
-        let computedDaysLeft = isFreeDeal || !expRaw ? 99 : 14;
+        let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
         if (!isFreeDeal && expRaw) {
           const expMs = new Date(expRaw).getTime();
           if (!Number.isNaN(expMs)) {
@@ -2036,6 +2037,7 @@ async function fetchDealsFromSupabase() {
             computedDaysLeft = Math.max(1, Math.ceil((expMs - nowMs) / (1000 * 60 * 60 * 24)));
           }
         }
+        if (!isFreeDeal && computedDaysLeft <= 0) return;
 
         const dbDealId = `db_${row.id}`;
         if (sessionDeletedDeals.has(dbDealId) || dealsData.some(d => String(d.id) === dbDealId)) return;
@@ -2076,7 +2078,7 @@ async function fetchDealsFromSupabase() {
           isFree: isFreeDeal,
           discountRateNum: rateNum,
           discountRate: rateStr,
-          storeUrl: safeStoreUrl,
+          storeUrl: resolvedUrl,
           daysLeft: computedDaysLeft,
           expiresAt: expRaw,
           isActive: row.is_active !== false,
@@ -2238,8 +2240,6 @@ function renderDeals() {
       </div>
     `;
   }).join('');
-
-  initDealCardMotion();
 }
 
 function formatAxisPriceText(usdAmount, currencyCode) {
@@ -3555,132 +3555,7 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 연속 상하 스크롤 스프레드 & 포커스 모션 엔진
-   ============================================================================ */
-let scrollMotionRaf = null;
-let lastScrollY = 0;
-let scrollVelocityPx = 0;
-let scrollSettleTimer = null;
-
-function updateContinuousScrollMotion() {
-  scrollMotionRaf = null;
-  const container = document.getElementById('dealsContainer');
-  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card'));
-  if (!container || !cards.length) return;
-
-  const isList = container.classList.contains('list-mode');
-  const viewportH = window.innerHeight || document.documentElement.clientHeight;
-  const focusCenterY = viewportH * 0.45;
-  const focusRadius = Math.max(240, viewportH * 0.36);
-
-  const clampedVel = Math.max(-28, Math.min(28, scrollVelocityPx));
-  const velFactor = clampedVel / 28;
-
-  let closestCard = null;
-  let minCenterDist = Infinity;
-
-  cards.forEach((card, index) => {
-    const rect = card.getBoundingClientRect();
-    const cardCenterY = rect.top + rect.height / 2;
-    const rawOffset = (cardCenterY - focusCenterY) / focusRadius;
-    const clampedOffset = Math.max(-1.35, Math.min(1.35, rawOffset));
-    const absDist = Math.abs(cardCenterY - focusCenterY);
-
-    if (absDist < minCenterDist) {
-      minCenterDist = absDist;
-      closestCard = card;
-    }
-
-    const proximity = Math.max(0, 1 - Math.min(1, absDist / focusRadius));
-    const smoothFocus = proximity * proximity * (3 - 2 * proximity);
-
-    if (isList) {
-      const spreadY = clampedOffset * 8 - velFactor * 4;
-      const spreadX = (1 - smoothFocus) * -4 + smoothFocus * 4;
-      const scaleVal = 0.985 + smoothFocus * 0.025;
-      const opacityVal = 0.92 + smoothFocus * 0.08;
-
-      card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
-      card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
-      card.style.setProperty('--card-tilt-deg', '0deg');
-      card.style.setProperty('--card-scale', scaleVal.toFixed(4));
-      card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
-      card.classList.toggle('is-focused', smoothFocus >= 0.55);
-    } else {
-      const colIndex = index % 3;
-      const sideSign = colIndex === 0 ? -1 : (colIndex === 2 ? 1 : 0);
-      const spreadY = clampedOffset * 16 - velFactor * 8 * (0.65 + colIndex * 0.18);
-      const spreadX = sideSign * (1 - smoothFocus) * 8;
-      const tiltDeg = Math.max(-3.6, Math.min(3.6, -clampedOffset * 2.8 - velFactor * 1.2));
-      const scaleVal = 0.968 + smoothFocus * 0.042;
-      const opacityVal = 0.9 + smoothFocus * 0.1;
-
-      card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
-      card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
-      card.style.setProperty('--card-tilt-deg', `${tiltDeg.toFixed(2)}deg`);
-      card.style.setProperty('--card-scale', scaleVal.toFixed(4));
-      card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
-      card.classList.toggle('is-focused', smoothFocus >= 0.56);
-    }
-  });
-
-  if (closestCard && !cards.some(c => c.classList.contains('is-focused'))) {
-    closestCard.classList.add('is-focused');
-  }
-}
-
-function handleContinuousScrollEvent() {
-  const currentY = window.scrollY || window.pageYOffset || 0;
-  scrollVelocityPx = currentY - lastScrollY;
-  lastScrollY = currentY;
-
-  document.querySelectorAll('#dealsContainer .deal-card').forEach(c => c.classList.add('is-scrolling'));
-  if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
-  scrollSettleTimer = setTimeout(() => {
-    scrollVelocityPx = 0;
-    document.querySelectorAll('#dealsContainer .deal-card').forEach(c => c.classList.remove('is-scrolling'));
-    if (!scrollMotionRaf) {
-      scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
-    }
-  }, 160);
-
-  if (!scrollMotionRaf) {
-    scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
-  }
-}
-
-function initDealCardMotion() {
-  lastScrollY = window.scrollY || window.pageYOffset || 0;
-  scrollVelocityPx = 0;
-
-  window.removeEventListener('scroll', handleContinuousScrollEvent);
-  window.removeEventListener('resize', handleContinuousScrollEvent);
-
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card'));
-  if (!cards.length) return;
-
-  if (reducedMotion) {
-    cards.forEach((card) => {
-      card.style.setProperty('--card-spread-x', '0px');
-      card.style.setProperty('--card-spread-y', '0px');
-      card.style.setProperty('--card-tilt-deg', '0deg');
-      card.style.setProperty('--card-scale', '1');
-      card.style.setProperty('--card-opacity', '1');
-    });
-    return;
-  }
-
-  window.addEventListener('scroll', handleContinuousScrollEvent, { passive: true });
-  window.addEventListener('resize', handleContinuousScrollEvent, { passive: true });
-
-  if (!scrollMotionRaf) {
-    scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
-  }
-}
-
-/* ============================================================================
-   [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
+   [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -3709,4 +3584,146 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDeals();
   await checkUserSession();
   await fetchDealsFromSupabase();
+});
+
+/* ============================================================================
+   [MOTION ENGINE] Continuous Bidirectional Scroll Spread & Row Focus
+   ============================================================================ */
+let scrollMotionRafId = null;
+let lastMotionScrollY = window.scrollY || window.pageYOffset || 0;
+let smoothedScrollVelocity = 0;
+
+function clamp01(val) {
+  return Math.max(0, Math.min(1, val));
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function updateScrollMotionFrame() {
+  scrollMotionRafId = null;
+
+  const currentY = window.scrollY || window.pageYOffset || 0;
+  const rawDelta = currentY - lastMotionScrollY;
+  lastMotionScrollY = currentY;
+
+  // 상·하 스크롤 속도 스무딩 (과도한 튐 방지를 위해 클램프)
+  const clampedDelta = Math.max(-65, Math.min(65, rawDelta));
+  smoothedScrollVelocity = smoothedScrollVelocity * 0.78 + clampedDelta * 0.22;
+
+  const viewportH = window.innerHeight || 900;
+  const focusCenterY = viewportH * 0.45; // 화면에서 한 줄이 집중 강조되는 기준선
+  const focusBandRadius = Math.max(210, viewportH * 0.34);
+
+  // 1. 히어로 섹션 상단 스크롤 패럴랙스/스케일
+  const heroEl = document.querySelector('.hero-slogan-section');
+  if (heroEl) {
+    const heroProgress = clamp01(currentY / 280);
+    heroEl.style.setProperty('--hero-progress', heroProgress.toFixed(4));
+  }
+
+  // 2. 현재 활성화된 카드 컨테이너(#dealsContainer 또는 #communityList) 대상 계산
+  const activeGrid =
+    currentActivePage === 'community'
+      ? document.getElementById('communityList')
+      : document.getElementById('dealsContainer');
+
+  if (!activeGrid) return;
+
+  const cards = Array.from(activeGrid.querySelectorAll('.deal-card, .comm-card'));
+  if (cards.length === 0) return;
+
+  // 같은 top 좌표(오차 12px 이내)를 '한 줄(Row)'로 그룹화
+  const rows = [];
+  cards.forEach((card) => {
+    const rect = card.getBoundingClientRect();
+    const rowTop = rect.top;
+    let matchedRow = rows.find((r) => Math.abs(r.top - rowTop) < 14);
+    if (!matchedRow) {
+      matchedRow = { top: rowTop, height: rect.height, items: [] };
+      rows.push(matchedRow);
+    }
+    matchedRow.items.push({ el: card, rect });
+  });
+
+  const scrollSkewDeg = (-smoothedScrollVelocity * 0.08).toFixed(3);
+
+  rows.forEach((row) => {
+    const rowCenterY = row.top + row.height * 0.5;
+    const distFromCenter = Math.abs(rowCenterY - focusCenterY);
+
+    // 중심선에 가까울수록 1에 수렴, 멀어질수록 0.12까지 부드럽게 감쇠 (상·하 스크롤 모두 동일 적용)
+    const proximity = 1 - smoothstep(0, focusBandRadius, distFromCenter);
+    const rowFocus = 0.12 + proximity * 0.88;
+
+    // 위/아래 방향에 따른 미세한 카드 스프레드 & 틸트
+    const signedOffset = clamp01(distFromCenter / (viewportH * 0.65)) * (rowCenterY < focusCenterY ? -1 : 1);
+    const spreadY = (signedOffset * 10 + smoothedScrollVelocity * 0.14 * (1 - proximity * 0.6)).toFixed(2);
+    const tiltX = (signedOffset * -3.5).toFixed(2);
+
+    const countInRow = row.items.length;
+    row.items.forEach((item, colIdx) => {
+      // 한 줄 안에서 좌·중앙·우 위치 비율 (-1 ~ +1)
+      const colNorm =
+        countInRow > 1
+          ? (colIdx / (countInRow - 1)) * 2 - 1
+          : 0;
+
+      // 비강조 행일수록 스프레드 간격이 살짝 벌어졌다가, 강조 행이 되면 정돈되며 부각
+      const rowSpreadFactor = (1 - proximity * 0.72);
+      const spreadX = (colNorm * 14 * rowSpreadFactor).toFixed(2);
+      const tiltY = (colNorm * -4.2 * rowSpreadFactor).toFixed(2);
+
+      item.el.style.setProperty('--row-focus', rowFocus.toFixed(4));
+      item.el.style.setProperty('--spread-x', `${spreadX}px`);
+      item.el.style.setProperty('--spread-y', `${spreadY}px`);
+      item.el.style.setProperty('--tilt-x', `${tiltX}deg`);
+      item.el.style.setProperty('--tilt-y', `${tiltY}deg`);
+      item.el.style.setProperty('--scroll-skew', `${scrollSkewDeg}deg`);
+    });
+  });
+
+  // 스크롤 속도가 잔여 관성을 가질 때 한 번 더 프레임 갱신
+  if (Math.abs(smoothedScrollVelocity) > 0.15) {
+    requestScrollMotionUpdate();
+  }
+}
+
+function requestScrollMotionUpdate() {
+  if (scrollMotionRafId !== null) return;
+  scrollMotionRafId = window.requestAnimationFrame(updateScrollMotionFrame);
+}
+
+function bindContinuousScrollMotion() {
+  window.addEventListener('scroll', requestScrollMotionUpdate, { passive: true });
+  window.addEventListener('resize', requestScrollMotionUpdate, { passive: true });
+
+  // 기존 renderDeals / renderCommunityPosts / setDealViewMode 호출 후에도 즉시 포커스 상태 반영
+  if (typeof window.renderDeals === 'function' && !window.renderDeals._motionWrapped) {
+    const origRenderDeals = window.renderDeals;
+    window.renderDeals = function (...args) {
+      const res = origRenderDeals.apply(this, args);
+      requestScrollMotionUpdate();
+      return res;
+    };
+    window.renderDeals._motionWrapped = true;
+  }
+
+  if (typeof window.renderCommunityPosts === 'function' && !window.renderCommunityPosts._motionWrapped) {
+    const origRenderComm = window.renderCommunityPosts;
+    window.renderCommunityPosts = function (...args) {
+      const res = origRenderComm.apply(this, args);
+      requestScrollMotionUpdate();
+      return res;
+    };
+    window.renderCommunityPosts._motionWrapped = true;
+  }
+
+  requestScrollMotionUpdate();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  bindContinuousScrollMotion();
 });
