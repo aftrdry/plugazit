@@ -10,7 +10,7 @@
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
+   - [SECTION 09] 앱 초기화 부트스트랩 & 스크롤 스프레드 모션 훅 (App Bootstrap & Scroll Spread)
    ============================================================================ */
 
 /* ============================================================================
@@ -33,6 +33,7 @@ let currentReportTarget = null;
 let currentActivePage = 'deals';
 let isHandlingPopState = false;
 let realtimePrefSyncTimer = null;
+let scrollSpreadRafId = null;
 const dealAutoImageCache = new Map();
 
 const FX_CACHE_STORAGE_KEY = 'plugazit_fx_rates_cache_v1';
@@ -3555,8 +3556,35 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
+   [SECTION 09] 앱 초기화 부트스트랩 & 스크롤 스프레드 모션 훅 (App Bootstrap & Scroll Spread)
    ============================================================================ */
+function updateScrollSpreadMotion() {
+  scrollSpreadRafId = null;
+  const scrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+  const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const progress = Math.min(1, Math.max(0, scrollY / docHeight));
+
+  document.documentElement.style.setProperty('--scroll-y', `${Math.round(scrollY)}px`);
+  document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
+
+  const cluster = document.getElementById('floatingActionCluster');
+  if (cluster) {
+    cluster.classList.toggle('scrolled', scrollY > 120);
+    if (scrollY > 240 && cluster.classList.contains('open')) {
+      cluster.classList.remove('open');
+    }
+  }
+}
+
+function initScrollSpreadMotion() {
+  updateScrollSpreadMotion();
+  window.addEventListener('scroll', () => {
+    if (scrollSpreadRafId === null) {
+      scrollSpreadRafId = window.requestAnimationFrame(updateScrollSpreadMotion);
+    }
+  }, { passive: true });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     const savedTheme = localStorage.getItem('plugazit_theme');
@@ -3574,6 +3602,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
 
+  initScrollSpreadMotion();
   await syncFxRatesWithCache();
   applyLocaleStaticUI();
   setupEnhancedEditorAndEffects();
@@ -3584,146 +3613,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDeals();
   await checkUserSession();
   await fetchDealsFromSupabase();
-});
-
-/* ============================================================================
-   [MOTION ENGINE] Continuous Bidirectional Scroll Spread & Row Focus
-   ============================================================================ */
-let scrollMotionRafId = null;
-let lastMotionScrollY = window.scrollY || window.pageYOffset || 0;
-let smoothedScrollVelocity = 0;
-
-function clamp01(val) {
-  return Math.max(0, Math.min(1, val));
-}
-
-function smoothstep(edge0, edge1, x) {
-  const t = clamp01((x - edge0) / (edge1 - edge0));
-  return t * t * (3 - 2 * t);
-}
-
-function updateScrollMotionFrame() {
-  scrollMotionRafId = null;
-
-  const currentY = window.scrollY || window.pageYOffset || 0;
-  const rawDelta = currentY - lastMotionScrollY;
-  lastMotionScrollY = currentY;
-
-  // 상·하 스크롤 속도 스무딩 (과도한 튐 방지를 위해 클램프)
-  const clampedDelta = Math.max(-65, Math.min(65, rawDelta));
-  smoothedScrollVelocity = smoothedScrollVelocity * 0.78 + clampedDelta * 0.22;
-
-  const viewportH = window.innerHeight || 900;
-  const focusCenterY = viewportH * 0.45; // 화면에서 한 줄이 집중 강조되는 기준선
-  const focusBandRadius = Math.max(210, viewportH * 0.34);
-
-  // 1. 히어로 섹션 상단 스크롤 패럴랙스/스케일
-  const heroEl = document.querySelector('.hero-slogan-section');
-  if (heroEl) {
-    const heroProgress = clamp01(currentY / 280);
-    heroEl.style.setProperty('--hero-progress', heroProgress.toFixed(4));
-  }
-
-  // 2. 현재 활성화된 카드 컨테이너(#dealsContainer 또는 #communityList) 대상 계산
-  const activeGrid =
-    currentActivePage === 'community'
-      ? document.getElementById('communityList')
-      : document.getElementById('dealsContainer');
-
-  if (!activeGrid) return;
-
-  const cards = Array.from(activeGrid.querySelectorAll('.deal-card, .comm-card'));
-  if (cards.length === 0) return;
-
-  // 같은 top 좌표(오차 12px 이내)를 '한 줄(Row)'로 그룹화
-  const rows = [];
-  cards.forEach((card) => {
-    const rect = card.getBoundingClientRect();
-    const rowTop = rect.top;
-    let matchedRow = rows.find((r) => Math.abs(r.top - rowTop) < 14);
-    if (!matchedRow) {
-      matchedRow = { top: rowTop, height: rect.height, items: [] };
-      rows.push(matchedRow);
-    }
-    matchedRow.items.push({ el: card, rect });
-  });
-
-  const scrollSkewDeg = (-smoothedScrollVelocity * 0.08).toFixed(3);
-
-  rows.forEach((row) => {
-    const rowCenterY = row.top + row.height * 0.5;
-    const distFromCenter = Math.abs(rowCenterY - focusCenterY);
-
-    // 중심선에 가까울수록 1에 수렴, 멀어질수록 0.12까지 부드럽게 감쇠 (상·하 스크롤 모두 동일 적용)
-    const proximity = 1 - smoothstep(0, focusBandRadius, distFromCenter);
-    const rowFocus = 0.12 + proximity * 0.88;
-
-    // 위/아래 방향에 따른 미세한 카드 스프레드 & 틸트
-    const signedOffset = clamp01(distFromCenter / (viewportH * 0.65)) * (rowCenterY < focusCenterY ? -1 : 1);
-    const spreadY = (signedOffset * 10 + smoothedScrollVelocity * 0.14 * (1 - proximity * 0.6)).toFixed(2);
-    const tiltX = (signedOffset * -3.5).toFixed(2);
-
-    const countInRow = row.items.length;
-    row.items.forEach((item, colIdx) => {
-      // 한 줄 안에서 좌·중앙·우 위치 비율 (-1 ~ +1)
-      const colNorm =
-        countInRow > 1
-          ? (colIdx / (countInRow - 1)) * 2 - 1
-          : 0;
-
-      // 비강조 행일수록 스프레드 간격이 살짝 벌어졌다가, 강조 행이 되면 정돈되며 부각
-      const rowSpreadFactor = (1 - proximity * 0.72);
-      const spreadX = (colNorm * 14 * rowSpreadFactor).toFixed(2);
-      const tiltY = (colNorm * -4.2 * rowSpreadFactor).toFixed(2);
-
-      item.el.style.setProperty('--row-focus', rowFocus.toFixed(4));
-      item.el.style.setProperty('--spread-x', `${spreadX}px`);
-      item.el.style.setProperty('--spread-y', `${spreadY}px`);
-      item.el.style.setProperty('--tilt-x', `${tiltX}deg`);
-      item.el.style.setProperty('--tilt-y', `${tiltY}deg`);
-      item.el.style.setProperty('--scroll-skew', `${scrollSkewDeg}deg`);
-    });
-  });
-
-  // 스크롤 속도가 잔여 관성을 가질 때 한 번 더 프레임 갱신
-  if (Math.abs(smoothedScrollVelocity) > 0.15) {
-    requestScrollMotionUpdate();
-  }
-}
-
-function requestScrollMotionUpdate() {
-  if (scrollMotionRafId !== null) return;
-  scrollMotionRafId = window.requestAnimationFrame(updateScrollMotionFrame);
-}
-
-function bindContinuousScrollMotion() {
-  window.addEventListener('scroll', requestScrollMotionUpdate, { passive: true });
-  window.addEventListener('resize', requestScrollMotionUpdate, { passive: true });
-
-  // 기존 renderDeals / renderCommunityPosts / setDealViewMode 호출 후에도 즉시 포커스 상태 반영
-  if (typeof window.renderDeals === 'function' && !window.renderDeals._motionWrapped) {
-    const origRenderDeals = window.renderDeals;
-    window.renderDeals = function (...args) {
-      const res = origRenderDeals.apply(this, args);
-      requestScrollMotionUpdate();
-      return res;
-    };
-    window.renderDeals._motionWrapped = true;
-  }
-
-  if (typeof window.renderCommunityPosts === 'function' && !window.renderCommunityPosts._motionWrapped) {
-    const origRenderComm = window.renderCommunityPosts;
-    window.renderCommunityPosts = function (...args) {
-      const res = origRenderComm.apply(this, args);
-      requestScrollMotionUpdate();
-      return res;
-    };
-    window.renderCommunityPosts._motionWrapped = true;
-  }
-
-  requestScrollMotionUpdate();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  bindContinuousScrollMotion();
 });
