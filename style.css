@@ -1157,49 +1157,39 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* =========================================================
-   [SECTION 09] Front-Aligned Z-Depth + Vertical & Horizontal Smooth Rise
+   [SECTION 09] Calm Buoyant Rise Motion (Anti-Dizziness)
    ========================================================= */
 .motion-spread-item {
-  --lift-x: 0px;
   --lift-y: 0px;
-  --lift-z: 0px;
   --lift-scale: 1;
   --lift-alpha: 1;
   --lift-shadow: 0;
-  transform:
-    perspective(1100px)
-    translate3d(var(--lift-x), var(--lift-y), var(--lift-z))
-    scale(var(--lift-scale));
+  transform: translate3d(0, var(--lift-y), 0) scale(var(--lift-scale));
   opacity: var(--lift-alpha);
-  will-change: transform, opacity, box-shadow, border-color;
+  will-change: transform, opacity;
   transition:
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s ease,
-    background-color 0.25s ease;
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
 }
 
 .deal-card.motion-spread-item,
 .comm-card.motion-spread-item {
   box-shadow:
-    0 calc(4px + var(--lift-shadow) * 18px) calc(12px + var(--lift-shadow) * 28px) rgba(0, 0, 0, calc(0.18 + var(--lift-shadow) * 0.34)),
-    0 0 0 1px rgba(255, 255, 255, calc(var(--lift-shadow) * 0.1));
+    0 calc(2px + var(--lift-shadow) * 10px) calc(8px + var(--lift-shadow) * 18px) rgba(0, 0, 0, calc(0.14 + var(--lift-shadow) * 0.22));
 }
 
 [data-theme="light"] .deal-card.motion-spread-item,
 [data-theme="light"] .comm-card.motion-spread-item {
   box-shadow:
-    0 calc(4px + var(--lift-shadow) * 14px) calc(12px + var(--lift-shadow) * 22px) rgba(0, 0, 0, calc(0.06 + var(--lift-shadow) * 0.12)),
-    0 0 0 1px rgba(0, 0, 0, calc(var(--lift-shadow) * 0.08));
+    0 calc(2px + var(--lift-shadow) * 8px) calc(8px + var(--lift-shadow) * 14px) rgba(0, 0, 0, calc(0.04 + var(--lift-shadow) * 0.08));
 }
 
 .deal-card.motion-spread-item:hover,
 .comm-card.motion-spread-item:hover {
-  transform:
-    perspective(1100px)
-    translate3d(var(--lift-x), calc(var(--lift-y) - 4px), 14px)
-    scale(calc(var(--lift-scale) + 0.015));
+  transform: translate3d(0, -3px, 0) scale(1.006);
   border-color: var(--silver-hairline-hover);
   background: var(--card-hover);
 }

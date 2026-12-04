@@ -3555,10 +3555,9 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 정면 유지 상하/수평 + 화면 전방(Z축) 부드러운 상승 모션
+   [SECTION 09] 차분하고 편안한 부력 상승 모션 (Calm Buoyant Rise)
    ============================================================================ */
 let scrollSpreadRafId = null;
-let lastObservedScrollY = 0;
 
 function getSpreadTargets() {
   return Array.from(document.querySelectorAll('#dealsContainer .deal-card, #communityList .comm-card'));
@@ -3575,9 +3574,7 @@ function syncSpreadTargetClasses() {
 }
 
 function applySettledFrontState(el) {
-  el.style.setProperty('--lift-x', '0px');
   el.style.setProperty('--lift-y', '0px');
-  el.style.setProperty('--lift-z', '0px');
   el.style.setProperty('--lift-scale', '1');
   el.style.setProperty('--lift-alpha', '1');
   el.style.setProperty('--lift-shadow', '1');
@@ -3586,15 +3583,13 @@ function applySettledFrontState(el) {
 function updateScrollSpreadMotion() {
   scrollSpreadRafId = null;
   const scrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
-  const deltaY = scrollY - lastObservedScrollY;
-  lastObservedScrollY = scrollY;
 
   const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const progress = Math.min(1, Math.max(0, scrollY / docHeight));
 
   document.documentElement.style.setProperty('--scroll-y', `${Math.round(scrollY)}px`);
   document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
-  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(16, scrollY * 0.08))}px`);
+  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(10, scrollY * 0.04))}px`);
   document.documentElement.style.setProperty('--hero-parallax-alpha', '1');
 
   const cluster = document.getElementById('floatingActionCluster');
@@ -3609,60 +3604,44 @@ function updateScrollSpreadMotion() {
   if (!targets.length) return;
 
   const viewportH = window.innerHeight || 900;
-  const viewportW = window.innerWidth || 1280;
-  const isListMode = Boolean(document.getElementById('dealsContainer')?.classList.contains('list-mode'));
-  const direction = deltaY >= 0 ? 1 : -1;
 
-  targets.forEach((el, idx) => {
+  targets.forEach((el) => {
     const rect = el.getBoundingClientRect();
 
-    // 카드의 가로 위치(왼쪽 열 / 중앙 열 / 오른쪽 열)에 따른 수평 오프셋 방향 결정
-    const centerX = rect.left + rect.width * 0.5;
-    const relX = (centerX - viewportW * 0.5) / Math.max(260, viewportW * 0.35);
-    const horizontalSign = isListMode
-      ? (idx % 2 === 0 ? -1 : 1)
-      : Math.abs(relX) < 0.18
-        ? (idx % 2 === 0 ? -0.35 : 0.35)
-        : Math.max(-1.15, Math.min(1.15, relX));
-
-    // 뷰포트 바깥 대기 상태: 뒤쪽(Z -95px) + 수직(Y) + 수평(X) 바깥에 대기
-    if (rect.top > viewportH + 50 || rect.bottom < -50) {
-      const waitY = rect.top > viewportH ? 44 : -38;
-      const waitX = horizontalSign * (isListMode ? 24 : 34);
-      el.style.setProperty('--lift-x', `${waitX.toFixed(2)}px`);
-      el.style.setProperty('--lift-y', `${waitY.toFixed(2)}px`);
-      el.style.setProperty('--lift-z', '-95px');
-      el.style.setProperty('--lift-scale', '0.905');
-      el.style.setProperty('--lift-alpha', '0.32');
+    // 화면 아래쪽에 아직 진입하지 않은 카드만 살짝 가라앉은 상태로 대기
+    if (rect.top > viewportH + 30) {
+      el.style.setProperty('--lift-y', '16px');
+      el.style.setProperty('--lift-scale', '0.982');
+      el.style.setProperty('--lift-alpha', '0.58');
       el.style.setProperty('--lift-shadow', '0');
       return;
     }
 
-    // 화면 아래(또는 위)에서 진입하는 구간 계산
-    const visibleOffset = direction >= 0
-      ? (viewportH - rect.top)
-      : (rect.bottom);
+    // 이미 지나간 위쪽 카드는 흔들림 없이 정면 고정 유지
+    if (rect.bottom < 0) {
+      applySettledFrontState(el);
+      return;
+    }
+
+    // 뷰포트 하단에서 들어올 때 부드럽게 수면 위로 떠오르듯 안착
+    const visibleOffset = viewportH - rect.top;
     const enterProgress = Math.max(
       0,
-      Math.min(1, visibleOffset / Math.max(280, viewportH * 0.46))
+      Math.min(1, visibleOffset / Math.max(300, viewportH * 0.55))
     );
-    const eased = 1 - Math.pow(1 - enterProgress, 2.8);
+    const eased = 1 - Math.pow(1 - enterProgress, 2.2);
 
-    if (eased >= 0.992) {
+    if (eased >= 0.99) {
       applySettledFrontState(el);
       return;
     }
 
     const remain = 1 - eased;
-    const liftX = remain * horizontalSign * (isListMode ? 24 : 34);
-    const liftY = remain * 42 * direction;
-    const liftZ = remain * -95;
-    const liftScale = 0.905 + eased * 0.095;
-    const liftAlpha = 0.32 + eased * 0.68;
+    const liftY = remain * 16;
+    const liftScale = 0.982 + eased * 0.018;
+    const liftAlpha = 0.58 + eased * 0.42;
 
-    el.style.setProperty('--lift-x', `${liftX.toFixed(2)}px`);
     el.style.setProperty('--lift-y', `${liftY.toFixed(2)}px`);
-    el.style.setProperty('--lift-z', `${liftZ.toFixed(2)}px`);
     el.style.setProperty('--lift-scale', liftScale.toFixed(4));
     el.style.setProperty('--lift-alpha', liftAlpha.toFixed(3));
     el.style.setProperty('--lift-shadow', eased.toFixed(3));
@@ -3676,7 +3655,6 @@ function scheduleScrollSpreadUpdate() {
 }
 
 function initScrollSpreadMotion() {
-  lastObservedScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
   syncSpreadTargetClasses();
   updateScrollSpreadMotion();
 
