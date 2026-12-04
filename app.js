@@ -10,7 +10,7 @@
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 애플 스타일 카드 스프레드 & 스크롤 포커스 모션 엔진
+   - [SECTION 09] 연속 상하 스크롤 스프레드 & 포커스 모션 엔진
    - [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 
@@ -3558,39 +3558,72 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 애플 스타일 카드 스프레드 & 스크롤 포커스 모션 엔진
+   [SECTION 09] 연속 상하 스크롤 스프레드 & 포커스 모션 엔진
    ============================================================================ */
-let dealCardObserver = null;
-let scrollHighlightRaf = null;
+let scrollMotionRaf = null;
+let lastScrollY = 0;
+let scrollVelocityPx = 0;
+let scrollSettleTimer = null;
 
-function updateScrollRowHighlight() {
-  scrollHighlightRaf = null;
-  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card.is-revealed'));
-  if (!cards.length) return;
+function updateContinuousScrollMotion() {
+  scrollMotionRaf = null;
+  const container = document.getElementById('dealsContainer');
+  const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card'));
+  if (!container || !cards.length) return;
 
+  const isList = container.classList.contains('list-mode');
   const viewportH = window.innerHeight || document.documentElement.clientHeight;
-  const focusCenterY = viewportH * 0.46;
-  const focusBand = viewportH * 0.24;
+  const focusCenterY = viewportH * 0.45;
+  const focusRadius = Math.max(220, viewportH * 0.34);
+
+  const clampedVel = Math.max(-28, Math.min(28, scrollVelocityPx));
+  const velFactor = clampedVel / 28;
 
   let closestCard = null;
-  let minDistance = Infinity;
+  let minCenterDist = Infinity;
 
-  cards.forEach((card) => {
+  cards.forEach((card, index) => {
     const rect = card.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > viewportH) {
-      card.classList.remove('is-focused');
-      return;
-    }
     const cardCenterY = rect.top + rect.height / 2;
-    const dist = Math.abs(cardCenterY - focusCenterY);
-    if (dist < minDistance) {
-      minDistance = dist;
+    const rawOffset = (cardCenterY - focusCenterY) / focusRadius;
+    const clampedOffset = Math.max(-1.4, Math.min(1.4, rawOffset));
+    const absDist = Math.abs(cardCenterY - focusCenterY);
+
+    if (absDist < minCenterDist) {
+      minCenterDist = absDist;
       closestCard = card;
     }
-    if (dist <= focusBand) {
-      card.classList.add('is-focused');
+
+    const proximity = Math.max(0, 1 - Math.min(1, absDist / focusRadius));
+    const smoothFocus = proximity * proximity * (3 - 2 * proximity);
+
+    if (isList) {
+      const spreadY = clampedOffset * 9 - velFactor * 5;
+      const spreadX = (1 - smoothFocus) * -6 + smoothFocus * 4;
+      const scaleVal = 0.975 + smoothFocus * 0.032;
+      const opacityVal = 0.62 + smoothFocus * 0.38;
+
+      card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
+      card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
+      card.style.setProperty('--card-tilt-deg', '0deg');
+      card.style.setProperty('--card-scale', scaleVal.toFixed(4));
+      card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
+      card.classList.toggle('is-focused', smoothFocus >= 0.56);
     } else {
-      card.classList.remove('is-focused');
+      const colIndex = index % 3;
+      const sideSign = colIndex === 0 ? -1 : (colIndex === 2 ? 1 : 0);
+      const spreadY = clampedOffset * 18 - velFactor * 9 * (0.65 + colIndex * 0.18);
+      const spreadX = sideSign * (1 - smoothFocus) * 10;
+      const tiltDeg = Math.max(-4.2, Math.min(4.2, -clampedOffset * 3.4 - velFactor * 1.4));
+      const scaleVal = 0.945 + smoothFocus * 0.065;
+      const opacityVal = 0.52 + smoothFocus * 0.48;
+
+      card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
+      card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
+      card.style.setProperty('--card-tilt-deg', `${tiltDeg.toFixed(2)}deg`);
+      card.style.setProperty('--card-scale', scaleVal.toFixed(4));
+      card.style.setProperty('--card-opacity', opacityVal.toFixed(3));
+      card.classList.toggle('is-focused', smoothFocus >= 0.58);
     }
   });
 
@@ -3599,63 +3632,54 @@ function updateScrollRowHighlight() {
   }
 }
 
-function scheduleScrollRowHighlight() {
-  if (scrollHighlightRaf) return;
-  scrollHighlightRaf = window.requestAnimationFrame(updateScrollRowHighlight);
+function handleContinuousScrollEvent() {
+  const currentY = window.scrollY || window.pageYOffset || 0;
+  scrollVelocityPx = currentY - lastScrollY;
+  lastScrollY = currentY;
+
+  document.querySelectorAll('#dealsContainer .deal-card').forEach(c => c.classList.add('is-scrolling'));
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
+  scrollSettleTimer = setTimeout(() => {
+    scrollVelocityPx = 0;
+    document.querySelectorAll('#dealsContainer .deal-card').forEach(c => c.classList.remove('is-scrolling'));
+    if (!scrollMotionRaf) {
+      scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
+    }
+  }, 120);
+
+  if (!scrollMotionRaf) {
+    scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
+  }
 }
 
 function initDealCardMotion() {
+  lastScrollY = window.scrollY || window.pageYOffset || 0;
+  scrollVelocityPx = 0;
+
+  window.removeEventListener('scroll', handleContinuousScrollEvent);
+  window.removeEventListener('resize', handleContinuousScrollEvent);
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cards = Array.from(document.querySelectorAll('#dealsContainer .deal-card'));
   if (!cards.length) return;
 
-  if (dealCardObserver) {
-    dealCardObserver.disconnect();
-  }
-
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-    cards.forEach((card) => card.classList.add('is-revealed'));
-    scheduleScrollRowHighlight();
+  if (reducedMotion) {
+    cards.forEach((card) => {
+      card.style.setProperty('--card-spread-x', '0px');
+      card.style.setProperty('--card-spread-y', '0px');
+      card.style.setProperty('--card-tilt-deg', '0deg');
+      card.style.setProperty('--card-scale', '1');
+      card.style.setProperty('--card-opacity', '1');
+    });
     return;
   }
 
-  cards.forEach((card, index) => {
-    const colIndex = index % 3;
-    const delayMs = Math.min(colIndex * 55, 165);
-    card.style.setProperty('--stagger-delay', `${delayMs}ms`);
-    card.classList.remove('is-revealed', 'is-focused');
-  });
+  window.addEventListener('scroll', handleContinuousScrollEvent, { passive: true });
+  window.addEventListener('resize', handleContinuousScrollEvent, { passive: true });
 
-  dealCardObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          dealCardObserver.unobserve(entry.target);
-        }
-      });
-      scheduleScrollRowHighlight();
-    },
-    {
-      threshold: 0.08,
-      rootMargin: '0px 0px -24px 0px'
-    }
-  );
-
-  cards.forEach((card) => dealCardObserver.observe(card));
-  window.addEventListener('scroll', scheduleScrollRowHighlight, { passive: true });
-  window.addEventListener('resize', scheduleScrollRowHighlight, { passive: true });
-
-  window.requestAnimationFrame(() => {
-    cards.forEach((card) => {
-      const rect = card.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.96) {
-        card.classList.add('is-revealed');
-        if (dealCardObserver) dealCardObserver.unobserve(card);
-      }
-    });
-    scheduleScrollRowHighlight();
-  });
+  if (!scrollMotionRaf) {
+    scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
+  }
 }
 
 /* ============================================================================
