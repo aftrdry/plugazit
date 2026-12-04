@@ -10,7 +10,8 @@
    - [SECTION 06] 프로듀서 커뮤니티, WYSIWYG 에디터 & 댓글 시스템 (Community & Comments)
    - [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    - [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
-   - [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
+   - [SECTION 09] 애플 스타일 카드 스프레드 & 스크롤 포커스 모션 엔진
+   - [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
    ============================================================================ */
 
 /* ============================================================================
@@ -2240,6 +2241,8 @@ function renderDeals() {
       </div>
     `;
   }).join('');
+
+  initDealCardMotion();
 }
 
 function formatAxisPriceText(usdAmount, currencyCode) {
@@ -3555,39 +3558,7 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 앱 초기화 부트스트랩 (App Bootstrap)
-   ============================================================================ */
-document.addEventListener('DOMContentLoaded', async () => {
-  try {
-    const savedTheme = localStorage.getItem('plugazit_theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
-    const savedDaw = localStorage.getItem('plugazit_user_daw');
-    if (savedDaw) currentUserDaw = savedDaw;
-    const savedLocaleRaw = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (savedLocaleRaw) {
-      const parsedLocale = JSON.parse(savedLocaleRaw);
-      if (parsedLocale && I18N_DICT[parsedLocale.locale]) {
-        currentLocale = parsedLocale.locale;
-        currentCurrency = LOCALE_TO_CURRENCY[currentLocale] || parsedLocale.currency || 'KRW';
-      }
-    }
-    window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
-  } catch (e) {}
-
-  await syncFxRatesWithCache();
-  applyLocaleStaticUI();
-  setupEnhancedEditorAndEffects();
-  renderSubCategories();
-  updateSavedDealCountBadge();
-  updateScrappedPostCountBadge();
-  updateCartCountBadge();
-  renderDeals();
-  await checkUserSession();
-  await fetchDealsFromSupabase();
-});
-
-/* ============================================================================
-   [MOTION ENGINE] Apple-Style Card Spread & Scroll Row Highlight
+   [SECTION 09] 애플 스타일 카드 스프레드 & 스크롤 포커스 모션 엔진
    ============================================================================ */
 let dealCardObserver = null;
 let scrollHighlightRaf = null;
@@ -3686,3 +3657,35 @@ function initDealCardMotion() {
     scheduleScrollRowHighlight();
   });
 }
+
+/* ============================================================================
+   [SECTION 10] 앱 초기화 부트스트랩 (App Bootstrap)
+   ============================================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const savedTheme = localStorage.getItem('plugazit_theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
+    const savedDaw = localStorage.getItem('plugazit_user_daw');
+    if (savedDaw) currentUserDaw = savedDaw;
+    const savedLocaleRaw = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (savedLocaleRaw) {
+      const parsedLocale = JSON.parse(savedLocaleRaw);
+      if (parsedLocale && I18N_DICT[parsedLocale.locale]) {
+        currentLocale = parsedLocale.locale;
+        currentCurrency = LOCALE_TO_CURRENCY[currentLocale] || parsedLocale.currency || 'KRW';
+      }
+    }
+    window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
+  } catch (e) {}
+
+  await syncFxRatesWithCache();
+  applyLocaleStaticUI();
+  setupEnhancedEditorAndEffects();
+  renderSubCategories();
+  updateSavedDealCountBadge();
+  updateScrappedPostCountBadge();
+  updateCartCountBadge();
+  renderDeals();
+  await checkUserSession();
+  await fetchDealsFromSupabase();
+});
