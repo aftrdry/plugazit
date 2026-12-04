@@ -3555,11 +3555,12 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 애플 스타일 연속 스크롤 카드 스프레드 & 강조 모션 (Apple Scroll Spread)
+   [SECTION 09] 정면 유지 상하 스크롤 부드러운 전진 모션 (Scroll Forward Motion)
    ============================================================================ */
 let scrollSpreadRafId = null;
 let lastObservedScrollY = 0;
-let currentScrollVelocity = 0;
+let scrollSettleTimer = null;
+let isActivelyScrolling = false;
 
 function getSpreadTargets() {
   return Array.from(document.querySelectorAll('#dealsContainer .deal-card, #communityList .comm-card'));
@@ -3575,20 +3576,27 @@ function syncSpreadTargetClasses() {
   return targets;
 }
 
+function resetTargetsToFrontRest(targets) {
+  targets.forEach((el) => {
+    el.style.setProperty('--lift-y', '0px');
+    el.style.setProperty('--lift-scale', '1');
+    el.style.setProperty('--lift-alpha', '1');
+  });
+}
+
 function updateScrollSpreadMotion() {
   scrollSpreadRafId = null;
   const scrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
   const deltaY = scrollY - lastObservedScrollY;
   lastObservedScrollY = scrollY;
-  currentScrollVelocity = currentScrollVelocity * 0.72 + Math.max(-28, Math.min(28, deltaY)) * 0.28;
 
   const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const progress = Math.min(1, Math.max(0, scrollY / docHeight));
 
   document.documentElement.style.setProperty('--scroll-y', `${Math.round(scrollY)}px`);
   document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
-  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(28, scrollY * 0.14))}px`);
-  document.documentElement.style.setProperty('--hero-parallax-alpha', `${Math.max(0.55, 1 - scrollY / 900).toFixed(3)}`);
+  document.documentElement.style.setProperty('--hero-parallax-y', `${Math.round(Math.min(14, scrollY * 0.06))}px`);
+  document.documentElement.style.setProperty('--hero-parallax-alpha', '1');
 
   const cluster = document.getElementById('floatingActionCluster');
   if (cluster) {
@@ -3601,63 +3609,55 @@ function updateScrollSpreadMotion() {
   const targets = syncSpreadTargetClasses();
   if (!targets.length) return;
 
+  if (!isActivelyScrolling) {
+    resetTargetsToFrontRest(targets);
+    return;
+  }
+
   const viewportH = window.innerHeight || 900;
-  const viewportW = window.innerWidth || 1280;
-  const isListMode = Boolean(document.getElementById('dealsContainer')?.classList.contains('list-mode'));
-  const focusCenterY = viewportH * 0.48;
+  const direction = deltaY >= 0 ? 1 : -1;
 
-  targets.forEach((el, idx) => {
+  targets.forEach((el) => {
     const rect = el.getBoundingClientRect();
-    if (rect.bottom < -220 || rect.top > viewportH + 220) {
-      el.classList.remove('is-focused-row');
-      return;
-    }
+    if (rect.bottom < -120 || rect.top > viewportH + 120) return;
 
-    const cardCenterY = rect.top + rect.height * 0.5;
-    const normalizedDist = (cardCenterY - focusCenterY) / Math.max(260, viewportH * 0.46);
-    const clampedDist = Math.max(-1.45, Math.min(1.45, normalizedDist));
-    const focusRatio = Math.max(0, 1 - Math.min(1, Math.abs(clampedDist) * 0.88));
-    const smoothFocus = focusRatio * focusRatio * (3 - 2 * focusRatio);
+    // 화면 아래/위 가장자리에서 들어올 때만 살짝 뒤에서 앞으로 슥 올라오도록 계산
+    const enterRatio = Math.max(
+      0,
+      Math.min(1, (viewportH - rect.top) / Math.max(220, viewportH * 0.36))
+    );
+    const eased = 1 - Math.pow(1 - enterRatio, 2.4);
+    const liftY = (1 - eased) * 18 * direction;
+    const liftScale = 0.985 + eased * 0.015;
+    const liftAlpha = 0.82 + eased * 0.18;
 
-    const cardCenterX = rect.left + rect.width * 0.5;
-    const colNormX = ((cardCenterX / Math.max(1, viewportW)) - 0.5) * 2;
-    const wavePhase = Math.sin(clampedDist * Math.PI * 0.65);
-
-    const spreadY = isListMode
-      ? wavePhase * -6 + currentScrollVelocity * 0.12
-      : wavePhase * -14 + Math.cos(idx * 1.1 + clampedDist * 2.2) * 3.5 + currentScrollVelocity * 0.16;
-
-    const spreadScale = isListMode
-      ? 0.985 + smoothFocus * 0.025
-      : 0.962 + smoothFocus * 0.048;
-
-    const tiltX = isListMode ? 0 : clampedDist * -5.2;
-    const tiltY = isListMode ? 0 : colNormX * 4.4 + wavePhase * 1.6;
-    const dimOpacity = 0.72 + smoothFocus * 0.28;
-
-    el.style.setProperty('--spread-y', `${spreadY.toFixed(2)}px`);
-    el.style.setProperty('--spread-scale', spreadScale.toFixed(4));
-    el.style.setProperty('--spread-tilt-x', `${tiltX.toFixed(2)}deg`);
-    el.style.setProperty('--spread-tilt-y', `${tiltY.toFixed(2)}deg`);
-    el.style.setProperty('--spread-glow', smoothFocus.toFixed(4));
-    el.style.setProperty('--spread-dim', dimOpacity.toFixed(3));
-    el.classList.toggle('is-focused-row', smoothFocus >= 0.48);
+    el.style.setProperty('--lift-y', `${liftY.toFixed(2)}px`);
+    el.style.setProperty('--lift-scale', liftScale.toFixed(4));
+    el.style.setProperty('--lift-alpha', liftAlpha.toFixed(3));
   });
 }
 
-function scheduleScrollSpreadUpdate() {
+function onWindowScrollForward() {
+  isActivelyScrolling = true;
   if (scrollSpreadRafId === null) {
     scrollSpreadRafId = window.requestAnimationFrame(updateScrollSpreadMotion);
   }
+  window.clearTimeout(scrollSettleTimer);
+  scrollSettleTimer = window.setTimeout(() => {
+    isActivelyScrolling = false;
+    resetTargetsToFrontRest(syncSpreadTargetClasses());
+  }, 180);
 }
 
 function initScrollSpreadMotion() {
   lastObservedScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
-  syncSpreadTargetClasses();
-  updateScrollSpreadMotion();
+  const targets = syncSpreadTargetClasses();
+  resetTargetsToFrontRest(targets);
 
-  window.addEventListener('scroll', scheduleScrollSpreadUpdate, { passive: true });
-  window.addEventListener('resize', scheduleScrollSpreadUpdate, { passive: true });
+  window.addEventListener('scroll', onWindowScrollForward, { passive: true });
+  window.addEventListener('resize', () => {
+    resetTargetsToFrontRest(syncSpreadTargetClasses());
+  }, { passive: true });
 
   const observeTargets = [
     document.getElementById('dealsContainer'),
@@ -3666,8 +3666,8 @@ function initScrollSpreadMotion() {
 
   if (observeTargets.length && typeof MutationObserver !== 'undefined') {
     const observer = new MutationObserver(() => {
-      syncSpreadTargetClasses();
-      scheduleScrollSpreadUpdate();
+      const nextTargets = syncSpreadTargetClasses();
+      resetTargetsToFrontRest(nextTargets);
     });
     observeTargets.forEach((node) => {
       observer.observe(node, { childList: true, subtree: false });
@@ -3701,8 +3701,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateScrappedPostCountBadge();
   updateCartCountBadge();
   renderDeals();
-  scheduleScrollSpreadUpdate();
   await checkUserSession();
   await fetchDealsFromSupabase();
-  scheduleScrollSpreadUpdate();
 });

@@ -1157,80 +1157,25 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* =========================================================
-   [SECTION 09] Apple-Style Continuous Scroll Card Spread & Spotlight Motion
+   [SECTION 09] Front-Aligned Scroll Forward Motion
    ========================================================= */
 .motion-spread-item {
-  --spread-y: 0px;
-  --spread-scale: 1;
-  --spread-tilt-x: 0deg;
-  --spread-tilt-y: 0deg;
-  --spread-glow: 0;
-  --spread-dim: 1;
-  transform:
-    translate3d(0, var(--spread-y), 0)
-    scale(var(--spread-scale))
-    rotateX(var(--spread-tilt-x))
-    rotateY(var(--spread-tilt-y));
-  opacity: var(--spread-dim);
-  transform-style: preserve-3d;
-  will-change: transform, opacity, border-color, box-shadow;
+  --lift-y: 0px;
+  --lift-scale: 1;
+  --lift-alpha: 1;
+  transform: translate3d(0, var(--lift-y), 0) scale(var(--lift-scale));
+  opacity: var(--lift-alpha);
+  will-change: transform, opacity;
   transition:
-    border-color 0.22s var(--motion-ease),
-    background-color 0.22s var(--motion-ease),
-    box-shadow 0.22s var(--motion-ease);
-}
-
-.deal-card.motion-spread-item,
-.comm-card.motion-spread-item {
-  border-color: color-mix(
-    in srgb,
-    var(--silver-hairline) calc((1 - var(--spread-glow)) * 100%),
-    var(--silver-hairline-hover) calc(var(--spread-glow) * 100%)
-  );
-  box-shadow:
-    0 calc(6px + var(--spread-glow) * 20px) calc(16px + var(--spread-glow) * 32px) rgba(0, 0, 0, calc(0.24 + var(--spread-glow) * 0.36)),
-    0 0 0 1px rgba(255, 255, 255, calc(var(--spread-glow) * 0.14));
-}
-
-[data-theme="light"] .deal-card.motion-spread-item,
-[data-theme="light"] .comm-card.motion-spread-item {
-  box-shadow:
-    0 calc(6px + var(--spread-glow) * 18px) calc(16px + var(--spread-glow) * 28px) rgba(0, 0, 0, calc(0.08 + var(--spread-glow) * 0.14)),
-    0 0 0 1px rgba(0, 0, 0, calc(var(--spread-glow) * 0.12));
-}
-
-.deal-card.motion-spread-item.is-focused-row,
-.comm-card.motion-spread-item.is-focused-row {
-  background: var(--card-hover);
-}
-
-.deal-card.motion-spread-item .plugin-img-wrapper img {
-  transform: scale(calc(1 + var(--spread-glow) * 0.055));
-  transition: transform 0.26s var(--motion-ease);
-}
-
-.deal-card.motion-spread-item .discount-price,
-.deal-card.motion-spread-item .tag-badge {
-  transform: scale(calc(1 + var(--spread-glow) * 0.045));
-  transform-origin: left center;
-  transition: transform 0.24s var(--motion-ease);
-}
-
-.deals-grid.list-mode .deal-card.motion-spread-item {
-  --spread-tilt-x: 0deg;
-  --spread-tilt-y: 0deg;
-  transform:
-    translate3d(calc(var(--spread-glow) * 8px), var(--spread-y), 0)
-    scale(var(--spread-scale));
+    transform 0.42s var(--motion-ease),
+    opacity 0.36s var(--motion-ease),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .deal-card.motion-spread-item:hover,
 .comm-card.motion-spread-item:hover {
-  transform:
-    translate3d(0, calc(var(--spread-y) - 6px), 0)
-    scale(calc(var(--spread-scale) + 0.02))
-    rotateX(0deg)
-    rotateY(0deg);
+  transform: translate3d(0, calc(var(--lift-y) - 2px), 0) scale(calc(var(--lift-scale) + 0.008));
   border-color: var(--silver-hairline-hover);
   background: var(--card-hover);
 }
@@ -1240,5 +1185,6 @@ footer a:hover { text-decoration: underline; }
   .hero-slogan-section {
     transform: none !important;
     opacity: 1 !important;
+    transition: none !important;
   }
 }
