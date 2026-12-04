@@ -1145,11 +1145,9 @@ function isFreeDealItem(deal) {
 function isDealExpired(deal) {
   if (!deal) return true;
   if (deal.isActive === false) return true;
-  if (isFreeDealItem(deal) || Number(deal.daysLeft) >= 90) return false;
-  if (deal.expiresAt) {
-    const expTime = new Date(deal.expiresAt).getTime();
-    if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
-  }
+  if (isFreeDealItem(deal) || Number(deal.daysLeft) >= 90 || !deal.expiresAt) return false;
+  const expTime = new Date(deal.expiresAt).getTime();
+  if (!Number.isNaN(expTime) && Date.now() >= expTime) return true;
   return false;
 }
 
@@ -2007,18 +2005,17 @@ async function fetchDealsFromSupabase() {
     const { data, error } = await supabaseClient
       .from('deals')
       .select('*')
-      .eq('is_active', true)
-      .order('updated_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
-    if (!error && Array.isArray(data)) {
+    if (!error && Array.isArray(data) && data.length > 0) {
       data.forEach(row => {
         if (row.is_active === false) return;
         const rawTitle = String(row.title || '').trim();
         if (!rawTitle || /^by:\s*/i.test(rawTitle)) return;
 
-        const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
-        if (!resolvedUrl || !parseSafeHttpUrl(resolvedUrl) || isExcludedBrokenStoreUrl(resolvedUrl)) return;
+        const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || 'https://www.pluginboutique.com').trim();
+        if (isExcludedBrokenStoreUrl(resolvedUrl)) return;
+        const safeStoreUrl = parseSafeHttpUrl(resolvedUrl) || 'https://www.pluginboutique.com';
 
         const orig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
@@ -2031,7 +2028,7 @@ async function fetchDealsFromSupabase() {
         const isFreeDeal = (Boolean(row.is_free) || disc === 0) && !(hasPositivePaidPrice && disc > 0);
 
         const expRaw = row.end_date || row.expires_at || null;
-        let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
+        let computedDaysLeft = isFreeDeal || !expRaw ? 99 : 14;
         if (!isFreeDeal && expRaw) {
           const expMs = new Date(expRaw).getTime();
           if (!Number.isNaN(expMs)) {
@@ -2079,7 +2076,7 @@ async function fetchDealsFromSupabase() {
           isFree: isFreeDeal,
           discountRateNum: rateNum,
           discountRate: rateStr,
-          storeUrl: resolvedUrl,
+          storeUrl: safeStoreUrl,
           daysLeft: computedDaysLeft,
           expiresAt: expRaw,
           isActive: row.is_active !== false,
@@ -3601,7 +3598,7 @@ function updateContinuousScrollMotion() {
       const spreadY = clampedOffset * 8 - velFactor * 4;
       const spreadX = (1 - smoothFocus) * -4 + smoothFocus * 4;
       const scaleVal = 0.985 + smoothFocus * 0.025;
-      const opacityVal = 0.88 + smoothFocus * 0.12;
+      const opacityVal = 0.92 + smoothFocus * 0.08;
 
       card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
       card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
@@ -3616,7 +3613,7 @@ function updateContinuousScrollMotion() {
       const spreadX = sideSign * (1 - smoothFocus) * 8;
       const tiltDeg = Math.max(-3.6, Math.min(3.6, -clampedOffset * 2.8 - velFactor * 1.2));
       const scaleVal = 0.968 + smoothFocus * 0.042;
-      const opacityVal = 0.86 + smoothFocus * 0.14;
+      const opacityVal = 0.9 + smoothFocus * 0.1;
 
       card.style.setProperty('--card-spread-x', `${spreadX.toFixed(1)}px`);
       card.style.setProperty('--card-spread-y', `${spreadY.toFixed(1)}px`);
@@ -3645,7 +3642,7 @@ function handleContinuousScrollEvent() {
     if (!scrollMotionRaf) {
       scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
     }
-  }, 120);
+  }, 160);
 
   if (!scrollMotionRaf) {
     scrollMotionRaf = window.requestAnimationFrame(updateContinuousScrollMotion);
