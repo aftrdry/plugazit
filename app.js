@@ -3555,7 +3555,7 @@ function resolveAdminInquiry(inquiryId) {
 }
 
 /* ============================================================================
-   [SECTION 09] 정면 유지 상하/수평 + 화면 전방(Z축) 완만한 상승 모션
+   [SECTION 09] 정면 유지 상하/수평 + 화면 전방(Z축) 부드러운 상승 모션
    ============================================================================ */
 let scrollSpreadRafId = null;
 let lastObservedScrollY = 0;
@@ -3616,6 +3616,7 @@ function updateScrollSpreadMotion() {
   targets.forEach((el, idx) => {
     const rect = el.getBoundingClientRect();
 
+    // 카드의 가로 위치(왼쪽 열 / 중앙 열 / 오른쪽 열)에 따른 수평 오프셋 방향 결정
     const centerX = rect.left + rect.width * 0.5;
     const relX = (centerX - viewportW * 0.5) / Math.max(260, viewportW * 0.35);
     const horizontalSign = isListMode
@@ -3624,6 +3625,7 @@ function updateScrollSpreadMotion() {
         ? (idx % 2 === 0 ? -0.35 : 0.35)
         : Math.max(-1.15, Math.min(1.15, relX));
 
+    // 뷰포트 바깥 대기 상태: 뒤쪽(Z -95px) + 수직(Y) + 수평(X) 바깥에 대기
     if (rect.top > viewportH + 50 || rect.bottom < -50) {
       const waitY = rect.top > viewportH ? 44 : -38;
       const waitX = horizontalSign * (isListMode ? 24 : 34);
@@ -3636,14 +3638,15 @@ function updateScrollSpreadMotion() {
       return;
     }
 
+    // 화면 아래(또는 위)에서 진입하는 구간 계산
     const visibleOffset = direction >= 0
       ? (viewportH - rect.top)
       : (rect.bottom);
     const enterProgress = Math.max(
       0,
-      Math.min(1, visibleOffset / Math.max(360, viewportH * 0.68))
+      Math.min(1, visibleOffset / Math.max(280, viewportH * 0.46))
     );
-    const eased = 1 - Math.pow(1 - enterProgress, 2.2);
+    const eased = 1 - Math.pow(1 - enterProgress, 2.8);
 
     if (eased >= 0.992) {
       applySettledFrontState(el);
