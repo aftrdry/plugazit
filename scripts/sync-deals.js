@@ -209,11 +209,6 @@ const RSS_FEEDS = [
     name: 'Rekkerd Deals',
     urls: ['https://rekkerd.org/feed/'],
     requireExplicitDealSignal: true
-  },
-  {
-    name: 'Producer Loops',
-    urls: ['https://www.producerloops.com/feed/'],
-    requireExplicitDealSignal: false
   }
 ];
 
@@ -973,14 +968,16 @@ async function syncDeals() {
 
   await expireStaleDealsInDb(nowIso);
   await cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate);
-  let totalSynced = 0;
 
-  for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS.filter(d => isSpecificProductUrl(d.source_url))) {
+  let totalSynced = 0;
+  let newOrUpdatedRssDeals = 0;
+
+  for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS.filter(d => isDirectSingleProductUrl(d.source_url))) {
     const existingRow = await getExistingDealBySourceUrl(sampleDeal.source_url);
     const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, sampleDeal, todayIsoDate);
     const expIso = new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
-    await saveDealRow(existingRow?.id || null, {
+    const saved = await saveDealRow(existingRow?.id || null, {
       title: sampleDeal.title,
       brand: sampleDeal.brand,
       category: sampleDeal.category,
@@ -997,14 +994,14 @@ async function syncDeals() {
       is_active: true,
       updated_at: nowIso
     });
-    totalSynced += 1;
+    if (saved) totalSynced += 1;
   }
 
-  for (const freeItem of CURATED_FREE_PLUGINS.filter(d => isSpecificProductUrl(d.source_url))) {
+  for (const freeItem of CURATED_FREE_PLUGINS.filter(d => isDirectSingleProductUrl(d.source_url))) {
     const existingRow = await getExistingDealBySourceUrl(freeItem.source_url);
     const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, freeItem, todayIsoDate);
 
-    const rowPayload = {
+    const saved = await saveDealRow(existingRow?.id || null, {
       title: freeItem.title,
       brand: freeItem.brand,
       category: freeItem.category,
@@ -1020,10 +1017,8 @@ async function syncDeals() {
       expires_at: null,
       is_active: true,
       updated_at: nowIso
-    };
-
-    await saveDealRow(existingRow?.id || null, rowPayload);
-    totalSynced += 1;
+    });
+    if (saved) totalSynced += 1;
   }
 
   for (const feed of RSS_FEEDS) {
@@ -1031,27 +1026,27 @@ async function syncDeals() {
       try {
         console.log(`Fetching RSS: ${feed.name} -> ${feedUrl}`);
         const parsed = await parseRssWithTimeout(feedUrl, RSS_TIMEOUT_MS);
-        const items = (parsed.items || []).slice(0, 20);
+        const items = (parsed.items || []).slice(0, 25);
+        const stats = { raw: items.length, condFree: 0, noise: 0, noPrice: 0, badUrl: 0, saved: 0 };
 
-                let feedStats = { raw: items.length, noTitle: 0, condFree: 0, noise: 0, noPrice: 0, badUrl: 0, saved: 0 };
-for (const item of items) {
+        for (const item of items) {
           const title = cleanTitle(item.title || '');
-          if (!title) { feedStats.noTitle++; continue; }
+          if (!title) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
           const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
 
-          if (isConditionalFreebie(title, summary)) { feedStats.condFree++; continue; }
-          if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) { feedStats.noise++; continue; }
+          if (isConditionalFreebie(title, summary)) { stats.condFree++; continue; }
+          if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) { stats.noise++; continue; }
 
           const pricing = parsePricing(title, summary);
-          if (!pricing) { feedStats.noPrice++; continue; }
+          if (!pricing) { stats.noPrice++; continue; }
 
           const parsedExp = pricing.is_free ? null : parseExpirationIso(`${title} ${summary}`);
           const expiresAt = pricing.is_free ? null : (parsedExp || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString());
 
           const sourceUrl = extractBestTargetUrl(item);
-          if (!sourceUrl || isBlockedDomain(sourceUrl) || !isDirectSingleProductUrl(sourceUrl)) { feedStats.badUrl++; continue; }
+          if (!sourceUrl || isBlockedDomain(sourceUrl) || !isDirectSingleProductUrl(sourceUrl)) { stats.badUrl++; continue; }
 
           const brand = inferBrand(title, sourceUrl, feed.name);
           const category = inferCategory(`${title} ${summary} ${sourceUrl}`);
@@ -1081,16 +1076,20 @@ for (const item of items) {
           };
 
           const savedRow = await saveDealRow(existingRow?.id || null, rowPayload);
-          if (savedRow) { totalSynced += 1; feedStats.saved++; }
-        console.log(`Feed stats (${feed.name}):`, JSON.stringify(feedStats));
+          if (savedRow) {
+            totalSynced += 1;
+            newOrUpdatedRssDeals += 1;
+            stats.saved += 1;
+          }
         }
+        console.log(`Feed stats (${feed.name}): ${JSON.stringify(stats)}`);
       } catch (err) {
         console.error(`RSS error (${feed.name} - ${feedUrl}): ${err.message}`);
       }
     }
   }
 
-  console.log(`Sync finished. Total synced deals: ${totalSynced}`);
+  console.log(`Sync finished. RSS synced: ${newOrUpdatedRssDeals}, Total synced deals: ${totalSynced}`);
 }
 
 syncDeals()
