@@ -2302,35 +2302,36 @@ function setSubCategory(sub, el) {
 function onDealFilterChange() { renderDeals(); }
 
 function verifyImageNotDummy(imgEl, dealId) {
-  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  if (step === 0 && imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) {
-    handleImgError(imgEl, dealId);
-  }
+  if (!imgEl) return;
+  imgEl.style.display = 'block';
+  imgEl.style.opacity = '1';
+  const fb = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
+  if (fb) fb.style.display = 'none';
 }
 
 const BRAND_UI_ART_URLS = {};
 
 function getFallbackUiUrl(deal) {
-  if (!deal) return "";
+  if (!deal) return '';
   if (deal.backupImgUrl && parseSafeHttpUrl(deal.backupImgUrl)) return deal.backupImgUrl.trim();
+  if (deal.imgUrl && parseSafeHttpUrl(deal.imgUrl)) return deal.imgUrl.trim();
   if (deal.brand && BRAND_UI_ART_URLS[deal.brand]) return BRAND_UI_ART_URLS[deal.brand];
-  return "";
+  return '';
 }
 
-async function handleImgError(imgEl, dealId) {
+function handleImgError(imgEl, dealId) {
+  if (!imgEl) return;
   const deal = dealsData.find(d => String(d.id) === String(dealId));
-  const step = parseInt(imgEl.dataset.fallbackStep || "0", 10);
-  const nextArt = getFallbackUiUrl(deal);
-  if (deal && step === 0 && nextArt && imgEl.src !== nextArt) {
-    imgEl.dataset.fallbackStep = "1";
-    imgEl.referrerPolicy = "no-referrer";
-    imgEl.src = nextArt;
+  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+  const rawTarget = (deal && parseSafeHttpUrl(deal.imgUrl)) || (deal && parseSafeHttpUrl(deal.storeUrl)) || '';
+  if (step === 0 && rawTarget) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.referrerPolicy = 'no-referrer';
+    imgEl.src = 'https://wsrv.nl/?url=' + encodeURIComponent(rawTarget) + '&w=640&output=webp';
     return;
   }
-  imgEl.style.opacity = "0";
-  imgEl.style.display = "none";
-  const fallback = imgEl.parentElement?.querySelector(".plugin-ui-fallback");
-  if (fallback) fallback.style.display = "flex";
+  imgEl.style.display = 'block';
+  imgEl.style.opacity = '1';
 }
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
@@ -2398,7 +2399,7 @@ function renderDeals() {
             const showImg = Boolean(initialSrc);
             return `
               <div class="plugin-ui-fallback" style="display:flex;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';this.style.display='block';const fb=this.parentElement?.querySelector('.plugin-ui-fallback');if(fb)fb.style.display='none';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
+              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ""}
             `;
           })()}
         </div>
