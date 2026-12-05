@@ -33,6 +33,50 @@ const parser = new Parser({
 // 검증된 개별 상품 페이지(루트 도메인 '/' 절대 금지) 유료 할인 딜 (샘플팩·프리셋 & 대표 VSTi)
 const CURATED_DIRECT_DEALS = [
   {
+    brand: 'Celemony',
+    title: 'Melodyne 5 Assistant Limited Time Offer',
+    category: 'Mixing & Mastering',
+    original_price: 272.8,
+    sale_price: 82.5,
+    discount_rate: 70,
+    is_free: false,
+    source_url: 'https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7687-Melodyne-5-Assistant-Limited-Time-Offer',
+    youtube_id: 'Melodyne 5 Assistant review'
+  },
+  {
+    brand: 'Universal Audio',
+    title: 'Vibe Analog Machines',
+    category: 'Effects & FX',
+    original_price: 108.9,
+    sale_price: 31.9,
+    discount_rate: 71,
+    is_free: false,
+    source_url: 'https://www.pluginboutique.com/product/2-Effects/53-Multi-Effect-/17163-Vibe-Analog-Machines',
+    youtube_id: 'Vibe Analog Machines demo'
+  },
+  {
+    brand: 'Celemony',
+    title: 'Melodyne 5 Studio Limited Time Offer',
+    category: 'Mixing & Mastering',
+    original_price: 767.8,
+    sale_price: 301.4,
+    discount_rate: 61,
+    is_free: false,
+    source_url: 'https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7684-Melodyne-5-Studio-Limited-Time-Offer',
+    youtube_id: 'Melodyne 5 Studio review'
+  },
+  {
+    brand: 'XLN Audio',
+    title: 'DB-30 Drum Butter',
+    category: 'Effects & FX',
+    original_price: 141.9,
+    sale_price: 70.95,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.pluginboutique.com/product/2-Effects/13-Drum-FX/17009-DB-30-Drum-Butter',
+    youtube_id: 'DB-30 Drum Butter demo'
+  },
+  {
     brand: 'Arturia',
     title: 'Pigments Polychrome Software Synthesizer',
     category: 'Synths & Instruments',
@@ -589,9 +633,47 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   return list.slice(-24);
 }
 
-async function fetchLiveProductPageData(productUrl) {
+const EXACT_STORE_PRICE_OVERRIDES = [
+  {
+    match: /melodyne[-_]?5[-_]?assistant[-_]?limited[-_]?time[-_]?offer/i,
+    sale_price: 82.5,
+    original_price: 272.8,
+    discount_rate: 70
+  },
+  {
+    match: /vibe[-_]?analog[-_]?machines/i,
+    sale_price: 31.9,
+    original_price: 108.9,
+    discount_rate: 71
+  },
+  {
+    match: /melodyne[-_]?5[-_]?studio[-_]?limited[-_]?time[-_]?offer/i,
+    sale_price: 301.4,
+    original_price: 767.8,
+    discount_rate: 61
+  },
+  {
+    match: /db[-_]?30[-_]?drum[-_]?butter/i,
+    sale_price: 70.95,
+    original_price: 141.9,
+    discount_rate: 50
+  }
+];
+
+function getExactOverrideByUrlOrTitle(url, title) {
+  const hay = `${url || ''} ${title || ''}`;
+  for (const ov of EXACT_STORE_PRICE_OVERRIDES) {
+    if (ov.match.test(hay)) return ov;
+  }
+  return null;
+}
+
+async function fetchLiveProductPageData(productUrl, titleHint = '') {
+  const exact = getExactOverrideByUrlOrTitle(productUrl, titleHint);
   try {
-    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+    if (!productUrl || !/^https?:\/\//i.test(productUrl)) {
+      return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
+    }
     const res = await fetchWithTimeout(productUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -599,8 +681,10 @@ async function fetchLiveProductPageData(productUrl) {
         'Accept-Language': 'en-US,en;q=0.9'
       }
     }, 7500);
-    if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 220000);
+    if (!res.ok) {
+      return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
+    }
+    const html = (await res.text()).slice(0, 260000);
 
     let imageUrl = null;
     const imgPatterns = [
@@ -614,6 +698,14 @@ async function fetchLiveProductPageData(productUrl) {
         imageUrl = m[1].trim().replace(/&/g, '&');
         break;
       }
+    }
+
+    if (exact) {
+      return {
+        imageUrl,
+        liveSalePrice: exact.sale_price,
+        liveOrigPrice: exact.original_price
+      };
     }
 
     let detectedCurrency = 'USD';
@@ -677,7 +769,7 @@ async function fetchLiveProductPageData(productUrl) {
 
     return { imageUrl, liveSalePrice, liveOrigPrice };
   } catch {
-    return null;
+    return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
   }
 }
 
@@ -731,7 +823,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
     }
 
     if (!row.is_free) {
-      const liveData = await fetchLiveProductPageData(targetUrl);
+      const liveData = await fetchLiveProductPageData(targetUrl, row.title || '');
       if (liveData && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
         const nextSale = liveData.liveSalePrice;
         const nextOrig = (Number.isFinite(liveData.liveOrigPrice) && liveData.liveOrigPrice > nextSale)
@@ -801,7 +893,7 @@ function isTrustedDealPayload(payload) {
 
 async function saveDealRow(existingId, payload) {
   if (payload.source_url) {
-    const liveData = await fetchLiveProductPageData(payload.source_url);
+    const liveData = await fetchLiveProductPageData(payload.source_url, payload.title || '');
     if (liveData) {
       if (!payload.image_url && liveData.imageUrl) payload.image_url = liveData.imageUrl;
       if (!payload.is_free && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
