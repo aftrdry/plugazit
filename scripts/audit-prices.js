@@ -169,17 +169,6 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  const jsonSaleMatch = html.match(/["'](?:sale_?price|discount_?price|current_?price|product_override_price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
-  const jsonOrigMatch = html.match(/["'](?:original_?price|regular_?price|list_?price|compare_at_price|msrp|product_price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
-  if (!salePrice && jsonSaleMatch && jsonSaleMatch[1]) {
-    const sUsd = toUsd(parseFloat(jsonSaleMatch[1]), currency);
-    if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) salePrice = sUsd;
-  }
-  if (!origPrice && jsonOrigMatch && jsonOrigMatch[1]) {
-    const hUsd = toUsd(parseFloat(jsonOrigMatch[1]), currency);
-    if (hUsd && hUsd > (salePrice || 0) && hUsd < MAX_VALID_PRICE_USD) origPrice = hUsd;
-  }
-
   const plainText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -200,7 +189,7 @@ function extractPricesFromHtml(html) {
   const origCandidates = [...wasMatches, ...delMatches];
   if (!origPrice && origCandidates.length > 0) {
     const validOrigs = salePrice
-      ? origCandidates.filter(n => n > salePrice && n <= salePrice * 15)
+      ? origCandidates.filter(n => n > salePrice && n <= salePrice * 8)
       : origCandidates;
     if (validOrigs.length > 0) {
       origPrice = Math.min(...validOrigs);
@@ -239,30 +228,45 @@ async function extractPricesWithHeadlessBrowser(url) {
     await page.waitForTimeout(1200);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
-    const fromHtml = extractPricesFromHtml(renderedHtml);
-    if (fromHtml) return fromHtml;
 
-    const domData = await page.evaluate(() => {
+    const domFocus = await page.evaluate(() => {
+      const h1 = document.querySelector('h1');
+      let boxText = '';
+      if (h1) {
+        let cur = h1.parentElement;
+        for (let i = 0; i < 4 && cur; i++) {
+          const txt = (cur.innerText || '').trim();
+          if (txt.length > 15 && txt.length < 1200 && /[$€£]/.test(txt)) {
+            boxText = txt;
+            break;
+          }
+          cur = cur.parentElement;
+        }
+      }
       const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"]'))
         .map(el => (el.textContent || '').trim())
         .filter(Boolean);
-      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
-      return { strikeTexts, bodyText };
+      return { boxText, strikeTexts };
     });
 
-    const strikeMoney = domData.strikeTexts.flatMap(t => extractMoneyMatches(t));
-    const bodyMoney = extractMoneyMatches(domData.bodyText);
-    const allMoney = [...strikeMoney, ...bodyMoney].filter(n => n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
-    if (!allMoney.length) return null;
+    const boxMoney = extractMoneyMatches(domFocus.boxText);
+    const strikeMoney = domFocus.strikeTexts.flatMap(t => extractMoneyMatches(t));
 
-    const minVal = Math.min(...allMoney);
-    const strikeValid = strikeMoney.filter(n => n > minVal && n <= minVal * 15);
-    const origVal = strikeValid.length ? Math.min(...strikeValid) : null;
-    return {
-      sale_price: round2(minVal),
-      original_price: origVal ? round2(origVal) : null,
-      discount_rate: origVal ? Math.round(((origVal - minVal) / origVal) * 100) : null
-    };
+    if (boxMoney.length > 0) {
+      const sortedBox = [...boxMoney].sort((a, b) => a - b);
+      const saleVal = sortedBox[0];
+      const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * 8);
+      const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * 8);
+      const origVal = strikeAbove.length ? Math.min(...strikeAbove) : (boxAbove.length ? boxAbove[boxAbove.length - 1] : null);
+      return {
+        sale_price: round2(saleVal),
+        original_price: origVal ? round2(origVal) : null,
+        discount_rate: origVal ? Math.round(((origVal - saleVal) / origVal) * 100) : null
+      };
+    }
+
+    const fromHtml = extractPricesFromHtml(renderedHtml);
+    return fromHtml;
   } catch {
     return null;
   } finally {
@@ -375,7 +379,7 @@ async function auditAllPrices() {
 
       const nextSale = live.sale_price;
       let nextOrig = dbOrig;
-      if (live.original_price && live.original_price > nextSale) {
+      if (live.original_price && live.original_price > nextSale && live.original_price <= nextSale * 8) {
         nextOrig = live.original_price;
       } else if (dbOrig > nextSale) {
         nextOrig = dbOrig;
