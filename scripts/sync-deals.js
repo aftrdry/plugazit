@@ -608,8 +608,10 @@ function isSpecificProductUrl(rawUrl) {
     let path = u.pathname || '/';
     while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
     if (!path || path === '/') return false;
-    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales|bundle|bundles)(/|$)', 'i');
+    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales|bundle|bundles|shop|store|presets|sample-packs)(/|$)', 'i');
     if (hubPrefix.test(path)) return false;
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length < 2) return false;
     return true;
   } catch {
     return false;

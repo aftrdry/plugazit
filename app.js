@@ -2356,12 +2356,25 @@ function isSpecificDealStoreUrl(rawUrl) {
     let path = u.pathname || '/';
     while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
     if (!path || path === '/') return false;
-    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales)(/|$)', 'i');
+    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales|bundle|bundles|shop|store|presets|sample-packs)(/|$)', 'i');
     if (hubPrefix.test(path)) return false;
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length < 2) return false;
     return true;
   } catch {
     return false;
   }
+}
+
+
+function isUntrustedCuratedSampleDeal(d) {
+  if (!d) return true;
+  const title = String(d.title || "").toLowerCase();
+  const url = String(d.storeUrl || d.source_url || "").toLowerCase();
+  if (!isSpecificDealStoreUrl(url)) return true;
+  if (url.endsWith("/product/") || url.endsWith("/details/") || url.endsWith("/genres/")) return true;
+  if (title.includes("leviathan drum & fx sample collection") && url.includes("blackoctopus-sound.com")) return true;
+  return false;
 }
 
 function renderDeals() {
