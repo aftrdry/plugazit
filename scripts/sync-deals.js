@@ -19,7 +19,7 @@ const DEFAULT_DEAL_TTL_DAYS = 14;
 const MIN_PAID_SALE_PRICE = 4;
 const MAX_REASONABLE_DISCOUNT_RATE = 92;
 const RSS_TIMEOUT_MS = 10000;
-const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
+const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
 
 const parser = new Parser({
   timeout: RSS_TIMEOUT_MS,
@@ -428,6 +428,38 @@ function extractBestTargetUrl(item) {
   return null;
 }
 
+async function fetchProductOgImage(productUrl) {
+  try {
+    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+    const res = await fetchWithTimeout(productUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml'
+      }
+    }, 6000);
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 120000);
+    const patterns = [
+      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
+      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
+      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+name=["']twitter:image["']/i
+    ];
+    for (const rx of patterns) {
+      const m = html.match(rx);
+      if (m && m[1]) {
+        const u = m[1].trim().replace(/&/g, '&');
+        if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(u)) {
+          return u;
+        }
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function extractImageUrl(item) {
   if (item.enclosure && typeof item.enclosure.url === 'string' && /^https?:\/\//i.test(item.enclosure.url)) {
     return item.enclosure.url.trim();
@@ -541,15 +573,18 @@ function inferBrand(title, sourceUrl, feedName) {
 }
 
 function parsePricing(title, summary) {
-  const combined = `${title || ''} ${summary || ''}`;
+  const titleStr = String(title || '');
+  const summaryStr = String(summary || '');
+  const combined = `${titleStr} ${summaryStr}`;
   const isCond = hasConditionalPriceContext(combined);
-  const conditionalFree = isConditionalFreebie(title, summary);
+  const conditionalFree = isConditionalFreebie(titleStr, summaryStr);
+
   const isFree = !conditionalFree && !isCond && (
-    /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free)\b/i.test(String(title || ''))
+    /\b(100%\s*free|freebie|freeware|is\s+free(?:\s+for\s+a\s+limited\s+time)?|free\s+(?:plugin|synth|sample\s*pack|samples|preset|presets|soundset|drum\s*kit|loop\s*pack|loops|library|download)|for\s+free|is\s+now\s+free)\b/i.test(titleStr)
   );
 
-  const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
-  let discountRate = offMatch ? Math.min(95, Math.max(0, parseInt(offMatch[1], 10))) : 0;
+  const offMatch = combined.match(/(?<!up\s+to\s+)\b(\d{1,2})\s*%\s*(?:off|discount|save)\b/i);
+  let discountRate = offMatch ? Math.min(92, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
   const priceMatches = Array.from(combined.matchAll(/([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/g))
     .map(m => convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, '')), m[1]))
@@ -567,20 +602,34 @@ function parsePricing(title, summary) {
   let originalPrice = 0;
   let salePrice = 0;
 
-  if (priceMatches.length >= 2) {
+  const explicitSaleMatch = combined.match(/\b(?:now|sale|for|only|just|price)\s*:?\s*([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
+  const explicitOrigMatch = combined.match(/\b(?:was|regular(?:\s+price)?|list(?:\s+price)?|msrp|instead\s+of|normally|valued\s+at)\s*:?\s*([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
+
+  if (explicitSaleMatch) {
+    salePrice = convertToUsdAmount(parseFloat(explicitSaleMatch[2].replace(/,/g, '')), explicitSaleMatch[1]);
+  }
+  if (explicitOrigMatch) {
+    originalPrice = convertToUsdAmount(parseFloat(explicitOrigMatch[2].replace(/,/g, '')), explicitOrigMatch[1]);
+  }
+
+  if (!salePrice && priceMatches.length >= 2) {
     const sorted = [...priceMatches].sort((a, b) => a - b);
     salePrice = isCond && sorted.length >= 3 ? sorted[1] : sorted[0];
-    originalPrice = sorted[sorted.length - 1];
-    if (originalPrice > salePrice && originalPrice > 0) {
-      discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
-    }
-  } else if (priceMatches.length === 1) {
+    if (!originalPrice) originalPrice = sorted[sorted.length - 1];
+  } else if (!salePrice && priceMatches.length === 1) {
     salePrice = priceMatches[0];
-    if (discountRate > 0 && discountRate < 95) {
+  }
+
+  if (!originalPrice || originalPrice < salePrice) {
+    if (discountRate > 0 && discountRate < 92 && salePrice > 0) {
       originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
     } else {
       originalPrice = salePrice;
     }
+  }
+
+  if (originalPrice > salePrice && originalPrice > 0) {
+    discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
   }
 
   if (!salePrice || salePrice < MIN_PAID_SALE_PRICE) {
@@ -892,6 +941,9 @@ function isTrustedDealPayload(payload) {
 }
 
 async function saveDealRow(existingId, payload) {
+  if (!payload.image_url && payload.source_url) {
+    payload.image_url = await fetchProductOgImage(payload.source_url);
+  }
   if (payload.source_url) {
     const liveData = await fetchLiveProductPageData(payload.source_url, payload.title || '');
     if (liveData) {

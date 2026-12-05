@@ -38,7 +38,7 @@ const dealAutoImageCache = new Map();
 const FX_CACHE_STORAGE_KEY = 'plugazit_fx_rates_cache_v1';
 const LOCALE_STORAGE_KEY = 'plugazit_locale_pref_v1';
 const FX_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-const FALLBACK_FX_RATES = { USD: 1, KRW: 1480, JPY: 154, TWD: 32.5 };
+const FALLBACK_FX_RATES = { USD: 1, KRW: 1450, JPY: 152, TWD: 32.5 };
 let currentFxRates = { ...FALLBACK_FX_RATES };
 
 const LOCALE_TO_CURRENCY = {

@@ -1,4 +1,4 @@
-const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
+const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
