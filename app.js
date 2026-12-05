@@ -2372,7 +2372,7 @@ function renderDeals() {
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
+  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl) && isSpecificDealStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
     if (currentMainCat === 'free') filtered = filtered.filter(d => isFreeDealItem(d));
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
