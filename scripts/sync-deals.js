@@ -212,7 +212,10 @@ const RSS_FEEDS = [
   },
   {
     name: 'Loopmasters Deals',
-    urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
+    urls: [
+      'https://www.loopmasters.com/genres/126-Sale/products.rss',
+      'https://www.loopmasters.com/products.rss'
+    ],
     requireExplicitDealSignal: false
   }
 ];
@@ -725,35 +728,42 @@ async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
       'Accept-Language': 'en-US,en;q=0.9'
     }
   }, timeoutMs);
+
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} ${res.statusText}`);
   }
+
   const rawXml = await res.text();
   const cleanedXml = sanitizeXmlEntities(rawXml)
     .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&')
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+
   try {
-    return await parser.parseString(cleanedXml);
-  } catch (_xmlErr) {
-    const itemMatches = Array.from(cleanedXml.matchAll(/<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi));
-    const items = [];
-    for (const m of itemMatches) {
-      const block = m[1] || '';
-      const pick = (tag) => {
-        const hit = block.match(new RegExp('<' + tag + '\\b[^>]*>(?:<!\\[CDATA\\[)?([\s\S]*?)(?:\\]\\]>)?<\\/' + tag + '>', 'i'));
-        return hit ? hit[1].trim() : '';
-      };
-      const title = pick('title');
-      const hrefMatch = block.match(/<link[^>]*href=["']([^"']+)["']/i);
-      const link = pick('link') || (hrefMatch ? hrefMatch[1].trim() : '') || pick('guid');
-      const desc = pick('description') || pick('summary') || pick('content:encoded') || pick('content');
-      if (title || link) {
-        items.push({ title, link, content: desc, summary: desc });
-      }
+    const parsed = await parser.parseString(cleanedXml);
+    if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+      return parsed;
     }
-    console.log(`Fallback XML parser extracted ${items.length} items from ${feedUrl}`);
-    return { items };
+  } catch (_xmlErr) {}
+
+  const itemMatches = Array.from(cleanedXml.matchAll(/<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi));
+  const items = [];
+  for (const m of itemMatches) {
+    const block = m[1] || '';
+    const pick = (tag) => {
+      const hit = block.match(new RegExp('<' + tag + '\\b[^>]*>(?:<!\\[CDATA\\[)?([\s\S]*?)(?:\\]\\]>)?<\\/' + tag + '>', 'i'));
+      return hit ? hit[1].trim() : '';
+    };
+    const title = pick('title');
+    const hrefMatch = block.match(/<link[^>]*href=["']([^"']+)["']/i);
+    const link = pick('link') || (hrefMatch ? hrefMatch[1].trim() : '') || pick('guid');
+    const desc = pick('description') || pick('summary') || pick('content:encoded') || pick('content');
+    if (title || link) {
+      items.push({ title, link, content: desc, summary: desc });
+    }
   }
+
+  console.log(`Fallback XML parser extracted ${items.length} items from ${feedUrl}`);
+  return { items };
 }
 
 async function expireStaleDealsInDb(nowIso) {
