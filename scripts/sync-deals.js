@@ -999,8 +999,8 @@ async function launchSyncBrowser() {
 async function discoverStoreLinksWithPlaywright(browser) {
   if (!browser) return [];
   const targets = [
-    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 40 },
-    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 40 }
+    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 50 },
+    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 50 }
   ];
 
   const found = [];
@@ -1075,31 +1075,84 @@ async function extractPluginBoutiqueMainPair(page) {
       return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
     };
 
-    const strikeNodes = Array.from(document.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike'], [class*='was'], [class*='rrp']"))
+    const h1 = Array.from(document.querySelectorAll("h1")).find(isVis) || document.querySelector("h1");
+    const addBtn = Array.from(document.querySelectorAll("button, a, input[type='submit']")).find(el => {
+      if (!isVis(el)) return false;
+      const t = (el.innerText || el.textContent || el.value || "").trim().toLowerCase();
+      return /add to (cart|basket)|buy now|purchase/i.test(t);
+    });
+
+    // h1과 Add to Cart 버튼이 속한 공통 메인 구매 패널 찾기
+    let anchorScope = document.body;
+    if (h1 && addBtn) {
+      let cur = h1.parentElement;
+      for (let i = 0; i < 6 && cur; i++) {
+        if (cur.contains(addBtn) && isVis(cur)) {
+          anchorScope = cur;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    } else if (addBtn) {
+      anchorScope = addBtn.closest("section, form, div") || addBtn.parentElement || document.body;
+    }
+
+    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
+    const strikeEls = Array.from(anchorScope.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike']"))
       .filter(isVis)
       .filter(el => {
         const txt = (el.innerText || el.textContent || "").trim();
         if (!/[$€£]\s*\d/.test(txt)) return false;
-        const boxTxt = (el.parentElement && (el.parentElement.innerText || el.parentElement.textContent) || "").toLowerCase();
-        if (/bundle|upgrade|crossgrade|rent to own|frequently bought/i.test(boxTxt)) return false;
+        if (el.closest("[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift']")) return false;
         return true;
       });
 
-    for (const sEl of strikeNodes) {
+    for (const sEl of strikeEls) {
+      const origTxt = (sEl.innerText || sEl.textContent || "").trim();
       let box = sEl.parentElement;
-      for (let i = 0; i < 3 && box; i++) {
-        const txt = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
-        const moneyCount = (txt.match(/[$€£]\s*[0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?/g) || []).length;
-        if (txt.length > 3 && txt.length < 220 && moneyCount >= 2) {
+      for (let step = 0; step < 4 && box && anchorScope.contains(box); step++) {
+        const boxTxt = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
+        const matches = Array.from(boxTxt.matchAll(moneyRx));
+        if (matches.length >= 2 && boxTxt.length < 260) {
+          const pctMatch = boxTxt.match(/(\d{1,2})\s*%\s*off/i);
           return {
-            origText: (sEl.innerText || sEl.textContent || "").trim(),
-            saleText: txt
+            origText: origTxt,
+            saleText: boxTxt,
+            badgeDiscount: pctMatch ? Number(pctMatch[1]) : null
           };
         }
         box = box.parentElement;
       }
     }
 
+    return null;
+  });
+}
+
+
+async function extractWavesMainPair(page) {
+  return await page.evaluate(() => {
+    const isVis = el => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = window.getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
+    const candidates = Array.from(document.querySelectorAll("del, s, strike, .line-through, [class*='price'], [class*='sale'], [class*='list-price'], [class*='retail']"))
+      .filter(isVis);
+    for (const el of candidates) {
+      const p = el.parentElement;
+      if (!p || !isVis(p)) continue;
+      const txt = (p.innerText || p.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.length > 2 && txt.length < 220 && (txt.match(moneyRx) || []).length >= 2) {
+        const strike = p.querySelector("del, s, strike, .line-through, [class*='line-through']");
+        return {
+          origText: strike ? (strike.innerText || strike.textContent || "").trim() : txt,
+          saleText: txt
+        };
+      }
+    }
     return null;
   });
 }
@@ -1132,7 +1185,8 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
       const origPrice = origArr.find(v => v > salePrice && v <= salePrice * 15);
       if (!origPrice) return null;
       const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
-      if (discountRate < 5 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
+      if (discountRate < 10 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
+      if (pbPair.badgeDiscount && Math.abs(pbPair.badgeDiscount - discountRate) > 12) return null;
       const h1Text = await page.evaluate(() => {
         const h1 = document.querySelector("h1");
         return h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
@@ -1148,6 +1202,46 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
         original_price: origPrice,
         discount_rate: discountRate
       };
+    }
+
+    if (/waves\.com/i.test(productUrl)) {
+      const wPair = await extractWavesMainPair(page);
+      if (wPair) {
+        const parseMoneyW = txt => {
+          const out = [];
+          for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
+            const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
+            if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
+          }
+          return out;
+        };
+        const wOrigArr = parseMoneyW(wPair.origText);
+        const wSaleArr = parseMoneyW(wPair.saleText).filter(v => !wOrigArr.includes(v));
+        if (wOrigArr.length > 0 && wSaleArr.length > 0) {
+          const salePrice = Math.min(...wSaleArr);
+          const origPrice = wOrigArr.find(v => v > salePrice && v <= salePrice * 25);
+          if (origPrice) {
+            const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
+            if (discountRate >= 10 && discountRate <= MAX_REASONABLE_DISCOUNT_RATE) {
+              const h1Text = await page.evaluate(() => {
+                const h1 = document.querySelector("h1");
+                return h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
+              });
+              const ogImg = await page.evaluate(() => {
+                const m = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
+                return m ? (m.getAttribute("content") || "").trim() : "";
+              });
+              return {
+                pageTitle: cleanTitle(h1Text || ""),
+                imageUrl: ogImg && /^https?:\/\//i.test(ogImg) ? ogImg : null,
+                sale_price: salePrice,
+                original_price: origPrice,
+                discount_rate: discountRate
+              };
+            }
+          }
+        }
+      }
     }
 
     const extracted = await page.evaluate(() => {
