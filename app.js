@@ -1184,10 +1184,10 @@ function isValidProductImageUrl(url, deal = null) {
   const safeHref = parseSafeHttpUrl(url);
   if (!safeHref) return false;
   const low = safeHref.toLowerCase();
-  if (low.includes('plugazit.png')) return false;
-  if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
-  if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
-  if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
+  if (low.includes("plugazit.png")) return false;
+  if (/(favicon|avatar|og-default|share-image|gradient|backdrop|logo|brand[-_]?mark|site[-_]?header|banner|\.svg(\?|$))/i.test(low)) return false;
+  if (deal && /komplete/i.test(String(deal.title || "")) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
+  if (deal && /bundle/i.test(String(deal.title || "")) && /(devil-?loc)/i.test(low)) return false;
   return true;
 }
 
