@@ -201,15 +201,6 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [];
 
 const RSS_FEEDS = [
   {
-    name: 'Audio Plugin Deals',
-    urls: [
-      'https://audioplugindeals.com/feed/',
-      'https://audioplugindeals.com/shop/feed/',
-      'https://audioplugindeals.com/category/deals/feed/'
-    ],
-    requireExplicitDealSignal: false
-  },
-  {
     name: 'Bedroom Producers Blog',
     urls: ['https://bedroomproducersblog.com/feed/'],
     requireExplicitDealSignal: true
