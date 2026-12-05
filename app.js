@@ -2278,12 +2278,29 @@ function verifyImageNotDummy(imgEl, dealId) {
   if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) handleImgError(imgEl, dealId);
 }
 
+const BRAND_UI_ART_URLS = {
+  "Black Octopus Sound": "https://blackoctopus-sound.com/wp-content/uploads/2021/04/BlackOctopusLogo_white.png",
+  "Cymatics": "https://cymatics.fm/cdn/shop/files/cymatics-logo-white.png",
+  "Producer Loops": "https://www.producerloops.com/images/logo.png",
+  "ADSR Sounds": "https://www.adsrsounds.com/wp-content/themes/adsr/assets/images/logo.png",
+  "Loopmasters": "https://www.loopmasters.com/assets/lm_logo.png"
+};
+
+function getFallbackUiUrl(deal) {
+  if (!deal) return "";
+  if (deal.backupImgUrl && parseSafeHttpUrl(deal.backupImgUrl)) return deal.backupImgUrl.trim();
+  if (deal.brand && BRAND_UI_ART_URLS[deal.brand]) return BRAND_UI_ART_URLS[deal.brand];
+  return "";
+}
+
 function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
   const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
+  const nextArt = getFallbackUiUrl(deal);
+  if (deal && step === 0 && nextArt && imgEl.src !== nextArt) {
     imgEl.dataset.fallbackStep = '1';
-    imgEl.src = deal.backupImgUrl;
+    imgEl.referrerPolicy = "no-referrer";
+    imgEl.src = nextArt;
     return;
   }
   imgEl.style.display = 'none';
@@ -2341,7 +2358,8 @@ function renderDeals() {
     const isSaved = savedDealIds.includes(String(d.id));
     const isInCart = cartDealIds.includes(String(d.id));
     const periodInfo = getDealPeriodInfo(d);
-    const hasImg = isValidProductImageUrl(d.imgUrl, d);
+    const effectiveImgUrl = isValidProductImageUrl(d.imgUrl, d) ? d.imgUrl.trim() : getFallbackUiUrl(d);
+    const hasImg = Boolean(effectiveImgUrl);
 
     return `
       <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
@@ -2350,7 +2368,7 @@ function renderDeals() {
         </button>
         <div class="plugin-img-wrapper">
           <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(effectiveImgUrl)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
