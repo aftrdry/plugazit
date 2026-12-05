@@ -455,6 +455,33 @@ async function fetchProductOgImage(productUrl) {
       }
     }
     return null;
+    const fb = await extractFallbackPricePair(page);
+    if (fb) {
+      const vals = [];
+      for (const m of String(fb.rawText || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
+        const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
+        if (usd >= MIN_PAID_SALE_PRICE && usd < 5000 && !vals.includes(usd)) vals.push(usd);
+      }
+      if (vals.length >= 2) {
+        vals.sort((a, b) => a - b);
+        const salePrice = vals[0];
+        const origPrice = vals.find(v => v > salePrice && v <= salePrice * 20);
+        if (origPrice) {
+          const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
+          const badgeOk = !fb.badgeDiscount || Math.abs(fb.badgeDiscount - discountRate) <= 15;
+          if (discountRate >= 10 && discountRate <= MAX_REASONABLE_DISCOUNT_RATE && badgeOk) {
+            return {
+              pageTitle: cleanTitle(fb.pageTitle || ""),
+              imageUrl: fb.imageUrl && /^https?:\/\//i.test(fb.imageUrl) ? fb.imageUrl : null,
+              sale_price: salePrice,
+              original_price: origPrice,
+              discount_rate: discountRate
+            };
+          }
+        }
+      }
+    }
+    return null;
   } catch {
     return null;
   }
@@ -999,8 +1026,10 @@ async function launchSyncBrowser() {
 async function discoverStoreLinksWithPlaywright(browser) {
   if (!browser) return [];
   const targets = [
-    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 50 },
-    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 50 }
+    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 60 },
+    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 60 },
+    { url: "https://www.adsrsounds.com/deals/", feedName: "ADSR Sounds", rx: /^https?:\/\/(?:www\.)?adsrsounds\.com\/product\/[^#?]+/i, max: 40 },
+    { url: "https://audioplugindeals.com/", feedName: "Audio Plugin Deals", rx: /^https?:\/\/(?:www\.)?audioplugindeals\.com\/product\/[^#?]+/i, max: 40 }
   ];
 
   const found = [];
@@ -1150,6 +1179,41 @@ async function extractWavesMainPair(page) {
         return {
           origText: strike ? (strike.innerText || strike.textContent || "").trim() : txt,
           saleText: txt
+        };
+      }
+    }
+    return null;
+  });
+}
+
+
+async function extractFallbackPricePair(page) {
+  return await page.evaluate(() => {
+    const isVis = el => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = window.getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
+    const h1 = Array.from(document.querySelectorAll("h1")).find(isVis) || document.querySelector("h1");
+    const pageTitle = h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const ogImg = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
+    const imageUrl = ogImg ? (ogImg.getAttribute("content") || "").trim() : "";
+
+    const blocks = Array.from(document.querySelectorAll("div, section, span, p")).filter(isVis);
+    for (const b of blocks) {
+      if (b.closest("[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift'], footer, nav")) continue;
+      const txt = (b.innerText || b.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.length < 4 || txt.length > 180) continue;
+      const mList = Array.from(txt.matchAll(moneyRx));
+      if (mList.length >= 2) {
+        const pct = txt.match(/(\d{1,2})\s*%\s*off/i);
+        return {
+          pageTitle,
+          imageUrl,
+          rawText: txt,
+          badgeDiscount: pct ? Number(pct[1]) : null
         };
       }
     }
