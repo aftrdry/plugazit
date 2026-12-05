@@ -1,7 +1,7 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
-const MAX_MSRP_RATIO = 3.5;
+const MAX_MSRP_RATIO = 16;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -49,8 +49,9 @@ function is404StoreHtml(html) {
 
 function sanitizeHistory(history, currentSale, todayIsoDate) {
   const validSale = round2(currentSale);
+  const floorPrice = Math.max(MIN_VALID_SALE_USD, round2(validSale * 0.35));
   const rawList = (Array.isArray(history) ? history : [])
-    .filter(pt => pt && Number.isFinite(Number(pt.price)) && Number(pt.price) >= MIN_VALID_SALE_USD && Number(pt.price) < MAX_VALID_PRICE_USD)
+    .filter(pt => pt && Number.isFinite(Number(pt.price)) && Number(pt.price) >= floorPrice && Number(pt.price) < MAX_VALID_PRICE_USD)
     .map(pt => ({
       date: normalizeDateStr(pt.date, todayIsoDate),
       price: round2(Number(pt.price)),
@@ -226,39 +227,53 @@ async function extractPricesWithHeadlessBrowser(url) {
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
     });
     await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
 
     const domFocus = await page.evaluate(() => {
+      const h1 = document.querySelector('h1');
       const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => /add to cart/i.test((el.textContent || '').trim()));
-      let boxText = '';
-      if (cartBtn) {
+      let detailText = '';
+      if (h1 && cartBtn) {
+        let cur = h1.parentElement;
+        for (let i = 0; i < 6 && cur; i++) {
+          if (cur.contains(cartBtn)) {
+            const txt = (cur.innerText || '').trim();
+            if (txt.length > 10 && txt.length < 1800) {
+              detailText = txt;
+              break;
+            }
+          }
+          cur = cur.parentElement;
+        }
+      }
+      if (!detailText && cartBtn) {
         let cur = cartBtn.parentElement;
-        for (let i = 0; i < 2 && cur; i++) {
+        for (let i = 0; i < 4 && cur; i++) {
           const txt = (cur.innerText || '').trim();
-          if (txt.length > 4 && txt.length < 250 && /[$€£]/.test(txt)) {
-            boxText = txt;
+          if (txt.length > 5 && txt.length < 900 && /[$€£]/.test(txt)) {
+            detailText = txt;
             break;
           }
           cur = cur.parentElement;
         }
       }
-      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"]'))
+      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"], [class*="old"]'))
         .map(el => (el.textContent || '').trim())
         .filter(Boolean);
-      return { boxText, strikeTexts };
+      return { detailText, strikeTexts };
     });
 
-    const boxMoney = extractMoneyMatches(domFocus.boxText);
+    const detailMoney = extractMoneyMatches(domFocus.detailText);
     const strikeMoney = domFocus.strikeTexts.flatMap(t => extractMoneyMatches(t));
 
-    if (boxMoney.length > 0) {
-      const sortedBox = [...boxMoney].sort((a, b) => a - b);
-      const saleVal = sortedBox[0];
+    if (detailMoney.length > 0) {
+      const sortedDetail = [...detailMoney].sort((a, b) => a - b);
+      const saleVal = sortedDetail[0];
       const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const origVal = strikeAbove.length ? Math.min(...strikeAbove) : (boxAbove.length ? boxAbove[0] : null);
+      const detailAbove = sortedDetail.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
+      const origVal = strikeAbove.length ? Math.max(...strikeAbove) : (detailAbove.length ? detailAbove[detailAbove.length - 1] : null);
       return {
         sale_price: round2(saleVal),
         original_price: origVal ? round2(origVal) : null,
