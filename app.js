@@ -1992,7 +1992,6 @@ function buildCrossStoreLinks(deal) {
 
 function mapDbCategoryToFrontend(row, isFreeDeal) {
   const raw = `${row.category || ''} ${row.sub || ''} ${row.title || ''}`.toLowerCase();
-  const titleLow = String(row.title || '').toLowerCase();
 
   if (isFreeDeal) {
     return {
@@ -2003,26 +2002,15 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
     };
   }
 
-  const hasDrumOrLoopTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
-  const hasExplicitPresetTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
-
-  if (row.cat === 'samples' || /sample\s*packs?\s*&\s*presets/i.test(String(row.category || ''))) {
-    if (hasDrumOrLoopTitle && !hasExplicitPresetTitle) {
-      return { cat: 'samples', sub: 'Drum Kits / Loops' };
-    }
-    if (hasExplicitPresetTitle && !hasDrumOrLoopTitle) {
-      return { cat: 'samples', sub: 'Presets' };
-    }
-    if (row.sub && row.sub !== '전체' && !(row.sub === 'Presets' && hasDrumOrLoopTitle)) {
-      return { cat: 'samples', sub: row.sub };
-    }
-    if (hasDrumOrLoopTitle) {
-      return { cat: 'samples', sub: 'Drum Kits / Loops' };
-    }
-    return { cat: 'samples', sub: 'Sample Packs' };
-  }
-
   if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
+    if (row.cat === 'samples' && row.sub === 'Presets') {
+      const titleLow = String(row.title || '').toLowerCase();
+      const hasDrumOrLoopInTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
+      const hasExplicitPresetInTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
+      if (hasDrumOrLoopInTitle && !hasExplicitPresetInTitle) {
+        return { cat: 'samples', sub: 'Drum Kits / Loops' };
+      }
+    }
     return { cat: row.cat, sub: row.sub };
   }
 
@@ -2046,7 +2034,7 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (/\b(orchestral|cinematic|symphonic|cinedream|speldosa|strings|brass)\b/.test(raw)) {
     return { cat: 'synth', sub: 'Cinematic/Orchestral' };
   }
-  if (/\b(kontakt|sample|library|piano|pianist|guitar|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
+  if (/\b(kontakt|sample|library|piano|pianist|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
     return { cat: 'synth', sub: 'Sample Library' };
   }
   if (/\b(synth|synthesizer|minimoog|analog\s*machines|instrument|serum|pigments|massive|polymax)\b/.test(raw)) {
@@ -2055,27 +2043,25 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (/\b(mastering|ozone|inflator|oxford\s*inflator|maximizer)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Mastering Chain' };
   }
-  if (/\b(tape|saturation|saturator|tube|console|preamp|drive|distortion)\b/.test(raw)) {
+  if (/\b(saturat|tape|decapitator|distort|warmth|tube|console|fusion)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Saturation/Tape' };
   }
-  if (/\b(reverb|delay|echo|valhalla|room|plate|chamber)\b/.test(raw)) {
+  if (/\b(reverb|delay|echoboy|crystalline|echo|space)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Reverb/Delay' };
   }
-  if (/\b(compressor|limiter|comp|bus\s*comp|transient|gate|de-?esser)\b/.test(raw)) {
+  if (/\b(comp|compressor|limiter|dynamic|1176|la-?2a|distressor)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Compressor/Limiter' };
   }
-  if (/\b(\beq\b|equalizer|pro-?q|dynamic\s*eq|channel\s*strip|ssl|neve|api)\b/.test(raw)) {
+  if (/\b(eq|equalizer|pro-?q|pultec)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'EQ' };
   }
-  if (/\b(meter|analyzer|tuner|utility|span|insight|mono|phase)\b/.test(raw)) {
+  if (/\b(scaler|analyzer|meter|utility|midi|chord)\b/.test(raw)) {
     return { cat: 'fx', sub: 'Utility/Analyzer' };
   }
-  if (/\b(chorus|flanger|phaser|tremolo|vibrato|modulation|filter|shaper|lfo)\b/.test(raw)) {
-    return { cat: 'fx', sub: 'Modulation' };
-  }
 
-  return { cat: 'fx', sub: 'Utility/Analyzer' };
+  return { cat: 'fx', sub: 'Modulation' };
 }
+
 async function fetchOfficialProductImage(targetUrl, deal = null) {
   const cleanUrl = parseSafeHttpUrl(targetUrl);
   if (!cleanUrl) return '';
@@ -2089,6 +2075,17 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
         body: { url: cleanUrl, title: deal?.title || '', brand: deal?.brand || '' }
       });
       if (!error && data && isValidProductImageUrl(data.imageUrl, deal)) resolvedUrl = data.imageUrl.trim();
+    } catch (e) {}
+  }
+
+  if (!resolvedUrl) {
+    try {
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.data?.image?.url || '';
+        if (isValidProductImageUrl(candidate, deal)) resolvedUrl = candidate.trim();
+      }
     } catch (e) {}
   }
 
@@ -2302,36 +2299,54 @@ function setSubCategory(sub, el) {
 function onDealFilterChange() { renderDeals(); }
 
 function verifyImageNotDummy(imgEl, dealId) {
-  if (!imgEl) return;
-  imgEl.style.display = 'block';
-  imgEl.style.opacity = '1';
-  const fb = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
-  if (fb) fb.style.display = 'none';
+  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+  if (step === 0 && imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) {
+    handleImgError(imgEl, dealId);
+  }
 }
 
 const BRAND_UI_ART_URLS = {};
 
 function getFallbackUiUrl(deal) {
-  if (!deal) return '';
+  if (!deal) return "";
   if (deal.backupImgUrl && parseSafeHttpUrl(deal.backupImgUrl)) return deal.backupImgUrl.trim();
-  if (deal.imgUrl && parseSafeHttpUrl(deal.imgUrl)) return deal.imgUrl.trim();
   if (deal.brand && BRAND_UI_ART_URLS[deal.brand]) return BRAND_UI_ART_URLS[deal.brand];
-  return '';
+  return "";
 }
 
-function handleImgError(imgEl, dealId) {
-  if (!imgEl) return;
+async function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
-  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  const rawImg = (deal && parseSafeHttpUrl(deal.imgUrl)) || '';
-  if (step === 0 && rawImg && !imgEl.src.includes('wsrv.nl')) {
-    imgEl.dataset.fallbackStep = '1';
-    imgEl.referrerPolicy = 'no-referrer';
-    imgEl.src = 'https://wsrv.nl/?url=' + encodeURIComponent(rawImg) + '&w=640&output=webp';
+  const step = parseInt(imgEl.dataset.fallbackStep || "0", 10);
+
+  if (step === 0 && deal && parseSafeHttpUrl(deal.storeUrl)) {
+    imgEl.dataset.fallbackStep = "1";
+    try {
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(deal.storeUrl)}&meta=true`);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.data?.image?.url || "";
+        if (isValidProductImageUrl(candidate, deal) && imgEl.src !== candidate) {
+          deal.imgUrl = candidate;
+          imgEl.referrerPolicy = "no-referrer";
+          imgEl.src = candidate;
+          return;
+        }
+      }
+    } catch (e) {}
+  }
+
+  const nextArt = getFallbackUiUrl(deal);
+  if (deal && step < 2 && nextArt && imgEl.src !== nextArt) {
+    imgEl.dataset.fallbackStep = "2";
+    imgEl.referrerPolicy = "no-referrer";
+    imgEl.src = nextArt;
     return;
   }
-  imgEl.style.opacity = '0';
-  imgEl.style.display = 'none';
+
+  imgEl.style.opacity = "0";
+  imgEl.style.display = "none";
+  const fallback = imgEl.parentElement?.querySelector(".plugin-ui-fallback");
+  if (fallback) fallback.style.display = "flex";
 }
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
@@ -2399,7 +2414,7 @@ function renderDeals() {
             const showImg = Boolean(initialSrc);
             return `
               <div class="plugin-ui-fallback" style="display:flex;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ""}
+              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';this.style.display='block';const fb=this.parentElement?.querySelector('.plugin-ui-fallback');if(fb)fb.style.display='none';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
             `;
           })()}
         </div>

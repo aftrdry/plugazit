@@ -38,8 +38,7 @@ const CURATED_FREE_PLUGINS = [
     sale_price: 0,
     discount_rate: 100,
     is_free: true,
-    source_url: 'https://cymatics.fm/products/',
-    image_url: 'https://cymatics.fm/cdn/shop/files/Melodic-Percussion-Sample-Pack.jpg',
+    source_url: 'https://cymatics.fm/pages/free-download-vault',
     youtube_id: 'Cymatics sample pack demo'
   },
   {
@@ -50,8 +49,7 @@ const CURATED_FREE_PLUGINS = [
     sale_price: 0,
     discount_rate: 100,
     is_free: true,
-    source_url: 'https://blackoctopus-sound.com/product/leviathan-5/',
-    image_url: 'https://blackoctopus-sound.com/wp-content/uploads/2021/06/Leviathan-5-Cover.jpg',
+    source_url: 'https://blackoctopus-sound.com/free-downloads/',
     youtube_id: 'Black Octopus Sound sample pack'
   },
   {
@@ -208,8 +206,7 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     sale_price: 12,
     discount_rate: 59,
     is_free: false,
-    source_url: 'https://www.adsrsounds.com/product/',
-    image_url: 'https://cdn.adsrsounds.com/wp-content/uploads/2023/08/ADSR-808-Drum-Loop-Pack-Cover.jpg',
+    source_url: 'https://www.adsrsounds.com/#a_aid=plugazit',
     youtube_id: 'ADSR Sounds drum kit sample pack'
   },
   {
@@ -220,8 +217,7 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     sale_price: 15,
     discount_rate: 62,
     is_free: false,
-    source_url: 'https://www.loopmasters.com/genres/',
-    image_url: 'https://cdn.loopmasters.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/l/p/lp_serum_vital_bundle.jpg',
+    source_url: 'https://www.loopmasters.com/',
     youtube_id: 'Loopmasters Serum presets'
   },
   {
@@ -232,8 +228,7 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     sale_price: 14,
     discount_rate: 59,
     is_free: false,
-    source_url: 'https://www.producerloops.com/Download-Producer-Loops/',
-    image_url: 'https://cdn.producerloops.com/images/products/1/Modern-Pop-Electronic-Vocal-Synth-Sample-Pack.jpg',
+    source_url: 'https://www.producerloops.com/',
     youtube_id: 'Producer Loops sample pack'
   },
   {
@@ -255,8 +250,7 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     sale_price: 22,
     discount_rate: 51,
     is_free: false,
-    source_url: 'https://www.productionmusiclive.com/collections/serum-presets',
-    image_url: 'https://www.productionmusiclive.com/cdn/shop/files/Melodic-House-Techno-Serum-Presets.jpg',
+    source_url: 'https://www.productionmusiclive.com/',
     youtube_id: 'Production Music Live Serum presets'
   },
   {
@@ -267,8 +261,7 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     sale_price: 16,
     discount_rate: 50,
     is_free: false,
-    source_url: 'https://www.samplemagic.com/details/',
-    image_url: 'https://www.samplemagic.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/s/m/sm_deep_tech_minimal_drums_bass.jpg',
+    source_url: 'https://www.samplemagic.com/',
     youtube_id: 'Sample Magic drums loops pack'
   },
   {
@@ -717,7 +710,7 @@ async function syncDeals() {
       sale_price: sampleDeal.sale_price,
       discount_rate: sampleDeal.discount_rate,
       is_free: false,
-      image_url: sampleDeal.image_url || existingRow?.image_url || null,
+      image_url: existingRow?.image_url || null,
       source_url: sampleDeal.source_url,
       affiliate_url: existingRow?.affiliate_url || sampleDeal.source_url,
       price_history: updatedHistory,
@@ -741,7 +734,7 @@ async function syncDeals() {
       sale_price: 0,
       discount_rate: 100,
       is_free: true,
-      image_url: freeItem.image_url || existingRow?.image_url || null,
+      image_url: existingRow?.image_url || null,
       source_url: freeItem.source_url,
       affiliate_url: existingRow?.affiliate_url || freeItem.source_url,
       price_history: updatedHistory,
