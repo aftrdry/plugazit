@@ -203,12 +203,12 @@ async function auditAllPrices() {
 
     checked++;
     const hay = `${row.title || ''} ${targetUrl}`;
-    const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
-    const lowHit = dbSale < 4 ? KNOWN_LOW_PRICE_RECOVERY.find(p => p.rx.test(hay)) : null;
-
     const dbSale = Number(row.sale_price) || 0;
     const dbOrig = Number(row.original_price) || 0;
     const dbRate = Number(row.discount_rate) || 0;
+
+    const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
+    const lowHit = dbSale < 4 ? KNOWN_LOW_PRICE_RECOVERY.find(p => p.rx.test(hay)) : null;
 
     let nextSale = null;
     let nextOrig = null;
