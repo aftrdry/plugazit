@@ -2,6 +2,9 @@ const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
 
+let playwrightBrowser = null;
+let playwrightInitTried = false;
+
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
   u = u.replace(/\/+$/, '');
@@ -87,12 +90,28 @@ async function fetchHtml(url) {
     });
     if (res.status === 404) return '__HTTP_404__';
     if (!res.ok) return null;
-    return (await res.text()).slice(0, 400000);
+    return (await res.text()).slice(0, 450000);
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+function extractMoneyMatches(text) {
+  const results = [];
+  const prefixRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
+  const suffixRx = /([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*([$€£])/g;
+
+  for (const m of text.matchAll(prefixRx)) {
+    const usd = toUsd(parseFloat(String(m[2]).replace(/,/g, '')), m[1]);
+    if (usd && usd >= MIN_VALID_SALE_USD && usd < MAX_VALID_PRICE_USD) results.push(usd);
+  }
+  for (const m of text.matchAll(suffixRx)) {
+    const usd = toUsd(parseFloat(String(m[1]).replace(/,/g, '')), m[2]);
+    if (usd && usd >= MIN_VALID_SALE_USD && usd < MAX_VALID_PRICE_USD) results.push(usd);
+  }
+  return results;
 }
 
 function extractPricesFromHtml(html) {
@@ -150,8 +169,8 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  const jsonSaleMatch = html.match(/["'](?:sale_?price|discount_?price|current_?price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
-  const jsonOrigMatch = html.match(/["'](?:original_?price|regular_?price|list_?price|compare_at_price|msrp)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
+  const jsonSaleMatch = html.match(/["'](?:sale_?price|discount_?price|current_?price|product_override_price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
+  const jsonOrigMatch = html.match(/["'](?:original_?price|regular_?price|list_?price|compare_at_price|msrp|product_price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
   if (!salePrice && jsonSaleMatch && jsonSaleMatch[1]) {
     const sUsd = toUsd(parseFloat(jsonSaleMatch[1]), currency);
     if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) salePrice = sUsd;
@@ -168,21 +187,15 @@ function extractPricesFromHtml(html) {
     .replace(/\s+/g, ' ');
 
   const wasMatches = Array.from(
-    plainText.matchAll(/\b(?:was|list(?:\s+price)?|regular(?:\s+price)?|msrp)\s*:?\s*([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi)
+    plainText.matchAll(/\b(?:was|list(?:\s+price)?|regular(?:\s+price)?|msrp)\s*:?\s*(?:([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)|([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*([$€£]))/gi)
   )
-    .map(m => toUsd(parseFloat(m[2].replace(/,/g, '')), m[1]))
+    .map(m => m[1] ? toUsd(parseFloat(String(m[2]).replace(/,/g, '')), m[1]) : toUsd(parseFloat(String(m[3]).replace(/,/g, '')), m[4]))
     .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
 
   const delMatches = Array.from(
     html.matchAll(/<(?:del|s|strike)\b[^>]*>([\s\S]*?)<\/(?:del|s|strike)>/gi)
   )
-    .map(m => {
-      const txt = m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      const pm = txt.match(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/);
-      if (!pm) return null;
-      return toUsd(parseFloat(pm[2].replace(/,/g, '')), pm[1]);
-    })
-    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
+    .flatMap(m => extractMoneyMatches(m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()));
 
   const origCandidates = [...wasMatches, ...delMatches];
   if (!origPrice && origCandidates.length > 0) {
@@ -199,6 +212,62 @@ function extractPricesFromHtml(html) {
   const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : null;
   const discountRate = finalOrig ? Math.round(((finalOrig - finalSale) / finalOrig) * 100) : null;
   return { sale_price: finalSale, original_price: finalOrig, discount_rate: discountRate };
+}
+
+async function getPlaywrightBrowser() {
+  if (playwrightBrowser) return playwrightBrowser;
+  if (playwrightInitTried) return null;
+  playwrightInitTried = true;
+  try {
+    const pw = await import('playwright');
+    playwrightBrowser = await pw.chromium.launch({ headless: true });
+    return playwrightBrowser;
+  } catch {
+    return null;
+  }
+}
+
+async function extractPricesWithHeadlessBrowser(url) {
+  const browser = await getPlaywrightBrowser();
+  if (!browser) return null;
+  let page = null;
+  try {
+    page = await browser.newPage({
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+    });
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const renderedHtml = await page.content();
+    if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
+    const fromHtml = extractPricesFromHtml(renderedHtml);
+    if (fromHtml) return fromHtml;
+
+    const domData = await page.evaluate(() => {
+      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"]'))
+        .map(el => (el.textContent || '').trim())
+        .filter(Boolean);
+      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+      return { strikeTexts, bodyText };
+    });
+
+    const strikeMoney = domData.strikeTexts.flatMap(t => extractMoneyMatches(t));
+    const bodyMoney = extractMoneyMatches(domData.bodyText);
+    const allMoney = [...strikeMoney, ...bodyMoney].filter(n => n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
+    if (!allMoney.length) return null;
+
+    const minVal = Math.min(...allMoney);
+    const strikeValid = strikeMoney.filter(n => n > minVal && n <= minVal * 15);
+    const origVal = strikeValid.length ? Math.min(...strikeValid) : null;
+    return {
+      sale_price: round2(minVal),
+      original_price: origVal ? round2(origVal) : null,
+      discount_rate: origVal ? Math.round(((origVal - minVal) / origVal) * 100) : null
+    };
+  } catch {
+    return null;
+  } finally {
+    if (page) await page.close().catch(() => {});
+  }
 }
 
 async function auditAllPrices() {
@@ -233,99 +302,128 @@ async function auditAllPrices() {
   let mismatches = 0;
   let updated = 0;
 
-  for (const row of rows) {
-    const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
-    if (isJunkCommentOrNonProduct(row.title, targetUrl)) {
-      await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-        method: 'DELETE',
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`
-        }
-      });
-      deletedJunk++;
-      console.log(`[DELETED JUNK] "${row.title}" (${targetUrl})`);
-      continue;
-    }
-
-    if (row.is_free) continue;
-    if (!/^https?:\/\//i.test(targetUrl)) continue;
-
-    checked++;
-    const dbSale = round2(Number(row.sale_price) || 0);
-    const dbOrig = round2(Number(row.original_price) || 0);
-    const dbRate = Number(row.discount_rate) || 0;
-
-    const html = await fetchHtml(targetUrl);
-    if (html === '__HTTP_404__' || is404StoreHtml(html)) {
-      await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-        method: 'DELETE',
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`
-        }
-      });
-      deletedJunk++;
-      console.log(`[DELETED 404] "${row.title}" (${targetUrl})`);
-      continue;
-    }
-
-    const live = extractPricesFromHtml(html);
-
-    if (!live || live.sale_price < MIN_VALID_SALE_USD) {
-      if (dbSale < MIN_VALID_SALE_USD || dbOrig <= 0) {
-        needsManual++;
-        console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
+  try {
+    for (const row of rows) {
+      const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
+      if (isJunkCommentOrNonProduct(row.title, targetUrl)) {
+        await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'DELETE',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`
+          }
+        });
+        deletedJunk++;
+        console.log(`[DELETED JUNK] "${row.title}" (${targetUrl})`);
+        continue;
       }
-      continue;
-    }
 
-    const nextSale = live.sale_price;
-    let nextOrig = dbOrig;
-    if (live.original_price && live.original_price > nextSale) {
-      nextOrig = live.original_price;
-    } else if (dbOrig > nextSale) {
-      nextOrig = dbOrig;
-    } else {
-      nextOrig = nextSale;
-    }
+      if (row.is_free) continue;
+      if (!/^https?:\/\//i.test(targetUrl)) continue;
 
-    const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
-    const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
-    const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
+      checked++;
+      const dbSale = round2(Number(row.sale_price) || 0);
+      const dbOrig = round2(Number(row.original_price) || 0);
+      const dbRate = Number(row.discount_rate) || 0;
 
-    if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged) {
-      mismatches++;
-      console.log(
-        `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
-      );
+      const html = await fetchHtml(targetUrl);
+      if (html === '__HTTP_404__' || is404StoreHtml(html)) {
+        await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'DELETE',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`
+          }
+        });
+        deletedJunk++;
+        console.log(`[DELETED 404] "${row.title}" (${targetUrl})`);
+        continue;
+      }
 
-      const patchRes = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-        method: 'PATCH',
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify({
-          sale_price: nextSale,
-          original_price: nextOrig,
-          discount_rate: nextRate,
-          price_history: nextHist,
-          updated_at: new Date().toISOString()
-        })
-      });
+      let live = extractPricesFromHtml(html);
 
-      if (patchRes.ok) {
-        updated++;
+      if (!live || !live.original_price) {
+        const browserLive = await extractPricesWithHeadlessBrowser(targetUrl);
+        if (browserLive === '__HTTP_404__') {
+          await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+            method: 'DELETE',
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`
+            }
+          });
+          deletedJunk++;
+          console.log(`[DELETED 404 BROWSER] "${row.title}" (${targetUrl})`);
+          continue;
+        }
+        if (browserLive && browserLive.sale_price >= MIN_VALID_SALE_USD) {
+          live = {
+            sale_price: live && live.sale_price ? live.sale_price : browserLive.sale_price,
+            original_price: (live && live.original_price) || browserLive.original_price || null,
+            discount_rate: null
+          };
+        }
+      }
+
+      if (!live || live.sale_price < MIN_VALID_SALE_USD) {
+        if (dbSale < MIN_VALID_SALE_USD || dbOrig <= 0) {
+          needsManual++;
+          console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
+        }
+        continue;
+      }
+
+      const nextSale = live.sale_price;
+      let nextOrig = dbOrig;
+      if (live.original_price && live.original_price > nextSale) {
+        nextOrig = live.original_price;
+      } else if (dbOrig > nextSale) {
+        nextOrig = dbOrig;
       } else {
-        console.error(`Failed to patch row ${row.id}: ${patchRes.status} ${await patchRes.text()}`);
+        nextOrig = nextSale;
       }
+
+      const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
+      const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
+      const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
+
+      if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged) {
+        mismatches++;
+        console.log(
+          `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
+        );
+
+        const patchRes = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'PATCH',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            sale_price: nextSale,
+            original_price: nextOrig,
+            discount_rate: nextRate,
+            price_history: nextHist,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (patchRes.ok) {
+          updated++;
+        } else {
+          console.error(`Failed to patch row ${row.id}: ${patchRes.status} ${await patchRes.text()}`);
+        }
+      }
+    }
+
+    console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}`);
+  } finally {
+    if (playwrightBrowser) {
+      await playwrightBrowser.close().catch(() => {});
     }
   }
-
-  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}`);
 }
 
 auditAllPrices()
