@@ -5,9 +5,11 @@
   "description": "Automated VST plugin deals RSS sync pipeline for PlugAzit",
   "type": "module",
   "scripts": {
-    "sync:deals": "node scripts/sync-deals.js"
+    "sync:deals": "node scripts/sync-deals.js",
+    "audit:prices": "node scripts/audit-prices.js"
   },
   "dependencies": {
+    "playwright": "^1.49.0",
     "rss-parser": "^3.13.0"
   }
 }
