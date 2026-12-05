@@ -737,12 +737,28 @@ async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
 
   try {
     return await parser.parseString(cleanedXml);
-  } catch (xmlErr) {
-    const fallbackItems = parseItemsFromBrokenXml(cleanedXml);
-    if (fallbackItems.length > 0) {
-      return { items: fallbackItems };
+  } catch (_e) {
+    const itemMatches = Array.from(cleanedXml.matchAll(/<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi));
+    const items = [];
+    for (const m of itemMatches) {
+      const block = m[1] || '';
+      const pick = (tag) => {
+        const re = new RegExp('<' + tag + '\\b[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/' + tag + '>', 'i');
+        const hit = block.match(re);
+        return hit ? hit[1].trim() : '';
+      };
+      const title = pick('title');
+      const linkMatch = block.match(/<link[^>]*href=["']([^"']+)["']/i);
+      const link = pick('link') || (linkMatch ? linkMatch[1].trim() : '') || pick('guid');
+      const description = pick('description') || pick('summary') || pick('content:encoded') || pick('content');
+      if (title || link) {
+        items.push({ title, link, content: description, summary: description });
+      }
     }
-    throw xmlErr;
+    if (items.length > 0) {
+      return { items };
+    }
+    throw _e;
   }
 }
 
