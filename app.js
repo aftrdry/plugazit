@@ -2098,13 +2098,25 @@ async function hydrateMissingDealImages() {
   if (!targets.length) return;
 
   let anyUpdated = false;
+  const checkImageLoadable = (url) => new Promise((resolve) => {
+    if (!url || typeof Image === "undefined") return resolve(false);
+    const probe = new Image();
+    probe.referrerPolicy = "no-referrer";
+    const timer = setTimeout(() => resolve(false), 4000);
+    probe.onload = () => { clearTimeout(timer); resolve(probe.naturalWidth > 120); };
+    probe.onerror = () => { clearTimeout(timer); resolve(false); };
+    probe.src = url;
+  });
+
   await Promise.all(targets.map(async (deal) => {
     const fetchedImg = await fetchOfficialProductImage(deal.storeUrl, deal);
     if (!fetchedImg) return;
+    const ok = await checkImageLoadable(fetchedImg);
+    if (!ok) return;
     deal.imgUrl = fetchedImg;
     anyUpdated = true;
     if (deal.dbRowId && supabaseClient) {
-      try { await supabaseClient.from('deals').update({ image_url: fetchedImg }).eq('id', deal.dbRowId); } catch (e) {}
+      try { await supabaseClient.from("deals").update({ image_url: fetchedImg }).eq("id", deal.dbRowId); } catch (e) {}
     }
   }));
 
@@ -2312,6 +2324,7 @@ function handleImgError(imgEl, dealId) {
     imgEl.src = nextArt;
     return;
   }
+  imgEl.style.opacity = '0';
   imgEl.style.display = 'none';
   const fallback = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
   if (fallback) fallback.style.display = 'flex';
@@ -2378,11 +2391,11 @@ function renderDeals() {
           ${(() => {
             const fallbackArt = getFallbackUiUrl(d);
             const initialSrc = hasImg ? effectiveImgUrl : fallbackArt;
-            const initialStep = hasImg ? '0' : '1';
+            const initialStep = hasImg ? "0" : "1";
             const showImg = Boolean(initialSrc);
             return `
-              <div class="plugin-ui-fallback" style="display:${showImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+              <div class="plugin-ui-fallback" style="display:flex;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
+              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
             `;
           })()}
         </div>
