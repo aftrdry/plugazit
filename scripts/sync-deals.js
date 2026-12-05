@@ -187,12 +187,12 @@ const TRUSTED_SAMPLE_SOURCES_RX = /(?:adsrsounds|loopmasters|loopcloud|pluginbou
 const UNTRUSTED_LINK_HOSTS_RX = /(?:bit\.ly|tinyurl\.com|t\.co|ow\.ly|rb\.gy|cutt\.ly|mediafire\.com|mega\.nz|drive\.google\.com|dropbox\.com\/s\/|zippyshare)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
-function hasTrustedSampleOrBundleSignal(title, summary, targetUrl = "") {
+function hasTrustedSampleOrPresetSignal(title, summary, targetUrl = "") {
   const blob = `${title} ${summary} ${targetUrl}`.toLowerCase();
   if (UNTRUSTED_LINK_HOSTS_RX.test(blob) || SPAM_NON_DEAL_RX.test(blob)) return false;
-  const hasPackOrPreset = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|bundle)\b/i.test(blob);
-  const hasTrustOrLicense = TRUSTED_SAMPLE_SOURCES_RX.test(blob) || /\b(royalty[-\s]?free|100%\s*royalty|discount|off|sale|deal)\b/i.test(blob);
-  return hasPackOrPreset && hasTrustOrLicense;
+  const hasPackOrPreset = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loop\s*pack|loops)\b/i.test(blob);
+  const hasTrustOrDeal = TRUSTED_SAMPLE_SOURCES_RX.test(blob) || /\b(royalty[-\s]?free|100%\s*royalty|discount|off|sale|deal)\b/i.test(blob);
+  return hasPackOrPreset && hasTrustOrDeal;
 }
 
 const NON_STORE_DOMAINS = [
@@ -216,7 +216,6 @@ const NON_STORE_DOMAINS = [
 function isBlockedDomain(url) {
   const s = String(url || '').trim();
   if (!/^https?:\/\//i.test(s)) return true;
-  if (UNTRUSTED_LINK_HOSTS_RX.test(s)) return true;
   return BLOCKED_DOMAINS.some(rx => rx.test(s)) || NON_STORE_DOMAINS.some(rx => rx.test(s));
 }
 
@@ -299,6 +298,8 @@ function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
   const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
 
+  if (SPAM_NON_DEAL_RX.test(`${t} ${s}`)) return true;
+  if (hasTrustedSampleOrPresetSignal(title, summary) && (hasPriceOrOff || hasExplicitFree || /\b(royalty[-\s]?free)\b/i.test(`${t} ${s}`))) return false;
   if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) return true;
   if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) return true;
   return false;
@@ -327,9 +328,7 @@ function parseExpirationIso(textBlob) {
 
 function inferCategory(text) {
   const low = text.toLowerCase();
-  if (/\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/.test(low)) {
-    return 'Sample Packs & Presets';
-  }
+  if (/\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loop\s*pack|loops|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/.test(low)) return 'Sample Packs & Presets';
   if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument|rompler|strings|ensemble|komplete)\b/.test(low)) {
     return 'Synths & Instruments';
   }
@@ -347,9 +346,7 @@ function inferBrand(title, sourceUrl, feedName) {
     'Eventide', 'Waves', 'Plugin Boutique', 'ADSR', 'Softube', 'Slate Digital',
     'Brainworx', 'Plugin Alliance', 'Xfer', 'Cableguys', 'Audio Assault',
     'AIR Music', 'Excite Audio', 'Fracture Sounds', 'The Crow Hill Company',
-    'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI',
-    'Loopmasters', 'Loopcloud', 'Producer Loops', 'Prime Loops', 'Cymatics',
-    'Production Music Live', 'Sample Magic', 'Black Octopus Sound', 'Ghosthack', 'Unison', 'Humble Bundle'
+    'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI', 'Humble Bundle', 'Unison', 'Ghosthack', 'Black Octopus Sound', 'Sample Magic', 'Production Music Live', 'Cymatics', 'Prime Loops', 'Producer Loops', 'Loopcloud', 'Loopmasters'
   ];
   for (const b of knownBrands) {
     const rx = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');

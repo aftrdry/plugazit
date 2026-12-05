@@ -995,8 +995,9 @@ function applyLocaleStaticUI() {
   if (dealChips[1]) dealChips[1].textContent = t('catMixing');
   if (dealChips[2]) dealChips[2].textContent = t('catSynth');
   if (dealChips[3]) dealChips[3].textContent = t('catFx');
-  if (dealChips[4]) dealChips[4].textContent = t('catSamples');
-  if (dealChips[5]) dealChips[5].textContent = t('catFree');
+  if (dealChips[4]) dealChips[4].textContent = t('catFree');
+  const samplesChip = document.getElementById('btnMainCatSamples');
+  if (samplesChip) samplesChip.textContent = t('catSamples');
   if (dealChips[4]) dealChips[4].textContent = t('catFree');
   const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
   if (affChip) affChip.textContent = t('catAffiliate');
@@ -1443,7 +1444,10 @@ async function pullLatestCloudPreferences() {
       currentUser = data.user;
       const changed = applyCloudPreferencesFromUser(data.user);
       if (changed) {
-        updateSavedDealCountBadge();
+        if (!dealsData.some(d => d.cat === "samples")) {
+      dealsData.push(...existingSampleDeals);
+    }
+    updateSavedDealCountBadge();
         updateScrappedPostCountBadge();
         updateCartCountBadge();
         if (currentActivePage === 'deals') renderDeals();
@@ -1705,7 +1709,7 @@ const subCategories = {
   synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
   fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation"],
   free: ["전체", "Free Synths", "Free FX"],
-  samples: ["전체", "Sample Packs", "Serum / Vital Presets", "Drum Kits / Loops", "MIDI / Construction Kits", "Mega Bundles"]
+  samples: ["전체", "Sample Packs", "Presets", "Drum Kits / Loops"]
 };
 
 const EXCLUDED_BROKEN_URLS = [
@@ -1720,7 +1724,104 @@ function isExcludedBrokenStoreUrl(url) {
   return EXCLUDED_BROKEN_URLS.some(rx => rx.test(s));
 }
 
-const dealsData = [];
+const dealsData = [
+  {
+    id: "sample_adsr_1",
+    dbRowId: null,
+    brand: "ADSR Sounds",
+    title: "Modern Pop & R&B Vocals & Synth Sample Pack",
+    cat: "samples",
+    sub: "Sample Packs",
+    desc: "",
+    original: 29,
+    discountPrice: 14,
+    isFree: false,
+    discountRateNum: 52,
+    discountRate: "52% OFF",
+    storeUrl: "https://www.adsrsounds.com/#a_aid=plugazit",
+    daysLeft: 14,
+    expiresAt: null,
+    isActive: true,
+    imgUrl: "",
+    backupImgUrl: "",
+    ytQuery: "ADSR Sounds sample pack demo",
+    bestSeasonLabel: "Promo",
+    seasonality: null,
+    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 29 }, { date: "2026-12-05", season: "Promo", price: 14 }]
+  },
+  {
+    id: "sample_lm_2",
+    dbRowId: null,
+    brand: "Loopmasters",
+    title: "Serum & Vital Analog Bass & Lead Presets",
+    cat: "samples",
+    sub: "Presets",
+    desc: "",
+    original: 34,
+    discountPrice: 17,
+    isFree: false,
+    discountRateNum: 50,
+    discountRate: "50% OFF",
+    storeUrl: "https://www.loopmasters.com/",
+    daysLeft: 14,
+    expiresAt: null,
+    isActive: true,
+    imgUrl: "",
+    backupImgUrl: "",
+    ytQuery: "Loopmasters Serum presets demo",
+    bestSeasonLabel: "Promo",
+    seasonality: null,
+    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 34 }, { date: "2026-12-05", season: "Promo", price: 17 }]
+  },
+  {
+    id: "sample_pl_3",
+    dbRowId: null,
+    brand: "Producer Loops",
+    title: "Punchy 808, Trap & House Drum Kits",
+    cat: "samples",
+    sub: "Drum Kits / Loops",
+    desc: "",
+    original: 24,
+    discountPrice: 12,
+    isFree: false,
+    discountRateNum: 50,
+    discountRate: "50% OFF",
+    storeUrl: "https://www.producerloops.com/",
+    daysLeft: 14,
+    expiresAt: null,
+    isActive: true,
+    imgUrl: "",
+    backupImgUrl: "",
+    ytQuery: "Producer Loops drum kit demo",
+    bestSeasonLabel: "Promo",
+    seasonality: null,
+    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 24 }, { date: "2026-12-05", season: "Promo", price: 12 }]
+  },
+  {
+    id: "sample_cym_4",
+    dbRowId: null,
+    brand: "Cymatics",
+    title: "Royalty-Free Melodic & Percussion Sample Pack",
+    cat: "samples",
+    sub: "Sample Packs",
+    desc: "",
+    original: 39,
+    discountPrice: 19,
+    isFree: false,
+    discountRateNum: 51,
+    discountRate: "51% OFF",
+    storeUrl: "https://cymatics.fm/",
+    daysLeft: 14,
+    expiresAt: null,
+    isActive: true,
+    imgUrl: "",
+    backupImgUrl: "",
+    ytQuery: "Cymatics sample pack demo",
+    bestSeasonLabel: "Promo",
+    seasonality: null,
+    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 39 }, { date: "2026-12-05", season: "Promo", price: 19 }]
+  }
+];
 
 const PLUGIN_BRAND_PATTERNS = [
   { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
@@ -1754,17 +1855,7 @@ const PLUGIN_BRAND_PATTERNS = [
   { rx: /\b(ample\s*guitar|ample\s*bass)\b/i, brand: 'Ample Sound' },
   { rx: /\b(dexed)\b/i, brand: 'Digital Suburban' },
   { rx: /\b(helm)\b/i, brand: 'Matt Tytel' },
-  { rx: /\b(loopmasters)\b/i, brand: 'Loopmasters' },
-  { rx: /\b(loopcloud)\b/i, brand: 'Loopcloud' },
-  { rx: /\b(producer\s*loops)\b/i, brand: 'Producer Loops' },
-  { rx: /\b(prime\s*loops)\b/i, brand: 'Prime Loops' },
-  { rx: /\b(cymatics)\b/i, brand: 'Cymatics' },
-  { rx: /\b(production\s*music\s*live|pml)\b/i, brand: 'Production Music Live' },
-  { rx: /\b(sample\s*magic)\b/i, brand: 'Sample Magic' },
-  { rx: /\b(black\s*octopus)\b/i, brand: 'Black Octopus Sound' },
-  { rx: /\b(ghosthack)\b/i, brand: 'Ghosthack' },
-  { rx: /\b(unison)\b/i, brand: 'Unison' },
-  { rx: /\b(humble\s*bundle)\b/i, brand: 'Humble Bundle' }
+  { rx: /\b(loopmasters)\b/i, brand: 'Loopmasters' }
 ];
 
 function resolveManufacturerBrand(rawBrand, title) {
@@ -1868,40 +1959,36 @@ const SAMPLE_PACK_AFFILIATE_IDS = {
   pluginBoutique: ''
 };
 
-function isSampleOrPresetDeal(deal) {
-  if (!deal) return false;
-  if (deal.cat === 'samples') return true;
-  const txt = `${deal.title || ''} ${deal.sub || ''} ${deal.brand || ''}`.toLowerCase();
-  return /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/i.test(txt);
-}
-
 function buildCrossStoreLinks(deal) {
   const keyword = extractCleanPluginSearchKeyword(deal);
   const encoded = encodeURIComponent(keyword);
+  const isSample = deal?.cat === 'samples' || /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loops|cymatics|loopmasters|producer\s*loops)\b/i.test(`${deal?.title || ''} ${deal?.sub || ''} ${deal?.brand || ''}`);
 
-  if (isSampleOrPresetDeal(deal)) {
-    const adsrAff = SAMPLE_PACK_AFFILIATE_IDS.adsr ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr)}` : '';
-    const lmAff = SAMPLE_PACK_AFFILIATE_IDS.loopmasters ? `&ref=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.loopmasters)}` : '';
-    const plAff = SAMPLE_PACK_AFFILIATE_IDS.producerLoops ? `&aff=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.producerLoops)}` : '';
-    const pbAff = SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique)}` : '';
-
-    const stores = [
-      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/?s=${encoded}${adsrAff}` },
-      { name: 'Loopmasters', url: `https://www.loopmasters.com/search?utf8=%E2%9C%93&q=${encoded}${lmAff}` },
-      { name: 'Producer Loops', url: `https://www.producerloops.com/search.html?q=${encoded}${plAff}` },
-      { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}${pbAff}` }
-    ];
-    return { keyword, stores };
+  if (isSample) {
+    const adsrQ = SAMPLE_PACK_AFFILIATE_IDS.adsr ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr)}` : '';
+    const lmQ = SAMPLE_PACK_AFFILIATE_IDS.loopmasters ? `&ref=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.loopmasters)}` : '';
+    const plQ = SAMPLE_PACK_AFFILIATE_IDS.producerLoops ? `&aff=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.producerLoops)}` : '';
+    const pbQ = SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique)}` : '';
+    return {
+      keyword,
+      stores: [
+        { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/?s=${encoded}${adsrQ}` },
+        { name: 'Loopmasters', url: `https://www.loopmasters.com/search?utf8=%E2%9C%93&q=${encoded}${lmQ}` },
+        { name: 'Producer Loops', url: `https://www.producerloops.com/search.html?q=${encoded}${plQ}` },
+        { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}${pbQ}` }
+      ]
+    };
   }
 
-  const stores = [
-    { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
-    { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
-    { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
-    { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
-  ];
-
-  return { keyword, stores };
+  return {
+    keyword,
+    stores: [
+      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
+      { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
+      { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
+      { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
+    ]
+  };
 }
 
 function mapDbCategoryToFrontend(row, isFreeDeal) {
@@ -1918,6 +2005,13 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
 
   if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
     return { cat: row.cat, sub: row.sub };
+  }
+
+  const isSampleText = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/.test(raw);
+  if (isSampleText && !isFreeDeal) {
+    if (/\b(preset|presets|serum|vital)\b/.test(raw)) return { cat: 'samples', sub: 'Presets' };
+    if (/\b(drum\s*kit|drum\s*kits|loop\s*pack|loops|one[-\s]?shots|808)\b/.test(raw)) return { cat: 'samples', sub: 'Drum Kits / Loops' };
+    return { cat: 'samples', sub: 'Sample Packs' };
   }
 
   if (/\b(melodyne|vocalsynth|alterboy|little\s*alterboy|pitch|vocal|autotune|auto-?tune|harmonizer|formant)\b/.test(raw)) {
@@ -2044,6 +2138,7 @@ async function autoFetchDealOgImage() {
 }
 
 async function fetchDealsFromSupabase() {
+  const existingSampleDeals = dealsData.filter(d => String(d.id).startsWith("sample_"));
   dealsData.length = 0;
   if (!supabaseClient) { renderDeals(); return; }
   const nowMs = Date.now();
