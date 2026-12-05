@@ -759,8 +759,8 @@ async function syncDeals() {
           const pricing = parsePricing(title, summary);
           if (!pricing) continue;
 
-          const expiresAt = pricing.is_free ? null : parseExpirationIso(`${title} ${summary}`);
-          if (!pricing.is_free && !expiresAt) continue;
+          const parsedExp = pricing.is_free ? null : parseExpirationIso(`${title} ${summary}`);
+          const expiresAt = pricing.is_free ? null : (parsedExp || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString());
 
           const sourceUrl = extractBestTargetUrl(item);
           if (!sourceUrl || isBlockedDomain(sourceUrl)) continue;
@@ -792,8 +792,8 @@ async function syncDeals() {
             updated_at: nowIso
           };
 
-          await saveDealRow(existingRow?.id || null, rowPayload);
-          totalSynced += 1;
+          const savedRow = await saveDealRow(existingRow?.id || null, rowPayload);
+          if (savedRow) totalSynced += 1;
         }
       } catch (err) {
         console.error(`RSS error (${feed.name} - ${feedUrl}): ${err.message}`);
