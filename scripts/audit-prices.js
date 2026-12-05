@@ -192,7 +192,7 @@ function extractPricesFromHtml(html) {
       ? origCandidates.filter(n => n > salePrice && n <= salePrice * 8)
       : origCandidates;
     if (validOrigs.length > 0) {
-      origPrice = Math.min(...validOrigs);
+      origPrice = Math.max(...validOrigs);
     }
   }
 
@@ -234,9 +234,9 @@ async function extractPricesWithHeadlessBrowser(url) {
       let boxText = '';
       if (h1) {
         let cur = h1.parentElement;
-        for (let i = 0; i < 4 && cur; i++) {
+        for (let i = 0; i < 3 && cur; i++) {
           const txt = (cur.innerText || '').trim();
-          if (txt.length > 15 && txt.length < 1200 && /[$€£]/.test(txt)) {
+          if (txt.length > 10 && txt.length < 600 && /[$€£]/.test(txt)) {
             boxText = txt;
             break;
           }
@@ -257,7 +257,7 @@ async function extractPricesWithHeadlessBrowser(url) {
       const saleVal = sortedBox[0];
       const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * 8);
       const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * 8);
-      const origVal = strikeAbove.length ? Math.min(...strikeAbove) : (boxAbove.length ? boxAbove[boxAbove.length - 1] : null);
+      const origVal = strikeAbove.length ? Math.max(...strikeAbove) : (boxAbove.length ? boxAbove[boxAbove.length - 1] : null);
       return {
         sale_price: round2(saleVal),
         original_price: origVal ? round2(origVal) : null,
@@ -265,8 +265,7 @@ async function extractPricesWithHeadlessBrowser(url) {
       };
     }
 
-    const fromHtml = extractPricesFromHtml(renderedHtml);
-    return fromHtml;
+    return extractPricesFromHtml(renderedHtml);
   } catch {
     return null;
   } finally {
