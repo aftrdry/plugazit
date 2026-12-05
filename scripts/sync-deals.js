@@ -197,96 +197,7 @@ const CURATED_FREE_PLUGINS = [
   }
 ];
 
-const CURATED_SAMPLE_DISCOUNT_DEALS = [
-  {
-    brand: 'ADSR Sounds',
-    title: 'Trap & Hip-Hop 808 Drum & Loop Sample Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 29,
-    sale_price: 12,
-    discount_rate: 59,
-    is_free: false,
-    source_url: 'https://www.adsrsounds.com/#a_aid=plugazit',
-    youtube_id: 'ADSR Sounds drum kit sample pack'
-  },
-  {
-    brand: 'Loopmasters',
-    title: 'Serum & Vital Synth Presets Bundle',
-    category: 'Sample Packs & Presets',
-    original_price: 39,
-    sale_price: 15,
-    discount_rate: 62,
-    is_free: false,
-    source_url: 'https://www.loopmasters.com/',
-    youtube_id: 'Loopmasters Serum presets'
-  },
-  {
-    brand: 'Producer Loops',
-    title: 'Modern Pop & Electronic Vocal/Synth Sample Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 34,
-    sale_price: 14,
-    discount_rate: 59,
-    is_free: false,
-    source_url: 'https://www.producerloops.com/',
-    youtube_id: 'Producer Loops sample pack'
-  },
-  {
-    brand: 'Cymatics',
-    title: 'Melodic & Percussion Royalty-Free Sample Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 47,
-    sale_price: 19,
-    discount_rate: 60,
-    is_free: false,
-    source_url: 'https://cymatics.fm/',
-    youtube_id: 'Cymatics sample pack demo'
-  },
-  {
-    brand: 'Production Music Live',
-    title: 'Melodic House & Techno Serum Presets Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 45,
-    sale_price: 22,
-    discount_rate: 51,
-    is_free: false,
-    source_url: 'https://www.productionmusiclive.com/',
-    youtube_id: 'Production Music Live Serum presets'
-  },
-  {
-    brand: 'Sample Magic',
-    title: 'Deep Tech & Minimal Drums & Bass Loops',
-    category: 'Sample Packs & Presets',
-    original_price: 32,
-    sale_price: 16,
-    discount_rate: 50,
-    is_free: false,
-    source_url: 'https://www.samplemagic.com/',
-    youtube_id: 'Sample Magic drums loops pack'
-  },
-  {
-    brand: 'Black Octopus Sound',
-    title: 'Leviathan Drum & FX Sample Collection',
-    category: 'Sample Packs & Presets',
-    original_price: 59,
-    sale_price: 24,
-    discount_rate: 59,
-    is_free: false,
-    source_url: 'https://blackoctopus-sound.com/',
-    youtube_id: 'Black Octopus Leviathan drum pack'
-  },
-  {
-    brand: 'Ghosthack',
-    title: 'Cinematic & Bass Vital/Serum Presets Bundle',
-    category: 'Sample Packs & Presets',
-    original_price: 35,
-    sale_price: 14,
-    discount_rate: 60,
-    is_free: false,
-    source_url: 'https://www.ghosthack.de/',
-    youtube_id: 'Ghosthack Serum Vital presets'
-  }
-];
+const CURATED_SAMPLE_DISCOUNT_DEALS = [];
 
 const RSS_FEEDS = [
   {
@@ -689,6 +600,22 @@ async function saveDealRow(existingId, payload) {
   }
 }
 
+
+function isSpecificProductUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (!/^https?:$/i.test(u.protocol)) return false;
+    let path = u.pathname || '/';
+    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    if (!path || path === '/') return false;
+    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales|bundle|bundles)(/|$)', 'i');
+    if (hubPrefix.test(path)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function syncDeals() {
   const now = new Date();
   const nowIso = now.toISOString();
@@ -697,7 +624,7 @@ async function syncDeals() {
   await expireStaleDealsInDb(nowIso);
   let totalSynced = 0;
 
-  for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS) {
+  for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS.filter(d => isSpecificProductUrl(d.source_url))) {
     const existingRow = await getExistingDealBySourceUrl(sampleDeal.source_url);
     const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, sampleDeal, todayIsoDate);
     const expIso = new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
@@ -722,7 +649,7 @@ async function syncDeals() {
     totalSynced += 1;
   }
 
-  for (const freeItem of CURATED_FREE_PLUGINS) {
+  for (const freeItem of CURATED_FREE_PLUGINS.filter(d => isSpecificProductUrl(d.source_url))) {
     const existingRow = await getExistingDealBySourceUrl(freeItem.source_url);
     const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, freeItem, todayIsoDate);
 

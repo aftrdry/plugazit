@@ -2348,6 +2348,22 @@ async function handleImgError(imgEl, dealId) {
   const fallback = imgEl.parentElement?.querySelector(".plugin-ui-fallback");
   if (fallback) fallback.style.display = "flex";
 }
+
+function isSpecificDealStoreUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (!/^https?:$/i.test(u.protocol)) return false;
+    let path = u.pathname || '/';
+    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    if (!path || path === '/') return false;
+    const hubPrefix = new RegExp('^/(free-downloads|free_sample_packs|pages|category|categories|collections|genres|tags|search|deals|sales)(/|$)', 'i');
+    if (hubPrefix.test(path)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
   if (!container) return;
