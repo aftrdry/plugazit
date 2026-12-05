@@ -2349,7 +2349,7 @@ function renderDeals() {
           ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
-          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'}; gap:0.25rem; background:linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(217,107,107,0.08) 100%);"><small style="font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-secondary);">${escapeHtml(d.sub || d.cat || 'UI PACK')}</small>${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span><em style="font-style:normal; margin-top:0.35rem; font-size:0.72rem; color:var(--sale-red); font-weight:700;">${escapeHtml(badgeText)}</em></div>
+          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
           ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
@@ -2556,7 +2556,7 @@ function openDealDetailModal(id, skipHistory = false) {
 
     <div class="detail-hero-grid">
       <div class="plugin-img-wrapper detail-hero-img">
-        <div class="plugin-ui-fallback" style="display:${hasDetailImg ? 'none' : 'flex'}; gap:0.3rem; background:linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(217,107,107,0.1) 100%);"><small style="font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-secondary);">${escapeHtml(deal.sub || deal.cat || 'UI PACK')}</small>${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span><em style="font-style:normal; margin-top:0.4rem; font-size:0.78rem; color:var(--sale-red); font-weight:700;">${escapeHtml(getDealBadgeLabel(deal))}</em></div>
+        <div class="plugin-ui-fallback" style="display:${hasDetailImg ? 'none' : 'flex'};">${escapeHtml(deal.brand)}<span>${escapeHtml(deal.title)}</span></div>
         ${hasDetailImg ? `<img data-deal-img-id="${escapeHtml(deal.id)}" src="${escapeHtml(deal.imgUrl.trim())}" alt="${escapeHtml(deal.brand)} ${escapeHtml(deal.title)}" referrerpolicy="no-referrer" style="object-fit:contain;" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
       </div>
       <div class="detail-summary-panel">
