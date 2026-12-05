@@ -470,3 +470,84 @@ auditAllPrices()
     console.error('Price audit failed:', err);
     process.exit(1);
   });
+
+
+/* === PLUGAZIT STANDARD CURATION & PRICE INTEGRITY GUARD === */
+const STANDARD_BRANDS = ["FabFilter","Universal Audio","UAD","Soundtoys","Waves","Plugin Alliance","iZotope","Valhalla DSP","Valhalla","Softube","Solid State Logic","SSL","Sonnox","Eventide","Lexicon","Slate Digital","McDSP","Brainworx","Lindell Audio","Shadow Hills","Elysia","SPL","Black Box Analog Design","Pulsar Audio","Oeksound","Baby Audio","Cableguys","Kilohearts","Minimal Audio","Devious Machines","Arturia","u-he","Xfer Records","Xfer","Spectrasonics","Moog","Native Instruments","Cherry Audio","Korg","Roland","Waldorf","GForce Software","GForce","Tracktion","Modalics","Audiomodern","Neural DSP","IK Multimedia","AmpliTube","TONEX","TONE3000","Toontrack","Superior Drummer","EZdrummer","XLN Audio","Addictive Drums","Addictive Keys","GetGood Drums","GGD","Positive Grid","Overloud","Bogren Digital","Submission Audio","Spitfire Audio","Spitfire","EastWest","Cinesamples","Vienna Symphonic Library","VSL","Orchestral Tools","Heavyocity","Output","Audio Imperia","8Dio","ProjectSAM","Keepforest"];
+const CORE_STORES = ["pluginboutique.com","audiodeluxe.com","jrrshop.com","sweetwater.com","waves.com"];
+const NON_STANDARD_NOISE_RX = /\b(?:sample\s*pack|loops?|construction\s*kit|preset\s*pack|soundbank|midi\s*pack|one[-\s]*shots?|drum\s*kit\s*pack|vocal\s*pack)\b/i;
+
+function isStandardDealCandidate(title, brand, url) {
+  const u = String(url || "").toLowerCase();
+  if (/adsrsounds\.com/i.test(u)) return false;
+  if (NON_STANDARD_NOISE_RX.test(title || "")) return false;
+  const hay = [title || "", brand || "", u].join(" ").toLowerCase();
+  const matchedBrand = STANDARD_BRANDS.some(b => hay.includes(b.toLowerCase()));
+  const matchedStore = CORE_STORES.some(s => u.includes(s));
+  return matchedBrand || matchedStore;
+}
+
+function extractPricesFromHtmlAndText(html, plainText) {
+  const prices = { sale_price: null, original_price: null };
+  const text = String(plainText || "");
+  const ldMatches = Array.from(String(html || "").matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
+  for (const m of ldMatches) {
+    try {
+      const parsed = JSON.parse(m[1]);
+      const walk = node => {
+        if (!node || typeof node !== "object") return;
+        if (Array.isArray(node)) return node.forEach(walk);
+        if (node.offers) walk(node.offers);
+        const lowOrPrice = Number(node.lowPrice ?? node.price);
+        const high = Number(node.highPrice ?? node.priceSpecification?.price);
+        if (Number.isFinite(lowOrPrice) && lowOrPrice > 0 && prices.sale_price === null) prices.sale_price = lowOrPrice;
+        if (Number.isFinite(high) && high > 0 && (prices.original_price === null || high > prices.original_price)) prices.original_price = high;
+        Object.values(node).forEach(walk);
+      };
+      walk(parsed);
+    } catch {}
+  }
+  const origPatterns = [
+    /\b(?:was|regular(?:\s+price)?|msrp|list(?:\s+price)?)\s*:?\s*[$€£]\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i,
+    /[$€£]\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:\(\s*reg\.?\s*\)|was\b)/i
+  ];
+  for (const rx of origPatterns) {
+    const match = text.match(rx);
+    if (match && match[1]) {
+      const val = parseFloat(match[1].replace(/,/g, ""));
+      if (Number.isFinite(val) && val > 0) { prices.original_price = val; break; }
+    }
+  }
+  if (prices.sale_price === null) {
+    const saleMatch = text.match(/(?:now|sale(?:\s+price)?|deal|only)?\s*[$€£]\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
+    if (saleMatch && saleMatch[1]) {
+      const val = parseFloat(saleMatch[1].replace(/,/g, ""));
+      if (Number.isFinite(val) && val >= 0) prices.sale_price = val;
+    }
+  }
+  if (prices.sale_price !== null && prices.original_price !== null && prices.original_price <= prices.sale_price) {
+    prices.original_price = null;
+  }
+  const discount_rate = (prices.sale_price !== null && prices.original_price && prices.original_price > prices.sale_price)
+    ? Math.round(((prices.original_price - prices.sale_price) / prices.original_price) * 100)
+    : 0;
+  return { ...prices, discount_rate };
+}
+
+async function deactivateNonStandardOrBrokenDeals() {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient.from("deals").select("id, title, brand, source_url, affiliate_url, sale_price, original_price, is_free");
+    if (error || !Array.isArray(data)) return;
+    for (const row of data) {
+      const url = row.affiliate_url || row.source_url || "";
+      const keep = isStandardDealCandidate(row.title, row.brand, url);
+      const sale = Number(row.sale_price);
+      const orig = Number(row.original_price);
+      const badPair = !row.is_free && Number.isFinite(sale) && Number.isFinite(orig) && orig > 0 && orig <= sale;
+      if (!keep || badPair) {
+        await supabaseClient.from("deals").update({ is_active: false }).eq("id", row.id);
+      }
+    }
+  } catch {}
+}

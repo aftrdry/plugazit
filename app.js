@@ -1,3 +1,11 @@
+
+function hasValidDiscountPair(deal) {
+  if (!deal || isFreeDealItem(deal)) return false;
+  const orig = Number(deal.original);
+  const sale = Number(deal.discountPrice);
+  return Number.isFinite(orig) && Number.isFinite(sale) && sale > 0 && orig > sale;
+}
+
 /* ============================================================================
    PlugAzit Application Logic (app.js)
    ----------------------------------------------------------------------------
