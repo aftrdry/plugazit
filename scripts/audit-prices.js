@@ -551,3 +551,5 @@ async function deactivateNonStandardOrBrokenDeals() {
     }
   } catch {}
 }
+
+(async () => { if (typeof deactivateNonStandardOrBrokenDeals === 'function') { await deactivateNonStandardOrBrokenDeals(); } })();
