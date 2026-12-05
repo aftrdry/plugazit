@@ -2323,15 +2323,15 @@ function handleImgError(imgEl, dealId) {
   if (!imgEl) return;
   const deal = dealsData.find(d => String(d.id) === String(dealId));
   const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  const rawTarget = (deal && parseSafeHttpUrl(deal.imgUrl)) || (deal && parseSafeHttpUrl(deal.storeUrl)) || '';
-  if (step === 0 && rawTarget) {
+  const rawImg = (deal && parseSafeHttpUrl(deal.imgUrl)) || '';
+  if (step === 0 && rawImg && !imgEl.src.includes('wsrv.nl')) {
     imgEl.dataset.fallbackStep = '1';
     imgEl.referrerPolicy = 'no-referrer';
-    imgEl.src = 'https://wsrv.nl/?url=' + encodeURIComponent(rawTarget) + '&w=640&output=webp';
+    imgEl.src = 'https://wsrv.nl/?url=' + encodeURIComponent(rawImg) + '&w=640&output=webp';
     return;
   }
-  imgEl.style.display = 'block';
-  imgEl.style.opacity = '1';
+  imgEl.style.opacity = '0';
+  imgEl.style.display = 'none';
 }
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
