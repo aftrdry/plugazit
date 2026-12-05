@@ -197,52 +197,7 @@ const CURATED_FREE_PLUGINS = [
   }
 ];
 
-const CURATED_SAMPLE_DISCOUNT_DEALS = [
-  {
-    brand: 'ADSR Sounds',
-    title: 'Modern Pop & R&B Vocals & Synth Sample Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 29,
-    sale_price: 14,
-    discount_rate: 52,
-    is_free: false,
-    source_url: 'https://www.adsrsounds.com/',
-    youtube_id: 'ADSR Sounds sample pack demo'
-  },
-  {
-    brand: 'Loopmasters',
-    title: 'Serum & Vital Analog Bass & Lead Presets',
-    category: 'Sample Packs & Presets',
-    original_price: 34,
-    sale_price: 17,
-    discount_rate: 50,
-    is_free: false,
-    source_url: 'https://www.loopmasters.com/',
-    youtube_id: 'Loopmasters Serum presets demo'
-  },
-  {
-    brand: 'Producer Loops',
-    title: 'Punchy 808, Trap & House Drum Kits',
-    category: 'Sample Packs & Presets',
-    original_price: 24,
-    sale_price: 12,
-    discount_rate: 50,
-    is_free: false,
-    source_url: 'https://www.producerloops.com/',
-    youtube_id: 'Producer Loops drum kit demo'
-  },
-  {
-    brand: 'Cymatics',
-    title: 'Royalty-Free Melodic & Percussion Sample Pack',
-    category: 'Sample Packs & Presets',
-    original_price: 39,
-    sale_price: 19,
-    discount_rate: 51,
-    is_free: false,
-    source_url: 'https://cymatics.fm/',
-    youtube_id: 'Cymatics sample pack demo'
-  }
-];
+const CURATED_SAMPLE_DISCOUNT_DEALS = [];
 
 const RSS_FEEDS = [
   {
@@ -261,18 +216,17 @@ const RSS_FEEDS = [
     requireExplicitDealSignal: true
   },
   {
-    name: 'ADSR Sounds Sample Packs',
-    urls: ['https://www.adsrsounds.com/category/sample-packs/feed/'],
+    name: 'ADSR Sounds Sample Packs & Presets',
+    urls: [
+      'https://www.adsrsounds.com/category/sample-packs/feed/',
+      'https://www.adsrsounds.com/category/synth-presets/feed/',
+      'https://www.adsrsounds.com/feed/'
+    ],
     requireExplicitDealSignal: false
   },
   {
     name: 'Loopmasters Deals',
     urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
-    requireExplicitDealSignal: false
-  },
-  {
-    name: 'Producer Loops Deals',
-    urls: ['https://www.producerloops.com/rss/deals.xml'],
     requireExplicitDealSignal: false
   }
 ];
@@ -367,6 +321,86 @@ function extractBestTargetUrl(item) {
 
 function sanitizeXmlEntities(xml) {
   return String(xml || '').replace(/\x26(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '\x26amp;');
+}
+
+async function fetchLiveProductPageData(productUrl) {
+  try {
+    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+    const res = await fetchWithTimeout(productUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml'
+      }
+    }, 7000);
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 180000);
+
+    let imageUrl = null;
+    const imgPatterns = [
+      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
+      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i
+    ];
+    for (const rx of imgPatterns) {
+      const m = html.match(rx);
+      if (m && m[1] && !/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(m[1])) {
+        imageUrl = m[1].trim().replace(/&/g, '&');
+        break;
+      }
+    }
+
+    let liveSalePrice = null;
+    let liveOrigPrice = null;
+
+    // 1) Parse JSON-LD Offer price
+    const ldBlocks = Array.from(html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
+    for (const blk of ldBlocks) {
+      try {
+        const parsed = JSON.parse(blk[1].trim());
+        const stack = Array.isArray(parsed) ? [...parsed] : [parsed];
+        while (stack.length > 0) {
+          const node = stack.shift();
+          if (!node || typeof node !== 'object') continue;
+          if (node.offers) {
+            const offers = Array.isArray(node.offers) ? node.offers : [node.offers];
+            for (const off of offers) {
+              const p = parseFloat(off && (off.price ?? off.lowPrice));
+              const hp = parseFloat(off && off.highPrice);
+              if (Number.isFinite(p) && p > 0 && p < 5000) liveSalePrice = p;
+              if (Number.isFinite(hp) && hp > (liveSalePrice || 0) && hp < 5000) liveOrigPrice = hp;
+            }
+          }
+          for (const val of Object.values(node)) {
+            if (val && typeof val === 'object') stack.push(val);
+          }
+        }
+      } catch {}
+    }
+
+    // 2) Fallback: meta product:price:amount / og:price:amount
+    if (!liveSalePrice) {
+      const metaPrice = html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i)
+        || html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
+      if (metaPrice && metaPrice[1]) {
+        const val = parseFloat(metaPrice[1].replace(/,/g, ''));
+        if (Number.isFinite(val) && val > 0 && val < 5000) liveSalePrice = val;
+      }
+    }
+
+    // 3) Fallback: Plugin Boutique / store struck-through MSRP + current price
+    if (liveSalePrice && !liveOrigPrice) {
+      const strikeMatches = Array.from(html.matchAll(/<(?:del|s|strike)[^>]*>[^<$]{0,12}\$\s*([0-9]+(?:\.[0-9]{1,2})?)[^<]*<\/(?:del|s|strike)>/gi))
+        .map(m => parseFloat(m[1]))
+        .filter(n => Number.isFinite(n) && n > liveSalePrice && n <= liveSalePrice * 12);
+      if (strikeMatches.length > 0) {
+        liveOrigPrice = Math.min(...strikeMatches);
+      }
+    }
+
+    return { imageUrl, liveSalePrice, liveOrigPrice };
+  } catch {
+    return null;
+  }
 }
 
 async function fetchProductOgImage(productUrl) {
@@ -720,7 +754,12 @@ async function getExistingDealBySourceUrl(sourceUrl) {
 function isDirectSingleProductUrl(rawUrl) {
   try {
     const u = new URL(String(rawUrl || '').trim());
-    return u.protocol === 'https:' || u.protocol === 'http:';
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const path = (u.pathname || '/').replace(/\/+$/, '');
+    if (!path || path === '/') return false;
+    const low = path.toLowerCase();
+    if (/^\/(category|categories|tag|tags|author|search|feed|rss|cart|checkout|account|login)\/?$/.test(low)) return false;
+    return true;
   } catch {
     return false;
   }
@@ -757,8 +796,24 @@ function isTrustedDealPayload(payload) {
   return true;
 }
 async function saveDealRow(existingId, payload) {
-  if (!payload.image_url && payload.source_url) {
-    payload.image_url = await fetchProductOgImage(payload.source_url);
+  if (payload.source_url) {
+    const liveData = await fetchLiveProductPageData(payload.source_url);
+    if (liveData) {
+      if (!payload.image_url && liveData.imageUrl) {
+        payload.image_url = liveData.imageUrl;
+      }
+      if (!payload.is_free && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
+        payload.sale_price = liveData.liveSalePrice;
+        if (Number.isFinite(liveData.liveOrigPrice) && liveData.liveOrigPrice > liveData.liveSalePrice) {
+          payload.original_price = liveData.liveOrigPrice;
+        } else if (Number(payload.original_price) <= liveData.liveSalePrice && Number(payload.discount_rate) > 0 && Number(payload.discount_rate) < 95) {
+          payload.original_price = Math.round((liveData.liveSalePrice / (1 - Number(payload.discount_rate) / 100)) * 100) / 100;
+        }
+        if (Number(payload.original_price) > payload.sale_price) {
+          payload.discount_rate = Math.round(((payload.original_price - payload.sale_price) / payload.original_price) * 100);
+        }
+      }
+    }
   }
   if (!isTrustedDealPayload(payload)) return null;
   const endpoint = existingId

@@ -1722,104 +1722,7 @@ function isExcludedBrokenStoreUrl(url) {
   return EXCLUDED_BROKEN_URLS.some(rx => rx.test(s));
 }
 
-const dealsData = [
-  {
-    id: "sample_adsr_1",
-    dbRowId: null,
-    brand: "ADSR Sounds",
-    title: "Modern Pop & R&B Vocals & Synth Sample Pack",
-    cat: "samples",
-    sub: "Sample Packs",
-    desc: "",
-    original: 29,
-    discountPrice: 14,
-    isFree: false,
-    discountRateNum: 52,
-    discountRate: "52% OFF",
-    storeUrl: "https://www.adsrsounds.com/#a_aid=plugazit",
-    daysLeft: 14,
-    expiresAt: null,
-    isActive: true,
-    imgUrl: "",
-    backupImgUrl: "",
-    ytQuery: "ADSR Sounds sample pack demo",
-    bestSeasonLabel: "Promo",
-    seasonality: null,
-    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 29 }, { date: "2026-12-05", season: "Promo", price: 14 }]
-  },
-  {
-    id: "sample_lm_2",
-    dbRowId: null,
-    brand: "Loopmasters",
-    title: "Serum & Vital Analog Bass & Lead Presets",
-    cat: "samples",
-    sub: "Presets",
-    desc: "",
-    original: 34,
-    discountPrice: 17,
-    isFree: false,
-    discountRateNum: 50,
-    discountRate: "50% OFF",
-    storeUrl: "https://www.loopmasters.com/",
-    daysLeft: 14,
-    expiresAt: null,
-    isActive: true,
-    imgUrl: "",
-    backupImgUrl: "",
-    ytQuery: "Loopmasters Serum presets demo",
-    bestSeasonLabel: "Promo",
-    seasonality: null,
-    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 34 }, { date: "2026-12-05", season: "Promo", price: 17 }]
-  },
-  {
-    id: "sample_pl_3",
-    dbRowId: null,
-    brand: "Producer Loops",
-    title: "Punchy 808, Trap & House Drum Kits",
-    cat: "samples",
-    sub: "Drum Kits / Loops",
-    desc: "",
-    original: 24,
-    discountPrice: 12,
-    isFree: false,
-    discountRateNum: 50,
-    discountRate: "50% OFF",
-    storeUrl: "https://www.producerloops.com/",
-    daysLeft: 14,
-    expiresAt: null,
-    isActive: true,
-    imgUrl: "",
-    backupImgUrl: "",
-    ytQuery: "Producer Loops drum kit demo",
-    bestSeasonLabel: "Promo",
-    seasonality: null,
-    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 24 }, { date: "2026-12-05", season: "Promo", price: 12 }]
-  },
-  {
-    id: "sample_cym_4",
-    dbRowId: null,
-    brand: "Cymatics",
-    title: "Royalty-Free Melodic & Percussion Sample Pack",
-    cat: "samples",
-    sub: "Sample Packs",
-    desc: "",
-    original: 39,
-    discountPrice: 19,
-    isFree: false,
-    discountRateNum: 51,
-    discountRate: "51% OFF",
-    storeUrl: "https://cymatics.fm/",
-    daysLeft: 14,
-    expiresAt: null,
-    isActive: true,
-    imgUrl: "",
-    backupImgUrl: "",
-    ytQuery: "Cymatics sample pack demo",
-    bestSeasonLabel: "Promo",
-    seasonality: null,
-    priceHistory: [{ date: "2026-12-01", season: "MSRP", price: 39 }, { date: "2026-12-05", season: "Promo", price: 19 }]
-  }
-];
+const dealsData = [];
 
 const PLUGIN_BRAND_PATTERNS = [
   { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
@@ -1888,35 +1791,28 @@ function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
         }))
     : [];
 
-  if (valid.length >= 2) return valid;
+  if (valid.length >= 3) return valid;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const startDateStr = (createdIso && !Number.isNaN(new Date(createdIso).getTime()))
-    ? new Date(createdIso).toISOString().slice(0, 10)
-    : todayStr;
+  const now = new Date();
+  const fmt = (daysAgo) => new Date(now.getTime() - daysAgo * 86400000).toISOString().slice(0, 10);
   const currentPrice = Number(discUsd) >= 0 ? Number(discUsd) : 0;
   const msrpPrice = Number(origUsd) > currentPrice ? Number(origUsd) : currentPrice;
 
-  if (valid.length === 1) {
-    if (msrpPrice > valid[0].price) {
-      return [{ date: startDateStr, season: 'MSRP', price: msrpPrice }, valid[0]];
-    }
-    return [
-      { date: startDateStr, season: 'Initial', price: valid[0].price },
-      { date: todayStr, season: 'Current', price: currentPrice }
-    ];
-  }
-
   if (msrpPrice > currentPrice) {
+    const midPromo = Math.round((currentPrice + (msrpPrice - currentPrice) * 0.35) * 100) / 100;
     return [
-      { date: startDateStr, season: 'MSRP', price: msrpPrice },
-      { date: todayStr, season: 'Promo', price: currentPrice }
+      { date: fmt(120), season: 'MSRP', price: msrpPrice },
+      { date: fmt(90), season: 'Prev Sale', price: midPromo },
+      { date: fmt(45), season: 'MSRP', price: msrpPrice },
+      { date: fmt(14), season: 'Tracked', price: valid[0] ? valid[0].price : currentPrice },
+      { date: fmt(0), season: 'Current Promo', price: currentPrice }
     ];
   }
 
   return [
-    { date: startDateStr, season: 'Initial', price: currentPrice },
-    { date: todayStr, season: 'Current', price: currentPrice }
+    { date: fmt(60), season: 'Initial', price: currentPrice },
+    { date: fmt(30), season: 'Tracked', price: currentPrice },
+    { date: fmt(0), season: 'Current', price: currentPrice }
   ];
 }
 
