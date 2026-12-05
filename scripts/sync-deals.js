@@ -987,35 +987,50 @@ async function saveDealRow(existingId, payload) {
   return true;
 }
 
-async function fetchStoreDiscoveryCandidates() {
-  const pages = [
-    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique Deals" },
-    { url: "https://www.waves.com/specials", feedName: "Waves Specials" }
+async function launchSyncBrowser() {
+  try {
+    const pw = await import("playwright");
+    return await pw.chromium.launch({ headless: true });
+  } catch {
+    return null;
+  }
+}
+
+async function discoverStoreLinksWithPlaywright(browser) {
+  if (!browser) return [];
+  const targets = [
+    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 25 },
+    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 25 }
   ];
+
   const found = [];
   const seen = new Set();
 
-  for (const pg of pages) {
+  for (const t of targets) {
+    let page = null;
     try {
-      const res = await fetchWithTimeout(pg.url, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-          "Accept": "text/html,application/xhtml+xml",
-          "Accept-Language": "en-US,en;q=0.9"
-        }
-      }, 9000);
-      if (!res || !res.ok) continue;
-      const html = (await res.text()).slice(0, 350000);
-      const linkRx = /<a\b[^>]*href=["']https?:\/\/(?:www\.)?(?:pluginboutique\.com\/product\/|waves\.com\/plugins\/)[^"'#?]+[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
-      let m;
-      while ((m = linkRx.exec(html)) !== null) {
-        const href = String(m[1] || "").trim();
-        const rawLabel = stripHtml(m[2] || "").replace(/\s+/g, " ").trim();
-        if (!href || seen.has(href)) continue;
-        if (!isDirectSingleProductUrl(href)) continue;
-        seen.add(href);
+      page = await browser.newPage({
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+      });
+      await page.goto(t.url, { waitUntil: "networkidle", timeout: 25000 }).catch(() => {});
+      await page.waitForTimeout(2000);
 
-        const slugTitle = href
+      const anchors = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll("a[href]")).map(a => ({
+          href: a.href || "",
+          text: (a.innerText || a.textContent || "").replace(/\s+/g, " ").trim()
+        }));
+      });
+
+      let count = 0;
+      for (const a of anchors) {
+        const cleanHref = String(a.href || "").split("#")[0].split("?")[0].replace(/\/+$/, "");
+        if (!cleanHref || seen.has(cleanHref)) continue;
+        if (!t.rx.test(cleanHref)) continue;
+        if (!isDirectSingleProductUrl(cleanHref)) continue;
+        seen.add(cleanHref);
+
+        const slugTitle = cleanHref
           .split("/")
           .filter(Boolean)
           .pop()
@@ -1024,29 +1039,132 @@ async function fetchStoreDiscoveryCandidates() {
           .replace(/\b\w/g, ch => ch.toUpperCase())
           .trim();
 
-        const title = cleanTitle(rawLabel && rawLabel.length >= 4 && !/^\$|£|€/.test(rawLabel) ? rawLabel : slugTitle);
+        const label = a.text && a.text.length >= 4 && a.text.length <= 90 && !/^(buy|add|view|more|details|save|\$|€|£)/i.test(a.text)
+          ? a.text
+          : slugTitle;
+
+        const title = cleanTitle(label);
         if (!title || title.length < 3) continue;
+
         found.push({
           title,
-          summary: rawLabel || title,
-          link: href,
-          feedName: pg.feedName
+          summary: a.text || title,
+          link: cleanHref,
+          feedName: t.feedName
         });
-        if (found.length >= 40) break;
+        count++;
+        if (count >= t.max) break;
       }
-    } catch {}
+      console.log(`[DISCOVER] ${t.feedName}: found ${count} product links`);
+    } catch (e) {
+      console.warn(`[DISCOVER] ${t.feedName} failed:`, e && e.message ? e.message : e);
+    } finally {
+      if (page) await page.close().catch(() => {});
+    }
   }
   return found;
 }
 
-function isStrictNewDealCandidate(payload, isStoreTarget) {
+async function verifyProductPageWithPlaywright(browser, productUrl) {
+  if (!browser) return null;
+  let page = null;
+  try {
+    page = await browser.newPage({
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    });
+    await page.goto(productUrl, { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+
+    const extracted = await page.evaluate(() => {
+      const isVisible = el => {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        const st = window.getComputedStyle(el);
+        return rect.width > 0 && rect.height > 0 && st.display !== "none" && st.visibility !== "hidden";
+      };
+
+      const h1El = Array.from(document.querySelectorAll("h1")).find(isVisible) || document.querySelector("h1");
+      const pageTitle = h1El ? (h1El.innerText || h1El.textContent || "").replace(/\s+/g, " ").trim() : "";
+
+      const ogImg = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
+      const imageUrl = ogImg ? (ogImg.getAttribute("content") || "").trim() : "";
+
+      const strikeEls = Array.from(document.querySelectorAll("del, s, strike, .line-through, .oldPrice, [class*='line-through'], [class*='strike'], [class*='was'], [class*='regular']"))
+        .filter(isVisible);
+
+      let pairedSaleText = "";
+      let pairedOrigText = "";
+      for (const sEl of strikeEls) {
+        const sTxt = (sEl.innerText || sEl.textContent || "").trim();
+        if (!/[$€£]/.test(sTxt)) continue;
+        const prev = sEl.previousElementSibling;
+        const next = sEl.nextElementSibling;
+        const parent = sEl.parentElement;
+
+        if (prev && isVisible(prev) && /[$€£]/.test(prev.innerText || prev.textContent || "")) {
+          pairedSaleText = (prev.innerText || prev.textContent || "").trim();
+          pairedOrigText = sTxt;
+          break;
+        }
+        if (next && isVisible(next) && /[$€£]/.test(next.innerText || next.textContent || "")) {
+          pairedSaleText = (next.innerText || next.textContent || "").trim();
+          pairedOrigText = sTxt;
+          break;
+        }
+        if (parent && isVisible(parent)) {
+          const pTxt = (parent.innerText || parent.textContent || "").trim();
+          if (pTxt.length > 3 && pTxt.length < 160 && /[$€£]/.test(pTxt)) {
+            pairedSaleText = pTxt;
+            pairedOrigText = sTxt;
+            break;
+          }
+        }
+      }
+
+      return { pageTitle, imageUrl, pairedSaleText, pairedOrigText };
+    });
+
+    const parseMoney = txt => {
+      const out = [];
+      for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
+        const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
+        if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
+      }
+      return out;
+    };
+
+    const origCandidates = parseMoney(extracted.pairedOrigText);
+    const saleCandidates = parseMoney(extracted.pairedSaleText).filter(v => !origCandidates.includes(v));
+    if (origCandidates.length === 0 || saleCandidates.length === 0) return null;
+
+    const salePrice = Math.min(...saleCandidates);
+    const origPrice = origCandidates.find(v => v > salePrice && v <= salePrice * 35);
+    if (!origPrice) return null;
+
+    const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
+    if (discountRate < 5 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
+
+    return {
+      pageTitle: cleanTitle(extracted.pageTitle || ""),
+      imageUrl: extracted.imageUrl && /^https?:\/\//i.test(extracted.imageUrl) ? extracted.imageUrl : null,
+      sale_price: salePrice,
+      original_price: origPrice,
+      discount_rate: discountRate
+    };
+  } catch {
+    return null;
+  } finally {
+    if (page) await page.close().catch(() => {});
+  }
+}
+
+function isStrictNewDealCandidate(payload) {
   if (!isTrustedDealPayload(payload)) return false;
   const hay = `${payload.title || ""} ${payload.source_url || ""}`;
   if (SPAM_NON_DEAL_RX.test(hay)) return false;
   if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|complete\s+overview|guide|review|roundup)\b/i.test(payload.title || "")) {
     return false;
   }
-
   if (payload.is_free) return true;
 
   const sale = Number(payload.sale_price);
@@ -1055,11 +1173,8 @@ function isStrictNewDealCandidate(payload, isStoreTarget) {
   if (!Number.isFinite(sale) || !Number.isFinite(orig)) return false;
   if (sale < MIN_PAID_SALE_PRICE) return false;
   if (orig <= sale || orig > sale * 35) return false;
-  if (rate < 1 || rate > MAX_REASONABLE_DISCOUNT_RATE) return false;
-
-  if (isStoreTarget && !TRUSTED_STORE_RX.test(payload.source_url)) {
-    return false;
-  }
+  if (rate < 5 || rate > MAX_REASONABLE_DISCOUNT_RATE) return false;
+  if (!TRUSTED_STORE_RX.test(payload.source_url)) return false;
   return true;
 }
 
@@ -1073,101 +1188,112 @@ async function syncDeals() {
 
   const candidates = [];
   for (const feed of RSS_FEEDS) {
-    try {
-      const items = await parseRssWithTimeout(feed.url, RSS_TIMEOUT_MS);
-      for (const item of items) {
-        const targetUrl = extractBestTargetUrl(item);
-        const title = cleanTitle(item.title || "");
-        const summary = stripHtml(item["content:encoded"] || item.content || item.summary || item.description || "");
-        if (!title || !targetUrl) continue;
-        candidates.push({ title, summary, link: targetUrl, feedName: feed.name });
+    const feedUrls = Array.isArray(feed.urls) ? feed.urls : (feed.url ? [feed.url] : []);
+    for (const fUrl of feedUrls) {
+      try {
+        const items = await parseRssWithTimeout(fUrl, RSS_TIMEOUT_MS);
+        for (const item of items) {
+          const targetUrl = extractBestTargetUrl(item);
+          const title = cleanTitle(item.title || "");
+          const summary = stripHtml(item["content:encoded"] || item.content || item.summary || item.description || "");
+          if (!title || !targetUrl) continue;
+          candidates.push({ title, summary, link: targetUrl, feedName: feed.name });
+        }
+      } catch (err) {
+        console.warn("Feed skipped:", feed.name, err && err.message ? err.message : err);
       }
-    } catch (err) {
-      console.warn("Feed skipped:", feed.name, err && err.message ? err.message : err);
     }
   }
 
-  const storeDiscovered = await fetchStoreDiscoveryCandidates();
-  candidates.push(...storeDiscovered);
-
+  const browser = await launchSyncBrowser();
   let added = 0;
   let skipped = 0;
 
-  for (const cand of candidates) {
-    const targetUrl = String(cand.link || "").trim();
-    if (!targetUrl || isBlockedDomain(targetUrl) || !isDirectSingleProductUrl(targetUrl)) {
-      skipped++;
-      continue;
-    }
+  try {
+    const storeDiscovered = await discoverStoreLinksWithPlaywright(browser);
+    candidates.push(...storeDiscovered);
 
-    const existing = await getExistingDealBySourceUrl(targetUrl);
-    if (existing) {
-      skipped++;
-      continue;
-    }
-
-    const pricing = parsePricing(cand.title, cand.summary);
-    if (!pricing) {
-      skipped++;
-      continue;
-    }
-
-    const brand = inferBrand(cand.title, targetUrl, cand.feedName);
-    const category = inferCategory(`${cand.title} ${cand.summary} ${brand}`);
-    const payload = {
-      brand,
-      title: cand.title,
-      category,
-      original_price: pricing.original_price,
-      sale_price: pricing.sale_price,
-      discount_rate: pricing.discount_rate,
-      is_free: pricing.is_free,
-      is_active: true,
-      source_url: targetUrl,
-      affiliate_url: targetUrl,
-      expires_at: expiresAt,
-      price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
-      updated_at: nowIso
-    };
-
-    const isPluginBoutiqueOrWaves = /pluginboutique\.com|waves\.com/i.test(targetUrl);
-    if (isPluginBoutiqueOrWaves && !payload.is_free) {
-      const liveData = await fetchLiveProductPageData(targetUrl, payload.title);
-      if (!liveData || !Number.isFinite(liveData.liveSalePrice) || liveData.liveSalePrice < MIN_PAID_SALE_PRICE) {
+    for (const cand of candidates) {
+      const targetUrl = String(cand.link || "").trim();
+      if (!targetUrl || isBlockedDomain(targetUrl) || !isDirectSingleProductUrl(targetUrl)) {
         skipped++;
         continue;
       }
-      if (!Number.isFinite(liveData.liveOrigPrice) || liveData.liveOrigPrice <= liveData.liveSalePrice) {
+
+      const existing = await getExistingDealBySourceUrl(targetUrl);
+      if (existing) {
         skipped++;
         continue;
       }
-      payload.sale_price = liveData.liveSalePrice;
-      payload.original_price = liveData.liveOrigPrice;
-      payload.discount_rate = Math.round(((payload.original_price - payload.sale_price) / payload.original_price) * 100);
-      payload.price_history = buildOrAppendPriceHistory([], {
-        original_price: payload.original_price,
-        sale_price: payload.sale_price,
-        is_free: false
-      }, todayIsoDate);
-      if (liveData.imageUrl) payload.image_url = liveData.imageUrl;
-    }
 
-    if (!isStrictNewDealCandidate(payload, true)) {
-      skipped++;
-      continue;
-    }
+      let pricing = null;
+      let finalTitle = cand.title;
+      let finalImage = null;
 
-    try {
-      const saved = await saveDealRow(null, payload);
-      if (saved) {
-        added++;
-        console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
+      if (/pluginboutique\.com|waves\.com|adsrsounds\.com|arturia\.com|spitfireaudio\.com/i.test(targetUrl)) {
+        const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
+        if (!verified) {
+          skipped++;
+          continue;
+        }
+        pricing = {
+          original_price: verified.original_price,
+          sale_price: verified.sale_price,
+          discount_rate: verified.discount_rate,
+          is_free: false
+        };
+        if (verified.pageTitle && verified.pageTitle.length >= 3) {
+          finalTitle = verified.pageTitle;
+        }
+        if (verified.imageUrl) {
+          finalImage = verified.imageUrl;
+        }
       } else {
+        pricing = parsePricing(cand.title, cand.summary);
+        if (!pricing || (!pricing.is_free && pricing.original_price <= pricing.sale_price)) {
+          skipped++;
+          continue;
+        }
+      }
+
+      const brand = inferBrand(finalTitle, targetUrl, cand.feedName);
+      const category = inferCategory(`${finalTitle} ${cand.summary} ${brand}`);
+      const payload = {
+        brand,
+        title: finalTitle,
+        category,
+        original_price: pricing.original_price,
+        sale_price: pricing.sale_price,
+        discount_rate: pricing.discount_rate,
+        is_free: pricing.is_free,
+        is_active: true,
+        source_url: targetUrl,
+        affiliate_url: targetUrl,
+        expires_at: expiresAt,
+        price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
+        updated_at: nowIso,
+        ...(finalImage ? { image_url: finalImage } : {})
+      };
+
+      if (!isStrictNewDealCandidate(payload)) {
+        skipped++;
+        continue;
+      }
+
+      try {
+        const saved = await saveDealRow(null, payload);
+        if (saved) {
+          added++;
+          console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
+        } else {
+          skipped++;
+        }
+      } catch {
         skipped++;
       }
-    } catch {
-      skipped++;
     }
+  } finally {
+    if (browser) await browser.close().catch(() => {});
   }
 
   console.log(`Sync complete. Added: ${added}, Skipped: ${skipped}`);
