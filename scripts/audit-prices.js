@@ -1,7 +1,7 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
-const MAX_MSRP_RATIO = 16;
+const MAX_MSRP_RATIO = 12;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -208,50 +208,57 @@ async function extractPricesWithHeadlessBrowser(url) {
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
 
     const domFocus = await page.evaluate(() => {
-      const h1 = document.querySelector('h1');
-      const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => /add to cart/i.test((el.textContent || '').trim()));
-      let mainText = '';
-      if (h1 && cartBtn) {
-        let cur = h1.parentElement;
-        for (let i = 0; i < 6 && cur; i++) {
-          if (cur.contains(cartBtn)) {
-            const txt = (cur.innerText || '').trim();
-            if (txt.length > 10 && txt.length < 1500) {
-              mainText = txt;
-              break;
-            }
-          }
-          cur = cur.parentElement;
-        }
-      }
-      if (!mainText && h1) {
-        let cur = h1.parentElement;
+      const strikeEls = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="line-through"], [class*="strike"], [class*="was"]'));
+      const strikeTexts = strikeEls
+        .map(el => (el.innerText || el.textContent || '').trim())
+        .filter(Boolean);
+
+      const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => {
+        const t = (el.innerText || el.textContent || '').trim();
+        return /^add to cart$/i.test(t) || /add to cart/i.test(t);
+      });
+
+      let pricePairText = '';
+      if (cartBtn) {
+        let cur = cartBtn.previousElementSibling || (cartBtn.parentElement && cartBtn.parentElement.previousElementSibling);
         for (let i = 0; i < 4 && cur; i++) {
           const txt = (cur.innerText || '').trim();
-          if (txt.length > 10 && txt.length < 1200 && /[$€£]/.test(txt)) {
-            mainText = txt;
+          if (txt.length > 3 && txt.length < 180 && /[$€£]/.test(txt)) {
+            pricePairText = txt;
             break;
           }
-          cur = cur.parentElement;
+          cur = cur.previousElementSibling || cur.parentElement;
         }
       }
-      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"], [class*="old"]'))
-        .map(el => (el.textContent || '').trim())
-        .filter(Boolean);
-      return { mainText, strikeTexts };
+
+      if (!pricePairText) {
+        const h1 = document.querySelector('h1');
+        if (h1) {
+          let cur = h1.parentElement;
+          for (let i = 0; i < 3 && cur; i++) {
+            const txt = (cur.innerText || '').trim();
+            if (txt.length > 5 && txt.length < 300 && /[$€£]/.test(txt)) {
+              pricePairText = txt;
+              break;
+            }
+            cur = cur.parentElement;
+          }
+        }
+      }
+
+      return { pricePairText, strikeTexts };
     });
 
-    const mainMoney = extractMoneyMatches(domFocus.mainText);
+    const pairMoney = extractMoneyMatches(domFocus.pricePairText);
     const strikeMoney = domFocus.strikeTexts.flatMap(t => extractMoneyMatches(t));
 
-    if (mainMoney.length > 0) {
-      const sortedMain = [...mainMoney].sort((a, b) => a - b);
-      const saleVal = sortedMain[0];
+    if (pairMoney.length > 0) {
+      const saleVal = pairMoney[0];
       const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const mainAbove = sortedMain.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const origVal = strikeAbove.length
-        ? Math.min(...strikeAbove)
-        : (mainAbove.length ? mainAbove[0] : saleVal);
+      const pairAbove = pairMoney.slice(1).filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
+      const origVal = pairAbove.length
+        ? pairAbove[0]
+        : (strikeAbove.length ? Math.min(...strikeAbove) : saleVal);
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),
@@ -339,8 +346,8 @@ async function auditAllPrices() {
 
       let live = extractPricesFromHtml(html);
 
-      const isPluginBoutique = /pluginboutique\.com/i.test(targetUrl);
-      if (isPluginBoutique || !live || live.original_price <= live.sale_price) {
+      const usesDynamicDom = /pluginboutique\.com|spitfireaudio\.com/i.test(targetUrl);
+      if (usesDynamicDom || !live || live.original_price <= live.sale_price) {
         const browserLive = await extractPricesWithHeadlessBrowser(targetUrl);
         if (browserLive === '__HTTP_404__') {
           await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
