@@ -216,35 +216,19 @@ const RSS_FEEDS = [
     requireExplicitDealSignal: true
   },
   {
-    name: 'ADSR Sounds Sample Packs & Presets',
-    urls: [
-      'https://www.adsrsounds.com/category/sample-packs/feed/',
-      'https://www.adsrsounds.com/category/synth-presets/feed/'
-    ],
+    name: 'ADSR Sounds Sample Packs',
+    urls: ['https://www.adsrsounds.com/category/sample-packs/feed/'],
     requireExplicitDealSignal: false
   },
   {
     name: 'Loopmasters Deals',
-    urls: [
-      'https://www.loopmasters.com/genres/126-Sale/products.rss',
-      'https://www.loopmasters.com/products.rss'
-    ],
+    urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
     requireExplicitDealSignal: false
   },
   {
-    name: 'Producer Loops',
-    urls: ['https://www.producerloops.com/rss.php'],
+    name: 'Producer Loops Deals',
+    urls: ['https://www.producerloops.com/rss/deals.xml'],
     requireExplicitDealSignal: false
-  },
-  {
-    name: 'Black Octopus Sound',
-    urls: ['https://blackoctopus-sound.com/feed/'],
-    requireExplicitDealSignal: false
-  },
-  {
-    name: 'Echo Sound Works',
-    urls: ['https://www.echosoundworks.com/blog-feed.xml'],
-    requireExplicitDealSignal: true
   }
 ];
 
@@ -336,15 +320,61 @@ function extractBestTargetUrl(item) {
   return null;
 }
 
+function sanitizeXmlEntities(xml) {
+  return String(xml || '').replace(/\x26(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '\x26amp;');
+}
+
+async function fetchProductOgImage(productUrl) {
+  try {
+    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+    const res = await fetchWithTimeout(productUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml'
+      }
+    }, 6000);
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 120000);
+    const patterns = [
+      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
+      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
+      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+name=["']twitter:image["']/i
+    ];
+    for (const rx of patterns) {
+      const m = html.match(rx);
+      if (m && m[1]) {
+        const u = m[1].trim().replace(/&/g, '&');
+        if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(u)) {
+          return u;
+        }
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function extractImageUrl(item) {
   if (item.enclosure && typeof item.enclosure.url === 'string' && /^https?:\/\//i.test(item.enclosure.url)) {
     return item.enclosure.url.trim();
   }
+  const mediaKeys = ['media:content', 'media:thumbnail', 'mediaContent', 'mediaThumbnail'];
+  for (const k of mediaKeys) {
+    const val = item[k];
+    const arr = Array.isArray(val) ? val : val ? [val] : [];
+    for (const entry of arr) {
+      const u = entry?.$?.url || entry?.url;
+      if (typeof u === 'string' && /^https?:\/\//i.test(u)) return u.trim();
+    }
+  }
   const rawBlob = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-  const imgMatch = rawBlob.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-  if (imgMatch && imgMatch[1]) {
-    const candidate = imgMatch[1].trim();
-    if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji)/i.test(candidate)) {
+  const imgRegex = /<img[^>]+src=["'](https?:\/\/[^"']+)["']/gi;
+  let m;
+  while ((m = imgRegex.exec(rawBlob)) !== null) {
+    const candidate = m[1].trim().replace(/&/g, '&');
+    if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1|spacer|doubleclick|facebook\.com\/tr)/i.test(candidate)) {
       return candidate;
     }
   }
@@ -651,6 +681,9 @@ function isTrustedDealPayload(payload) {
   return true;
 }
 async function saveDealRow(existingId, payload) {
+  if (!payload.image_url && payload.source_url) {
+    payload.image_url = await fetchProductOgImage(payload.source_url);
+  }
   if (!isTrustedDealPayload(payload)) return null;
   const endpoint = existingId
     ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(existingId)}`
@@ -672,6 +705,7 @@ async function saveDealRow(existingId, payload) {
     const body = await res.text();
     throw new Error(`${method} failed (${res.status}): ${body}`);
   }
+  return true;
 }
 
 
