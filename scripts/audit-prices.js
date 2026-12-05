@@ -289,7 +289,8 @@ async function extractPricesWithHeadlessBrowser(url) {
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
+        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0,
+        _debug: `paired(${domFocus.pairedSaleText} | ${domFocus.pairedOrigText})`
       };
     }
 
@@ -301,11 +302,13 @@ async function extractPricesWithHeadlessBrowser(url) {
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
+        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0,
+        _debug: `pair(${domFocus.pricePairText})`
       };
     }
 
-    return extractPricesFromHtml(renderedHtml);
+    const fallback = extractPricesFromHtml(renderedHtml);
+    return fallback ? { ...fallback, _debug: 'html-fallback' } : null;
   } catch {
     return null;
   } finally {
@@ -418,6 +421,8 @@ async function auditAllPrices() {
       const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
       const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
       const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
+
+      console.log(`[TRACE] "${row.title}" | DB: ${dbSale}/${dbOrig} | LIVE: ${nextSale}/${nextOrig} (${nextRate}%) | ${live._debug || 'html'}`);
 
       if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged) {
         mismatches++;
