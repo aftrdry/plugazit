@@ -2395,7 +2395,7 @@ function renderDeals() {
             const showImg = Boolean(initialSrc);
             return `
               <div class="plugin-ui-fallback" style="display:flex;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
+              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';this.style.display='block';const fb=this.parentElement?.querySelector('.plugin-ui-fallback');if(fb)fb.style.display='none';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
             `;
           })()}
         </div>
