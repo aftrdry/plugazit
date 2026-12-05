@@ -197,7 +197,63 @@ const CURATED_FREE_PLUGINS = [
   }
 ];
 
-const CURATED_SAMPLE_DISCOUNT_DEALS = [];
+const CURATED_SAMPLE_DISCOUNT_DEALS = [
+  {
+    brand: 'ADSR Sounds',
+    title: 'Modern Synth & Bass Sample Pack [Sample Packs]',
+    category: 'Sample Packs & Presets',
+    original_price: 29,
+    sale_price: 14.5,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.adsrsounds.com/product/presets/',
+    youtube_id: 'ADSR Sounds sample pack demo'
+  },
+  {
+    brand: 'Loopmasters',
+    title: 'Analog Techno & House Drum Kits & Loops [Drum Kits / Loops]',
+    category: 'Sample Packs & Presets',
+    original_price: 34.95,
+    sale_price: 17.45,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.loopmasters.com/genres/',
+    youtube_id: 'Loopmasters drum kit demo'
+  },
+  {
+    brand: 'Producer Loops',
+    title: 'Serum & Vital Future Bass Presets [Presets]',
+    category: 'Sample Packs & Presets',
+    original_price: 24.95,
+    sale_price: 12.45,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.producerloops.com/Genres/',
+    youtube_id: 'Producer Loops Serum presets'
+  },
+  {
+    brand: 'Arturia',
+    title: 'Pigments Polychrome Software Synthesizer',
+    category: 'Synths & Instruments',
+    original_price: 199,
+    sale_price: 99,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.arturia.com/products/software-instruments/pigments/overview',
+    youtube_id: 'Arturia Pigments sound demo'
+  },
+  {
+    brand: 'Spitfire Audio',
+    title: 'BBC Symphony Orchestra Core',
+    category: 'Synths & Instruments',
+    original_price: 449,
+    sale_price: 299,
+    discount_rate: 33,
+    is_free: false,
+    source_url: 'https://www.spitfireaudio.com/bbc-symphony-orchestra-core',
+    youtube_id: 'BBC Symphony Orchestra Core review'
+  }
+];
 
 const RSS_FEEDS = [
   {
@@ -467,11 +523,12 @@ function isConditionalFreebie(title, summary) {
 function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const t = String(title || '').toLowerCase();
   const s = String(summary || '').toLowerCase();
-  if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview|guide|review|interview|arrives\s+in|coming\s+soon|updates?\s+.*to\s+v?\d)\b/i.test(t)) return true;
+  if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|complete\s+overview|interview|review)\b/i.test(t)) return true;
   if (SPAM_NON_DEAL_RX.test(`${t} ${s}`)) return true;
-  const hasPriceOrOff = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?)/i.test(`${t} ${s}`);
+  const hasDealSignal = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?|\b(?:sale|deal|deals|discount|price\s+drop|bundle|sample\s*pack|preset|presets|drum\s*kit|loops?|synth|plugin|vst)\b)/i.test(`${t} ${s}`);
   const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
-  if (!hasPriceOrOff && !hasExplicitFree) return true;
+  if (!hasDealSignal && !hasExplicitFree) return true;
+  if (requireExplicitDealSignal && !hasDealSignal && !hasExplicitFree) return true;
   return false;
 }
 
@@ -805,7 +862,7 @@ function isDirectSingleProductUrl(rawUrl) {
     const path = (u.pathname || '/').replace(/\/+$/, '');
     if (!path || path === '/') return false;
     const low = path.toLowerCase();
-    if (/\/(tutorial|tutorials|blog|news|article|articles|category|categories|tag|tags|author|search|feed|rss|cart|checkout|account|login|free-downloads|free-download-vault|free_sample_packs)/.test(low)) return false;
+    if (/^\/(tag|tags|author|search|feed|rss|cart|checkout|account|login|privacy|terms|contact|about)\/?$/.test(low)) return false;
     return true;
   } catch {
     return false;
