@@ -1992,6 +1992,7 @@ function buildCrossStoreLinks(deal) {
 
 function mapDbCategoryToFrontend(row, isFreeDeal) {
   const raw = `${row.category || ''} ${row.sub || ''} ${row.title || ''}`.toLowerCase();
+  const titleLow = String(row.title || '').toLowerCase();
 
   if (isFreeDeal) {
     return {
@@ -2002,15 +2003,26 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
     };
   }
 
-  if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
-    if (row.cat === 'samples' && row.sub === 'Presets') {
-      const titleLow = String(row.title || '').toLowerCase();
-      const hasDrumOrLoopInTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
-      const hasExplicitPresetInTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
-      if (hasDrumOrLoopInTitle && !hasExplicitPresetInTitle) {
-        return { cat: 'samples', sub: 'Drum Kits / Loops' };
-      }
+  const hasDrumOrLoopTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
+  const hasExplicitPresetTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
+
+  if (row.cat === 'samples' || /sample\s*packs?\s*&\s*presets/i.test(String(row.category || ''))) {
+    if (hasDrumOrLoopTitle && !hasExplicitPresetTitle) {
+      return { cat: 'samples', sub: 'Drum Kits / Loops' };
     }
+    if (hasExplicitPresetTitle && !hasDrumOrLoopTitle) {
+      return { cat: 'samples', sub: 'Presets' };
+    }
+    if (row.sub && row.sub !== '전체' && !(row.sub === 'Presets' && hasDrumOrLoopTitle)) {
+      return { cat: 'samples', sub: row.sub };
+    }
+    if (hasDrumOrLoopTitle) {
+      return { cat: 'samples', sub: 'Drum Kits / Loops' };
+    }
+    return { cat: 'samples', sub: 'Sample Packs' };
+  }
+
+  if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
     return { cat: row.cat, sub: row.sub };
   }
 
@@ -2034,7 +2046,7 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (/\b(orchestral|cinematic|symphonic|cinedream|speldosa|strings|brass)\b/.test(raw)) {
     return { cat: 'synth', sub: 'Cinematic/Orchestral' };
   }
-  if (/\b(kontakt|sample|library|piano|pianist|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
+  if (/\b(kontakt|sample|library|piano|pianist|guitar|guitarist|bassist|total\s*vi|vibe)\b/.test(raw)) {
     return { cat: 'synth', sub: 'Sample Library' };
   }
   if (/\b(synth|synthesizer|minimoog|analog\s*machines|instrument|serum|pigments|massive|polymax)\b/.test(raw)) {
@@ -2043,25 +2055,27 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   if (/\b(mastering|ozone|inflator|oxford\s*inflator|maximizer)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Mastering Chain' };
   }
-  if (/\b(saturat|tape|decapitator|distort|warmth|tube|console|fusion)\b/.test(raw)) {
+  if (/\b(tape|saturation|saturator|tube|console|preamp|drive|distortion)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Saturation/Tape' };
   }
-  if (/\b(reverb|delay|echoboy|crystalline|echo|space)\b/.test(raw)) {
+  if (/\b(reverb|delay|echo|valhalla|room|plate|chamber)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Reverb/Delay' };
   }
-  if (/\b(comp|compressor|limiter|dynamic|1176|la-?2a|distressor)\b/.test(raw)) {
+  if (/\b(compressor|limiter|comp|bus\s*comp|transient|gate|de-?esser)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'Compressor/Limiter' };
   }
-  if (/\b(eq|equalizer|pro-?q|pultec)\b/.test(raw)) {
+  if (/\b(\beq\b|equalizer|pro-?q|dynamic\s*eq|channel\s*strip|ssl|neve|api)\b/.test(raw)) {
     return { cat: 'mixing', sub: 'EQ' };
   }
-  if (/\b(scaler|analyzer|meter|utility|midi|chord)\b/.test(raw)) {
+  if (/\b(meter|analyzer|tuner|utility|span|insight|mono|phase)\b/.test(raw)) {
     return { cat: 'fx', sub: 'Utility/Analyzer' };
   }
+  if (/\b(chorus|flanger|phaser|tremolo|vibrato|modulation|filter|shaper|lfo)\b/.test(raw)) {
+    return { cat: 'fx', sub: 'Modulation' };
+  }
 
-  return { cat: 'fx', sub: 'Modulation' };
+  return { cat: 'fx', sub: 'Utility/Analyzer' };
 }
-
 async function fetchOfficialProductImage(targetUrl, deal = null) {
   const cleanUrl = parseSafeHttpUrl(targetUrl);
   if (!cleanUrl) return '';
