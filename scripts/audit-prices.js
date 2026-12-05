@@ -1,6 +1,7 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
+const MAX_MSRP_RATIO = 3.5;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -189,10 +190,10 @@ function extractPricesFromHtml(html) {
   const origCandidates = [...wasMatches, ...delMatches];
   if (!origPrice && origCandidates.length > 0) {
     const validOrigs = salePrice
-      ? origCandidates.filter(n => n > salePrice && n <= salePrice * 6)
+      ? origCandidates.filter(n => n > salePrice && n <= salePrice * MAX_MSRP_RATIO)
       : origCandidates;
     if (validOrigs.length > 0) {
-      origPrice = Math.max(...validOrigs);
+      origPrice = Math.min(...validOrigs);
     }
   }
 
@@ -234,27 +235,13 @@ async function extractPricesWithHeadlessBrowser(url) {
       let boxText = '';
       if (cartBtn) {
         let cur = cartBtn.parentElement;
-        for (let i = 0; i < 3 && cur; i++) {
+        for (let i = 0; i < 2 && cur; i++) {
           const txt = (cur.innerText || '').trim();
-          if (txt.length > 5 && txt.length < 500 && /[$€£]/.test(txt)) {
+          if (txt.length > 4 && txt.length < 250 && /[$€£]/.test(txt)) {
             boxText = txt;
             break;
           }
           cur = cur.parentElement;
-        }
-      }
-      if (!boxText) {
-        const h1 = document.querySelector('h1');
-        if (h1) {
-          let cur = h1.parentElement;
-          for (let i = 0; i < 2 && cur; i++) {
-            const txt = (cur.innerText || '').trim();
-            if (txt.length > 5 && txt.length < 400 && /[$€£]/.test(txt)) {
-              boxText = txt;
-              break;
-            }
-            cur = cur.parentElement;
-          }
         }
       }
       const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"]'))
@@ -269,9 +256,9 @@ async function extractPricesWithHeadlessBrowser(url) {
     if (boxMoney.length > 0) {
       const sortedBox = [...boxMoney].sort((a, b) => a - b);
       const saleVal = sortedBox[0];
-      const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * 6);
-      const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * 6);
-      const origVal = strikeAbove.length ? Math.max(...strikeAbove) : (boxAbove.length ? boxAbove[boxAbove.length - 1] : null);
+      const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
+      const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
+      const origVal = strikeAbove.length ? Math.min(...strikeAbove) : (boxAbove.length ? boxAbove[0] : null);
       return {
         sale_price: round2(saleVal),
         original_price: origVal ? round2(origVal) : null,
@@ -392,7 +379,7 @@ async function auditAllPrices() {
 
       const nextSale = live.sale_price;
       let nextOrig = dbOrig;
-      if (live.original_price && live.original_price > nextSale && live.original_price <= nextSale * 6) {
+      if (live.original_price && live.original_price > nextSale && live.original_price <= nextSale * MAX_MSRP_RATIO) {
         nextOrig = live.original_price;
       } else if (dbOrig > nextSale) {
         nextOrig = dbOrig;
