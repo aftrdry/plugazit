@@ -1,7 +1,7 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
-const MAX_MSRP_RATIO = 16;
+const MAX_MSRP_RATIO = 10;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -227,53 +227,39 @@ async function extractPricesWithHeadlessBrowser(url) {
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
     });
     await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
 
     const domFocus = await page.evaluate(() => {
-      const h1 = document.querySelector('h1');
       const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => /add to cart/i.test((el.textContent || '').trim()));
-      let detailText = '';
-      if (h1 && cartBtn) {
-        let cur = h1.parentElement;
-        for (let i = 0; i < 6 && cur; i++) {
-          if (cur.contains(cartBtn)) {
-            const txt = (cur.innerText || '').trim();
-            if (txt.length > 10 && txt.length < 1800) {
-              detailText = txt;
-              break;
-            }
-          }
-          cur = cur.parentElement;
-        }
-      }
-      if (!detailText && cartBtn) {
+      let boxText = '';
+      if (cartBtn) {
         let cur = cartBtn.parentElement;
-        for (let i = 0; i < 4 && cur; i++) {
+        for (let i = 0; i < 3 && cur; i++) {
           const txt = (cur.innerText || '').trim();
-          if (txt.length > 5 && txt.length < 900 && /[$€£]/.test(txt)) {
-            detailText = txt;
+          if (txt.length > 5 && txt.length < 400 && /[$€£]/.test(txt)) {
+            boxText = txt;
             break;
           }
           cur = cur.parentElement;
         }
       }
-      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"], [class*="old"]'))
+      const strikeTexts = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="strike"], [class*="was"]'))
         .map(el => (el.textContent || '').trim())
         .filter(Boolean);
-      return { detailText, strikeTexts };
+      return { boxText, strikeTexts };
     });
 
-    const detailMoney = extractMoneyMatches(domFocus.detailText);
+    const boxMoney = extractMoneyMatches(domFocus.boxText);
     const strikeMoney = domFocus.strikeTexts.flatMap(t => extractMoneyMatches(t));
 
-    if (detailMoney.length > 0) {
-      const sortedDetail = [...detailMoney].sort((a, b) => a - b);
-      const saleVal = sortedDetail[0];
+    if (boxMoney.length > 0) {
+      const sortedBox = [...boxMoney].sort((a, b) => a - b);
+      const saleVal = sortedBox[0];
       const strikeAbove = strikeMoney.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const detailAbove = sortedDetail.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const origVal = strikeAbove.length ? Math.max(...strikeAbove) : (detailAbove.length ? detailAbove[detailAbove.length - 1] : null);
+      const boxAbove = sortedBox.filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
+      const origVal = strikeAbove.length ? Math.min(...strikeAbove) : (boxAbove.length ? boxAbove[0] : null);
       return {
         sale_price: round2(saleVal),
         original_price: origVal ? round2(origVal) : null,
