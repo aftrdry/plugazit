@@ -25,6 +25,7 @@ let currentUserDaw = "Logic Pro";
 let rawCommunityPosts = [];
 let dealViewMode = 'card';
 let currentOpenDealId = null;
+let editingDealId = null;
 let currentOpenPostId = null;
 let editingPostId = null;
 let originalNickname = "";
@@ -2412,7 +2413,7 @@ function openDealDetailModal(id, skipHistory = false) {
     : '';
 
   const adminDeleteBtnHtml = isUserAdmin(currentUser)
-    ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button>`
+    ? `<div style="display:flex; gap:0.35rem; align-items:center;"><button type="button" class="nav-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="startEditDealItem(${safeDealId})">수정</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button></div>`
     : '';
 
   const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
@@ -2526,6 +2527,45 @@ function openDealDetailModal(id, skipHistory = false) {
     ${youtubeLinkCardHtml}
   `;
   openModal('dealDetailModal', skipHistory);
+}
+
+
+function resetDealEditorState() {
+  editingDealId = null;
+  const submitBtn = document.getElementById('btnSubmitDeal');
+  if (submitBtn) submitBtn.textContent = '새로운 딜 DB 등록 / 업데이트';
+}
+
+function startEditDealItem(dealId) {
+  if (!isUserAdmin(currentUser)) return;
+  const deal = dealsData.find(d => String(d.id) === String(dealId));
+  if (!deal) return;
+
+  editingDealId = deal.id;
+  closeModal('dealDetailModal');
+  if (typeof showPage === 'function') showPage('admin');
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? '';
+  };
+
+  setVal('dealBrand', deal.brand || '');
+  setVal('dealTitle', deal.title || '');
+  setVal('dealMainCat', deal.cat || 'fx');
+  if (typeof renderSubCategories === 'function') renderSubCategories();
+  setVal('dealSubCat', deal.sub || '전체');
+  setVal('dealOrigPrice', deal.original ?? 0);
+  setVal('dealDiscPrice', isFreeDealItem(deal) ? 0 : (deal.discountPrice ?? 0));
+  setVal('dealUrl', deal.storeUrl || '');
+  setVal('dealImgUrl', deal.imgUrl || '');
+  setVal('dealYoutubeInput', deal.ytQuery || deal.youtube_id || '');
+
+  const submitBtn = document.getElementById('btnSubmitDeal');
+  if (submitBtn) submitBtn.textContent = '선택한 딜 수정 저장';
+
+  const formEl = document.getElementById('dealBrand')?.closest('form');
+  if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function deleteDealItem(dealId) {
@@ -3371,13 +3411,73 @@ async function handleDealSubmit(e) {
     const rateStr = isFree ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
     const expiresAtIso = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
-    let insertedRowId = null;
 
     if (!isValidProductImageUrl(customImg, { brand, title }) && parseSafeHttpUrl(storeUrl)) {
       const autoFetched = await fetchOfficialProductImage(storeUrl, { brand, title });
       if (autoFetched) customImg = autoFetched;
     }
 
+    if (editingDealId !== null) {
+      const existingIdx = dealsData.findIndex(d => String(d.id) === String(editingDealId));
+      const existingDeal = existingIdx >= 0 ? dealsData[existingIdx] : null;
+      if (supabaseClient && existingDeal && existingDeal.dbRowId) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session || !isUserAdmin(session.user)) return;
+        const { error } = await supabaseClient
+          .from('deals')
+          .update({
+            brand,
+            title,
+            cat,
+            sub,
+            original_price: orig,
+            discount_price: disc,
+            sale_price: disc,
+            discount_rate: rateNum,
+            is_free: isFree,
+            is_active: true,
+            store_url: storeUrl,
+            affiliate_url: storeUrl,
+            img_url: isValidProductImageUrl(customImg) ? customImg : null,
+            image_url: isValidProductImageUrl(customImg) ? customImg : null,
+            youtube_id: ytInput || null,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', existingDeal.dbRowId);
+        if (error) { alert(error.message); return; }
+      }
+
+      if (existingIdx >= 0) {
+        dealsData[existingIdx] = {
+          ...existingDeal,
+          brand,
+          title,
+          cat,
+          sub,
+          original: orig,
+          discountPrice: disc,
+          isFree,
+          discountRateNum: rateNum,
+          discountRate: rateStr,
+          storeUrl,
+          imgUrl: isValidProductImageUrl(customImg) ? customImg : "",
+          ytQuery: ytInput || `${brand} ${title}`.trim(),
+          priceHistory: buildOrAppendPriceHistory
+            ? buildOrAppendPriceHistory(existingDeal.priceHistory, { original_price: orig, sale_price: disc, is_free: isFree }, new Date().toISOString().slice(0, 10))
+            : (existingDeal.priceHistory || defaults.priceHistory)
+        };
+      }
+
+      resetDealEditorState();
+      updateSavedDealCountBadge();
+      updateCartCountBadge();
+      renderDeals();
+      e.target.reset();
+      showPage('deals');
+      return;
+    }
+
+    let insertedRowId = null;
     if (supabaseClient) {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session || !isUserAdmin(session.user)) return;
