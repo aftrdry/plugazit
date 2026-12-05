@@ -78,7 +78,6 @@ function extractPricesFromHtml(html) {
   let salePrice = null;
   let origPrice = null;
 
-  // 1. JSON-LD offers
   const ldMatches = Array.from(html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
   for (const m of ldMatches) {
     try {
@@ -112,7 +111,6 @@ function extractPricesFromHtml(html) {
     } catch {}
   }
 
-  // 2. Meta price tags
   if (!salePrice) {
     const amtMeta =
       html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i) ||
@@ -123,9 +121,15 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  // 3. Plain text "was $XX.XX" / "was €XX.XX" / strikethrough tags
-  const plainText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  const wasMatches = Array.from(plainText.matchAll(/\bwas\s*([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi))
+  const plainText = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const wasMatches = Array.from(
+    plainText.matchAll(/\b(?:was|list(?:\s+price)?|regular(?:\s+price)?|msrp)\s*:?\s*([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi)
+  )
     .map(m => toUsd(parseFloat(m[2].replace(/,/g, '')), m[1]))
     .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= 4 && n < 5000);
 
