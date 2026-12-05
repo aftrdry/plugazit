@@ -2317,32 +2317,13 @@ function getFallbackUiUrl(deal) {
 async function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
   const step = parseInt(imgEl.dataset.fallbackStep || "0", 10);
-
-  if (step === 0 && deal && parseSafeHttpUrl(deal.storeUrl)) {
-    imgEl.dataset.fallbackStep = "1";
-    try {
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(deal.storeUrl)}&meta=true`);
-      if (res.ok) {
-        const json = await res.json();
-        const candidate = json?.data?.image?.url || "";
-        if (isValidProductImageUrl(candidate, deal) && imgEl.src !== candidate) {
-          deal.imgUrl = candidate;
-          imgEl.referrerPolicy = "no-referrer";
-          imgEl.src = candidate;
-          return;
-        }
-      }
-    } catch (e) {}
-  }
-
   const nextArt = getFallbackUiUrl(deal);
-  if (deal && step < 2 && nextArt && imgEl.src !== nextArt) {
-    imgEl.dataset.fallbackStep = "2";
+  if (deal && step === 0 && nextArt && imgEl.src !== nextArt) {
+    imgEl.dataset.fallbackStep = "1";
     imgEl.referrerPolicy = "no-referrer";
     imgEl.src = nextArt;
     return;
   }
-
   imgEl.style.opacity = "0";
   imgEl.style.display = "none";
   const fallback = imgEl.parentElement?.querySelector(".plugin-ui-fallback");
