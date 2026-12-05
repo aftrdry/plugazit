@@ -245,7 +245,7 @@ const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|
 function hasTrustedSampleOrPresetSignal(title, summary, targetUrl = "") {
   const blob = `${title} ${summary} ${targetUrl}`.toLowerCase();
   if (UNTRUSTED_LINK_HOSTS_RX.test(blob) || SPAM_NON_DEAL_RX.test(blob)) return false;
-  const hasPackOrPreset = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loop\s*pack|loops)\b/i.test(blob);
+  const hasPackOrPreset = /\b(sample\s*pack|samples|preset|presets|soundset|serum|vital|drum\s*kit|loop\s*pack|loops|midi\s*pack|construction\s*kit|kontakt\s*library)\b/i;
   const hasTrustOrDeal = TRUSTED_SAMPLE_SOURCES_RX.test(blob) || /\b(royalty[-\s]?free|100%\s*royalty|discount|off|sale|deal)\b/i.test(blob);
   return hasPackOrPreset && hasTrustOrDeal;
 }

@@ -2353,7 +2353,8 @@ function isSpecificDealStoreUrl(rawUrl) {
     const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
     const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
     const segments = path.split('/').filter(Boolean);
-    if (segments.length < 2) return false;
+    if (segments.length < 1) return false;
+    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 5) return false;
     for (const seg of segments) {
       const s = decodeURIComponent(seg).toLowerCase().trim();
       if (!s || blockedWords.includes(s)) return false;
@@ -2378,7 +2379,8 @@ function isDirectSingleProductUrl(rawUrl) {
     const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
     const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
     const segments = path.split('/').filter(Boolean);
-    if (segments.length < 2) return false;
+    if (segments.length < 1) return false;
+    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 5) return false;
     for (const seg of segments) {
       const s = decodeURIComponent(seg).toLowerCase().trim();
       if (!s || blockedWords.includes(s)) return false;
