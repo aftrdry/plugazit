@@ -350,7 +350,7 @@ function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
   const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
 
   if (SPAM_NON_DEAL_RX.test(`${t} ${s}`)) return true;
-  if (hasTrustedSampleOrPresetSignal(title, summary) && (hasPriceOrOff || hasExplicitFree || /\b(royalty[-\s]?free)\b/i.test(`${t} ${s}`))) return false;
+  if (hasTrustedSampleOrPresetSignal(title, summary) && hasPriceOrOff) return false;
   if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) return true;
   if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) return true;
   return false;
@@ -375,6 +375,13 @@ function parseExpirationIso(textBlob) {
   }
   if (ts <= Date.now()) return null;
   return new Date(ts).toISOString();
+}
+
+function inferSampleSubCategory(text) {
+  const low = String(text || "").toLowerCase();
+  if (/\b(preset|presets|serum|vital|wavetable|bank|banks)\b/.test(low)) return "Presets";
+  if (/\b(drum\s*kit|drum\s*kits|loop\s*pack|loops|one[-\s]?shots|808|percussion)\b/.test(low)) return "Drum Kits / Loops";
+  return "Sample Packs";
 }
 
 function inferCategory(text) {
@@ -652,7 +659,8 @@ async function syncDeals() {
           if (!sourceUrl || isBlockedDomain(sourceUrl)) continue;
 
           const brand = inferBrand(title, sourceUrl, feed.name);
-          const category = inferCategory(`${title} ${summary}`);
+          const category = inferCategory(`${title} ${summary} ${sourceUrl}`);
+          const sampleSub = category === "Sample Packs & Presets" ? inferSampleSubCategory(`${title} ${summary}`) : null;
           const imageUrl = extractImageUrl(item);
           const youtubeId = extractYoutubeId(rawHtml);
 
@@ -660,7 +668,7 @@ async function syncDeals() {
           const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, pricing, todayIsoDate);
 
           const rowPayload = {
-            title,
+            title: sampleSub && !new RegExp(sampleSub.split(" ")[0], "i").test(title) ? `${title} [${sampleSub}]` : title,
             brand,
             category,
             original_price: pricing.original_price,
