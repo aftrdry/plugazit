@@ -2079,16 +2079,7 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
   }
 
   if (!resolvedUrl) {
-    try {
-      if (Date.now() < microlinkRateLimitedUntil) return;
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(deal.storeUrl)}&meta=true`);
-      if (res.status === 429) { microlinkRateLimitedUntil = Date.now() + 10 * 60 * 1000; return; }
-      if (res.ok) {
-        const json = await res.json();
-        const candidate = json?.data?.image?.url || '';
-        if (isValidProductImageUrl(candidate, deal)) resolvedUrl = candidate.trim();
-      }
-    } catch (e) {}
+    // 공용 microlink 429 레이트 리밋 방지: 외부 메타 API 폴백 비활성화
   }
 
   dealAutoImageCache.set(cacheKey, resolvedUrl);
