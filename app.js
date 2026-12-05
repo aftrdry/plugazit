@@ -2080,7 +2080,9 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
 
   if (!resolvedUrl) {
     try {
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`);
+      if (Date.now() < microlinkRateLimitedUntil) return;
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(deal.storeUrl)}&meta=true`);
+      if (res.status === 429) { microlinkRateLimitedUntil = Date.now() + 10 * 60 * 1000; return; }
       if (res.ok) {
         const json = await res.json();
         const candidate = json?.data?.image?.url || '';
@@ -2314,6 +2316,7 @@ function getFallbackUiUrl(deal) {
   return "";
 }
 
+let microlinkRateLimitedUntil = 0;
 async function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
   const step = parseInt(imgEl.dataset.fallbackStep || "0", 10);
