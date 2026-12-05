@@ -675,17 +675,25 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = RSS_TIMEOUT_MS) {
 }
 
 async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
-  let timer;
-  try {
-    return await Promise.race([
-      parser.parseURL(feedUrl),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`RSS timeout after ${timeoutMs}ms`)), timeoutMs);
-      })
-    ]);
-  } finally {
-    clearTimeout(timer);
+  const res = await fetchWithTimeout(feedUrl, {
+    method: 'GET',
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      'Accept': 'application/rss+xml, application/xml, text/xml, application/atom+xml, */*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9'
+    }
+  }, timeoutMs);
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${res.statusText}`);
   }
+
+  const rawXml = await res.text();
+  const cleanedXml = sanitizeXmlEntities(rawXml)
+    .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+
+  return await parser.parseString(cleanedXml);
 }
 
 async function expireStaleDealsInDb(nowIso) {
