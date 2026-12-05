@@ -160,10 +160,11 @@ async function auditAllPrices() {
   const rows = await listRes.json();
   if (!Array.isArray(rows)) return;
 
-  console.log(`Loaded ${rows.length} deal rows from Supabase for full price audit.`);
+  console.log(`Loaded ${rows.length} deal rows from Supabase for safe price audit.`);
 
   let checked = 0;
   let deletedJunk = 0;
+  let skippedUnreliable = 0;
   let mismatches = 0;
   let updated = 0;
 
@@ -189,6 +190,10 @@ async function auditAllPrices() {
     const hay = `${row.title || ''} ${targetUrl}`;
     const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
 
+    const dbSale = Number(row.sale_price) || 0;
+    const dbOrig = Number(row.original_price) || 0;
+    const dbRate = Number(row.discount_rate) || 0;
+
     let nextSale = null;
     let nextOrig = null;
     let nextRate = null;
@@ -200,32 +205,35 @@ async function auditAllPrices() {
     } else {
       const html = await fetchHtml(targetUrl);
       const live = extractPricesFromHtml(html);
-      if (!live) continue;
+
+      // If live scrape fails or returns suspiciously tiny value (< $4) while DB has a legitimate higher price, do NOT overwrite with bad scrape
+      if (!live || live.sale_price < 4) {
+        if (dbSale < 4) {
+          skippedUnreliable++;
+          console.log(`[SKIP UNRELIABLE LOW DB PRICE] "${row.title}" (sale=${dbSale}) - manual/store check needed`);
+        }
+        continue;
+      }
 
       nextSale = live.sale_price;
-      const existingOrig = Number(row.original_price) || 0;
-      const existingRate = Number(row.discount_rate) || 0;
-
       if (live.original_price && live.original_price > nextSale) {
         nextOrig = live.original_price;
         nextRate = Math.round(((nextOrig - nextSale) / nextOrig) * 100);
-      } else if (existingOrig > nextSale) {
-        nextOrig = existingOrig;
-        nextRate = existingRate > 0 ? existingRate : Math.round(((nextOrig - nextSale) / nextOrig) * 100);
+      } else if (dbOrig > nextSale) {
+        // Keep existing valid MSRP when live page only exposes sale price
+        nextOrig = dbOrig;
+        nextRate = Math.round(((nextOrig - nextSale) / nextOrig) * 100);
       } else {
-        nextOrig = nextSale;
-        nextRate = 0;
+        // Never collapse existing MSRP down to sale_price
+        nextOrig = dbOrig > 0 ? Math.max(dbOrig, nextSale) : nextSale;
+        nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : dbRate;
       }
     }
-
-    const dbSale = Number(row.sale_price) || 0;
-    const dbOrig = Number(row.original_price) || 0;
-    const dbRate = Number(row.discount_rate) || 0;
 
     if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate) {
       mismatches++;
       console.log(
-        `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
+        `[SAFE FIX] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
       );
 
       const today = new Date().toISOString().slice(0, 10);
@@ -259,7 +267,7 @@ async function auditAllPrices() {
     }
   }
 
-  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Mismatches: ${mismatches}, Updated: ${updated}`);
+  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Unreliable low DB: ${skippedUnreliable}, Mismatches: ${mismatches}, Updated: ${updated}`);
 }
 
 auditAllPrices()
