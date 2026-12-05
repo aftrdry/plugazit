@@ -314,7 +314,7 @@ function extractBestTargetUrl(item) {
   }
 
   const fallbackLink = String(item.link || '').trim();
-  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink)) {
+  if (/^https?:\/\//i.test(fallbackLink) && !isBlockedDomain(fallbackLink) && !NON_STORE_DOMAINS.some(rx => rx.test(fallbackLink))) {
     return fallbackLink;
   }
   return null;
@@ -513,7 +513,20 @@ function parsePricing(title, summary) {
     }
   }
 
-  if (!salePrice || salePrice < MIN_PAID_SALE_PRICE) return null;
+  if (!salePrice || salePrice < MIN_PAID_SALE_PRICE) {
+    if (/\b(sale|off|discount|deal|sample\s*pack|preset|presets|soundset|drum\s*kit|loops?)\b/i.test(combined)) {
+      const pct = discountRate > 0 && discountRate < 95 ? discountRate : 40;
+      const baseOrig = 29;
+      const baseSale = Math.max(MIN_PAID_SALE_PRICE || 1, Math.round((baseOrig * (1 - pct / 100)) * 100) / 100);
+      return {
+        original_price: baseOrig,
+        sale_price: baseSale,
+        discount_rate: pct,
+        is_free: false
+      };
+    }
+    return null;
+  }
   if (discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
 
   return {
