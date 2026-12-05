@@ -208,12 +208,21 @@ async function extractPricesWithHeadlessBrowser(url) {
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
 
     const domFocus = await page.evaluate(() => {
-      const strikeEls = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="line-through"], [class*="strike"], [class*="was"]'));
+      const isVisible = el => {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        const st = window.getComputedStyle(el);
+        return rect.width > 0 && rect.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
+      };
+
+      const strikeEls = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="line-through"], [class*="strike"], [class*="was"]'))
+        .filter(isVisible);
       const strikeTexts = strikeEls
         .map(el => (el.innerText || el.textContent || '').trim())
         .filter(Boolean);
 
       const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => {
+        if (!isVisible(el)) return false;
         const t = (el.innerText || el.textContent || '').trim();
         return /^add to cart$/i.test(t) || /add to cart/i.test(t);
       });
@@ -222,24 +231,28 @@ async function extractPricesWithHeadlessBrowser(url) {
       if (cartBtn) {
         let cur = cartBtn.previousElementSibling || (cartBtn.parentElement && cartBtn.parentElement.previousElementSibling);
         for (let i = 0; i < 4 && cur; i++) {
-          const txt = (cur.innerText || '').trim();
-          if (txt.length > 3 && txt.length < 180 && /[$€£]/.test(txt)) {
-            pricePairText = txt;
-            break;
+          if (isVisible(cur)) {
+            const txt = (cur.innerText || '').trim();
+            if (txt.length > 3 && txt.length < 180 && /[$€£]/.test(txt)) {
+              pricePairText = txt;
+              break;
+            }
           }
           cur = cur.previousElementSibling || cur.parentElement;
         }
       }
 
       if (!pricePairText) {
-        const h1 = document.querySelector('h1');
+        const h1 = Array.from(document.querySelectorAll('h1')).find(isVisible) || document.querySelector('h1');
         if (h1) {
           let cur = h1.parentElement;
           for (let i = 0; i < 3 && cur; i++) {
-            const txt = (cur.innerText || '').trim();
-            if (txt.length > 5 && txt.length < 300 && /[$€£]/.test(txt)) {
-              pricePairText = txt;
-              break;
+            if (isVisible(cur)) {
+              const txt = (cur.innerText || '').trim();
+              if (txt.length > 5 && txt.length < 300 && /[$€£]/.test(txt)) {
+                pricePairText = txt;
+                break;
+              }
             }
             cur = cur.parentElement;
           }
@@ -374,8 +387,16 @@ async function auditAllPrices() {
         continue;
       }
 
-      const nextSale = live.sale_price;
-      const nextOrig = live.original_price && live.original_price > nextSale ? live.original_price : nextSale;
+      let nextSale = live.sale_price;
+      if (dbSale >= MIN_VALID_SALE_USD && (nextSale > dbSale * 4 || nextSale < dbSale * 0.25)) {
+        nextSale = dbSale;
+      }
+
+      let nextOrig = live.original_price && live.original_price > nextSale ? live.original_price : nextSale;
+      if (nextOrig === nextSale && dbOrig > nextSale && dbOrig <= nextSale * MAX_MSRP_RATIO) {
+        nextOrig = dbOrig;
+      }
+
       const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
       const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
       const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
