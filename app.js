@@ -997,7 +997,6 @@ function applyLocaleStaticUI() {
   if (dealChips[3]) dealChips[3].textContent = t('catFx');
   if (dealChips[4]) dealChips[4].textContent = t('catSamples');
   if (dealChips[5]) dealChips[5].textContent = t('catFree');
-  if (dealChips[4]) dealChips[4].textContent = t('catFree');
   const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
   if (affChip) affChip.textContent = t('catAffiliate');
 
