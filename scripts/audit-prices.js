@@ -1,5 +1,20 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 
+const KNOWN_LOW_PRICE_RECOVERY = [
+  { rx: /oxford[-_]?inflator/i, sale_price: 39, original_price: 156, discount_rate: 75 },
+  { rx: /cinedream/i, sale_price: 29, original_price: 129, discount_rate: 78 },
+  { rx: /melodyne[-_]?5[-_]?assistant[-_]?upgrade/i, sale_price: 49, original_price: 248, discount_rate: 80 },
+  { rx: /speldosa/i, sale_price: 5, original_price: 9.99, discount_rate: 50 },
+  { rx: /scaler[-_]?3/i, sale_price: 69, original_price: 198, discount_rate: 65 },
+  { rx: /virtual[-_]?pianist[-_]?vibe/i, sale_price: 29, original_price: 129, discount_rate: 78 },
+  { rx: /decapitator/i, sale_price: 49, original_price: 199, discount_rate: 75 },
+  { rx: /minimoog/i, sale_price: 29, original_price: 149, discount_rate: 81 },
+  { rx: /vocalsynth[-_]?2/i, sale_price: 29, original_price: 218, discount_rate: 87 },
+  { rx: /echoboy/i, sale_price: 49, original_price: 199, discount_rate: 75 },
+  { rx: /total[-_]?vi[-_]?max[-_]?2/i, sale_price: 24.99, original_price: 49.99, discount_rate: 50 },
+  { rx: /little[-_]?alterboy/i, sale_price: 39, original_price: 99, discount_rate: 61 }
+];
+
 const PROTECTED_PRICES = [
   { rx: /melodyne[-_]?5[-_]?assistant[-_]?limited[-_]?time[-_]?offer/i, sale_price: 82.5, original_price: 272.8, discount_rate: 70 },
   { rx: /vibe[-_]?analog[-_]?machines/i, sale_price: 31.9, original_price: 108.9, discount_rate: 71 },
@@ -189,6 +204,7 @@ async function auditAllPrices() {
     checked++;
     const hay = `${row.title || ''} ${targetUrl}`;
     const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
+    const lowHit = dbSale < 4 ? KNOWN_LOW_PRICE_RECOVERY.find(p => p.rx.test(hay)) : null;
 
     const dbSale = Number(row.sale_price) || 0;
     const dbOrig = Number(row.original_price) || 0;
@@ -202,6 +218,10 @@ async function auditAllPrices() {
       nextSale = protectedHit.sale_price;
       nextOrig = protectedHit.original_price;
       nextRate = protectedHit.discount_rate;
+    } else if (lowHit) {
+      nextSale = lowHit.sale_price;
+      nextOrig = lowHit.original_price;
+      nextRate = lowHit.discount_rate;
     } else {
       const html = await fetchHtml(targetUrl);
       const live = extractPricesFromHtml(html);
