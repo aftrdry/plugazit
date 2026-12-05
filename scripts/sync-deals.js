@@ -211,11 +211,8 @@ const RSS_FEEDS = [
     requireExplicitDealSignal: true
   },
   {
-    name: 'Loopmasters Deals',
-    urls: [
-      'https://www.loopmasters.com/genres/126-Sale/products.rss',
-      'https://www.loopmasters.com/products.rss'
-    ],
+    name: 'Producer Loops',
+    urls: ['https://www.producerloops.com/feed/'],
     requireExplicitDealSignal: false
   }
 ];
@@ -1036,24 +1033,25 @@ async function syncDeals() {
         const parsed = await parseRssWithTimeout(feedUrl, RSS_TIMEOUT_MS);
         const items = (parsed.items || []).slice(0, 20);
 
-        for (const item of items) {
+                let feedStats = { raw: items.length, noTitle: 0, condFree: 0, noise: 0, noPrice: 0, badUrl: 0, saved: 0 };
+for (const item of items) {
           const title = cleanTitle(item.title || '');
-          if (!title) continue;
+          if (!title) { feedStats.noTitle++; continue; }
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
           const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
 
-          if (isConditionalFreebie(title, summary)) continue;
-          if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) continue;
+          if (isConditionalFreebie(title, summary)) { feedStats.condFree++; continue; }
+          if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) { feedStats.noise++; continue; }
 
           const pricing = parsePricing(title, summary);
-          if (!pricing) continue;
+          if (!pricing) { feedStats.noPrice++; continue; }
 
           const parsedExp = pricing.is_free ? null : parseExpirationIso(`${title} ${summary}`);
           const expiresAt = pricing.is_free ? null : (parsedExp || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString());
 
           const sourceUrl = extractBestTargetUrl(item);
-          if (!sourceUrl || isBlockedDomain(sourceUrl)) continue;
+          if (!sourceUrl || isBlockedDomain(sourceUrl) || !isDirectSingleProductUrl(sourceUrl)) { feedStats.badUrl++; continue; }
 
           const brand = inferBrand(title, sourceUrl, feed.name);
           const category = inferCategory(`${title} ${summary} ${sourceUrl}`);
@@ -1083,7 +1081,8 @@ async function syncDeals() {
           };
 
           const savedRow = await saveDealRow(existingRow?.id || null, rowPayload);
-          if (savedRow) totalSynced += 1;
+          if (savedRow) { totalSynced += 1; feedStats.saved++; }
+        console.log(`Feed stats (${feed.name}):`, JSON.stringify(feedStats));
         }
       } catch (err) {
         console.error(`RSS error (${feed.name} - ${feedUrl}): ${err.message}`);
