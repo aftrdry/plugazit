@@ -62,6 +62,7 @@ const I18N_DICT = {
     catMixing: '믹싱 / 마스터링',
     catSynth: '가상악기',
     catFx: '이펙터',
+    catSamples: '샘플팩 / 프리셋',
     catFree: 'FREE',
     catAffiliate: '브랜드 제휴 문의',
     searchPlaceholder: '플러그인명, 브랜드 검색...',
@@ -259,6 +260,7 @@ const I18N_DICT = {
     catMixing: 'Mixing / Mastering',
     catSynth: 'Synths & Instruments',
     catFx: 'Effects & FX',
+    catSamples: 'Samples & Presets',
     catFree: 'FREE',
     catAffiliate: 'Partner & Deals',
     searchPlaceholder: 'Search plugins, brands...',
@@ -456,6 +458,7 @@ const I18N_DICT = {
     catMixing: 'ミックス / マスタリング',
     catSynth: 'シンセ / 音源',
     catFx: 'エフェクト',
+    catSamples: 'サンプル・プリセット',
     catFree: '無料配布',
     catAffiliate: '提携・セール掲載',
     searchPlaceholder: 'プラグイン名・ブランド検索...',
@@ -653,6 +656,7 @@ const I18N_DICT = {
     catMixing: '混音 / 母帶',
     catSynth: '合成器 / 音源',
     catFx: '效果器',
+    catSamples: '取樣包與預設',
     catFree: '免費下載',
     catAffiliate: '品牌合作洽談',
     searchPlaceholder: '搜尋外掛、品牌...',
@@ -991,6 +995,8 @@ function applyLocaleStaticUI() {
   if (dealChips[1]) dealChips[1].textContent = t('catMixing');
   if (dealChips[2]) dealChips[2].textContent = t('catSynth');
   if (dealChips[3]) dealChips[3].textContent = t('catFx');
+  if (dealChips[4]) dealChips[4].textContent = t('catSamples');
+  if (dealChips[5]) dealChips[5].textContent = t('catFree');
   if (dealChips[4]) dealChips[4].textContent = t('catFree');
   const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
   if (affChip) affChip.textContent = t('catAffiliate');
@@ -1698,7 +1704,8 @@ const subCategories = {
   mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain"],
   synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
   fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation"],
-  free: ["전체", "Free Synths", "Free FX"]
+  free: ["전체", "Free Synths", "Free FX"],
+  samples: ["전체", "Sample Packs", "Serum / Vital Presets", "Drum Kits / Loops", "MIDI / Construction Kits", "Mega Bundles"]
 };
 
 const EXCLUDED_BROKEN_URLS = [
@@ -1746,7 +1753,18 @@ const PLUGIN_BRAND_PATTERNS = [
   { rx: /\b(surge\s*xt)\b/i, brand: 'Surge Synth Team' },
   { rx: /\b(ample\s*guitar|ample\s*bass)\b/i, brand: 'Ample Sound' },
   { rx: /\b(dexed)\b/i, brand: 'Digital Suburban' },
-  { rx: /\b(helm)\b/i, brand: 'Matt Tytel' }
+  { rx: /\b(helm)\b/i, brand: 'Matt Tytel' },
+  { rx: /\b(loopmasters)\b/i, brand: 'Loopmasters' },
+  { rx: /\b(loopcloud)\b/i, brand: 'Loopcloud' },
+  { rx: /\b(producer\s*loops)\b/i, brand: 'Producer Loops' },
+  { rx: /\b(prime\s*loops)\b/i, brand: 'Prime Loops' },
+  { rx: /\b(cymatics)\b/i, brand: 'Cymatics' },
+  { rx: /\b(production\s*music\s*live|pml)\b/i, brand: 'Production Music Live' },
+  { rx: /\b(sample\s*magic)\b/i, brand: 'Sample Magic' },
+  { rx: /\b(black\s*octopus)\b/i, brand: 'Black Octopus Sound' },
+  { rx: /\b(ghosthack)\b/i, brand: 'Ghosthack' },
+  { rx: /\b(unison)\b/i, brand: 'Unison' },
+  { rx: /\b(humble\s*bundle)\b/i, brand: 'Humble Bundle' }
 ];
 
 function resolveManufacturerBrand(rawBrand, title) {
@@ -1843,9 +1861,38 @@ function extractCleanPluginSearchKeyword(deal) {
   return title || brand || 'VST Plugin';
 }
 
+const SAMPLE_PACK_AFFILIATE_IDS = {
+  adsr: 'plugazit',
+  loopmasters: '',
+  producerLoops: '',
+  pluginBoutique: ''
+};
+
+function isSampleOrPresetDeal(deal) {
+  if (!deal) return false;
+  if (deal.cat === 'samples') return true;
+  const txt = `${deal.title || ''} ${deal.sub || ''} ${deal.brand || ''}`.toLowerCase();
+  return /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/i.test(txt);
+}
+
 function buildCrossStoreLinks(deal) {
   const keyword = extractCleanPluginSearchKeyword(deal);
   const encoded = encodeURIComponent(keyword);
+
+  if (isSampleOrPresetDeal(deal)) {
+    const adsrAff = SAMPLE_PACK_AFFILIATE_IDS.adsr ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr)}` : '';
+    const lmAff = SAMPLE_PACK_AFFILIATE_IDS.loopmasters ? `&ref=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.loopmasters)}` : '';
+    const plAff = SAMPLE_PACK_AFFILIATE_IDS.producerLoops ? `&aff=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.producerLoops)}` : '';
+    const pbAff = SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique)}` : '';
+
+    const stores = [
+      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/?s=${encoded}${adsrAff}` },
+      { name: 'Loopmasters', url: `https://www.loopmasters.com/search?utf8=%E2%9C%93&q=${encoded}${lmAff}` },
+      { name: 'Producer Loops', url: `https://www.producerloops.com/search.html?q=${encoded}${plAff}` },
+      { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}${pbAff}` }
+    ];
+    return { keyword, stores };
+  }
 
   const stores = [
     { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
@@ -1869,7 +1916,7 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
     };
   }
 
-  if (row.cat && ['mixing', 'synth', 'fx', 'free'].includes(row.cat) && row.sub && row.sub !== '전체') {
+  if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
     return { cat: row.cat, sub: row.sub };
   }
 

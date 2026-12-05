@@ -183,6 +183,18 @@ const BLOCKED_DOMAINS = [
   /babyaud\.io/i
 ];
 
+const TRUSTED_SAMPLE_SOURCES_RX = /(?:adsrsounds|loopmasters|loopcloud|pluginboutique|producerloops|primeloops|audioplugindeals|humblebundle|cymatics|productionmusiclive|samplemagic|blackoctopus|ghosthack|unison)/i;
+const UNTRUSTED_LINK_HOSTS_RX = /(?:bit\.ly|tinyurl\.com|t\.co|ow\.ly|rb\.gy|cutt\.ly|mediafire\.com|mega\.nz|drive\.google\.com|dropbox\.com\/s\/|zippyshare)/i;
+const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
+
+function hasTrustedSampleOrBundleSignal(title, summary, targetUrl = "") {
+  const blob = `${title} ${summary} ${targetUrl}`.toLowerCase();
+  if (UNTRUSTED_LINK_HOSTS_RX.test(blob) || SPAM_NON_DEAL_RX.test(blob)) return false;
+  const hasPackOrPreset = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|bundle)\b/i.test(blob);
+  const hasTrustOrLicense = TRUSTED_SAMPLE_SOURCES_RX.test(blob) || /\b(royalty[-\s]?free|100%\s*royalty|discount|off|sale|deal)\b/i.test(blob);
+  return hasPackOrPreset && hasTrustOrLicense;
+}
+
 const NON_STORE_DOMAINS = [
   /facebook\.com/i,
   /twitter\.com/i,
@@ -204,6 +216,7 @@ const NON_STORE_DOMAINS = [
 function isBlockedDomain(url) {
   const s = String(url || '').trim();
   if (!/^https?:\/\//i.test(s)) return true;
+  if (UNTRUSTED_LINK_HOSTS_RX.test(s)) return true;
   return BLOCKED_DOMAINS.some(rx => rx.test(s)) || NON_STORE_DOMAINS.some(rx => rx.test(s));
 }
 
@@ -314,6 +327,9 @@ function parseExpirationIso(textBlob) {
 
 function inferCategory(text) {
   const low = text.toLowerCase();
+  if (/\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/.test(low)) {
+    return 'Sample Packs & Presets';
+  }
   if (/\b(synth|synthesizer|kontakt|piano|bass|drum|orchestral|sample|instrument|rompler|strings|ensemble|komplete)\b/.test(low)) {
     return 'Synths & Instruments';
   }
@@ -331,7 +347,9 @@ function inferBrand(title, sourceUrl, feedName) {
     'Eventide', 'Waves', 'Plugin Boutique', 'ADSR', 'Softube', 'Slate Digital',
     'Brainworx', 'Plugin Alliance', 'Xfer', 'Cableguys', 'Audio Assault',
     'AIR Music', 'Excite Audio', 'Fracture Sounds', 'The Crow Hill Company',
-    'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI'
+    'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI',
+    'Loopmasters', 'Loopcloud', 'Producer Loops', 'Prime Loops', 'Cymatics',
+    'Production Music Live', 'Sample Magic', 'Black Octopus Sound', 'Ghosthack', 'Unison', 'Humble Bundle'
   ];
   for (const b of knownBrands) {
     const rx = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');

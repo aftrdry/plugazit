@@ -9,3 +9,4 @@ SNS/
 node_modules/
 _backup_before_split/
 _backup_before_compress/
+.backups/
