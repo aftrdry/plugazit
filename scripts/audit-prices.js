@@ -2,7 +2,7 @@ const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
 const MAX_MSRP_RATIO = 35;
-const MAX_PB_RATIO = 20;
+const MAX_PB_RATIO = 15;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;

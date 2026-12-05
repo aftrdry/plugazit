@@ -999,8 +999,8 @@ async function launchSyncBrowser() {
 async function discoverStoreLinksWithPlaywright(browser) {
   if (!browser) return [];
   const targets = [
-    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 25 },
-    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 25 }
+    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique", rx: /^https?:\/\/(?:www\.)?pluginboutique\.com\/product\/[^#?]+/i, max: 40 },
+    { url: "https://www.waves.com/specials", feedName: "Waves", rx: /^https?:\/\/(?:www\.)?waves\.com\/plugins\/[^#?]+/i, max: 40 }
   ];
 
   const found = [];
@@ -1075,33 +1075,28 @@ async function extractPluginBoutiqueMainPair(page) {
       return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
     };
 
-    const cta = Array.from(document.querySelectorAll("button, a, input[type='submit']")).find(el => {
-      if (!isVis(el)) return false;
-      const txt = (el.innerText || el.textContent || el.value || "").trim().toLowerCase();
-      return /add to (basket|cart)|buy now|purchase/i.test(txt);
-    });
+    const strikeNodes = Array.from(document.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike'], [class*='was'], [class*='rrp']"))
+      .filter(isVis)
+      .filter(el => {
+        const txt = (el.innerText || el.textContent || "").trim();
+        if (!/[$€£]\s*\d/.test(txt)) return false;
+        const boxTxt = (el.parentElement && (el.parentElement.innerText || el.parentElement.textContent) || "").toLowerCase();
+        if (/bundle|upgrade|crossgrade|rent to own|frequently bought/i.test(boxTxt)) return false;
+        return true;
+      });
 
-    const containers = [];
-    if (cta) {
-      let cur = cta.parentElement;
-      for (let i = 0; i < 5 && cur; i++) {
-        if (isVis(cur)) containers.push(cur);
-        cur = cur.parentElement;
-      }
-    }
-
-    for (const box of containers) {
-      const strikes = Array.from(box.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike'], [class*='was'], [class*='rrp']"))
-        .filter(isVis)
-        .map(el => (el.innerText || el.textContent || "").trim())
-        .filter(t => /[$€£]/.test(t));
-
-      const boxText = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
-      if (strikes.length > 0 && /[$€£]/.test(boxText)) {
-        return {
-          origText: strikes[0],
-          saleText: boxText
-        };
+    for (const sEl of strikeNodes) {
+      let box = sEl.parentElement;
+      for (let i = 0; i < 3 && box; i++) {
+        const txt = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
+        const moneyCount = (txt.match(/[$€£]\s*[0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?/g) || []).length;
+        if (txt.length > 3 && txt.length < 220 && moneyCount >= 2) {
+          return {
+            origText: (sEl.innerText || sEl.textContent || "").trim(),
+            saleText: txt
+          };
+        }
+        box = box.parentElement;
       }
     }
 
@@ -1134,7 +1129,7 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
       const saleArr = parseMoneyPb(pbPair.saleText).filter(v => !origArr.includes(v));
       if (origArr.length === 0 || saleArr.length === 0) return null;
       const salePrice = Math.min(...saleArr);
-      const origPrice = origArr.find(v => v > salePrice && v <= salePrice * 20);
+      const origPrice = origArr.find(v => v > salePrice && v <= salePrice * 15);
       if (!origPrice) return null;
       const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
       if (discountRate < 5 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
@@ -1272,7 +1267,8 @@ async function syncDeals() {
     for (const fUrl of feedUrls) {
       try {
         const items = await parseRssWithTimeout(fUrl, RSS_TIMEOUT_MS);
-        for (const item of items) {
+        const safeItems = Array.isArray(items) ? items : (items && Array.isArray(items.items) ? items.items : []);
+        for (const item of safeItems) {
           const targetUrl = extractBestTargetUrl(item);
           const title = cleanTitle(item.title || "");
           const summary = stripHtml(item["content:encoded"] || item.content || item.summary || item.description || "");
