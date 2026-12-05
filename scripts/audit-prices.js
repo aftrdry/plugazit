@@ -1,10 +1,16 @@
-const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
+const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
+const MIN_VALID_SALE_USD = 4;
+const MAX_VALID_PRICE_USD = 5000;
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
   u = u.replace(/\/+$/, '');
   u = u.replace(/\/rest\/v1$/i, '');
   return u;
+}
+
+function round2(n) {
+  return Math.round(Number(n) * 100) / 100;
 }
 
 function toUsd(val, currOrSym) {
@@ -14,11 +20,7 @@ function toUsd(val, currOrSym) {
   let rate = 1;
   if (code === 'EUR' || code === '€') rate = FX_RATE.EUR;
   else if (code === 'GBP' || code === '£') rate = FX_RATE.GBP;
-  return Math.round(n * rate * 100) / 100;
-}
-
-function round2(n) {
-  return Math.round(Number(n) * 100) / 100;
+  return round2(n * rate);
 }
 
 function isJunkCommentOrNonProduct(title, url) {
@@ -29,17 +31,23 @@ function isJunkCommentOrNonProduct(title, url) {
   return false;
 }
 
+function is404StoreHtml(html) {
+  if (!html) return false;
+  return /404 Drum Kit|Page not found/i.test(html);
+}
+
 function sanitizeHistory(history, currentSale, todayIsoDate) {
+  const validSale = round2(currentSale);
   const clean = (Array.isArray(history) ? history : [])
-    .filter(pt => pt && typeof pt.date === 'string' && Number.isFinite(Number(pt.price)) && Number(pt.price) >= 4)
+    .filter(pt => pt && typeof pt.date === 'string' && Number.isFinite(Number(pt.price)) && Number(pt.price) >= MIN_VALID_SALE_USD && Number(pt.price) < MAX_VALID_PRICE_USD)
     .map(pt => ({ date: pt.date, price: round2(Number(pt.price)) }));
 
   if (!clean.length) {
-    clean.push({ date: todayIsoDate, price: round2(currentSale) });
+    clean.push({ date: todayIsoDate, price: validSale });
   } else {
     const last = clean[clean.length - 1];
-    if (Math.abs(last.price - round2(currentSale)) >= 0.05) {
-      clean.push({ date: todayIsoDate, price: round2(currentSale) });
+    if (Math.abs(last.price - validSale) >= 0.05) {
+      clean.push({ date: todayIsoDate, price: validSale });
     }
   }
   return clean.slice(-24);
@@ -57,6 +65,7 @@ async function fetchHtml(url) {
         'Accept-Language': 'en-US,en;q=0.9'
       }
     });
+    if (res.status === 404) return '__HTTP_404__';
     if (!res.ok) return null;
     return (await res.text()).slice(0, 350000);
   } catch {
@@ -67,7 +76,7 @@ async function fetchHtml(url) {
 }
 
 function extractPricesFromHtml(html) {
-  if (!html) return null;
+  if (!html || html === '__HTTP_404__') return null;
 
   let currency = 'USD';
   const currMeta =
@@ -78,6 +87,7 @@ function extractPricesFromHtml(html) {
   let salePrice = null;
   let origPrice = null;
 
+  // 1. Structured JSON-LD offers
   const ldMatches = Array.from(html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
   for (const m of ldMatches) {
     try {
@@ -95,11 +105,11 @@ function extractPricesFromHtml(html) {
             const rawHigh = parseFloat(String(off.highPrice ?? '').replace(/,/g, ''));
             const sUsd = toUsd(rawSale, c);
             const hUsd = toUsd(rawHigh, c);
-            if (sUsd && sUsd >= 4 && sUsd < 5000) {
+            if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) {
               salePrice = sUsd;
               currency = c;
             }
-            if (hUsd && hUsd > (salePrice || 0) && hUsd < 5000) {
+            if (hUsd && hUsd > (salePrice || 0) && hUsd < MAX_VALID_PRICE_USD) {
               origPrice = hUsd;
             }
           }
@@ -111,16 +121,18 @@ function extractPricesFromHtml(html) {
     } catch {}
   }
 
+  // 2. OpenGraph / Product meta price
   if (!salePrice) {
     const amtMeta =
       html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i) ||
       html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
     if (amtMeta && amtMeta[1]) {
       const sUsd = toUsd(parseFloat(amtMeta[1].replace(/,/g, '')), currency);
-      if (sUsd && sUsd >= 4 && sUsd < 5000) salePrice = sUsd;
+      if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) salePrice = sUsd;
     }
   }
 
+  // 3. Explicit "was / list / regular / msrp" text and strikethrough tags
   const plainText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -131,7 +143,7 @@ function extractPricesFromHtml(html) {
     plainText.matchAll(/\b(?:was|list(?:\s+price)?|regular(?:\s+price)?|msrp)\s*:?\s*([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi)
   )
     .map(m => toUsd(parseFloat(m[2].replace(/,/g, '')), m[1]))
-    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= 4 && n < 5000);
+    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
 
   const delMatches = Array.from(
     html.matchAll(/<(?:del|s|strike)\b[^>]*>([\s\S]*?)<\/(?:del|s|strike)>/gi)
@@ -142,7 +154,7 @@ function extractPricesFromHtml(html) {
       if (!pm) return null;
       return toUsd(parseFloat(pm[2].replace(/,/g, '')), pm[1]);
     })
-    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= 4 && n < 5000);
+    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= MIN_VALID_SALE_USD && n < MAX_VALID_PRICE_USD);
 
   const origCandidates = [...wasMatches, ...delMatches];
   if (!origPrice && origCandidates.length > 0) {
@@ -154,7 +166,7 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  if (!salePrice || salePrice < 4) return null;
+  if (!salePrice || salePrice < MIN_VALID_SALE_USD) return null;
   const finalSale = round2(salePrice);
   const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : null;
   const discountRate = finalOrig ? Math.round(((finalOrig - finalSale) / finalOrig) * 100) : null;
@@ -184,7 +196,7 @@ async function auditAllPrices() {
   const rows = await listRes.json();
   if (!Array.isArray(rows)) return;
 
-  console.log(`Loaded ${rows.length} deal rows from Supabase for automated price audit.`);
+  console.log(`Loaded ${rows.length} deal rows from Supabase for stabilized price audit.`);
   const todayIsoDate = new Date().toISOString().slice(0, 10);
 
   let checked = 0;
@@ -217,7 +229,7 @@ async function auditAllPrices() {
     const dbRate = Number(row.discount_rate) || 0;
 
     const html = await fetchHtml(targetUrl);
-    if (html && /404 Drum Kit|Page not found/i.test(html)) {
+    if (html === '__HTTP_404__' || is404StoreHtml(html)) {
       await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
         method: 'DELETE',
         headers: {
@@ -232,8 +244,8 @@ async function auditAllPrices() {
 
     const live = extractPricesFromHtml(html);
 
-    if (!live || live.sale_price < 4) {
-      if (dbSale < 4 || dbOrig <= 0) {
+    if (!live || live.sale_price < MIN_VALID_SALE_USD) {
+      if (dbSale < MIN_VALID_SALE_USD || dbOrig <= 0) {
         needsManual++;
         console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
       }
