@@ -194,19 +194,6 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  if (salePrice && !origPrice) {
-    const pctMatch = plainText.match(/\b([1-9][0-9]?)\s*%\s*off\b/i);
-    if (pctMatch && pctMatch[1]) {
-      const pct = parseInt(pctMatch[1], 10);
-      if (pct > 0 && pct < 95) {
-        const inferred = round2(salePrice / (1 - pct / 100));
-        if (inferred > salePrice && inferred < MAX_VALID_PRICE_USD) {
-          origPrice = inferred;
-        }
-      }
-    }
-  }
-
   if (!salePrice || salePrice < MIN_VALID_SALE_USD) return null;
   const finalSale = round2(salePrice);
   const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : null;
@@ -294,18 +281,11 @@ async function auditAllPrices() {
     }
 
     const nextSale = live.sale_price;
-    const histPrices = (Array.isArray(row.price_history) ? row.price_history : [])
-      .map(pt => round2(Number(pt && pt.price)))
-      .filter(n => Number.isFinite(n) && n > nextSale && n < MAX_VALID_PRICE_USD);
-    const maxHistOrig = histPrices.length > 0 ? Math.max(...histPrices) : 0;
-
     let nextOrig = dbOrig;
     if (live.original_price && live.original_price > nextSale) {
       nextOrig = live.original_price;
     } else if (dbOrig > nextSale) {
       nextOrig = dbOrig;
-    } else if (maxHistOrig > nextSale && maxHistOrig <= nextSale * 6) {
-      nextOrig = maxHistOrig;
     } else {
       nextOrig = nextSale;
     }
