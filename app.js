@@ -2054,6 +2054,12 @@ async function fetchDealsFromSupabase() {
 
         const resolvedUrl = String(row.affiliate_url || row.source_url || row.store_url || '').trim();
         if (!resolvedUrl || !parseSafeHttpUrl(resolvedUrl) || isExcludedBrokenStoreUrl(resolvedUrl)) return;
+        try {
+          const uObj = new URL(resolvedUrl);
+          const cleanPath = (uObj.pathname || '/').replace(/\/+$/, '');
+          if (!cleanPath || cleanPath === '/' || /\/(tutorial|tutorials|blog|news|article|articles|category|categories|tag|tags|free-downloads|free-download-vault|free_sample_packs)/i.test(cleanPath)) return;
+        } catch (e) { return; }
+        if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview)\b/i.test(rawTitle)) return;
 
         const orig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined

@@ -216,15 +216,6 @@ const RSS_FEEDS = [
     requireExplicitDealSignal: true
   },
   {
-    name: 'ADSR Sounds Sample Packs & Presets',
-    urls: [
-      'https://www.adsrsounds.com/category/sample-packs/feed/',
-      'https://www.adsrsounds.com/category/synth-presets/feed/',
-      'https://www.adsrsounds.com/feed/'
-    ],
-    requireExplicitDealSignal: false
-  },
-  {
     name: 'Loopmasters Deals',
     urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
     requireExplicitDealSignal: false
@@ -472,16 +463,13 @@ function isConditionalFreebie(title, summary) {
 }
 
 function isNoiseOrNonDeal(title, summary, requireExplicitDealSignal = false) {
-  const t = title.toLowerCase();
-  const s = summary.toLowerCase();
-  const hasPriceOrOff = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?|\b(?:sale|deal|discount|price\s+drop|bundle)\b)/i.test(`${t} ${s}`);
-  const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
-  const isSoundsetOrUpdate = /\b(soundset|preset\s+pack|sample\s+pack|updates?\s+.*to\s+v?\d|arrives\s+in|coming\s+soon|interview|how\s+to|top\s+\d+|announces\s+new)\b/i.test(t);
-
+  const t = String(title || '').toLowerCase();
+  const s = String(summary || '').toLowerCase();
+  if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview|guide|review|interview|arrives\s+in|coming\s+soon|updates?\s+.*to\s+v?\d)\b/i.test(t)) return true;
   if (SPAM_NON_DEAL_RX.test(`${t} ${s}`)) return true;
-  if (hasTrustedSampleOrPresetSignal(title, summary) && hasPriceOrOff) return false;
-  if (isSoundsetOrUpdate && !hasPriceOrOff && !hasExplicitFree) return true;
-  if (requireExplicitDealSignal && !hasPriceOrOff && !hasExplicitFree) return true;
+  const hasPriceOrOff = /(\d{1,2}\s*%\s*(?:off|discount|save)|[$€£]\s*\d+(?:\.\d{1,2})?)/i.test(`${t} ${s}`);
+  const hasExplicitFree = /\b(100%\s*free|freebie|freeware|for\s+free|is\s+now\s+free|free\s+download)\b/i.test(t);
+  if (!hasPriceOrOff && !hasExplicitFree) return true;
   return false;
 }
 
@@ -627,17 +615,6 @@ function parsePricing(title, summary) {
   }
 
   if (!salePrice || salePrice < MIN_PAID_SALE_PRICE) {
-    if (/\b(sale|off|discount|deal|sample\s*pack|preset|presets|soundset|drum\s*kit|loops?)\b/i.test(combined)) {
-      const pct = discountRate > 0 && discountRate < 95 ? discountRate : 40;
-      const baseOrig = 29;
-      const baseSale = Math.max(MIN_PAID_SALE_PRICE || 1, Math.round((baseOrig * (1 - pct / 100)) * 100) / 100);
-      return {
-        original_price: baseOrig,
-        sale_price: baseSale,
-        discount_rate: pct,
-        is_free: false
-      };
-    }
     return null;
   }
   if (discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
@@ -758,7 +735,7 @@ function isDirectSingleProductUrl(rawUrl) {
     const path = (u.pathname || '/').replace(/\/+$/, '');
     if (!path || path === '/') return false;
     const low = path.toLowerCase();
-    if (/^\/(category|categories|tag|tags|author|search|feed|rss|cart|checkout|account|login)\/?$/.test(low)) return false;
+    if (/\/(tutorial|tutorials|blog|news|article|articles|category|categories|tag|tags|author|search|feed|rss|cart|checkout|account|login|free-downloads|free-download-vault|free_sample_packs)/.test(low)) return false;
     return true;
   } catch {
     return false;
@@ -849,12 +826,78 @@ function isSpecificProductUrl(rawUrl) {
   }
 }
 
+async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
+  const query = new URLSearchParams({
+    select: 'id,title,brand,category,original_price,sale_price,discount_rate,is_free,source_url,affiliate_url,image_url,price_history,is_active',
+    is_active: 'eq.true',
+    limit: '500'
+  });
+  const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+    }
+  });
+  if (!res.ok) return;
+  const rows = await res.json();
+  if (!Array.isArray(rows)) return;
+
+  for (const row of rows) {
+    const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
+    const badTitle = /\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview|guide)\b/i.test(String(row.title || ''));
+    if (badTitle || !isDirectSingleProductUrl(targetUrl)) {
+      await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+        method: 'DELETE',
+        headers: {
+          apikey: SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+        }
+      });
+      console.log('Deleted non-product/root row:', row.title, targetUrl);
+      continue;
+    }
+
+    if (!row.is_free) {
+      const liveData = await fetchLiveProductPageData(targetUrl);
+      if (liveData && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
+        const nextSale = liveData.liveSalePrice;
+        const nextOrig = (Number.isFinite(liveData.liveOrigPrice) && liveData.liveOrigPrice > nextSale)
+          ? liveData.liveOrigPrice
+          : Math.max(Number(row.original_price) || 0, nextSale);
+        const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : (Number(row.discount_rate) || 0);
+        const nextHistory = buildOrAppendPriceHistory(row.price_history, { original_price: nextOrig, sale_price: nextSale, is_free: false }, todayIsoDate);
+        const patchBody = {
+          sale_price: nextSale,
+          original_price: nextOrig,
+          discount_rate: nextRate,
+          price_history: nextHistory,
+          updated_at: nowIso
+        };
+        if (!row.image_url && liveData.imageUrl) patchBody.image_url = liveData.imageUrl;
+
+        await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify(patchBody)
+        });
+        console.log('Revalidated live price:', row.title, '->', nextSale, '(MSRP:', nextOrig + ')');
+      }
+    }
+  }
+}
+
 async function syncDeals() {
   const now = new Date();
   const nowIso = now.toISOString();
   const todayIsoDate = nowIso.slice(0, 10);
 
   await expireStaleDealsInDb(nowIso);
+  await cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate);
   let totalSynced = 0;
 
   for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS.filter(d => isSpecificProductUrl(d.source_url))) {
