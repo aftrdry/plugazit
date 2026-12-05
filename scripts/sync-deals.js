@@ -211,7 +211,12 @@ const RSS_FEEDS = [
     requireExplicitDealSignal: true
   },
   {
-    name: 'ADSR Sounds Sample Packs',
+    name: 'Rekkerd Deals',
+    urls: ['https://rekkerd.org/feed/'],
+    requireExplicitDealSignal: true
+  },
+  {
+    name: 'ADSR Sounds Sample Packs & Presets',
     urls: [
       'https://www.adsrsounds.com/category/sample-packs/feed/',
       'https://www.adsrsounds.com/category/synth-presets/feed/'
@@ -220,13 +225,26 @@ const RSS_FEEDS = [
   },
   {
     name: 'Loopmasters Deals',
-    urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
+    urls: [
+      'https://www.loopmasters.com/genres/126-Sale/products.rss',
+      'https://www.loopmasters.com/products.rss'
+    ],
     requireExplicitDealSignal: false
   },
   {
     name: 'Producer Loops',
     urls: ['https://www.producerloops.com/rss.php'],
     requireExplicitDealSignal: false
+  },
+  {
+    name: 'Black Octopus Sound',
+    urls: ['https://blackoctopus-sound.com/feed/'],
+    requireExplicitDealSignal: false
+  },
+  {
+    name: 'Echo Sound Works',
+    urls: ['https://www.echosoundworks.com/blog-feed.xml'],
+    requireExplicitDealSignal: true
   }
 ];
 
@@ -236,7 +254,7 @@ const BLOCKED_DOMAINS = [
   /babyaud\.io/i
 ];
 
-const TRUSTED_SAMPLE_SOURCES_RX = /(?:adsrsounds|loopmasters|loopcloud|pluginboutique|producerloops|primeloops|audioplugindeals|humblebundle|cymatics|productionmusiclive|samplemagic|blackoctopus|ghosthack|unison)/i;
+const TRUSTED_SAMPLE_SOURCES_RX = /(?:adsrsounds|loopmasters|loopcloud|pluginboutique|producerloops|primeloops|audioplugindeals|humblebundle|cymatics|productionmusiclive|samplemagic|blackoctopus|ghosthack|unison|echosoundworks|zenhiser|audiotent|vengeance-sound)/i;
 const UNTRUSTED_LINK_HOSTS_RX = /(?:bit\.ly|tinyurl\.com|t\.co|ow\.ly|rb\.gy|cutt\.ly|mediafire\.com|mega\.nz|drive\.google\.com|dropbox\.com\/s\/|zippyshare)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
@@ -297,7 +315,7 @@ function extractBestTargetUrl(item) {
     if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
     let score = 1;
-    if (/(pluginboutique|adsrsounds|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound)/i.test(href)) {
+    if (/(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound)/i.test(href)) {
       score += 15;
     }
     if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product|official|website)/i.test(anchorText)) {
@@ -587,7 +605,8 @@ function isDirectSingleProductUrl(rawUrl) {
     const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
     const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
     const segments = path.split('/').filter(Boolean);
-    if (segments.length < 2) return false;
+    if (segments.length < 1) return false;
+    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 6) return false;
     for (const seg of segments) {
       const s = decodeURIComponent(seg).toLowerCase().trim();
       if (!s || blockedWords.includes(s)) return false;
