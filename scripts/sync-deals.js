@@ -31,7 +31,7 @@ const parser = new Parser({
 
 const CURATED_FREE_PLUGINS = [
   {
-    brand: 'Cymatics',
+    brand: '/(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys)/i',
     title: 'Cymatics Free Royalty-Free Sample & MIDI Vault',
     category: 'Sample Packs & Presets',
     original_price: 0,
@@ -1091,7 +1091,7 @@ async function syncDeals() {
           if (!title) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-          const summary = stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 600);
+          const summary = stripHtml(`${item['content:encoded'] || ''} ${item.contentSnippet || ''} ${item.summary || ''} ${item.content || ''}`).slice(0, 3000);
 
           if (isConditionalFreebie(title, summary)) { stats.condFree++; continue; }
           if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) { stats.noise++; continue; }
