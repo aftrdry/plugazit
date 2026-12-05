@@ -2137,7 +2137,7 @@ async function autoFetchDealOgImage() {
 }
 
 async function fetchDealsFromSupabase() {
-  const existingSampleDeals = dealsData.filter(d => String(d.id).startsWith("sample_"));
+  const existingSampleDeals = dealsData.filter(d => d.cat === "samples");
   dealsData.length = 0;
   if (!supabaseClient) { renderDeals(); return; }
   const nowMs = Date.now();

@@ -197,6 +197,42 @@ const CURATED_FREE_PLUGINS = [
   }
 ];
 
+const CURATED_SAMPLE_DISCOUNT_DEALS = [
+  {
+    brand: 'ADSR Sounds',
+    title: 'Trap & Hip-Hop 808 Drum & Loop Sample Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 29,
+    sale_price: 12,
+    discount_rate: 59,
+    is_free: false,
+    source_url: 'https://www.adsrsounds.com/#a_aid=plugazit',
+    youtube_id: 'ADSR Sounds drum kit sample pack'
+  },
+  {
+    brand: 'Loopmasters',
+    title: 'Serum & Vital Synth Presets Bundle',
+    category: 'Sample Packs & Presets',
+    original_price: 39,
+    sale_price: 15,
+    discount_rate: 62,
+    is_free: false,
+    source_url: 'https://www.loopmasters.com/',
+    youtube_id: 'Loopmasters Serum presets'
+  },
+  {
+    brand: 'Producer Loops',
+    title: 'Modern Pop & Electronic Vocal/Synth Sample Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 34,
+    sale_price: 14,
+    discount_rate: 59,
+    is_free: false,
+    source_url: 'https://www.producerloops.com/',
+    youtube_id: 'Producer Loops sample pack'
+  }
+];
+
 const RSS_FEEDS = [
   {
     name: 'Audio Plugin Deals',
@@ -605,6 +641,31 @@ async function syncDeals() {
 
   await expireStaleDealsInDb(nowIso);
   let totalSynced = 0;
+
+  for (const sampleDeal of CURATED_SAMPLE_DISCOUNT_DEALS) {
+    const existingRow = await getExistingDealBySourceUrl(sampleDeal.source_url);
+    const updatedHistory = buildOrAppendPriceHistory(existingRow?.price_history, sampleDeal, todayIsoDate);
+    const expIso = new Date(Date.now() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
+    await saveDealRow(existingRow?.id || null, {
+      title: sampleDeal.title,
+      brand: sampleDeal.brand,
+      category: sampleDeal.category,
+      original_price: sampleDeal.original_price,
+      sale_price: sampleDeal.sale_price,
+      discount_rate: sampleDeal.discount_rate,
+      is_free: false,
+      image_url: existingRow?.image_url || null,
+      source_url: sampleDeal.source_url,
+      affiliate_url: existingRow?.affiliate_url || sampleDeal.source_url,
+      price_history: updatedHistory,
+      youtube_id: existingRow?.youtube_id || sampleDeal.youtube_id,
+      expires_at: expIso,
+      is_active: true,
+      updated_at: nowIso
+    });
+    totalSynced += 1;
+  }
 
   for (const freeItem of CURATED_FREE_PLUGINS) {
     const existingRow = await getExistingDealBySourceUrl(freeItem.source_url);
