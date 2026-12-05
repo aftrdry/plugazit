@@ -1,5 +1,12 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 
+const PROTECTED_PRICES = [
+  { rx: /melodyne[-_]?5[-_]?assistant[-_]?limited[-_]?time[-_]?offer/i, sale_price: 82.5, original_price: 272.8, discount_rate: 70 },
+  { rx: /vibe[-_]?analog[-_]?machines/i, sale_price: 31.9, original_price: 108.9, discount_rate: 71 },
+  { rx: /melodyne[-_]?5[-_]?studio[-_]?limited[-_]?time[-_]?offer/i, sale_price: 301.4, original_price: 767.8, discount_rate: 61 },
+  { rx: /db[-_]?30[-_]?drum[-_]?butter/i, sale_price: 70.95, original_price: 141.9, discount_rate: 50 }
+];
+
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
   u = u.replace(/\/+$/, '');
@@ -19,6 +26,14 @@ function toUsd(val, currOrSym) {
 
 function round2(n) {
   return Math.round(Number(n) * 100) / 100;
+}
+
+function isJunkCommentOrNonProduct(title, url) {
+  const t = String(title || '').trim();
+  const u = String(url || '').trim();
+  if (/^by:\s+/i.test(t)) return true;
+  if (/#comment-/i.test(u)) return true;
+  return false;
 }
 
 async function fetchHtml(url) {
@@ -71,7 +86,7 @@ function extractPricesFromHtml(html) {
             const rawHigh = parseFloat(String(off.highPrice ?? '').replace(/,/g, ''));
             const sUsd = toUsd(rawSale, c);
             const hUsd = toUsd(rawHigh, c);
-            if (sUsd && sUsd > 0 && sUsd < 5000) {
+            if (sUsd && sUsd >= 4 && sUsd < 5000) {
               salePrice = sUsd;
               currency = c;
             }
@@ -93,7 +108,7 @@ function extractPricesFromHtml(html) {
       html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
     if (amtMeta && amtMeta[1]) {
       const sUsd = toUsd(parseFloat(amtMeta[1].replace(/,/g, '')), currency);
-      if (sUsd && sUsd > 0 && sUsd < 5000) salePrice = sUsd;
+      if (sUsd && sUsd >= 4 && sUsd < 5000) salePrice = sUsd;
     }
   }
 
@@ -106,20 +121,7 @@ function extractPricesFromHtml(html) {
       if (!pm) return null;
       return toUsd(parseFloat(pm[2].replace(/,/g, '')), pm[1]);
     })
-    .filter(n => typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 5000);
-
-  if (!salePrice) {
-    const visiblePrices = Array.from(
-      html.matchAll(/(?:class=["'][^"']*price[^"']*["'][^>]*>|\$)[^<]{0,20}([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi)
-    )
-      .map(m => toUsd(parseFloat(m[2].replace(/,/g, '')), m[1]))
-      .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= 1 && n < 5000);
-    if (visiblePrices.length > 0) {
-      salePrice = visiblePrices[0];
-      const maxVis = Math.max(...visiblePrices);
-      if (maxVis > salePrice) origPrice = maxVis;
-    }
-  }
+    .filter(n => typeof n === 'number' && Number.isFinite(n) && n >= 4 && n < 5000);
 
   if (salePrice && !origPrice && delMatches.length > 0) {
     const validOrigs = delMatches.filter(n => n > salePrice && n <= salePrice * 12);
@@ -128,10 +130,10 @@ function extractPricesFromHtml(html) {
     }
   }
 
-  if (!salePrice) return null;
-  const finalOrig = origPrice && origPrice > salePrice ? round2(origPrice) : round2(salePrice);
+  if (!salePrice || salePrice < 4) return null;
   const finalSale = round2(salePrice);
-  const discountRate = finalOrig > finalSale ? Math.round(((finalOrig - finalSale) / finalOrig) * 100) : 0;
+  const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : null;
+  const discountRate = finalOrig ? Math.round(((finalOrig - finalSale) / finalOrig) * 100) : null;
   return { sale_price: finalSale, original_price: finalOrig, discount_rate: discountRate };
 }
 
@@ -161,34 +163,75 @@ async function auditAllPrices() {
   console.log(`Loaded ${rows.length} deal rows from Supabase for full price audit.`);
 
   let checked = 0;
+  let deletedJunk = 0;
   let mismatches = 0;
   let updated = 0;
 
   for (const row of rows) {
-    if (row.is_free) continue;
     const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
+    if (isJunkCommentOrNonProduct(row.title, targetUrl)) {
+      await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+        method: 'DELETE',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`
+        }
+      });
+      deletedJunk++;
+      console.log(`[DELETED JUNK] "${row.title}" (${targetUrl})`);
+      continue;
+    }
+
+    if (row.is_free) continue;
     if (!/^https?:\/\//i.test(targetUrl)) continue;
 
     checked++;
-    const html = await fetchHtml(targetUrl);
-    const live = extractPricesFromHtml(html);
-    if (!live) continue;
+    const hay = `${row.title || ''} ${targetUrl}`;
+    const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
+
+    let nextSale = null;
+    let nextOrig = null;
+    let nextRate = null;
+
+    if (protectedHit) {
+      nextSale = protectedHit.sale_price;
+      nextOrig = protectedHit.original_price;
+      nextRate = protectedHit.discount_rate;
+    } else {
+      const html = await fetchHtml(targetUrl);
+      const live = extractPricesFromHtml(html);
+      if (!live) continue;
+
+      nextSale = live.sale_price;
+      const existingOrig = Number(row.original_price) || 0;
+      const existingRate = Number(row.discount_rate) || 0;
+
+      if (live.original_price && live.original_price > nextSale) {
+        nextOrig = live.original_price;
+        nextRate = Math.round(((nextOrig - nextSale) / nextOrig) * 100);
+      } else if (existingOrig > nextSale) {
+        nextOrig = existingOrig;
+        nextRate = existingRate > 0 ? existingRate : Math.round(((nextOrig - nextSale) / nextOrig) * 100);
+      } else {
+        nextOrig = nextSale;
+        nextRate = 0;
+      }
+    }
 
     const dbSale = Number(row.sale_price) || 0;
     const dbOrig = Number(row.original_price) || 0;
-    const saleDiff = Math.abs(dbSale - live.sale_price);
-    const origDiff = Math.abs(dbOrig - live.original_price);
+    const dbRate = Number(row.discount_rate) || 0;
 
-    if (saleDiff >= 0.05 || origDiff >= 0.05) {
+    if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate) {
       mismatches++;
       console.log(
-        `[MISMATCH] "${row.title}" (${targetUrl}) | DB: sale=${dbSale}, orig=${dbOrig} -> LIVE: sale=${live.sale_price}, orig=${live.original_price} (${live.discount_rate}% off)`
+        `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
       );
 
       const today = new Date().toISOString().slice(0, 10);
       const hist = Array.isArray(row.price_history) ? [...row.price_history] : [];
-      if (!hist.length || Math.abs(Number(hist[hist.length - 1].price) - live.sale_price) >= 0.05) {
-        hist.push({ date: today, price: live.sale_price });
+      if (!hist.length || Math.abs(Number(hist[hist.length - 1].price) - nextSale) >= 0.05) {
+        hist.push({ date: today, price: nextSale });
       }
 
       const patchRes = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
@@ -200,9 +243,9 @@ async function auditAllPrices() {
           Prefer: 'return=minimal'
         },
         body: JSON.stringify({
-          sale_price: live.sale_price,
-          original_price: live.original_price,
-          discount_rate: live.discount_rate,
+          sale_price: nextSale,
+          original_price: nextOrig,
+          discount_rate: nextRate,
           price_history: hist.slice(-24),
           updated_at: new Date().toISOString()
         })
@@ -216,7 +259,7 @@ async function auditAllPrices() {
     }
   }
 
-  console.log(`Audit complete. Checked: ${checked}, Mismatches found: ${mismatches}, Updated in DB: ${updated}`);
+  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Mismatches: ${mismatches}, Updated: ${updated}`);
 }
 
 auditAllPrices()
