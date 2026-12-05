@@ -23,6 +23,13 @@ function toUsd(val, currOrSym) {
   return round2(n * rate);
 }
 
+function normalizeDateStr(rawDate, fallbackIso) {
+  const s = String(rawDate || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{4}\.\d{2}\.\d{2}$/.test(s)) return s.replace(/\./g, '-');
+  return fallbackIso;
+}
+
 function isJunkCommentOrNonProduct(title, url) {
   const t = String(title || '').trim();
   const u = String(url || '').trim();
@@ -38,19 +45,32 @@ function is404StoreHtml(html) {
 
 function sanitizeHistory(history, currentSale, todayIsoDate) {
   const validSale = round2(currentSale);
-  const clean = (Array.isArray(history) ? history : [])
-    .filter(pt => pt && typeof pt.date === 'string' && Number.isFinite(Number(pt.price)) && Number(pt.price) >= MIN_VALID_SALE_USD && Number(pt.price) < MAX_VALID_PRICE_USD)
-    .map(pt => ({ date: pt.date, price: round2(Number(pt.price)) }));
+  const rawList = (Array.isArray(history) ? history : [])
+    .filter(pt => pt && Number.isFinite(Number(pt.price)) && Number(pt.price) >= MIN_VALID_SALE_USD && Number(pt.price) < MAX_VALID_PRICE_USD)
+    .map(pt => ({
+      date: normalizeDateStr(pt.date, todayIsoDate),
+      price: round2(Number(pt.price)),
+      ...(pt.season ? { season: String(pt.season) } : {})
+    }));
 
-  if (!clean.length) {
-    clean.push({ date: todayIsoDate, price: validSale });
+  const deduped = [];
+  for (const pt of rawList) {
+    const prev = deduped[deduped.length - 1];
+    if (prev && prev.date === pt.date && Math.abs(prev.price - pt.price) < 0.05) {
+      continue;
+    }
+    deduped.push(pt);
+  }
+
+  if (!deduped.length) {
+    deduped.push({ date: todayIsoDate, price: validSale });
   } else {
-    const last = clean[clean.length - 1];
+    const last = deduped[deduped.length - 1];
     if (Math.abs(last.price - validSale) >= 0.05) {
-      clean.push({ date: todayIsoDate, price: validSale });
+      deduped.push({ date: todayIsoDate, price: validSale });
     }
   }
-  return clean.slice(-24);
+  return deduped.slice(-16);
 }
 
 async function fetchHtml(url) {
@@ -67,7 +87,7 @@ async function fetchHtml(url) {
     });
     if (res.status === 404) return '__HTTP_404__';
     if (!res.ok) return null;
-    return (await res.text()).slice(0, 350000);
+    return (await res.text()).slice(0, 400000);
   } catch {
     return null;
   } finally {
@@ -130,6 +150,17 @@ function extractPricesFromHtml(html) {
     }
   }
 
+  const jsonSaleMatch = html.match(/["'](?:sale_?price|discount_?price|current_?price)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
+  const jsonOrigMatch = html.match(/["'](?:original_?price|regular_?price|list_?price|compare_at_price|msrp)["']\s*[:=]\s*["']?([0-9]+(?:\.[0-9]{1,2})?)["']?/i);
+  if (!salePrice && jsonSaleMatch && jsonSaleMatch[1]) {
+    const sUsd = toUsd(parseFloat(jsonSaleMatch[1]), currency);
+    if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) salePrice = sUsd;
+  }
+  if (!origPrice && jsonOrigMatch && jsonOrigMatch[1]) {
+    const hUsd = toUsd(parseFloat(jsonOrigMatch[1]), currency);
+    if (hUsd && hUsd > (salePrice || 0) && hUsd < MAX_VALID_PRICE_USD) origPrice = hUsd;
+  }
+
   const plainText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -163,6 +194,19 @@ function extractPricesFromHtml(html) {
     }
   }
 
+  if (salePrice && !origPrice) {
+    const pctMatch = plainText.match(/\b([1-9][0-9]?)\s*%\s*off\b/i);
+    if (pctMatch && pctMatch[1]) {
+      const pct = parseInt(pctMatch[1], 10);
+      if (pct > 0 && pct < 95) {
+        const inferred = round2(salePrice / (1 - pct / 100));
+        if (inferred > salePrice && inferred < MAX_VALID_PRICE_USD) {
+          origPrice = inferred;
+        }
+      }
+    }
+  }
+
   if (!salePrice || salePrice < MIN_VALID_SALE_USD) return null;
   const finalSale = round2(salePrice);
   const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : null;
@@ -193,7 +237,7 @@ async function auditAllPrices() {
   const rows = await listRes.json();
   if (!Array.isArray(rows)) return;
 
-  console.log(`Loaded ${rows.length} deal rows from Supabase for stabilized price audit.`);
+  console.log(`Loaded ${rows.length} deal rows from Supabase for automated price audit.`);
   const todayIsoDate = new Date().toISOString().slice(0, 10);
 
   let checked = 0;
@@ -250,16 +294,23 @@ async function auditAllPrices() {
     }
 
     const nextSale = live.sale_price;
+    const histPrices = (Array.isArray(row.price_history) ? row.price_history : [])
+      .map(pt => round2(Number(pt && pt.price)))
+      .filter(n => Number.isFinite(n) && n > nextSale && n < MAX_VALID_PRICE_USD);
+    const maxHistOrig = histPrices.length > 0 ? Math.max(...histPrices) : 0;
+
     let nextOrig = dbOrig;
     if (live.original_price && live.original_price > nextSale) {
       nextOrig = live.original_price;
     } else if (dbOrig > nextSale) {
       nextOrig = dbOrig;
+    } else if (maxHistOrig > nextSale && maxHistOrig <= nextSale * 6) {
+      nextOrig = maxHistOrig;
     } else {
       nextOrig = nextSale;
     }
-    const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
 
+    const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
     const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
     const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
 
