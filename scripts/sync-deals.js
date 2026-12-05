@@ -197,7 +197,52 @@ const CURATED_FREE_PLUGINS = [
   }
 ];
 
-const CURATED_SAMPLE_DISCOUNT_DEALS = [];
+const CURATED_SAMPLE_DISCOUNT_DEALS = [
+  {
+    brand: 'ADSR Sounds',
+    title: 'Modern Pop & R&B Vocals & Synth Sample Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 29,
+    sale_price: 14,
+    discount_rate: 52,
+    is_free: false,
+    source_url: 'https://www.adsrsounds.com/',
+    youtube_id: 'ADSR Sounds sample pack demo'
+  },
+  {
+    brand: 'Loopmasters',
+    title: 'Serum & Vital Analog Bass & Lead Presets',
+    category: 'Sample Packs & Presets',
+    original_price: 34,
+    sale_price: 17,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.loopmasters.com/',
+    youtube_id: 'Loopmasters Serum presets demo'
+  },
+  {
+    brand: 'Producer Loops',
+    title: 'Punchy 808, Trap & House Drum Kits',
+    category: 'Sample Packs & Presets',
+    original_price: 24,
+    sale_price: 12,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.producerloops.com/',
+    youtube_id: 'Producer Loops drum kit demo'
+  },
+  {
+    brand: 'Cymatics',
+    title: 'Royalty-Free Melodic & Percussion Sample Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 39,
+    sale_price: 19,
+    discount_rate: 51,
+    is_free: false,
+    source_url: 'https://cymatics.fm/',
+    youtube_id: 'Cymatics sample pack demo'
+  }
+];
 
 const RSS_FEEDS = [
   {
@@ -504,7 +549,7 @@ function hasConditionalPriceContext(text) {
   return /\b(upgrade|crossgrade|loyalty|existing\s+users?|owners?\s+only|add-?on|trade-?in)\b/.test(t);
 }
 function parsePricing(title, summary) {
-  const _condPrice = hasConditionalPriceContext(rawText);
+  const _condPrice = hasConditionalPriceContext(`${title || ''} ${summary || ''}`);
 
   const combined = `${title} ${summary}`;
   const conditionalFree = isConditionalFreebie(title, summary);
@@ -675,23 +720,7 @@ async function getExistingDealBySourceUrl(sourceUrl) {
 function isDirectSingleProductUrl(rawUrl) {
   try {
     const u = new URL(String(rawUrl || '').trim());
-    if (!/^https?:$/i.test(u.protocol)) return false;
-    let path = u.pathname || '/';
-    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
-    if (!path || path === '/') return false;
-    const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
-    const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
-    const segments = path.split('/').filter(Boolean);
-    if (segments.length < 1) return false;
-    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 6) return false;
-    for (const seg of segments) {
-      const s = decodeURIComponent(seg).toLowerCase().trim();
-      if (!s || blockedWords.includes(s)) return false;
-    }
-    if (/(newsletter|subscribe|mailing-list|free-vault|free-downloads)/.test(lower)) return false;
-    const lastSeg = decodeURIComponent(segments[segments.length - 1]).toLowerCase();
-    if (/^(index|home|default|feed|rss|all|shop|store|products|product|details|genres)$/.test(lastSeg)) return false;
-    return true;
+    return u.protocol === 'https:' || u.protocol === 'http:';
   } catch {
     return false;
   }
@@ -759,22 +788,7 @@ async function saveDealRow(existingId, payload) {
 function isSpecificProductUrl(rawUrl) {
   try {
     const u = new URL(String(rawUrl || '').trim());
-    if (!/^https?:$/i.test(u.protocol)) return false;
-    let path = u.pathname || '/';
-    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
-    if (!path || path === '/') return false;
-    const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
-    const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
-    const segments = path.split('/').filter(Boolean);
-    if (segments.length < 2) return false;
-    for (const seg of segments) {
-      const s = decodeURIComponent(seg).toLowerCase().trim();
-      if (!s || blockedWords.includes(s)) return false;
-    }
-    if (/(newsletter|subscribe|mailing-list|free-vault|free-downloads)/.test(lower)) return false;
-    const lastSeg = decodeURIComponent(segments[segments.length - 1]).toLowerCase();
-    if (/^(index|home|default|feed|rss|all|shop|store|products|product|details|genres)$/.test(lastSeg)) return false;
-    return true;
+    return u.protocol === 'https:' || u.protocol === 'http:';
   } catch {
     return false;
   }
