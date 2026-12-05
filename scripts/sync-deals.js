@@ -230,6 +230,61 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [
     is_free: false,
     source_url: 'https://www.producerloops.com/',
     youtube_id: 'Producer Loops sample pack'
+  },
+  {
+    brand: 'Cymatics',
+    title: 'Melodic & Percussion Royalty-Free Sample Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 47,
+    sale_price: 19,
+    discount_rate: 60,
+    is_free: false,
+    source_url: 'https://cymatics.fm/',
+    youtube_id: 'Cymatics sample pack demo'
+  },
+  {
+    brand: 'Production Music Live',
+    title: 'Melodic House & Techno Serum Presets Pack',
+    category: 'Sample Packs & Presets',
+    original_price: 45,
+    sale_price: 22,
+    discount_rate: 51,
+    is_free: false,
+    source_url: 'https://www.productionmusiclive.com/',
+    youtube_id: 'Production Music Live Serum presets'
+  },
+  {
+    brand: 'Sample Magic',
+    title: 'Deep Tech & Minimal Drums & Bass Loops',
+    category: 'Sample Packs & Presets',
+    original_price: 32,
+    sale_price: 16,
+    discount_rate: 50,
+    is_free: false,
+    source_url: 'https://www.samplemagic.com/',
+    youtube_id: 'Sample Magic drums loops pack'
+  },
+  {
+    brand: 'Black Octopus Sound',
+    title: 'Leviathan Drum & FX Sample Collection',
+    category: 'Sample Packs & Presets',
+    original_price: 59,
+    sale_price: 24,
+    discount_rate: 59,
+    is_free: false,
+    source_url: 'https://blackoctopus-sound.com/',
+    youtube_id: 'Black Octopus Leviathan drum pack'
+  },
+  {
+    brand: 'Ghosthack',
+    title: 'Cinematic & Bass Vital/Serum Presets Bundle',
+    category: 'Sample Packs & Presets',
+    original_price: 35,
+    sale_price: 14,
+    discount_rate: 60,
+    is_free: false,
+    source_url: 'https://www.ghosthack.de/',
+    youtube_id: 'Ghosthack Serum Vital presets'
   }
 ];
 
