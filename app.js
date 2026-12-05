@@ -1960,10 +1960,11 @@ const SAMPLE_PACK_AFFILIATE_IDS = {
 function buildCrossStoreLinks(deal) {
   const keyword = extractCleanPluginSearchKeyword(deal);
   const encoded = encodeURIComponent(keyword);
-  const isSample = deal?.cat === 'samples' || /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loops|cymatics|loopmasters|producer\s*loops)\b/i.test(`${deal?.title || ''} ${deal?.sub || ''} ${deal?.brand || ''}`);
+  const isSample = deal?.cat === 'samples' || /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loops|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison|production\s*music\s*live)\b/i.test(`${deal?.title || ''} ${deal?.sub || ''} ${deal?.brand || ''}`);
+  const adsrId = encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr || 'plugazit');
 
   if (isSample) {
-    const adsrQ = SAMPLE_PACK_AFFILIATE_IDS.adsr ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr)}` : '';
+    const adsrQ = `&a_aid=${adsrId}`;
     const lmQ = SAMPLE_PACK_AFFILIATE_IDS.loopmasters ? `&ref=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.loopmasters)}` : '';
     const plQ = SAMPLE_PACK_AFFILIATE_IDS.producerLoops ? `&aff=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.producerLoops)}` : '';
     const pbQ = SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique)}` : '';
@@ -1981,7 +1982,7 @@ function buildCrossStoreLinks(deal) {
   return {
     keyword,
     stores: [
-      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
+      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=${adsrId}&s=${encoded}` },
       { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
       { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
       { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
@@ -2002,14 +2003,25 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   }
 
   if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
+    if (row.cat === 'samples' && row.sub === 'Presets') {
+      const titleLow = String(row.title || '').toLowerCase();
+      const hasDrumOrLoopInTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
+      const hasExplicitPresetInTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
+      if (hasDrumOrLoopInTitle && !hasExplicitPresetInTitle) {
+        return { cat: 'samples', sub: 'Drum Kits / Loops' };
+      }
+    }
     return { cat: row.cat, sub: row.sub };
   }
 
   const isPluginTool = /\b(sequencer|synthesizer|synth\s*plugin|vst3?|au|aax|effect\s*plugin|compressor|equalizer|reverb|delay)\b/.test(raw) && !/\b(preset|presets|sample\s*pack|loop\s*pack|drum\s*kit)\b/.test(raw);
   const isSampleText = !isPluginTool && /\b(sample\s*pack|preset|presets|serum\s*preset|vital\s*preset|drum\s*kit|loop\s*pack|loops|wav\s*samples|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison)\b/.test(raw);
   if (isSampleText && !isFreeDeal) {
-    if (/\b(preset|presets|serum|vital)\b/.test(raw)) return { cat: 'samples', sub: 'Presets' };
-    if (/\b(drum\s*kit|drum\s*kits|loop\s*pack|loops|one[-\s]?shots|808)\b/.test(raw)) return { cat: 'samples', sub: 'Drum Kits / Loops' };
+    const hasDrumOrLoop = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(raw);
+    const hasExplicitPreset = /\b(preset|presets|wavetable|bank|banks)\b/.test(raw);
+    if (hasDrumOrLoop && !hasExplicitPreset) return { cat: 'samples', sub: 'Drum Kits / Loops' };
+    if (hasExplicitPreset) return { cat: 'samples', sub: 'Presets' };
+    if (hasDrumOrLoop) return { cat: 'samples', sub: 'Drum Kits / Loops' };
     return { cat: 'samples', sub: 'Sample Packs' };
   }
 
@@ -2275,7 +2287,10 @@ function setSubCategory(sub, el) {
 function onDealFilterChange() { renderDeals(); }
 
 function verifyImageNotDummy(imgEl, dealId) {
-  if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) handleImgError(imgEl, dealId);
+  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+  if (step === 0 && imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) {
+    handleImgError(imgEl, dealId);
+  }
 }
 
 const BRAND_UI_ART_URLS = {
@@ -2367,8 +2382,16 @@ function renderDeals() {
           ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
-          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(effectiveImgUrl)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+          ${(() => {
+            const fallbackArt = getFallbackUiUrl(d);
+            const initialSrc = hasImg ? effectiveImgUrl : fallbackArt;
+            const initialStep = hasImg ? '0' : '1';
+            const showImg = Boolean(initialSrc);
+            return `
+              <div class="plugin-ui-fallback" style="display:${showImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
+              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+            `;
+          })()}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
