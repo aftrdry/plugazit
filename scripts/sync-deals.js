@@ -202,7 +202,11 @@ const CURATED_SAMPLE_DISCOUNT_DEALS = [];
 const RSS_FEEDS = [
   {
     name: 'Audio Plugin Deals',
-    urls: ['https://audioplugindeals.com/feed/'],
+    urls: [
+      'https://audioplugindeals.com/feed/',
+      'https://audioplugindeals.com/shop/feed/',
+      'https://audioplugindeals.com/category/deals/feed/'
+    ],
     requireExplicitDealSignal: false
   },
   {
@@ -320,11 +324,12 @@ async function fetchLiveProductPageData(productUrl) {
     const res = await fetchWithTimeout(productUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml'
+        'Accept': 'text/html,application/xhtml+xml',
+        'Accept-Language': 'en-US,en;q=0.9'
       }
-    }, 7000);
+    }, 7500);
     if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 180000);
+    const html = (await res.text()).slice(0, 220000);
 
     let imageUrl = null;
     const imgPatterns = [
@@ -340,10 +345,14 @@ async function fetchLiveProductPageData(productUrl) {
       }
     }
 
+    let detectedCurrency = 'USD';
+    const metaCurr = html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["'][^>]+content=["']([A-Z]{3})["']/i)
+      || html.match(/<meta[^>]+content=["']([A-Z]{3})["'][^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["']/i);
+    if (metaCurr && metaCurr[1]) detectedCurrency = metaCurr[1].toUpperCase();
+
     let liveSalePrice = null;
     let liveOrigPrice = null;
 
-    // 1) Parse JSON-LD Offer price
     const ldBlocks = Array.from(html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
     for (const blk of ldBlocks) {
       try {
@@ -355,10 +364,18 @@ async function fetchLiveProductPageData(productUrl) {
           if (node.offers) {
             const offers = Array.isArray(node.offers) ? node.offers : [node.offers];
             for (const off of offers) {
-              const p = parseFloat(off && (off.price ?? off.lowPrice));
-              const hp = parseFloat(off && off.highPrice);
-              if (Number.isFinite(p) && p > 0 && p < 5000) liveSalePrice = p;
-              if (Number.isFinite(hp) && hp > (liveSalePrice || 0) && hp < 5000) liveOrigPrice = hp;
+              const curr = String((off && off.priceCurrency) || detectedCurrency || 'USD').toUpperCase();
+              const rawP = parseFloat(String(off && (off.price ?? off.lowPrice)).replace(/,/g, ''));
+              const rawHp = parseFloat(String(off && off.highPrice).replace(/,/g, ''));
+              const pUsd = convertToUsdAmount(rawP, curr);
+              const hpUsd = convertToUsdAmount(rawHp, curr);
+              if (pUsd > 0 && pUsd < 5000) {
+                liveSalePrice = pUsd;
+                detectedCurrency = curr;
+              }
+              if (hpUsd > (liveSalePrice || 0) && hpUsd < 5000) {
+                liveOrigPrice = hpUsd;
+              }
             }
           }
           for (const val of Object.values(node)) {
@@ -368,20 +385,19 @@ async function fetchLiveProductPageData(productUrl) {
       } catch {}
     }
 
-    // 2) Fallback: meta product:price:amount / og:price:amount
     if (!liveSalePrice) {
       const metaPrice = html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i)
         || html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
       if (metaPrice && metaPrice[1]) {
         const val = parseFloat(metaPrice[1].replace(/,/g, ''));
-        if (Number.isFinite(val) && val > 0 && val < 5000) liveSalePrice = val;
+        const usdVal = convertToUsdAmount(val, detectedCurrency);
+        if (usdVal > 0 && usdVal < 5000) liveSalePrice = usdVal;
       }
     }
 
-    // 3) Fallback: Plugin Boutique / store struck-through MSRP + current price
     if (liveSalePrice && !liveOrigPrice) {
-      const strikeMatches = Array.from(html.matchAll(/<(?:del|s|strike)[^>]*>[^<$]{0,12}\$\s*([0-9]+(?:\.[0-9]{1,2})?)[^<]*<\/(?:del|s|strike)>/gi))
-        .map(m => parseFloat(m[1]))
+      const strikeMatches = Array.from(html.matchAll(/<(?:del|s|strike)[^>]*>[^<$€£]{0,12}([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)[^<]*<\/(?:del|s|strike)>/gi))
+        .map(m => convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, '')), m[1]))
         .filter(n => Number.isFinite(n) && n > liveSalePrice && n <= liveSalePrice * 12);
       if (strikeMatches.length > 0) {
         liveOrigPrice = Math.min(...strikeMatches);
@@ -566,25 +582,40 @@ function ensureConsistentPriceHistory(history, isoDate, salePrice) {
   }
   return list.slice(-60);
 }
+const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
+
+function convertToUsdAmount(amount, currencyCodeOrSymbol) {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const raw = String(currencyCodeOrSymbol || 'USD').trim().toUpperCase();
+  let rate = 1;
+  if (raw === 'EUR' || raw === '€') rate = SYNC_TO_USD_RATE.EUR;
+  else if (raw === 'GBP' || raw === '£') rate = SYNC_TO_USD_RATE.GBP;
+  return Math.round(num * rate * 100) / 100;
+}
+
 function hasConditionalPriceContext(text) {
   const t = String(text || '').toLowerCase();
   return /\b(upgrade|crossgrade|loyalty|existing\s+users?|owners?\s+only|add-?on|trade-?in)\b/.test(t);
 }
 function parsePricing(title, summary) {
-  const _condPrice = hasConditionalPriceContext(`${title || ''} ${summary || ''}`);
-
-  const combined = `${title} ${summary}`;
+  const combined = `${title || ''} ${summary || ''}`;
+  const isCond = hasConditionalPriceContext(combined);
   const conditionalFree = isConditionalFreebie(title, summary);
-  const isFree = !conditionalFree && (
-    /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free)\b/i.test(title)
+  const isFree = !conditionalFree && !isCond && (
+    /\b(100%\s*free|freebie|freeware|free\s+plugin|free\s+synth|free\s+download|for\s+free|is\s+now\s+free)\b/i.test(String(title || ''))
   );
 
   const offMatch = combined.match(/(\d{1,2})\s*%\s*(?:off|discount|save)/i);
-  let discountRate = offMatch ? Math.min(99, Math.max(0, parseInt(offMatch[1], 10))) : 0;
+  let discountRate = offMatch ? Math.min(95, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
-  const priceMatches = Array.from(combined.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g))
-    .map(m => parseFloat(m[1]))
-    .filter(n => Number.isFinite(n) && n > 0 && n <= 3000);
+  const priceMatches = Array.from(combined.matchAll(/([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/g))
+    .map(m => {
+      const sym = m[1];
+      const rawVal = parseFloat(String(m[2]).replace(/,/g, ''));
+      return convertToUsdAmount(rawVal, sym);
+    })
+    .filter(n => Number.isFinite(n) && n > 0 && n <= 4000);
 
   if (isFree) {
     return {
@@ -600,14 +631,14 @@ function parsePricing(title, summary) {
 
   if (priceMatches.length >= 2) {
     const sorted = [...priceMatches].sort((a, b) => a - b);
-    salePrice = sorted[0];
+    salePrice = isCond && sorted.length >= 3 ? sorted[1] : sorted[0];
     originalPrice = sorted[sorted.length - 1];
-    if (!discountRate && originalPrice > salePrice && originalPrice > 0) {
+    if (originalPrice > salePrice && originalPrice > 0) {
       discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
     }
   } else if (priceMatches.length === 1) {
     salePrice = priceMatches[0];
-    if (discountRate > 0 && discountRate < 100) {
+    if (discountRate > 0 && discountRate < 95) {
       originalPrice = Math.round((salePrice / (1 - discountRate / 100)) * 100) / 100;
     } else {
       originalPrice = salePrice;
@@ -674,6 +705,26 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = RSS_TIMEOUT_MS) {
   }
 }
 
+function parseItemsFromBrokenXml(xmlText) {
+  const raw = String(xmlText || '');
+  const itemMatches = Array.from(raw.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi));
+  const items = [];
+  for (const m of itemMatches) {
+    const block = m[1] || '';
+    const getTag = (tag) => {
+      const tm = block.match(new RegExp('<' + tag + '\\b[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/' + tag + '>', 'i'));
+      return tm ? tm[1].trim() : '';
+    };
+    const title = getTag('title');
+    const link = getTag('link') || getTag('guid');
+    const description = getTag('description') || getTag('content:encoded');
+    if (title || link) {
+      items.push({ title, link, content: description, summary: description });
+    }
+  }
+  return items;
+}
+
 async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
   const res = await fetchWithTimeout(feedUrl, {
     method: 'GET',
@@ -693,7 +744,15 @@ async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
     .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&')
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
 
-  return await parser.parseString(cleanedXml);
+  try {
+    return await parser.parseString(cleanedXml);
+  } catch (xmlErr) {
+    const fallbackItems = parseItemsFromBrokenXml(cleanedXml);
+    if (fallbackItems.length > 0) {
+      return { items: fallbackItems };
+    }
+    throw xmlErr;
+  }
 }
 
 async function expireStaleDealsInDb(nowIso) {

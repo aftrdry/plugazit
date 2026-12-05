@@ -2061,11 +2061,12 @@ async function fetchDealsFromSupabase() {
         } catch (e) { return; }
         if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview)\b/i.test(rawTitle)) return;
 
-        const orig = Number(row.original_price) || 0;
+        const rawOrig = Number(row.original_price) || 0;
         const rawDisc = row.sale_price !== null && row.sale_price !== undefined
           ? Number(row.sale_price)
           : Number(row.discount_price);
-        const disc = Number.isFinite(rawDisc) ? rawDisc : 0;
+        const disc = Number.isFinite(rawDisc) && rawDisc >= 0 ? Math.round(rawDisc * 100) / 100 : 0;
+        const orig = rawOrig > disc ? Math.round(rawOrig * 100) / 100 : disc;
 
         const paidInTextMatches = [...rawTitle.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g)];
         const hasPositivePaidPrice = paidInTextMatches.some(m => parseFloat(m[1]) > 0);
