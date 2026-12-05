@@ -577,7 +577,38 @@ async function getExistingDealBySourceUrl(sourceUrl) {
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
 
+function isTrustedDealPayload(payload) {
+  if (!payload) return false;
+  const title = String(payload.title || '').trim();
+  const brand = String(payload.brand || '').trim();
+  if (!title || title.length < 2 || !brand) return false;
+  if (typeof isSpecificProductUrl === 'function' && !isSpecificProductUrl(payload.source_url)) {
+    return false;
+  }
+  if (payload.is_free) {
+    payload.original_price = 0;
+    payload.sale_price = 0;
+    payload.discount_rate = 100;
+  } else {
+    const orig = Number(payload.original_price);
+    const sale = Number(payload.sale_price);
+    if (!Number.isFinite(orig) || !Number.isFinite(sale) || orig <= 0 || sale < 0) return false;
+    if (sale > orig) return false;
+  }
+  if (payload.image_url) {
+    try {
+      const imgU = new URL(String(payload.image_url).trim());
+      if (!/^https?:$/i.test(imgU.protocol)) payload.image_url = null;
+    } catch {
+      payload.image_url = null;
+    }
+  } else {
+    payload.image_url = null;
+  }
+  return true;
+}
 async function saveDealRow(existingId, payload) {
+  if (!isTrustedDealPayload(payload)) return null;
   const endpoint = existingId
     ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(existingId)}`
     : `${SUPABASE_URL}/rest/v1/deals`;
