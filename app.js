@@ -2078,17 +2078,6 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
     } catch (e) {}
   }
 
-  if (!resolvedUrl) {
-    try {
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`);
-      if (res.ok) {
-        const json = await res.json();
-        const candidate = json?.data?.image?.url || '';
-        if (isValidProductImageUrl(candidate, deal)) resolvedUrl = candidate.trim();
-      }
-    } catch (e) {}
-  }
-
   dealAutoImageCache.set(cacheKey, resolvedUrl);
   return resolvedUrl;
 }
