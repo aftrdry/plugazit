@@ -2,6 +2,7 @@ const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
 const MAX_MSRP_RATIO = 35;
+const MAX_PB_RATIO = 20;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -300,7 +301,9 @@ async function extractPricesWithHeadlessBrowser(url) {
     if (pairMoney.length > 0) {
       const saleVal = pairMoney[0];
       const pairAbove = pairMoney.slice(1).filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const origVal = pairAbove.length ? pairAbove[0] : saleVal;
+      const maxRatio = /pluginboutique\.com/i.test(url) ? MAX_PB_RATIO : MAX_MSRP_RATIO;
+      const filteredAbove = pairMoney.slice(1).filter(n => n > saleVal && n <= saleVal * maxRatio);
+      const origVal = filteredAbove.length ? filteredAbove[0] : saleVal;
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),

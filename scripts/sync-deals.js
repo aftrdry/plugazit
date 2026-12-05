@@ -1065,6 +1065,50 @@ async function discoverStoreLinksWithPlaywright(browser) {
   return found;
 }
 
+
+async function extractPluginBoutiqueMainPair(page) {
+  return await page.evaluate(() => {
+    const isVis = el => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = window.getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+
+    const cta = Array.from(document.querySelectorAll("button, a, input[type='submit']")).find(el => {
+      if (!isVis(el)) return false;
+      const txt = (el.innerText || el.textContent || el.value || "").trim().toLowerCase();
+      return /add to (basket|cart)|buy now|purchase/i.test(txt);
+    });
+
+    const containers = [];
+    if (cta) {
+      let cur = cta.parentElement;
+      for (let i = 0; i < 5 && cur; i++) {
+        if (isVis(cur)) containers.push(cur);
+        cur = cur.parentElement;
+      }
+    }
+
+    for (const box of containers) {
+      const strikes = Array.from(box.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike'], [class*='was'], [class*='rrp']"))
+        .filter(isVis)
+        .map(el => (el.innerText || el.textContent || "").trim())
+        .filter(t => /[$€£]/.test(t));
+
+      const boxText = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
+      if (strikes.length > 0 && /[$€£]/.test(boxText)) {
+        return {
+          origText: strikes[0],
+          saleText: boxText
+        };
+      }
+    }
+
+    return null;
+  });
+}
+
 async function verifyProductPageWithPlaywright(browser, productUrl) {
   if (!browser) return null;
   let page = null;
@@ -1074,6 +1118,42 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
     });
     await page.goto(productUrl, { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
     await page.waitForTimeout(1500);
+
+    if (/pluginboutique\.com/i.test(productUrl)) {
+      const pbPair = await extractPluginBoutiqueMainPair(page);
+      if (!pbPair) return null;
+      const parseMoneyPb = txt => {
+        const out = [];
+        for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
+          const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
+          if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
+        }
+        return out;
+      };
+      const origArr = parseMoneyPb(pbPair.origText);
+      const saleArr = parseMoneyPb(pbPair.saleText).filter(v => !origArr.includes(v));
+      if (origArr.length === 0 || saleArr.length === 0) return null;
+      const salePrice = Math.min(...saleArr);
+      const origPrice = origArr.find(v => v > salePrice && v <= salePrice * 20);
+      if (!origPrice) return null;
+      const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
+      if (discountRate < 5 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
+      const h1Text = await page.evaluate(() => {
+        const h1 = document.querySelector("h1");
+        return h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
+      });
+      const ogImg = await page.evaluate(() => {
+        const m = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
+        return m ? (m.getAttribute("content") || "").trim() : "";
+      });
+      return {
+        pageTitle: cleanTitle(h1Text || ""),
+        imageUrl: ogImg && /^https?:\/\//i.test(ogImg) ? ogImg : null,
+        sale_price: salePrice,
+        original_price: origPrice,
+        discount_rate: discountRate
+      };
+    }
 
     const extracted = await page.evaluate(() => {
       const isVisible = el => {
