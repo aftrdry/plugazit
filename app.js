@@ -2530,6 +2530,27 @@ function openDealDetailModal(id, skipHistory = false) {
 }
 
 
+
+function mapUiCategoryToDbCategory(uiCat, titleOrBrand = "") {
+  const raw = String(uiCat || "").trim().toLowerCase();
+  if (raw === "synth" || raw === "synths" || raw === "instrument" || raw === "instruments" || raw === "가상악기") {
+    return "Synths & Instruments";
+  }
+  if (raw === "mixing" || raw === "mastering" || raw === "믹싱" || raw === "마스터링") {
+    return "Mixing & Mastering";
+  }
+  if (raw === "sample" || raw === "samples" || raw === "preset" || raw === "presets" || raw === "샘플" || raw === "프리셋") {
+    return "Sample Packs & Presets";
+  }
+  if (raw === "fx" || raw === "effect" || raw === "effects" || raw === "이펙트") {
+    return "Effects & FX";
+  }
+  if (typeof inferCategory === "function") {
+    return inferCategory(titleOrBrand);
+  }
+  return "Effects & FX";
+}
+
 function resetDealEditorState() {
   editingDealId = null;
   const submitBtn = document.getElementById('btnSubmitDeal');
@@ -3428,17 +3449,13 @@ async function handleDealSubmit(e) {
           .update({
             brand,
             title,
-            cat,
-            sub,
+            category: mapUiCategoryToDbCategory(cat, `${brand} ${title}`),
             original_price: orig,
-            discount_price: disc,
             sale_price: disc,
             discount_rate: rateNum,
             is_free: isFree,
             is_active: true,
-            store_url: storeUrl,
             affiliate_url: storeUrl,
-            img_url: isValidProductImageUrl(customImg) ? customImg : null,
             image_url: isValidProductImageUrl(customImg) ? customImg : null,
             youtube_id: ytInput || null,
             updated_at: new Date().toISOString()
