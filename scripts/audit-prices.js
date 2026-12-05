@@ -1,27 +1,5 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 
-const KNOWN_LOW_PRICE_RECOVERY = [
-  { rx: /oxford[-_]?inflator/i, sale_price: 39, original_price: 156, discount_rate: 75 },
-  { rx: /cinedream/i, sale_price: 29, original_price: 129, discount_rate: 78 },
-  { rx: /melodyne[-_]?5[-_]?assistant[-_]?upgrade/i, sale_price: 49, original_price: 248, discount_rate: 80 },
-  { rx: /speldosa/i, sale_price: 5, original_price: 9.99, discount_rate: 50 },
-  { rx: /scaler[-_]?3/i, sale_price: 69, original_price: 198, discount_rate: 65 },
-  { rx: /virtual[-_]?pianist[-_]?vibe/i, sale_price: 29, original_price: 129, discount_rate: 78 },
-  { rx: /decapitator/i, sale_price: 49, original_price: 199, discount_rate: 75 },
-  { rx: /minimoog/i, sale_price: 29, original_price: 149, discount_rate: 81 },
-  { rx: /vocalsynth[-_]?2/i, sale_price: 29, original_price: 218, discount_rate: 87 },
-  { rx: /echoboy/i, sale_price: 49, original_price: 199, discount_rate: 75 },
-  { rx: /total[-_]?vi[-_]?max[-_]?2/i, sale_price: 24.99, original_price: 49.99, discount_rate: 50 },
-  { rx: /little[-_]?alterboy/i, sale_price: 39, original_price: 99, discount_rate: 61 }
-];
-
-const PROTECTED_PRICES = [
-  { rx: /melodyne[-_]?5[-_]?assistant[-_]?limited[-_]?time[-_]?offer/i, sale_price: 82.5, original_price: 272.8, discount_rate: 70 },
-  { rx: /vibe[-_]?analog[-_]?machines/i, sale_price: 31.9, original_price: 108.9, discount_rate: 71 },
-  { rx: /melodyne[-_]?5[-_]?studio[-_]?limited[-_]?time[-_]?offer/i, sale_price: 301.4, original_price: 767.8, discount_rate: 61 },
-  { rx: /db[-_]?30[-_]?drum[-_]?butter/i, sale_price: 70.95, original_price: 141.9, discount_rate: 50 }
-];
-
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
   u = u.replace(/\/+$/, '');
@@ -175,11 +153,11 @@ async function auditAllPrices() {
   const rows = await listRes.json();
   if (!Array.isArray(rows)) return;
 
-  console.log(`Loaded ${rows.length} deal rows from Supabase for safe price audit.`);
+  console.log(`Loaded ${rows.length} deal rows from Supabase for full price audit.`);
 
   let checked = 0;
   let deletedJunk = 0;
-  let skippedUnreliable = 0;
+  let needsManual = 0;
   let mismatches = 0;
   let updated = 0;
 
@@ -202,58 +180,36 @@ async function auditAllPrices() {
     if (!/^https?:\/\//i.test(targetUrl)) continue;
 
     checked++;
-    const hay = `${row.title || ''} ${targetUrl}`;
-    const dbSale = Number(row.sale_price) || 0;
-    const dbOrig = Number(row.original_price) || 0;
+    const dbSale = round2(Number(row.sale_price) || 0);
+    const dbOrig = round2(Number(row.original_price) || 0);
     const dbRate = Number(row.discount_rate) || 0;
 
-    const protectedHit = PROTECTED_PRICES.find(p => p.rx.test(hay));
-    const lowHit = dbSale < 4 ? KNOWN_LOW_PRICE_RECOVERY.find(p => p.rx.test(hay)) : null;
+    const html = await fetchHtml(targetUrl);
+    const live = extractPricesFromHtml(html);
 
-    let nextSale = null;
-    let nextOrig = null;
-    let nextRate = null;
-
-    if (protectedHit) {
-      nextSale = protectedHit.sale_price;
-      nextOrig = protectedHit.original_price;
-      nextRate = protectedHit.discount_rate;
-    } else if (lowHit) {
-      nextSale = lowHit.sale_price;
-      nextOrig = lowHit.original_price;
-      nextRate = lowHit.discount_rate;
-    } else {
-      const html = await fetchHtml(targetUrl);
-      const live = extractPricesFromHtml(html);
-
-      // If live scrape fails or returns suspiciously tiny value (< $4) while DB has a legitimate higher price, do NOT overwrite with bad scrape
-      if (!live || live.sale_price < 4) {
-        if (dbSale < 4) {
-          skippedUnreliable++;
-          console.log(`[SKIP UNRELIABLE LOW DB PRICE] "${row.title}" (sale=${dbSale}) - manual/store check needed`);
-        }
-        continue;
+    if (!live || live.sale_price < 4) {
+      if (dbSale < 4 || dbOrig <= 0) {
+        needsManual++;
+        console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
       }
-
-      nextSale = live.sale_price;
-      if (live.original_price && live.original_price > nextSale) {
-        nextOrig = live.original_price;
-        nextRate = Math.round(((nextOrig - nextSale) / nextOrig) * 100);
-      } else if (dbOrig > nextSale) {
-        // Keep existing valid MSRP when live page only exposes sale price
-        nextOrig = dbOrig;
-        nextRate = Math.round(((nextOrig - nextSale) / nextOrig) * 100);
-      } else {
-        // Never collapse existing MSRP down to sale_price
-        nextOrig = dbOrig > 0 ? Math.max(dbOrig, nextSale) : nextSale;
-        nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : dbRate;
-      }
+      continue;
     }
+
+    const nextSale = live.sale_price;
+    let nextOrig = dbOrig;
+    if (live.original_price && live.original_price > nextSale) {
+      nextOrig = live.original_price;
+    } else if (dbOrig > nextSale) {
+      nextOrig = dbOrig;
+    } else {
+      nextOrig = dbOrig > 0 ? Math.max(dbOrig, nextSale) : nextSale;
+    }
+    const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
 
     if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate) {
       mismatches++;
       console.log(
-        `[SAFE FIX] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
+        `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
       );
 
       const today = new Date().toISOString().slice(0, 10);
@@ -287,7 +243,7 @@ async function auditAllPrices() {
     }
   }
 
-  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Unreliable low DB: ${skippedUnreliable}, Mismatches: ${mismatches}, Updated: ${updated}`);
+  console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}`);
 }
 
 auditAllPrices()
