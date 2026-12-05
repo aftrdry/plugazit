@@ -3412,8 +3412,13 @@ async function handleLogout() {
 }
 
 async function handleDealSubmit(e) {
-  e.preventDefault();
-  if (!isUserAdmin(currentUser) && supabaseClient) return;
+  if (e && typeof e.preventDefault === "function") e.preventDefault();
+  try {
+    if (typeof submitLocks !== "undefined" && submitLocks && submitLocks["dealSubmit"]) {
+      delete submitLocks["dealSubmit"];
+    }
+  } catch {}
+  if (supabaseClient && !isUserAdmin(currentUser)) { alert("관리자 권한이 없습니다. 관리자 계정으로 로그인해 주세요."); return; }
   const btn = document.getElementById('btnSubmitDeal');
   await withSubmitLock('dealSubmit', btn, async () => {
     const rawBrand = document.getElementById('dealBrand').value.trim();
@@ -3443,7 +3448,7 @@ async function handleDealSubmit(e) {
       const existingDeal = existingIdx >= 0 ? dealsData[existingIdx] : null;
       if (supabaseClient && existingDeal && existingDeal.dbRowId) {
         const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session || !isUserAdmin(session.user)) return;
+        if (!session || !isUserAdmin(session.user)) { alert("관리자 세션이 만료되었거나 권한이 없습니다. 다시 로그인해 주세요."); return; }
         const { error } = await supabaseClient
           .from('deals')
           .update({
@@ -3497,7 +3502,7 @@ async function handleDealSubmit(e) {
     let insertedRowId = null;
     if (supabaseClient) {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session || !isUserAdmin(session.user)) return;
+        if (!session || !isUserAdmin(session.user)) { alert("관리자 세션이 만료되었거나 권한이 없습니다. 다시 로그인해 주세요."); return; }
       const { data, error } = await supabaseClient.from('deals').insert([{
         brand, title, cat, sub, description: "", original_price: orig, discount_price: disc,
         store_url: storeUrl, img_url: isValidProductImageUrl(customImg) ? customImg : null, youtube_id: ytInput || null, days_left: 14,
@@ -3888,4 +3893,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   await checkUserSession();
   await fetchDealsFromSupabase();
   scheduleScrollSpreadUpdate();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const submitBtn = document.getElementById("btnSubmitDeal");
+  if (submitBtn && !submitBtn.dataset.editClickBound) {
+    submitBtn.dataset.editClickBound = "1";
+    submitBtn.addEventListener("click", (ev) => {
+      const form = submitBtn.closest("form");
+      if (form && typeof handleDealSubmit === "function") {
+        ev.preventDefault();
+        handleDealSubmit(ev);
+      }
+    });
+  }
 });
