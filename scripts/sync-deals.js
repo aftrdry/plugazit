@@ -335,7 +335,7 @@ function extractBestTargetUrl(item) {
     if (/\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|css|js)(\?|$)/i.test(href)) continue;
 
     let score = 1;
-    if (/(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound)/i.test(href)) {
+    if (/(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys)/i.test(href)) {
       score += 15;
     }
     if (/(get\s+deal|buy\s+now|shop\s+now|download|grab|deal|offer|store|plugin|here|product|official|website)/i.test(anchorText)) {
@@ -1091,7 +1091,7 @@ async function syncDeals() {
           if (!title) continue;
 
           const rawHtml = `${item['content:encoded'] || ''} ${item.content || ''} ${item.summary || ''}`;
-          const summary = stripHtml(`${item['content:encoded'] || ''} ${item.contentSnippet || ''} ${item.summary || ''} ${item.content || ''}`).slice(0, 3000);
+          const summary = stripHtml(`${item['content:encoded'] || ''} ${item.contentSnippet || ''} ${item.summary || ''} ${item.content || ''}`).slice(0, 4000);
 
           if (isConditionalFreebie(title, summary)) { stats.condFree++; continue; }
           if (isNoiseOrNonDeal(title, summary, feed.requireExplicitDealSignal)) { stats.noise++; continue; }
