@@ -471,7 +471,41 @@ function inferBrand(title, sourceUrl, feedName) {
   return /bedroom\s*producers|rekkerd/i.test(feedName) ? 'Official Store' : feedName;
 }
 
+function isMajorInstrumentBrandOrTitle(text) {
+  const t = String(text || '').toLowerCase();
+  return /\b(bbc\s*symphony|spitfire\s*audio|vienna\s*symphonic|vsl|spectrasonics|keyscape|omnisphere|trilian|gforce|arturia|ample\s*(sound|guitar|bass)|kontakt|orchestral|piano|synth)\b/.test(t);
+}
+
+function isSampleOrPresetItem(text) {
+  const t = String(text || '').toLowerCase();
+  return /\b(sample\s*pack|preset(s)?|drum\s*kit|loop(s)?|one-?shot(s)?|stems?|serum|vital|pigments|cymatics|loopmasters|producer\s*loops|adsr)\b/.test(t);
+}
+function getAffiliatePriorityScore(text) {
+  const t = String(text || '').toLowerCase();
+  if (/\b(adsr|plugin\s*boutique|loopmasters|producer\s*loops|audio\s*plugin\s*deals|jrr\s*shop)\b/.test(t)) return 3;
+  if (/\b(arturia|spitfire|vienna|spectrasonics|gforce|cymatics|ghosthack|sample\s*magic|black\s*octopus)\b/.test(t)) return 2;
+  return 1;
+}
+
+function ensureConsistentPriceHistory(history, isoDate, salePrice) {
+  const list = Array.isArray(history) ? history.slice() : [];
+  const numPrice = Number(salePrice);
+  if (!Number.isFinite(numPrice) || numPrice < 0) return list;
+  const d = String(isoDate || '').slice(0, 10);
+  if (!d) return list;
+  const existsSameDay = list.some(function(pt) { return pt && String(pt.date || '').slice(0, 10) === d && Number(pt.price) === numPrice; });
+  if (!existsSameDay) {
+    list.push({ date: d, price: numPrice });
+  }
+  return list.slice(-60);
+}
+function hasConditionalPriceContext(text) {
+  const t = String(text || '').toLowerCase();
+  return /\b(upgrade|crossgrade|loyalty|existing\s+users?|owners?\s+only|add-?on|trade-?in)\b/.test(t);
+}
 function parsePricing(title, summary) {
+  const _condPrice = hasConditionalPriceContext(rawText);
+
   const combined = `${title} ${summary}`;
   const conditionalFree = isConditionalFreebie(title, summary);
   const isFree = !conditionalFree && (
