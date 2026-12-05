@@ -31,6 +31,39 @@ const parser = new Parser({
 
 const CURATED_FREE_PLUGINS = [
   {
+    brand: 'Cymatics',
+    title: 'Cymatics Free Royalty-Free Sample & MIDI Vault',
+    category: 'Sample Packs & Presets',
+    original_price: 0,
+    sale_price: 0,
+    discount_rate: 100,
+    is_free: true,
+    source_url: 'https://cymatics.fm/pages/free-download-vault',
+    youtube_id: 'Cymatics sample pack demo'
+  },
+  {
+    brand: 'Black Octopus Sound',
+    title: 'Black Octopus Free Royalty-Free Sample Pack Collection',
+    category: 'Sample Packs & Presets',
+    original_price: 0,
+    sale_price: 0,
+    discount_rate: 100,
+    is_free: true,
+    source_url: 'https://blackoctopus-sound.com/free-downloads/',
+    youtube_id: 'Black Octopus Sound sample pack'
+  },
+  {
+    brand: 'Ghosthack',
+    title: 'Ghosthack Free Royalty-Free Samples & Serum Presets',
+    category: 'Sample Packs & Presets',
+    original_price: 0,
+    sale_price: 0,
+    discount_rate: 100,
+    is_free: true,
+    source_url: 'https://www.ghosthack.de/free_sample_packs/',
+    youtube_id: 'Ghosthack Serum presets demo'
+  },
+  {
     brand: 'Matt Tytel',
     title: 'Vital Basic (Spectral Warping Wavetable Synth)',
     category: 'Synths & Instruments',
@@ -174,6 +207,24 @@ const RSS_FEEDS = [
     name: 'Bedroom Producers Blog',
     urls: ['https://bedroomproducersblog.com/feed/'],
     requireExplicitDealSignal: true
+  },
+  {
+    name: 'ADSR Sounds Sample Packs',
+    urls: [
+      'https://www.adsrsounds.com/category/sample-packs/feed/',
+      'https://www.adsrsounds.com/category/synth-presets/feed/'
+    ],
+    requireExplicitDealSignal: false
+  },
+  {
+    name: 'Loopmasters Deals',
+    urls: ['https://www.loopmasters.com/genres/126-Sale/products.rss'],
+    requireExplicitDealSignal: false
+  },
+  {
+    name: 'Producer Loops',
+    urls: ['https://www.producerloops.com/rss.php'],
+    requireExplicitDealSignal: false
   }
 ];
 

@@ -995,9 +995,8 @@ function applyLocaleStaticUI() {
   if (dealChips[1]) dealChips[1].textContent = t('catMixing');
   if (dealChips[2]) dealChips[2].textContent = t('catSynth');
   if (dealChips[3]) dealChips[3].textContent = t('catFx');
-  if (dealChips[4]) dealChips[4].textContent = t('catFree');
-  const samplesChip = document.getElementById('btnMainCatSamples');
-  if (samplesChip) samplesChip.textContent = t('catSamples');
+  if (dealChips[4]) dealChips[4].textContent = t('catSamples');
+  if (dealChips[5]) dealChips[5].textContent = t('catFree');
   if (dealChips[4]) dealChips[4].textContent = t('catFree');
   const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
   if (affChip) affChip.textContent = t('catAffiliate');
@@ -2007,7 +2006,8 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
     return { cat: row.cat, sub: row.sub };
   }
 
-  const isSampleText = /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|construction\s*kit|loop\s*pack|loops|midi|cymatics|loopmasters|loopcloud|producer\s*loops|sample\s*magic|ghosthack|unison)\b/.test(raw);
+  const isPluginTool = /\b(sequencer|synthesizer|synth\s*plugin|vst3?|au|aax|effect\s*plugin|compressor|equalizer|reverb|delay)\b/.test(raw) && !/\b(preset|presets|sample\s*pack|loop\s*pack|drum\s*kit)\b/.test(raw);
+  const isSampleText = !isPluginTool && /\b(sample\s*pack|preset|presets|serum\s*preset|vital\s*preset|drum\s*kit|loop\s*pack|loops|wav\s*samples|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison)\b/.test(raw);
   if (isSampleText && !isFreeDeal) {
     if (/\b(preset|presets|serum|vital)\b/.test(raw)) return { cat: 'samples', sub: 'Presets' };
     if (/\b(drum\s*kit|drum\s*kits|loop\s*pack|loops|one[-\s]?shots|808)\b/.test(raw)) return { cat: 'samples', sub: 'Drum Kits / Loops' };
