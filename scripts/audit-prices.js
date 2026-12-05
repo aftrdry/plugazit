@@ -1,7 +1,7 @@
 const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
 const MIN_VALID_SALE_USD = 4;
 const MAX_VALID_PRICE_USD = 5000;
-const MAX_MSRP_RATIO = 12;
+const MAX_MSRP_RATIO = 35;
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -202,7 +202,10 @@ async function extractPricesWithHeadlessBrowser(url) {
     page = await browser.newPage({
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
     });
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
+    const target = /spitfireaudio\.com/i.test(url)
+      ? `${url}${url.includes('?') ? '&' : '?'}currency=USD`
+      : url;
+    await page.goto(target, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
@@ -289,8 +292,7 @@ async function extractPricesWithHeadlessBrowser(url) {
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0,
-        _debug: `paired(${domFocus.pairedSaleText} | ${domFocus.pairedOrigText})`
+        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
       };
     }
 
@@ -302,13 +304,11 @@ async function extractPricesWithHeadlessBrowser(url) {
       return {
         sale_price: round2(saleVal),
         original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0,
-        _debug: `pair(${domFocus.pricePairText})`
+        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
       };
     }
 
-    const fallback = extractPricesFromHtml(renderedHtml);
-    return fallback ? { ...fallback, _debug: 'html-fallback' } : null;
+    return extractPricesFromHtml(renderedHtml);
   } catch {
     return null;
   } finally {
@@ -421,8 +421,6 @@ async function auditAllPrices() {
       const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
       const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
       const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
-
-      console.log(`[TRACE] "${row.title}" | DB: ${dbSale}/${dbOrig} | LIVE: ${nextSale}/${nextOrig} (${nextRate}%) | ${live._debug || 'html'}`);
 
       if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged) {
         mismatches++;
