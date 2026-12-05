@@ -1184,10 +1184,10 @@ function isValidProductImageUrl(url, deal = null) {
   const safeHref = parseSafeHttpUrl(url);
   if (!safeHref) return false;
   const low = safeHref.toLowerCase();
-  if (low.includes("plugazit.png")) return false;
-  if (/(favicon|avatar|og-default|share-image|gradient|backdrop|logo|brand[-_]?mark|site[-_]?header|banner|\.svg(\?|$))/i.test(low)) return false;
-  if (deal && /komplete/i.test(String(deal.title || "")) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
-  if (deal && /bundle/i.test(String(deal.title || "")) && /(devil-?loc)/i.test(low)) return false;
+  if (low.includes('plugazit.png')) return false;
+  if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
+  if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
+  if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
   return true;
 }
 
@@ -1960,11 +1960,10 @@ const SAMPLE_PACK_AFFILIATE_IDS = {
 function buildCrossStoreLinks(deal) {
   const keyword = extractCleanPluginSearchKeyword(deal);
   const encoded = encodeURIComponent(keyword);
-  const isSample = deal?.cat === 'samples' || /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loops|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison|production\s*music\s*live)\b/i.test(`${deal?.title || ''} ${deal?.sub || ''} ${deal?.brand || ''}`);
-  const adsrId = encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr || 'plugazit');
+  const isSample = deal?.cat === 'samples' || /\b(sample\s*pack|preset|presets|serum|vital|drum\s*kit|loops|cymatics|loopmasters|producer\s*loops)\b/i.test(`${deal?.title || ''} ${deal?.sub || ''} ${deal?.brand || ''}`);
 
   if (isSample) {
-    const adsrQ = `&a_aid=${adsrId}`;
+    const adsrQ = SAMPLE_PACK_AFFILIATE_IDS.adsr ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.adsr)}` : '';
     const lmQ = SAMPLE_PACK_AFFILIATE_IDS.loopmasters ? `&ref=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.loopmasters)}` : '';
     const plQ = SAMPLE_PACK_AFFILIATE_IDS.producerLoops ? `&aff=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.producerLoops)}` : '';
     const pbQ = SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique ? `&a_aid=${encodeURIComponent(SAMPLE_PACK_AFFILIATE_IDS.pluginBoutique)}` : '';
@@ -1982,7 +1981,7 @@ function buildCrossStoreLinks(deal) {
   return {
     keyword,
     stores: [
-      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=${adsrId}&s=${encoded}` },
+      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
       { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
       { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
       { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
@@ -2003,25 +2002,14 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
   }
 
   if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
-    if (row.cat === 'samples' && row.sub === 'Presets') {
-      const titleLow = String(row.title || '').toLowerCase();
-      const hasDrumOrLoopInTitle = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(titleLow);
-      const hasExplicitPresetInTitle = /\b(preset|presets|wavetable|bank|banks)\b/.test(titleLow);
-      if (hasDrumOrLoopInTitle && !hasExplicitPresetInTitle) {
-        return { cat: 'samples', sub: 'Drum Kits / Loops' };
-      }
-    }
     return { cat: row.cat, sub: row.sub };
   }
 
   const isPluginTool = /\b(sequencer|synthesizer|synth\s*plugin|vst3?|au|aax|effect\s*plugin|compressor|equalizer|reverb|delay)\b/.test(raw) && !/\b(preset|presets|sample\s*pack|loop\s*pack|drum\s*kit)\b/.test(raw);
   const isSampleText = !isPluginTool && /\b(sample\s*pack|preset|presets|serum\s*preset|vital\s*preset|drum\s*kit|loop\s*pack|loops|wav\s*samples|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison)\b/.test(raw);
   if (isSampleText && !isFreeDeal) {
-    const hasDrumOrLoop = /\b(drum\s*kit|drum\s*kits|drums|loop\s*pack|loops|loop|one[-\s]?shots|808|percussion|fx)\b/.test(raw);
-    const hasExplicitPreset = /\b(preset|presets|wavetable|bank|banks)\b/.test(raw);
-    if (hasDrumOrLoop && !hasExplicitPreset) return { cat: 'samples', sub: 'Drum Kits / Loops' };
-    if (hasExplicitPreset) return { cat: 'samples', sub: 'Presets' };
-    if (hasDrumOrLoop) return { cat: 'samples', sub: 'Drum Kits / Loops' };
+    if (/\b(preset|presets|serum|vital)\b/.test(raw)) return { cat: 'samples', sub: 'Presets' };
+    if (/\b(drum\s*kit|drum\s*kits|loop\s*pack|loops|one[-\s]?shots|808)\b/.test(raw)) return { cat: 'samples', sub: 'Drum Kits / Loops' };
     return { cat: 'samples', sub: 'Sample Packs' };
   }
 
@@ -2079,7 +2067,14 @@ async function fetchOfficialProductImage(targetUrl, deal = null) {
   }
 
   if (!resolvedUrl) {
-    // 공용 microlink 429 레이트 리밋 방지: 외부 메타 API 폴백 비활성화
+    try {
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}&meta=true`);
+      if (res.ok) {
+        const json = await res.json();
+        const candidate = json?.data?.image?.url || '';
+        if (isValidProductImageUrl(candidate, deal)) resolvedUrl = candidate.trim();
+      }
+    } catch (e) {}
   }
 
   dealAutoImageCache.set(cacheKey, resolvedUrl);
@@ -2091,25 +2086,13 @@ async function hydrateMissingDealImages() {
   if (!targets.length) return;
 
   let anyUpdated = false;
-  const checkImageLoadable = (url) => new Promise((resolve) => {
-    if (!url || typeof Image === "undefined") return resolve(false);
-    const probe = new Image();
-    probe.referrerPolicy = "no-referrer";
-    const timer = setTimeout(() => resolve(false), 4000);
-    probe.onload = () => { clearTimeout(timer); resolve(probe.naturalWidth > 120); };
-    probe.onerror = () => { clearTimeout(timer); resolve(false); };
-    probe.src = url;
-  });
-
   await Promise.all(targets.map(async (deal) => {
     const fetchedImg = await fetchOfficialProductImage(deal.storeUrl, deal);
     if (!fetchedImg) return;
-    const ok = await checkImageLoadable(fetchedImg);
-    if (!ok) return;
     deal.imgUrl = fetchedImg;
     anyUpdated = true;
     if (deal.dbRowId && supabaseClient) {
-      try { await supabaseClient.from("deals").update({ image_url: fetchedImg }).eq("id", deal.dbRowId); } catch (e) {}
+      try { await supabaseClient.from('deals').update({ image_url: fetchedImg }).eq('id', deal.dbRowId); } catch (e) {}
     }
   }));
 
@@ -2292,116 +2275,20 @@ function setSubCategory(sub, el) {
 function onDealFilterChange() { renderDeals(); }
 
 function verifyImageNotDummy(imgEl, dealId) {
-  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-  if (step === 0 && imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) {
-    handleImgError(imgEl, dealId);
-  }
+  if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) handleImgError(imgEl, dealId);
 }
 
-const BRAND_UI_ART_URLS = {};
-
-function getFallbackUiUrl(deal) {
-  if (!deal) return "";
-  if (deal.backupImgUrl && parseSafeHttpUrl(deal.backupImgUrl)) return deal.backupImgUrl.trim();
-  if (deal.brand && BRAND_UI_ART_URLS[deal.brand]) return BRAND_UI_ART_URLS[deal.brand];
-  return "";
-}
-
-let microlinkRateLimitedUntil = 0;
-async function handleImgError(imgEl, dealId) {
+function handleImgError(imgEl, dealId) {
   const deal = dealsData.find(d => String(d.id) === String(dealId));
-  const step = parseInt(imgEl.dataset.fallbackStep || "0", 10);
-
-  if (step === 0 && deal && parseSafeHttpUrl(deal.storeUrl)) {
-    imgEl.dataset.fallbackStep = "1";
-    try {
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(deal.storeUrl)}&meta=true`);
-      if (res.ok) {
-        const json = await res.json();
-        const candidate = json?.data?.image?.url || "";
-        if (isValidProductImageUrl(candidate, deal) && imgEl.src !== candidate) {
-          deal.imgUrl = candidate;
-          imgEl.referrerPolicy = "no-referrer";
-          imgEl.src = candidate;
-          return;
-        }
-      }
-    } catch (e) {}
-  }
-
-  const nextArt = getFallbackUiUrl(deal);
-  if (deal && step < 2 && nextArt && imgEl.src !== nextArt) {
-    imgEl.dataset.fallbackStep = "2";
-    imgEl.referrerPolicy = "no-referrer";
-    imgEl.src = nextArt;
+  const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+  if (deal && step === 0 && deal.backupImgUrl && imgEl.src !== deal.backupImgUrl) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.src = deal.backupImgUrl;
     return;
   }
-
-  imgEl.style.opacity = "0";
-  imgEl.style.display = "none";
-  const fallback = imgEl.parentElement?.querySelector(".plugin-ui-fallback");
-  if (fallback) fallback.style.display = "flex";
-}
-
-function isSpecificDealStoreUrl(rawUrl) {
-  try {
-    const u = new URL(String(rawUrl || '').trim());
-    if (!/^https?:$/i.test(u.protocol)) return false;
-    let path = u.pathname || '/';
-    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
-    if (!path || path === '/') return false;
-    const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
-    const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
-    const segments = path.split('/').filter(Boolean);
-    if (segments.length < 1) return false;
-    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 5) return false;
-    for (const seg of segments) {
-      const s = decodeURIComponent(seg).toLowerCase().trim();
-      if (!s || blockedWords.includes(s)) return false;
-    }
-    if (/(newsletter|subscribe|mailing-list|free-vault|free-downloads)/.test(lower)) return false;
-    const lastSeg = decodeURIComponent(segments[segments.length - 1]).toLowerCase();
-    if (/^(index|home|default|feed|rss|all|shop|store|products|product|details|genres)$/.test(lastSeg)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-
-function isDirectSingleProductUrl(rawUrl) {
-  try {
-    const u = new URL(String(rawUrl || '').trim());
-    if (!/^https?:$/i.test(u.protocol)) return false;
-    let path = u.pathname || '/';
-    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
-    if (!path || path === '/') return false;
-    const lower = (path + '?' + (u.search || '') + '#' + (u.hash || '')).toLowerCase();
-    const blockedWords = ['newsletter', 'subscribe', 'subscription', 'signup', 'sign-up', 'mailing-list', 'free-downloads', 'free_sample_packs', 'freebies', 'vault', 'blog', 'news', 'article', 'articles', 'author', 'category', 'categories', 'collections', 'genres', 'tags', 'tag', 'search', 'deals', 'sales', 'pages', 'page', 'about', 'contact', 'faq', 'terms', 'privacy', 'account', 'login', 'register', 'cart', 'checkout'];
-    const segments = path.split('/').filter(Boolean);
-    if (segments.length < 1) return false;
-    if (segments.length === 1 && decodeURIComponent(segments[0]).length < 5) return false;
-    for (const seg of segments) {
-      const s = decodeURIComponent(seg).toLowerCase().trim();
-      if (!s || blockedWords.includes(s)) return false;
-    }
-    if (/(newsletter|subscribe|mailing-list|free-vault|free-downloads)/.test(lower)) return false;
-    const lastSeg = decodeURIComponent(segments[segments.length - 1]).toLowerCase();
-    if (/^(index|home|default|feed|rss|all|shop|store|products|product|details|genres)$/.test(lastSeg)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function isUntrustedCuratedSampleDeal(d) {
-  if (!d) return true;
-  const title = String(d.title || "").toLowerCase();
-  const url = String(d.storeUrl || d.source_url || "").toLowerCase();
-  if (!isDirectSingleProductUrl(url)) return true;
-  if (url.endsWith("/product/") || url.endsWith("/details/") || url.endsWith("/genres/")) return true;
-  if (title.includes("leviathan drum & fx sample collection") && url.includes("blackoctopus-sound.com")) return true;
-  return false;
+  imgEl.style.display = 'none';
+  const fallback = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
+  if (fallback) fallback.style.display = 'flex';
 }
 
 function renderDeals() {
@@ -2412,7 +2299,7 @@ function renderDeals() {
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl) && isSpecificDealStoreUrl(d.storeUrl));
+  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
   if (currentMainCat !== 'all') {
     if (currentMainCat === 'free') filtered = filtered.filter(d => isFreeDealItem(d));
     else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
@@ -2454,8 +2341,7 @@ function renderDeals() {
     const isSaved = savedDealIds.includes(String(d.id));
     const isInCart = cartDealIds.includes(String(d.id));
     const periodInfo = getDealPeriodInfo(d);
-    const effectiveImgUrl = isValidProductImageUrl(d.imgUrl, d) ? d.imgUrl.trim() : getFallbackUiUrl(d);
-    const hasImg = Boolean(effectiveImgUrl);
+    const hasImg = isValidProductImageUrl(d.imgUrl, d);
 
     return `
       <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
@@ -2463,16 +2349,8 @@ function renderDeals() {
           ${getHeartIconSvg(isSaved)}
         </button>
         <div class="plugin-img-wrapper">
-          ${(() => {
-            const fallbackArt = getFallbackUiUrl(d);
-            const initialSrc = hasImg ? effectiveImgUrl : fallbackArt;
-            const initialStep = hasImg ? "0" : "1";
-            const showImg = Boolean(initialSrc);
-            return `
-              <div class="plugin-ui-fallback" style="display:flex;">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-              ${showImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" data-fallback-step="${initialStep}" src="${escapeHtml(initialSrc)}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" style="opacity:0; transition:opacity 0.12s ease;" onload="if(this.naturalWidth>0&&this.naturalWidth<=120){handleImgError(this, ${safeDealId});}else{this.style.opacity='1';this.style.display='block';const fb=this.parentElement?.querySelector('.plugin-ui-fallback');if(fb)fb.style.display='none';}" onerror="handleImgError(this, ${safeDealId})">` : ""}
-            `;
-          })()}
+          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
+          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
