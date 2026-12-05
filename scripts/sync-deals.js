@@ -987,16 +987,195 @@ async function saveDealRow(existingId, payload) {
   return true;
 }
 
+async function fetchStoreDiscoveryCandidates() {
+  const pages = [
+    { url: "https://www.pluginboutique.com/deals", feedName: "Plugin Boutique Deals" },
+    { url: "https://www.waves.com/specials", feedName: "Waves Specials" }
+  ];
+  const found = [];
+  const seen = new Set();
+
+  for (const pg of pages) {
+    try {
+      const res = await fetchWithTimeout(pg.url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
+      }, 9000);
+      if (!res || !res.ok) continue;
+      const html = (await res.text()).slice(0, 350000);
+      const linkRx = /<a\b[^>]*href=["']https?:\/\/(?:www\.)?(?:pluginboutique\.com\/product\/|waves\.com\/plugins\/)[^"'#?]+[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+      let m;
+      while ((m = linkRx.exec(html)) !== null) {
+        const href = String(m[1] || "").trim();
+        const rawLabel = stripHtml(m[2] || "").replace(/\s+/g, " ").trim();
+        if (!href || seen.has(href)) continue;
+        if (!isDirectSingleProductUrl(href)) continue;
+        seen.add(href);
+
+        const slugTitle = href
+          .split("/")
+          .filter(Boolean)
+          .pop()
+          .replace(/^\d+-/, "")
+          .replace(/[-_]+/g, " ")
+          .replace(/\b\w/g, ch => ch.toUpperCase())
+          .trim();
+
+        const title = cleanTitle(rawLabel && rawLabel.length >= 4 && !/^\$|£|€/.test(rawLabel) ? rawLabel : slugTitle);
+        if (!title || title.length < 3) continue;
+        found.push({
+          title,
+          summary: rawLabel || title,
+          link: href,
+          feedName: pg.feedName
+        });
+        if (found.length >= 40) break;
+      }
+    } catch {}
+  }
+  return found;
+}
+
+function isStrictNewDealCandidate(payload, isStoreTarget) {
+  if (!isTrustedDealPayload(payload)) return false;
+  const hay = `${payload.title || ""} ${payload.source_url || ""}`;
+  if (SPAM_NON_DEAL_RX.test(hay)) return false;
+  if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|complete\s+overview|guide|review|roundup)\b/i.test(payload.title || "")) {
+    return false;
+  }
+
+  if (payload.is_free) return true;
+
+  const sale = Number(payload.sale_price);
+  const orig = Number(payload.original_price);
+  const rate = Number(payload.discount_rate);
+  if (!Number.isFinite(sale) || !Number.isFinite(orig)) return false;
+  if (sale < MIN_PAID_SALE_PRICE) return false;
+  if (orig <= sale || orig > sale * 35) return false;
+  if (rate < 1 || rate > MAX_REASONABLE_DISCOUNT_RATE) return false;
+
+  if (isStoreTarget && !TRUSTED_STORE_RX.test(payload.source_url)) {
+    return false;
+  }
+  return true;
+}
+
 async function syncDeals() {
   const now = new Date();
   const nowIso = now.toISOString();
+  const todayIsoDate = nowIso.slice(0, 10);
+  const expiresAt = new Date(now.getTime() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
   await expireStaleDealsInDb(nowIso);
-  console.log("Curated re-insertion and blind existing-row overwrite are disabled to preserve manual cleanup.");
+
+  const candidates = [];
+  for (const feed of RSS_FEEDS) {
+    try {
+      const items = await parseRssWithTimeout(feed.url, RSS_TIMEOUT_MS);
+      for (const item of items) {
+        const targetUrl = extractBestTargetUrl(item);
+        const title = cleanTitle(item.title || "");
+        const summary = stripHtml(item["content:encoded"] || item.content || item.summary || item.description || "");
+        if (!title || !targetUrl) continue;
+        candidates.push({ title, summary, link: targetUrl, feedName: feed.name });
+      }
+    } catch (err) {
+      console.warn("Feed skipped:", feed.name, err && err.message ? err.message : err);
+    }
+  }
+
+  const storeDiscovered = await fetchStoreDiscoveryCandidates();
+  candidates.push(...storeDiscovered);
+
+  let added = 0;
+  let skipped = 0;
+
+  for (const cand of candidates) {
+    const targetUrl = String(cand.link || "").trim();
+    if (!targetUrl || isBlockedDomain(targetUrl) || !isDirectSingleProductUrl(targetUrl)) {
+      skipped++;
+      continue;
+    }
+
+    const existing = await getExistingDealBySourceUrl(targetUrl);
+    if (existing) {
+      skipped++;
+      continue;
+    }
+
+    const pricing = parsePricing(cand.title, cand.summary);
+    if (!pricing) {
+      skipped++;
+      continue;
+    }
+
+    const brand = inferBrand(cand.title, targetUrl, cand.feedName);
+    const category = inferCategory(`${cand.title} ${cand.summary} ${brand}`);
+    const payload = {
+      brand,
+      title: cand.title,
+      category,
+      original_price: pricing.original_price,
+      sale_price: pricing.sale_price,
+      discount_rate: pricing.discount_rate,
+      is_free: pricing.is_free,
+      is_active: true,
+      source_url: targetUrl,
+      affiliate_url: targetUrl,
+      expires_at: expiresAt,
+      price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
+      updated_at: nowIso
+    };
+
+    const isPluginBoutiqueOrWaves = /pluginboutique\.com|waves\.com/i.test(targetUrl);
+    if (isPluginBoutiqueOrWaves && !payload.is_free) {
+      const liveData = await fetchLiveProductPageData(targetUrl, payload.title);
+      if (!liveData || !Number.isFinite(liveData.liveSalePrice) || liveData.liveSalePrice < MIN_PAID_SALE_PRICE) {
+        skipped++;
+        continue;
+      }
+      if (!Number.isFinite(liveData.liveOrigPrice) || liveData.liveOrigPrice <= liveData.liveSalePrice) {
+        skipped++;
+        continue;
+      }
+      payload.sale_price = liveData.liveSalePrice;
+      payload.original_price = liveData.liveOrigPrice;
+      payload.discount_rate = Math.round(((payload.original_price - payload.sale_price) / payload.original_price) * 100);
+      payload.price_history = buildOrAppendPriceHistory([], {
+        original_price: payload.original_price,
+        sale_price: payload.sale_price,
+        is_free: false
+      }, todayIsoDate);
+      if (liveData.imageUrl) payload.image_url = liveData.imageUrl;
+    }
+
+    if (!isStrictNewDealCandidate(payload, true)) {
+      skipped++;
+      continue;
+    }
+
+    try {
+      const saved = await saveDealRow(null, payload);
+      if (saved) {
+        added++;
+        console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
+      } else {
+        skipped++;
+      }
+    } catch {
+      skipped++;
+    }
+  }
+
+  console.log(`Sync complete. Added: ${added}, Skipped: ${skipped}`);
 }
 
 syncDeals()
   .then(() => process.exit(0))
   .catch(err => {
-    console.error('Fatal error in sync-deals:', err);
+    console.error("Fatal error in sync-deals:", err);
     process.exit(1);
   });
