@@ -2293,13 +2293,7 @@ function verifyImageNotDummy(imgEl, dealId) {
   }
 }
 
-const BRAND_UI_ART_URLS = {
-  "Black Octopus Sound": "https://blackoctopus-sound.com/wp-content/uploads/2021/04/BlackOctopusLogo_white.png",
-  "Cymatics": "https://cymatics.fm/cdn/shop/files/cymatics-logo-white.png",
-  "Producer Loops": "https://www.producerloops.com/images/logo.png",
-  "ADSR Sounds": "https://www.adsrsounds.com/wp-content/themes/adsr/assets/images/logo.png",
-  "Loopmasters": "https://www.loopmasters.com/assets/lm_logo.png"
-};
+const BRAND_UI_ART_URLS = {};
 
 function getFallbackUiUrl(deal) {
   if (!deal) return "";
@@ -2322,7 +2316,6 @@ function handleImgError(imgEl, dealId) {
   const fallback = imgEl.parentElement?.querySelector('.plugin-ui-fallback');
   if (fallback) fallback.style.display = 'flex';
 }
-
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
   if (!container) return;
