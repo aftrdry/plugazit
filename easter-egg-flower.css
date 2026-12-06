@@ -205,12 +205,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 12px 16px 14px;
+  padding: 10px 14px 12px;
   background: linear-gradient(
     to top,
     rgba(6, 9, 19, 0.92) 0%,
-    rgba(6, 9, 19, 0.72) 42%,
-    rgba(6, 9, 19, 0.08) 68%,
+    rgba(6, 9, 19, 0.65) 36%,
+    rgba(6, 9, 19, 0.02) 60%,
     transparent 100%
   );
   text-align: center;
@@ -234,9 +234,9 @@
 
 .plugazit-flower-poem {
   max-width: 580px;
-  margin-bottom: 10px;
-  font-size: clamp(9.5px, 1.55vw, 13px);
-  line-height: 1.5;
+  margin-bottom: 8px;
+  font-size: clamp(9.5px, 1.5vw, 13px);
+  line-height: 1.44;
   color: #f8fafc;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
@@ -245,7 +245,7 @@
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.65s ease, transform 0.65s ease;
-  min-height: 1.1em;
+  min-height: 1.05em;
 }
 
 .plugazit-flower-poem-line.is-shown {
@@ -255,24 +255,25 @@
 
 .plugazit-flower-ending-actions {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
   justify-content: center;
 }
 
 @media (max-width: 768px) {
   .plugazit-flower-btn {
-    padding: 4px 7px;
-    font-size: 10.5px;
+    padding: 3px 6px;
+    font-size: 9.5px;
   }
   .plugazit-flower-ending {
-    padding: 8px 10px 10px;
+    padding: 6px 8px 8px;
   }
   .plugazit-flower-poem {
-    margin-bottom: 7px;
-    line-height: 1.42;
+    font-size: 9px;
+    line-height: 1.32;
+    margin-bottom: 5px;
   }
   .plugazit-flower-ending-actions {
-    gap: 5px;
+    gap: 4px;
   }
 }
