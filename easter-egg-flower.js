@@ -11,6 +11,7 @@
       introLabel: "이름을 남겨주세요",
       namePlaceholder: "이름",
       startBtn: "꽃 심기",
+      admireBtn: "꽃 감상하기",
       replayBtn: "다시 피워보기",
       returnBtn: "사이트로 돌아가기",
       defaultHonorific: (name) => name.endsWith("(님)") ? name : `${name}(님)`,
@@ -27,6 +28,7 @@
       introLabel: "Leave your name",
       namePlaceholder: "Your name",
       startBtn: "Plant Seed",
+      admireBtn: "Admire Flower",
       replayBtn: "Bloom Again",
       returnBtn: "Back to Site",
       defaultHonorific: (name) => name,
@@ -43,6 +45,7 @@
       introLabel: "お名前を残してください",
       namePlaceholder: "お名前",
       startBtn: "種をまく",
+      admireBtn: "花を眺める",
       replayBtn: "もう一度咲かせる",
       returnBtn: "サイトへ戻る",
       defaultHonorific: (name) => name.endsWith("さん") ? name : `${name}さん`,
@@ -59,6 +62,7 @@
       introLabel: "留下你的名字",
       namePlaceholder: "名字",
       startBtn: "種下花種",
+      admireBtn: "欣賞花朵",
       replayBtn: "再綻放一次",
       returnBtn: "回到網站",
       defaultHonorific: (name) => name,
@@ -100,6 +104,7 @@
   let audioCtx = null;
 
   let phase = "intro"; // "intro" -> "growing" -> "bloomed"
+  let isAdmiring = false;
   let currentLocale = "ko";
   let rawPlayerName = "";
   let growth = 0;
@@ -112,7 +117,7 @@
   let rafId = null;
   let lastFrameTime = 0;
 
-  let overlayEl, canvasEl, ctx, muteBtn, introEl, introLabelEl, nameInputEl, startBtnEl, endingEl, poemContainerEl, replayBtnEl, returnBtnEl;
+  let overlayEl, canvasEl, ctx, muteBtn, introEl, introLabelEl, nameInputEl, startBtnEl, endingEl, poemContainerEl, admireBtnEl, replayBtnEl, returnBtnEl;
 
   function detectLocale() {
     const activeBtn = document.querySelector(".locale-spread-item.active[data-locale]");
@@ -138,10 +143,11 @@
     if (introLabelEl) introLabelEl.textContent = pack.introLabel;
     if (nameInputEl) nameInputEl.placeholder = pack.namePlaceholder;
     if (startBtnEl) startBtnEl.textContent = pack.startBtn;
+    if (admireBtnEl) admireBtnEl.textContent = pack.admireBtn;
     if (replayBtnEl) replayBtnEl.textContent = pack.replayBtn;
     if (returnBtnEl) returnBtnEl.textContent = pack.returnBtn;
 
-    if (phase === "bloomed" && endingEl && poemContainerEl) {
+    if (phase === "bloomed" && endingEl && poemContainerEl && !isAdmiring) {
       renderEndingLines(locale, true);
     }
   }
@@ -232,10 +238,16 @@
     } catch {}
   }
 
+  function setAdmireMode(enabled) {
+    isAdmiring = Boolean(enabled);
+    if (!endingEl) return;
+    endingEl.classList.toggle("is-admiring", isAdmiring);
+  }
+
   function prepareIntro() {
     clearSelection();
     clearPoemTimers();
-    syncLocale(true);
+    isAdmiring = false;
     phase = "intro";
     growth = 0;
     clickCount = 0;
@@ -243,8 +255,12 @@
     droplets = [];
     sparkles = [];
     pulseTimer = 0;
-    if (endingEl) endingEl.classList.remove("is-visible");
+    if (endingEl) {
+      endingEl.classList.remove("is-visible");
+      endingEl.classList.remove("is-admiring");
+    }
     if (poemContainerEl) poemContainerEl.innerHTML = "";
+    syncLocale(true);
     if (introEl) introEl.classList.add("is-visible");
     if (nameInputEl) {
       nameInputEl.value = rawPlayerName;
@@ -296,6 +312,7 @@
 
     if (growth >= 100) {
       phase = "bloomed";
+      isAdmiring = false;
       paletteKey = choosePalette();
       playBloomChord();
       showEndingSequence();
@@ -306,12 +323,10 @@
     if (!poemContainerEl) return;
     clearPoemTimers();
     const lines = buildPoemLines(locale, rawPlayerName);
-    const firstIdx = 0;
     poemContainerEl.innerHTML = lines
-      .map((line, idx) => {
-        const highlightClass = idx === firstIdx ? " is-final-highlight" : "";
+      .map((line) => {
         const shownClass = immediate ? " is-shown" : "";
-        return `<div class="plugazit-flower-poem-line${highlightClass}${shownClass}">${line || " "}</div>`;
+        return `<div class="plugazit-flower-poem-line${shownClass}">${line || " "}</div>`;
       })
       .join("");
 
@@ -329,6 +344,7 @@
   function showEndingSequence() {
     if (!endingEl || !poemContainerEl) return;
     clearSelection();
+    setAdmireMode(false);
     syncLocale(true);
     endingEl.classList.add("is-visible");
     renderEndingLines(currentLocale, false);
@@ -337,7 +353,7 @@
   function drawSkyAndGround() {
     if (ctx) ctx.imageSmoothingEnabled = false;
     const mobile = isMobileViewport();
-    const groundY = phase === "bloomed" && mobile ? 65 : 76;
+    const groundY = phase === "bloomed" && mobile ? 60 : 76;
 
     if (phase === "bloomed") {
       px(0, 0, CANVAS_W, Math.round(groundY * 0.5), "#0b132b");
@@ -366,8 +382,8 @@
   function drawPlant() {
     const cx = 80;
     const mobile = isMobileViewport();
-    const baseY = phase === "bloomed" && mobile ? 65 : 76;
-    const maxStem = phase === "bloomed" && mobile ? 22 : 34;
+    const baseY = phase === "bloomed" && mobile ? 60 : 76;
+    const maxStem = phase === "bloomed" && mobile ? 20 : 34;
     const bob = pulseTimer > 0 ? -1 : 0;
 
     if (growth === 0) {
@@ -457,6 +473,7 @@
   function closeFlowerEgg() {
     if (!isOpen) return;
     isOpen = false;
+    isAdmiring = false;
     clearSelection();
     clearPoemTimers();
     if (rafId) {
@@ -477,7 +494,15 @@
     triggerBtn.type = "button";
     triggerBtn.className = "plugazit-flower-trigger-btn";
     triggerBtn.setAttribute("aria-label", "Open Flower Easter Egg");
-    triggerBtn.innerHTML = '<span class="plugazit-flower-trigger-dot"></span>';
+    triggerBtn.innerHTML = `
+      <span class="plugazit-flower-petal-icon" aria-hidden="true">
+        <span class="p-top"></span>
+        <span class="p-bottom"></span>
+        <span class="p-left"></span>
+        <span class="p-right"></span>
+        <span class="p-center"></span>
+      </span>
+    `;
     triggerBtn.addEventListener("click", openFlowerEgg);
     document.body.appendChild(triggerBtn);
 
@@ -510,7 +535,8 @@
           <div class="plugazit-flower-ending" id="plugazitFlowerEnding">
             <div class="plugazit-flower-poem" id="plugazitFlowerPoem"></div>
             <div class="plugazit-flower-ending-actions">
-              <button type="button" class="plugazit-flower-btn is-primary" id="plugazitFlowerReplayBtn">다시 피워보기</button>
+              <button type="button" class="plugazit-flower-btn is-primary" id="plugazitFlowerAdmireBtn">꽃 감상하기</button>
+              <button type="button" class="plugazit-flower-btn" id="plugazitFlowerReplayBtn">다시 피워보기</button>
               <button type="button" class="plugazit-flower-btn" id="plugazitFlowerReturnBtn">사이트로 돌아가기</button>
             </div>
           </div>
@@ -529,6 +555,7 @@
     startBtnEl = document.getElementById("plugazitFlowerStartBtn");
     endingEl = document.getElementById("plugazitFlowerEnding");
     poemContainerEl = document.getElementById("plugazitFlowerPoem");
+    admireBtnEl = document.getElementById("plugazitFlowerAdmireBtn");
     replayBtnEl = document.getElementById("plugazitFlowerReplayBtn");
     returnBtnEl = document.getElementById("plugazitFlowerReturnBtn");
 
@@ -551,7 +578,15 @@
       if (e.target && e.target.closest("button, input")) return;
       if (phase === "growing") {
         triggerCareByClick();
+      } else if (phase === "bloomed" && isAdmiring) {
+        setAdmireMode(false);
+        renderEndingLines(currentLocale, true);
       }
+    });
+
+    admireBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setAdmireMode(true);
     });
 
     document.getElementById("plugazitFlowerCloseBtn").addEventListener("click", closeFlowerEgg);

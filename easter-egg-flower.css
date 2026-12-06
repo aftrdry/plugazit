@@ -1,46 +1,80 @@
 .plugazit-flower-trigger-btn {
   position: fixed;
-  left: 14px;
-  bottom: 14px;
+  left: 12px;
+  bottom: 12px;
   z-index: 9990;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: none;
   border-radius: 3px;
-  background: rgba(18, 22, 32, 0.72);
+  background: transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.42;
+  opacity: 0.18;
   touch-action: manipulation;
-  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.25s ease, transform 0.2s ease;
   image-rendering: pixelated;
 }
 
 .plugazit-flower-trigger-btn:hover,
 .plugazit-flower-trigger-btn:focus-visible {
-  opacity: 1;
+  opacity: 0.72;
   transform: translateY(-1px);
-  border-color: rgba(167, 243, 208, 0.65);
 }
 
-.plugazit-flower-trigger-dot {
-  width: 6px;
-  height: 6px;
-  background: #86efac;
-  box-shadow: 0 -4px 0 #fde047, 0 4px 0 #7dd3fc;
+.plugazit-flower-petal-icon {
+  position: relative;
+  width: 10px;
+  height: 10px;
   image-rendering: pixelated;
+}
+
+.plugazit-flower-petal-icon span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+}
+
+.plugazit-flower-petal-icon .p-top {
+  top: 0;
+  left: 4px;
+  background: #f8fafc;
+}
+
+.plugazit-flower-petal-icon .p-bottom {
+  bottom: 0;
+  left: 4px;
+  background: #cbd5e1;
+}
+
+.plugazit-flower-petal-icon .p-left {
+  top: 4px;
+  left: 0;
+  background: #6ee7b7;
+}
+
+.plugazit-flower-petal-icon .p-right {
+  top: 4px;
+  right: 0;
+  background: #6ee7b7;
+}
+
+.plugazit-flower-petal-icon .p-center {
+  top: 4px;
+  left: 4px;
+  background: #fbbf24;
 }
 
 @media (max-width: 768px) {
   .plugazit-flower-trigger-btn {
-    left: 12px;
-    bottom: 12px;
-    width: 34px;
-    height: 34px;
-    opacity: 0.75;
+    left: 10px;
+    bottom: 10px;
+    width: 28px;
+    height: 28px;
+    opacity: 0.24;
   }
 }
 
@@ -116,12 +150,6 @@
   touch-action: manipulation;
 }
 
-@media (max-width: 768px) {
-  .plugazit-flower-stage {
-    aspect-ratio: 4 / 3.5;
-  }
-}
-
 .plugazit-flower-canvas {
   width: 100%;
   height: 100%;
@@ -180,9 +208,9 @@
   padding: 14px 18px 18px;
   background: linear-gradient(
     to top,
-    rgba(6, 9, 19, 0.94) 0%,
-    rgba(6, 9, 19, 0.72) 42%,
-    rgba(6, 9, 19, 0.08) 70%,
+    rgba(6, 9, 19, 0.92) 0%,
+    rgba(6, 9, 19, 0.68) 40%,
+    rgba(6, 9, 19, 0.04) 68%,
     transparent 100%
   );
   text-align: center;
@@ -194,11 +222,21 @@
   pointer-events: auto;
 }
 
+.plugazit-flower-ending.is-admiring {
+  background: transparent;
+  pointer-events: none;
+}
+
+.plugazit-flower-ending.is-admiring .plugazit-flower-poem,
+.plugazit-flower-ending.is-admiring .plugazit-flower-ending-actions {
+  display: none;
+}
+
 .plugazit-flower-poem {
   max-width: 580px;
   margin-bottom: 12px;
-  font-size: clamp(12px, 1.75vw, 14px);
-  line-height: 1.65;
+  font-size: clamp(11.5px, 1.7vw, 13.5px);
+  line-height: 1.6;
   color: #f1f5f9;
 }
 
@@ -214,19 +252,9 @@
   transform: translateY(0);
 }
 
-.plugazit-flower-poem-line.is-final-highlight {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(110, 231, 183, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(167, 243, 208, 0.35);
-  color: #d1fae5;
-  font-weight: 600;
-}
-
 .plugazit-flower-ending-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
 }
