@@ -75,23 +75,12 @@
 .plugazit-flower-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
   padding: 10px 14px;
   background: #1e293b;
   border-bottom: 2px solid #334155;
   font-size: 12px;
-}
-
-.plugazit-flower-status {
-  color: #cbd5e1;
-  letter-spacing: 0.02em;
-}
-
-.plugazit-flower-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .plugazit-flower-btn {
@@ -127,7 +116,7 @@
 
 @media (max-width: 768px) {
   .plugazit-flower-stage {
-    aspect-ratio: 4 / 3.6;
+    aspect-ratio: 4 / 3.5;
   }
 }
 
@@ -137,6 +126,44 @@
   display: block;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+.plugazit-flower-intro {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(7, 10, 20, 0.78);
+  text-align: center;
+}
+
+.plugazit-flower-intro.is-visible {
+  display: flex;
+}
+
+.plugazit-flower-intro-label {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.plugazit-flower-name-input {
+  width: min(240px, 80%);
+  padding: 8px 12px;
+  border: 1px solid #64748b;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+}
+
+.plugazit-flower-name-input:focus {
+  border-color: #6ee7b7;
 }
 
 .plugazit-flower-ending {
@@ -150,8 +177,8 @@
   background: linear-gradient(
     to top,
     rgba(6, 9, 19, 0.94) 0%,
-    rgba(6, 9, 19, 0.78) 46%,
-    rgba(6, 9, 19, 0.14) 76%,
+    rgba(6, 9, 19, 0.72) 42%,
+    rgba(6, 9, 19, 0.08) 70%,
     transparent 100%
   );
   text-align: center;
@@ -168,8 +195,7 @@
   margin-bottom: 12px;
   font-size: clamp(12px, 1.75vw, 14px);
   line-height: 1.65;
-  color: #f8fafc;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  color: #f1f5f9;
 }
 
 .plugazit-flower-poem-line {
@@ -189,16 +215,4 @@
   gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.plugazit-flower-hintbar {
-  padding: 9px 14px;
-  background: #111827;
-  border-top: 1px solid #1e293b;
-  font-size: 11.5px;
-  color: #94a3b8;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
 }
