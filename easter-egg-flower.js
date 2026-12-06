@@ -6,6 +6,73 @@
   const CANVAS_W = 160;
   const CANVAS_H = 100;
 
+  const I18N = {
+    ko: {
+      introLabel: "이름을 남겨주세요",
+      namePlaceholder: "이름",
+      startBtn: "꽃 심기",
+      replayBtn: "다시 피워보기",
+      returnBtn: "사이트로 돌아가기",
+      defaultHonorific: (name) => name.endsWith("(님)") ? name : `${name}(님)`,
+      lines: (honorific) => [
+        "사람들은 저마다 목표를 위해 달려가지만,",
+        "가끔은 고개를 돌려",
+        "들판에 핀 꽃에도 눈길을 주세요.",
+        "",
+        "당신이 만드는 음악이 누군가에게 들판의 꽃이 되고,",
+        `그런 앞만 보고 달리는 ${honorific}에게도 꽃이 필요합니다.`
+      ]
+    },
+    en: {
+      introLabel: "Leave your name",
+      namePlaceholder: "Your name",
+      startBtn: "Plant Seed",
+      replayBtn: "Bloom Again",
+      returnBtn: "Back to Site",
+      defaultHonorific: (name) => name,
+      lines: (honorific) => [
+        "Everyone runs toward their own goals,",
+        "yet sometimes we must look up",
+        "and notice the flowers blooming in the field.",
+        "",
+        "The music you make becomes a field flower for someone,",
+        `and ${honorific}, who keeps looking straight ahead, needs a flower too.`
+      ]
+    },
+    ja: {
+      introLabel: "お名前を残してください",
+      namePlaceholder: "お名前",
+      startBtn: "種をまく",
+      replayBtn: "もう一度咲かせる",
+      returnBtn: "サイトへ戻る",
+      defaultHonorific: (name) => name.endsWith("さん") ? name : `${name}さん`,
+      lines: (honorific) => [
+        "人はそれぞれ目標に向かって走り続けますが、",
+        "たまには顔を上げて",
+        "野原に咲く花にも目を向けてみてください。",
+        "",
+        "あなたが作る音楽は誰かにとって野原の花となり、",
+        `前だけを見て走る${honorific}にも、きっと花が必要です。`
+      ]
+    },
+    zh: {
+      introLabel: "留下你的名字",
+      namePlaceholder: "名字",
+      startBtn: "種下花種",
+      replayBtn: "再綻放一次",
+      returnBtn: "回到網站",
+      defaultHonorific: (name) => name,
+      lines: (honorific) => [
+        "每個人都為了各自的目標向前奔跑，",
+        "但偶爾也該抬起頭，",
+        "看一看田野間盛開的花朵。",
+        "",
+        "你創作的音樂會成為某人眼中的野花，",
+        `而總是一路向前奔跑的${honorific}，也需要一朵花。`
+      ]
+    }
+  };
+
   const FLOWER_PALETTES = {
     moonlight: {
       name: "Moonlight Bloom",
@@ -33,7 +100,8 @@
   let audioCtx = null;
 
   let phase = "intro"; // "intro" -> "growing" -> "bloomed"
-  let playerName = "당신";
+  let currentLocale = "ko";
+  let rawPlayerName = "";
   let growth = 0;
   let clickCount = 0;
   let paletteKey = "meadow";
@@ -44,22 +112,65 @@
   let rafId = null;
   let lastFrameTime = 0;
 
-  let overlayEl, canvasEl, ctx, muteBtn, introEl, nameInputEl, endingEl, poemContainerEl;
+  let overlayEl, canvasEl, ctx, muteBtn, introEl, introLabelEl, nameInputEl, startBtnEl, endingEl, poemContainerEl, replayBtnEl, returnBtnEl;
+
+  function detectLocale() {
+    const activeBtn = document.querySelector(".locale-spread-item.active[data-locale]");
+    if (activeBtn && I18N[activeBtn.dataset.locale]) {
+      return activeBtn.dataset.locale;
+    }
+    const fabLabel = (document.getElementById("currentLocaleFabLabel")?.textContent || "").trim().toLowerCase();
+    if (fabLabel === "en" || fabLabel === "ja" || fabLabel === "zh" || fabLabel === "ko") {
+      return fabLabel;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem("plugazit_locale") || "null");
+      if (typeof saved === "string" && I18N[saved]) return saved;
+      if (saved && typeof saved.locale === "string" && I18N[saved.locale]) return saved.locale;
+    } catch {}
+    const htmlLang = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    if (I18N[htmlLang]) return htmlLang;
+    return "ko";
+  }
+
+  function applyLocaleTexts(locale) {
+    const pack = I18N[locale] || I18N.ko;
+    if (introLabelEl) introLabelEl.textContent = pack.introLabel;
+    if (nameInputEl) nameInputEl.placeholder = pack.namePlaceholder;
+    if (startBtnEl) startBtnEl.textContent = pack.startBtn;
+    if (replayBtnEl) replayBtnEl.textContent = pack.replayBtn;
+    if (returnBtnEl) returnBtnEl.textContent = pack.returnBtn;
+
+    if (phase === "bloomed" && endingEl && poemContainerEl) {
+      renderEndingLines(locale, true);
+    }
+  }
+
+  function syncLocale(force = false) {
+    const nextLocale = detectLocale();
+    if (force || nextLocale !== currentLocale) {
+      currentLocale = nextLocale;
+      applyLocaleTexts(currentLocale);
+    }
+  }
 
   function isMobileViewport() {
     return window.innerWidth <= 768;
   }
 
-  function buildPoemLines(name) {
-    const target = (name && name.trim()) ? name.trim() : "당신";
-    return [
-      "사람들은 저마다 목표를 위해 달려가지만,",
-      "가끔은 고개를 돌려",
-      "들판에 핀 꽃에도 눈길을 주세요.",
-      "",
-      "당신이 만드는 음악이 누군가에게 들판의 꽃이 되고,",
-      `그런 앞만 보고 달리는 ${target}에게도 꽃이 필요합니다.`
-    ];
+  function formatHonorific(locale, rawName) {
+    const pack = I18N[locale] || I18N.ko;
+    const trimmed = (rawName || "").trim();
+    if (!trimmed) {
+      return locale === "ko" ? "당신(님)" : (locale === "ja" ? "あなた" : (locale === "zh" ? "你" : "you"));
+    }
+    return pack.defaultHonorific(trimmed);
+  }
+
+  function buildPoemLines(locale, rawName) {
+    const pack = I18N[locale] || I18N.ko;
+    const honorific = formatHonorific(locale, rawName);
+    return pack.lines(honorific);
   }
 
   function ensureAudio() {
@@ -114,8 +225,17 @@
     poemTimers = [];
   }
 
+  function clearSelection() {
+    try {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    } catch {}
+  }
+
   function prepareIntro() {
+    clearSelection();
     clearPoemTimers();
+    syncLocale(true);
     phase = "intro";
     growth = 0;
     clickCount = 0;
@@ -127,14 +247,14 @@
     if (poemContainerEl) poemContainerEl.innerHTML = "";
     if (introEl) introEl.classList.add("is-visible");
     if (nameInputEl) {
-      nameInputEl.value = playerName === "당신" ? "" : playerName;
+      nameInputEl.value = rawPlayerName;
       setTimeout(() => nameInputEl.focus(), 40);
     }
   }
 
   function startGrowingWithName() {
-    const raw = nameInputEl ? nameInputEl.value.trim() : "";
-    playerName = raw || "당신";
+    clearSelection();
+    rawPlayerName = nameInputEl ? nameInputEl.value.trim() : "";
     phase = "growing";
     if (introEl) introEl.classList.remove("is-visible");
     playTone(493.88, 0.14, "sine", 0.04);
@@ -147,6 +267,7 @@
 
   function triggerCareByClick() {
     if (!isOpen || phase !== "growing") return;
+    clearSelection();
 
     clickCount += 1;
     if (clickCount % 2 === 1) {
@@ -181,21 +302,36 @@
     }
   }
 
+  function renderEndingLines(locale, immediate = false) {
+    if (!poemContainerEl) return;
+    clearPoemTimers();
+    const lines = buildPoemLines(locale, rawPlayerName);
+    const lastIdx = lines.length - 1;
+    poemContainerEl.innerHTML = lines
+      .map((line, idx) => {
+        const highlightClass = idx === lastIdx ? " is-final-highlight" : "";
+        const shownClass = immediate ? " is-shown" : "";
+        return `<div class="plugazit-flower-poem-line${highlightClass}${shownClass}">${line || " "}</div>`;
+      })
+      .join("");
+
+    if (!immediate) {
+      const lineEls = Array.from(poemContainerEl.querySelectorAll(".plugazit-flower-poem-line"));
+      lineEls.forEach((el, idx) => {
+        const timer = setTimeout(() => {
+          el.classList.add("is-shown");
+        }, 450 + idx * 750);
+        poemTimers.push(timer);
+      });
+    }
+  }
+
   function showEndingSequence() {
     if (!endingEl || !poemContainerEl) return;
-    const lines = buildPoemLines(playerName);
-    poemContainerEl.innerHTML = lines
-      .map(line => `<div class="plugazit-flower-poem-line">${line || " "}</div>`)
-      .join("");
+    clearSelection();
+    syncLocale(true);
     endingEl.classList.add("is-visible");
-
-    const lineEls = Array.from(poemContainerEl.querySelectorAll(".plugazit-flower-poem-line"));
-    lineEls.forEach((el, idx) => {
-      const timer = setTimeout(() => {
-        el.classList.add("is-shown");
-      }, 450 + idx * 750);
-      poemTimers.push(timer);
-    });
+    renderEndingLines(currentLocale, false);
   }
 
   function drawSkyAndGround() {
@@ -321,6 +457,7 @@
   function closeFlowerEgg() {
     if (!isOpen) return;
     isOpen = false;
+    clearSelection();
     clearPoemTimers();
     if (rafId) {
       cancelAnimationFrame(rafId);
@@ -359,7 +496,7 @@
         <div class="plugazit-flower-stage" id="plugazitFlowerStage">
           <canvas class="plugazit-flower-canvas" id="plugazitFlowerCanvas" width="${CANVAS_W}" height="${CANVAS_H}"></canvas>
           <div class="plugazit-flower-intro" id="plugazitFlowerIntro">
-            <div class="plugazit-flower-intro-label">이름을 남겨주세요</div>
+            <div class="plugazit-flower-intro-label" id="plugazitFlowerIntroLabel">이름을 남겨주세요</div>
             <input
               type="text"
               class="plugazit-flower-name-input"
@@ -387,11 +524,17 @@
     ctx = canvasEl.getContext("2d");
     muteBtn = document.getElementById("plugazitFlowerMuteBtn");
     introEl = document.getElementById("plugazitFlowerIntro");
+    introLabelEl = document.getElementById("plugazitFlowerIntroLabel");
     nameInputEl = document.getElementById("plugazitFlowerNameInput");
+    startBtnEl = document.getElementById("plugazitFlowerStartBtn");
     endingEl = document.getElementById("plugazitFlowerEnding");
     poemContainerEl = document.getElementById("plugazitFlowerPoem");
+    replayBtnEl = document.getElementById("plugazitFlowerReplayBtn");
+    returnBtnEl = document.getElementById("plugazitFlowerReturnBtn");
 
-    document.getElementById("plugazitFlowerStartBtn").addEventListener("click", (e) => {
+    syncLocale(true);
+
+    startBtnEl.addEventListener("click", (e) => {
       e.stopPropagation();
       startGrowingWithName();
     });
@@ -412,8 +555,8 @@
     });
 
     document.getElementById("plugazitFlowerCloseBtn").addEventListener("click", closeFlowerEgg);
-    document.getElementById("plugazitFlowerReturnBtn").addEventListener("click", closeFlowerEgg);
-    document.getElementById("plugazitFlowerReplayBtn").addEventListener("click", () => {
+    returnBtnEl.addEventListener("click", closeFlowerEgg);
+    replayBtnEl.addEventListener("click", () => {
       prepareIntro();
       playTone(493.88, 0.14, "sine", 0.04);
     });
@@ -422,6 +565,9 @@
       isMuted = !isMuted;
       muteBtn.textContent = isMuted ? "Sound: OFF" : "Sound: ON";
     });
+
+    document.addEventListener("click", () => setTimeout(() => syncLocale(false), 30), true);
+    window.addEventListener("storage", () => syncLocale(false));
   }
 
   document.addEventListener("keydown", (e) => {

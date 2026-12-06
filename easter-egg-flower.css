@@ -57,6 +57,8 @@
   backdrop-filter: blur(4px);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Pretendard", monospace;
   color: #f8fafc;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .plugazit-flower-overlay.is-open {
@@ -160,6 +162,8 @@
   font-size: 13px;
   text-align: center;
   outline: none;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .plugazit-flower-name-input:focus {
@@ -208,6 +212,16 @@
 .plugazit-flower-poem-line.is-shown {
   opacity: 1;
   transform: translateY(0);
+}
+
+.plugazit-flower-poem-line.is-final-highlight {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(110, 231, 183, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(167, 243, 208, 0.35);
+  color: #d1fae5;
+  font-weight: 600;
 }
 
 .plugazit-flower-ending-actions {
