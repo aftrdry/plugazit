@@ -306,10 +306,10 @@
     if (!poemContainerEl) return;
     clearPoemTimers();
     const lines = buildPoemLines(locale, rawPlayerName);
-    const lastIdx = lines.length - 1;
+    const firstIdx = 0;
     poemContainerEl.innerHTML = lines
       .map((line, idx) => {
-        const highlightClass = idx === lastIdx ? " is-final-highlight" : "";
+        const highlightClass = idx === firstIdx ? " is-final-highlight" : "";
         const shownClass = immediate ? " is-shown" : "";
         return `<div class="plugazit-flower-poem-line${highlightClass}${shownClass}">${line || " "}</div>`;
       })
