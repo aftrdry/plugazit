@@ -103,7 +103,7 @@
   let isMuted = false;
   let audioCtx = null;
 
-  let phase = "intro"; // "intro" -> "growing" -> "bloomed"
+  let phase = "intro";
   let isAdmiring = false;
   let currentLocale = "ko";
   let rawPlayerName = "";
@@ -162,6 +162,28 @@
 
   function isMobileViewport() {
     return window.innerWidth <= 768;
+  }
+
+  function getGroundY() {
+    const mobile = isMobileViewport();
+    if (phase === "bloomed" && isAdmiring) {
+      return mobile ? 84 : 82;
+    }
+    if (phase === "bloomed") {
+      return mobile ? 52 : 66;
+    }
+    return 76;
+  }
+
+  function getMaxStem() {
+    const mobile = isMobileViewport();
+    if (phase === "bloomed" && isAdmiring) {
+      return mobile ? 22 : 24;
+    }
+    if (phase === "bloomed") {
+      return mobile ? 14 : 18;
+    }
+    return mobile ? 24 : 24;
   }
 
   function formatHonorific(locale, rawName) {
@@ -352,8 +374,7 @@
 
   function drawSkyAndGround() {
     if (ctx) ctx.imageSmoothingEnabled = false;
-    const mobile = isMobileViewport();
-    const groundY = phase === "bloomed" && mobile ? 60 : 76;
+    const groundY = getGroundY();
 
     if (phase === "bloomed") {
       px(0, 0, CANVAS_W, Math.round(groundY * 0.5), "#0b132b");
@@ -371,19 +392,23 @@
       px(0, 64, CANVAS_W, 12, "#1f3a3d");
     }
 
+    const dirtHeight = Math.max(4, CANVAS_H - groundY - 4);
     px(0, groundY, CANVAS_W, 4, phase === "bloomed" ? "#15803d" : "#166534");
-    px(0, groundY + 4, CANVAS_W, CANVAS_H - groundY - 4, "#3b2314");
-    for (let gx = 4; gx < CANVAS_W; gx += 12) {
-      px(gx, groundY + 7, 3, 2, "#5c3822");
-      px(gx + 5, groundY + 13, 2, 2, "#29170c");
+    px(0, groundY + 4, CANVAS_W, dirtHeight, "#3b2314");
+    if (dirtHeight >= 6) {
+      for (let gx = 4; gx < CANVAS_W; gx += 12) {
+        px(gx, groundY + 6, 3, 2, "#5c3822");
+        if (dirtHeight >= 11) {
+          px(gx + 5, groundY + 10, 2, 2, "#29170c");
+        }
+      }
     }
   }
 
   function drawPlant() {
     const cx = 80;
-    const mobile = isMobileViewport();
-    const baseY = phase === "bloomed" && mobile ? 60 : 76;
-    const maxStem = phase === "bloomed" && mobile ? 20 : 34;
+    const baseY = getGroundY();
+    const maxStem = getMaxStem();
     const bob = pulseTimer > 0 ? -1 : 0;
 
     if (growth === 0) {
@@ -392,18 +417,18 @@
       return;
     }
 
-    const stemHeight = Math.min(maxStem, Math.round((growth / 100) * maxStem));
+    const stemHeight = Math.max(4, Math.min(maxStem, Math.round((growth / 100) * maxStem)));
     const topY = baseY - stemHeight + bob;
 
     px(cx - 1, topY, 3, stemHeight, "#22c55e");
     px(cx, topY, 1, stemHeight, "#4ade80");
 
-    if (growth >= 28) {
+    if (growth >= 28 && stemHeight >= 8) {
       const leafY = baseY - Math.round(stemHeight * 0.45) + bob;
       px(cx - 7, leafY, 6, 3, "#16a34a");
       px(cx - 6, leafY - 1, 4, 1, "#4ade80");
     }
-    if (growth >= 52) {
+    if (growth >= 52 && stemHeight >= 12) {
       const leafY2 = baseY - Math.round(stemHeight * 0.7) + bob;
       px(cx + 2, leafY2, 6, 3, "#16a34a");
       px(cx + 3, leafY2 - 1, 4, 1, "#4ade80");
