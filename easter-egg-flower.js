@@ -19,20 +19,35 @@
     moonlight: {
       name: "Moonlight Bloom",
       petalMain: "#93c5fd",
+      petalBright: "#dbeafe",
+      petalShade: "#3b82f6",
       petalAccent: "#c4b5fd",
-      center: "#fde047"
+      petalAccentBright: "#ede9fe",
+      centerCore: "#fde047",
+      centerGlow: "#fef9c3",
+      centerRing: "#ca8a04"
     },
     sunset: {
       name: "Sunset Bloom",
       petalMain: "#fb923c",
+      petalBright: "#fed7aa",
+      petalShade: "#ea580c",
       petalAccent: "#f472b6",
-      center: "#fef08a"
+      petalAccentBright: "#fbcfe8",
+      centerCore: "#fef08a",
+      centerGlow: "#ffffff",
+      centerRing: "#eab308"
     },
     meadow: {
       name: "Meadow Bloom",
       petalMain: "#f8fafc",
+      petalBright: "#ffffff",
+      petalShade: "#cbd5e1",
       petalAccent: "#6ee7b7",
-      center: "#fbbf24"
+      petalAccentBright: "#d1fae5",
+      centerCore: "#fbbf24",
+      centerGlow: "#fef9c3",
+      centerRing: "#d97706"
     }
   };
 
@@ -49,12 +64,17 @@
   let paletteKey = "meadow";
   let droplets = [];
   let sparkles = [];
+  let pollen = [];
   let pulseTimer = 0;
   let poemTimers = [];
   let rafId = null;
   let lastFrameTime = 0;
 
   let overlayEl, canvasEl, ctx, statusEl, muteBtn, endingEl, poemContainerEl;
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
 
   function ensureAudio() {
     if (isMuted) return null;
@@ -108,6 +128,17 @@
     poemTimers = [];
   }
 
+  function seedPollen(cx, cy) {
+    pollen = Array.from({ length: 12 }, (_, idx) => ({
+      angle: (Math.PI * 2 * idx) / 12,
+      radius: 14 + (idx % 3) * 5,
+      speed: 0.012 + (idx % 4) * 0.003,
+      cx,
+      cy,
+      tint: idx % 2 === 0 ? "#fde68a" : "#bae6fd"
+    }));
+  }
+
   function resetGame() {
     clearPoemTimers();
     phase = "seed";
@@ -118,6 +149,7 @@
     paletteKey = "meadow";
     droplets = [];
     sparkles = [];
+    pollen = [];
     pulseTimer = 0;
     if (endingEl) endingEl.classList.remove("is-visible");
     if (poemContainerEl) {
@@ -143,20 +175,20 @@
     if (chosenMode === "water") {
       waterCount += 1;
       playTone(440 + Math.min(260, growth * 2.5), 0.13, "sine", 0.045);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         droplets.push({
-          x: 74 + Math.random() * 12,
-          y: 26 + i * 5,
-          vy: 1.4 + Math.random() * 0.8
+          x: 72 + Math.random() * 16,
+          y: 22 + i * 4,
+          vy: 1.45 + Math.random() * 0.75
         });
       }
     } else {
       sunCount += 1;
       playTone(587.33 + Math.min(240, growth * 2), 0.15, "triangle", 0.04);
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 8; i++) {
         sparkles.push({
-          x: 64 + Math.random() * 32,
-          y: 34 + Math.random() * 28,
+          x: 62 + Math.random() * 36,
+          y: 28 + Math.random() * 32,
           life: 24 + Math.floor(Math.random() * 14),
           color: i % 2 === 0 ? "#fde047" : "#fef08a"
         });
@@ -172,6 +204,10 @@
     if (growth >= 100) {
       phase = "bloomed";
       paletteKey = choosePalette();
+      const mobile = isMobileViewport();
+      const baseY = mobile ? 66 : 76;
+      const stemH = mobile ? 26 : 32;
+      seedPollen(80, baseY - stemH - 8);
       playBloomChord();
       showEndingSequence();
     }
@@ -203,14 +239,24 @@
   }
 
   function drawSkyAndGround() {
+    const mobile = isMobileViewport();
+    const groundY = phase === "bloomed" && mobile ? 66 : 76;
+
     if (phase === "bloomed") {
-      px(0, 0, CANVAS_W, 38, "#0b132b");
-      px(0, 38, CANVAS_W, 24, "#1c2541");
-      px(0, 62, CANVAS_W, 14, "#3a506b");
-      const stars = [[16, 10], [42, 18], [118, 12], [140, 24], [96, 8], [28, 30]];
+      px(0, 0, CANVAS_W, Math.round(groundY * 0.5), "#091124");
+      px(0, Math.round(groundY * 0.5), CANVAS_W, Math.round(groundY * 0.32), "#172546");
+      px(0, Math.round(groundY * 0.82), CANVAS_W, groundY - Math.round(groundY * 0.82), "#2b4263");
+
+      // 달 픽셀 (모바일에서는 꽃과 겹치지 않게 상단 좌측에 은은하게 배치)
+      const moonX = mobile ? 22 : 128;
+      const moonY = mobile ? 10 : 14;
+      px(moonX, moonY, 8, 8, "#fef9c3");
+      px(moonX + 1, moonY + 1, 6, 6, "#fde047");
+
+      const stars = [[14, 18], [46, 12], [108, 10], [142, 22], [94, 18], [32, 28], [66, 9], [124, 28]];
       stars.forEach(([sx, sy], idx) => {
-        if ((Math.floor(performance.now() / 500) + idx) % 2 === 0) {
-          px(sx, sy, 2, 2, "#e2e8f0");
+        if ((Math.floor(performance.now() / 480) + idx) % 2 === 0) {
+          px(sx, sy, 2, 2, "#f8fafc");
         }
       });
     } else {
@@ -219,79 +265,119 @@
       px(0, 64, CANVAS_W, 12, "#1f3a3d");
     }
 
-    px(0, 76, CANVAS_W, 4, phase === "bloomed" ? "#15803d" : "#166534");
-    px(0, 80, CANVAS_W, 20, "#3b2314");
+    px(0, groundY, CANVAS_W, 4, phase === "bloomed" ? "#16a34a" : "#166534");
+    px(0, groundY + 4, CANVAS_W, CANVAS_H - groundY - 4, "#3b2314");
     for (let gx = 4; gx < CANVAS_W; gx += 12) {
-      px(gx, 84, 3, 2, "#5c3822");
-      px(gx + 5, 91, 2, 2, "#29170c");
+      px(gx, groundY + 7, 3, 2, "#5c3822");
+      px(gx + 5, groundY + 13, 2, 2, "#29170c");
     }
+  }
+
+  function drawDetailedFlower(cx, fy, pal) {
+    // 외곽선/그림자 픽셀로 도트 꽃 입체감 강화
+    px(cx - 3, fy - 11, 7, 6, pal.petalShade);
+    px(cx - 3, fy + 5, 7, 6, pal.petalShade);
+    px(cx - 11, fy - 3, 6, 7, pal.petalShade);
+    px(cx + 5, fy - 3, 6, 7, pal.petalShade);
+
+    // 대각선 꽃잎 (4방향 추가)
+    px(cx - 8, fy - 8, 4, 4, pal.petalAccent);
+    px(cx + 4, fy - 8, 4, 4, pal.petalAccent);
+    px(cx - 8, fy + 4, 4, 4, pal.petalAccent);
+    px(cx + 4, fy + 4, 4, 4, pal.petalAccent);
+
+    // 상·하·좌·우 메인 꽃잎
+    px(cx - 2, fy - 10, 5, 6, pal.petalMain);
+    px(cx - 2, fy + 4, 5, 6, pal.petalMain);
+    px(cx - 10, fy - 2, 6, 5, pal.petalAccentBright);
+    px(cx + 4, fy - 2, 6, 5, pal.petalAccentBright);
+
+    // 꽃잎 밝은 하이라이트 픽셀
+    px(cx - 1, fy - 9, 3, 2, pal.petalBright);
+    px(cx - 1, fy + 5, 2, 2, pal.petalBright);
+    px(cx - 9, fy - 1, 2, 2, pal.petalBright);
+    px(cx + 5, fy - 1, 2, 2, pal.petalBright);
+
+    // 꽃술 중심부 (링 + 코어 + 하이라이트)
+    px(cx - 3, fy - 3, 7, 7, pal.centerRing);
+    px(cx - 2, fy - 2, 5, 5, pal.centerCore);
+    px(cx - 1, fy - 2, 2, 2, pal.centerGlow);
   }
 
   function drawPlant() {
     const cx = 80;
-    const baseY = 76;
+    const mobile = isMobileViewport();
+    const baseY = phase === "bloomed" && mobile ? 66 : 76;
+    const maxStem = phase === "bloomed" && mobile ? 24 : 34;
     const bob = pulseTimer > 0 ? -1 : 0;
 
     if (growth === 0) {
-      px(cx - 2, baseY - 2, 4, 3, "#d97706");
-      px(cx - 1, baseY - 3, 2, 1, "#fbbf24");
+      px(cx - 3, baseY - 2, 6, 3, "#92400e");
+      px(cx - 2, baseY - 3, 4, 3, "#d97706");
+      px(cx - 1, baseY - 4, 2, 1, "#fbbf24");
       return;
     }
 
-    const stemHeight = Math.min(34, Math.round((growth / 100) * 34));
+    const stemHeight = Math.min(maxStem, Math.round((growth / 100) * maxStem));
     const topY = baseY - stemHeight + bob;
 
-    px(cx - 1, topY, 3, stemHeight, "#22c55e");
+    // 줄기 + 음영 픽셀
+    px(cx - 1, topY, 3, stemHeight, "#15803d");
+    px(cx, topY, 2, stemHeight, "#22c55e");
     px(cx, topY, 1, stemHeight, "#4ade80");
 
+    // 잎사귀 디테일
     if (growth >= 28) {
       const leafY = baseY - Math.round(stemHeight * 0.45) + bob;
-      px(cx - 7, leafY, 6, 3, "#16a34a");
-      px(cx - 6, leafY - 1, 4, 1, "#4ade80");
+      px(cx - 8, leafY, 7, 3, "#15803d");
+      px(cx - 7, leafY - 1, 5, 2, "#22c55e");
+      px(cx - 6, leafY - 1, 3, 1, "#86efac");
     }
     if (growth >= 52) {
-      const leafY2 = baseY - Math.round(stemHeight * 0.7) + bob;
-      px(cx + 2, leafY2, 6, 3, "#16a34a");
-      px(cx + 3, leafY2 - 1, 4, 1, "#4ade80");
+      const leafY2 = baseY - Math.round(stemHeight * 0.72) + bob;
+      px(cx + 2, leafY2, 7, 3, "#15803d");
+      px(cx + 3, leafY2 - 1, 5, 2, "#22c55e");
+      px(cx + 4, leafY2 - 1, 3, 1, "#86efac");
     }
 
     if (phase !== "bloomed") {
       if (growth >= 70) {
-        px(cx - 3, topY - 5, 7, 5, "#f472b6");
-        px(cx - 2, topY - 6, 5, 2, "#fbcfe8");
+        px(cx - 4, topY - 6, 9, 6, "#db2777");
+        px(cx - 3, topY - 7, 7, 5, "#f472b6");
+        px(cx - 2, topY - 7, 4, 2, "#fbcfe8");
       }
       return;
     }
 
     const pal = FLOWER_PALETTES[paletteKey];
     const fy = topY - 6;
-
-    px(cx - 2, fy - 7, 5, 4, pal.petalMain);
-    px(cx - 2, fy + 4, 5, 4, pal.petalMain);
-    px(cx - 8, fy - 2, 5, 5, pal.petalAccent);
-    px(cx + 4, fy - 2, 5, 5, pal.petalAccent);
-
-    px(cx - 1, fy - 6, 3, 2, "#ffffff");
-    px(cx - 7, fy - 1, 2, 2, "#ffffff");
-    px(cx + 6, fy - 1, 2, 2, "#ffffff");
-
-    px(cx - 2, fy - 2, 5, 5, pal.center);
-    px(cx - 1, fy - 1, 3, 3, "#fef9c3");
+    drawDetailedFlower(cx, fy, pal);
   }
 
   function drawParticles() {
     droplets = droplets.filter(d => {
       px(d.x, d.y, 2, 3, "#38bdf8");
+      px(d.x, d.y + 3, 1, 1, "#bae6fd");
       d.y += d.vy;
       return d.y < 78;
     });
 
     sparkles = sparkles.filter(s => {
       px(s.x, s.y, 2, 2, s.color);
+      if (s.life > 12) px(s.x + 1, s.y - 1, 1, 1, "#ffffff");
       s.y -= 0.45;
       s.life -= 1;
       return s.life > 0;
     });
+
+    if (phase === "bloomed" && pollen.length > 0) {
+      pollen.forEach(pt => {
+        pt.angle += pt.speed;
+        const x = pt.cx + Math.cos(pt.angle) * pt.radius;
+        const y = pt.cy + Math.sin(pt.angle) * (pt.radius * 0.65);
+        px(x, y, 2, 2, pt.tint);
+      });
+    }
 
     if (pulseTimer > 0) pulseTimer -= 1;
   }
