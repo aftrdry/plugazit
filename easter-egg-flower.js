@@ -145,23 +145,11 @@
   }
 
   function getGroundY() {
-    if (phase === "bloomed" && isAdmiring) {
-      return 82;
-    }
-    if (phase === "bloomed") {
-      return 56;
-    }
-    return 76;
+    return phase === "bloomed" ? 56 : 76;
   }
 
   function getMaxStem() {
-    if (phase === "bloomed" && isAdmiring) {
-      return 24;
-    }
-    if (phase === "bloomed") {
-      return 15;
-    }
-    return 24;
+    return phase === "bloomed" ? 15 : 24;
   }
 
   function formatHonorific(locale, rawName) {
@@ -415,7 +403,6 @@
 
     const fy = topY - 6;
 
-    // 데이지 흰 꽃잎 통일
     px(cx - 2, fy - 7, 5, 4, DAISY_PALETTE.petalMain);
     px(cx - 2, fy + 4, 5, 4, DAISY_PALETTE.petalMain);
     px(cx - 8, fy - 2, 5, 5, DAISY_PALETTE.petalMain);
@@ -426,7 +413,6 @@
     px(cx - 7, fy - 1, 2, 2, DAISY_PALETTE.petalAccent);
     px(cx + 6, fy - 1, 2, 2, DAISY_PALETTE.petalAccent);
 
-    // 노란 꽃술 중심
     px(cx - 2, fy - 2, 5, 5, DAISY_PALETTE.center);
     px(cx - 1, fy - 1, 3, 3, "#fef9c3");
   }
