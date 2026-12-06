@@ -145,11 +145,11 @@
   }
 
   function getGroundY() {
-    return phase === "bloomed" ? 66 : 76;
+    return phase === "bloomed" ? 71 : 76;
   }
 
   function getMaxStem() {
-    return phase === "bloomed" ? 26 : 26;
+    return phase === "bloomed" ? 21 : 24;
   }
 
   function formatHonorific(locale, rawName) {
