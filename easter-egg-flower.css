@@ -47,19 +47,19 @@
 .plugazit-flower-petal-icon .p-bottom {
   bottom: 0;
   left: 4px;
-  background: #cbd5e1;
+  background: #f8fafc;
 }
 
 .plugazit-flower-petal-icon .p-left {
   top: 4px;
   left: 0;
-  background: #6ee7b7;
+  background: #f8fafc;
 }
 
 .plugazit-flower-petal-icon .p-right {
   top: 4px;
   right: 0;
-  background: #6ee7b7;
+  background: #f8fafc;
 }
 
 .plugazit-flower-petal-icon .p-center {
@@ -72,9 +72,9 @@
   .plugazit-flower-trigger-btn {
     left: 10px;
     bottom: 10px;
-    width: 28px;
-    height: 28px;
-    opacity: 0.24;
+    width: 26px;
+    height: 26px;
+    opacity: 0.22;
   }
 }
 
@@ -209,8 +209,8 @@
   background: linear-gradient(
     to top,
     rgba(6, 9, 19, 0.92) 0%,
-    rgba(6, 9, 19, 0.76) 44%,
-    rgba(6, 9, 19, 0.12) 68%,
+    rgba(6, 9, 19, 0.72) 42%,
+    rgba(6, 9, 19, 0.08) 68%,
     transparent 100%
   );
   text-align: center;
@@ -235,7 +235,7 @@
 .plugazit-flower-poem {
   max-width: 580px;
   margin-bottom: 10px;
-  font-size: clamp(11px, 1.6vw, 13px);
+  font-size: clamp(10.5px, 1.55vw, 13px);
   line-height: 1.55;
   color: #f8fafc;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);

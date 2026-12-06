@@ -77,25 +77,10 @@
     }
   };
 
-  const FLOWER_PALETTES = {
-    moonlight: {
-      name: "Moonlight Bloom",
-      petalMain: "#93c5fd",
-      petalAccent: "#c4b5fd",
-      center: "#fde047"
-    },
-    sunset: {
-      name: "Sunset Bloom",
-      petalMain: "#fb923c",
-      petalAccent: "#f472b6",
-      center: "#fef08a"
-    },
-    meadow: {
-      name: "Meadow Bloom",
-      petalMain: "#f8fafc",
-      petalAccent: "#6ee7b7",
-      center: "#fbbf24"
-    }
+  const DAISY_PALETTE = {
+    petalMain: "#f8fafc",
+    petalAccent: "#ffffff",
+    center: "#fbbf24"
   };
 
   let typedSeq = "";
@@ -109,7 +94,6 @@
   let rawPlayerName = "";
   let growth = 0;
   let clickCount = 0;
-  let paletteKey = "meadow";
   let droplets = [];
   let sparkles = [];
   let pulseTimer = 0;
@@ -160,30 +144,24 @@
     }
   }
 
-  function isMobileViewport() {
-    return window.innerWidth <= 768;
-  }
-
   function getGroundY() {
-    const mobile = isMobileViewport();
     if (phase === "bloomed" && isAdmiring) {
-      return mobile ? 84 : 82;
+      return 82;
     }
     if (phase === "bloomed") {
-      return mobile ? 52 : 66;
+      return 56;
     }
     return 76;
   }
 
   function getMaxStem() {
-    const mobile = isMobileViewport();
     if (phase === "bloomed" && isAdmiring) {
-      return mobile ? 22 : 24;
+      return 24;
     }
     if (phase === "bloomed") {
-      return mobile ? 14 : 18;
+      return 15;
     }
-    return mobile ? 24 : 24;
+    return 24;
   }
 
   function formatHonorific(locale, rawName) {
@@ -273,7 +251,6 @@
     phase = "intro";
     growth = 0;
     clickCount = 0;
-    paletteKey = "meadow";
     droplets = [];
     sparkles = [];
     pulseTimer = 0;
@@ -296,11 +273,6 @@
     phase = "growing";
     if (introEl) introEl.classList.remove("is-visible");
     playTone(493.88, 0.14, "sine", 0.04);
-  }
-
-  function choosePalette() {
-    const keys = Object.keys(FLOWER_PALETTES);
-    return keys[clickCount % keys.length] || "meadow";
   }
 
   function triggerCareByClick() {
@@ -335,7 +307,6 @@
     if (growth >= 100) {
       phase = "bloomed";
       isAdmiring = false;
-      paletteKey = choosePalette();
       playBloomChord();
       showEndingSequence();
     }
@@ -442,19 +413,21 @@
       return;
     }
 
-    const pal = FLOWER_PALETTES[paletteKey];
     const fy = topY - 6;
 
-    px(cx - 2, fy - 7, 5, 4, pal.petalMain);
-    px(cx - 2, fy + 4, 5, 4, pal.petalMain);
-    px(cx - 8, fy - 2, 5, 5, pal.petalAccent);
-    px(cx + 4, fy - 2, 5, 5, pal.petalAccent);
+    // 데이지 흰 꽃잎 통일
+    px(cx - 2, fy - 7, 5, 4, DAISY_PALETTE.petalMain);
+    px(cx - 2, fy + 4, 5, 4, DAISY_PALETTE.petalMain);
+    px(cx - 8, fy - 2, 5, 5, DAISY_PALETTE.petalMain);
+    px(cx + 4, fy - 2, 5, 5, DAISY_PALETTE.petalMain);
 
-    px(cx - 1, fy - 6, 3, 2, "#ffffff");
-    px(cx - 7, fy - 1, 2, 2, "#ffffff");
-    px(cx + 6, fy - 1, 2, 2, "#ffffff");
+    px(cx - 1, fy - 6, 3, 2, DAISY_PALETTE.petalAccent);
+    px(cx - 1, fy + 5, 2, 2, DAISY_PALETTE.petalAccent);
+    px(cx - 7, fy - 1, 2, 2, DAISY_PALETTE.petalAccent);
+    px(cx + 6, fy - 1, 2, 2, DAISY_PALETTE.petalAccent);
 
-    px(cx - 2, fy - 2, 5, 5, pal.center);
+    // 노란 꽃술 중심
+    px(cx - 2, fy - 2, 5, 5, DAISY_PALETTE.center);
     px(cx - 1, fy - 1, 3, 3, "#fef9c3");
   }
 
@@ -518,7 +491,7 @@
     const triggerBtn = document.createElement("button");
     triggerBtn.type = "button";
     triggerBtn.className = "plugazit-flower-trigger-btn";
-    triggerBtn.setAttribute("aria-label", "Open Flower Easter Egg");
+    triggerBtn.setAttribute("aria-label", "Open Daisy Easter Egg");
     triggerBtn.innerHTML = `
       <span class="plugazit-flower-petal-icon" aria-hidden="true">
         <span class="p-top"></span>
@@ -535,7 +508,7 @@
     overlayEl.className = "plugazit-flower-overlay";
     overlayEl.setAttribute("role", "dialog");
     overlayEl.setAttribute("aria-modal", "true");
-    overlayEl.setAttribute("aria-label", "Flower Garden");
+    overlayEl.setAttribute("aria-label", "Daisy Garden");
 
     overlayEl.innerHTML = `
       <div class="plugazit-flower-shell">
