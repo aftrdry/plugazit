@@ -11,7 +11,7 @@
       introLabel: "이름을 남겨주세요",
       namePlaceholder: "이름",
       startBtn: "꽃 심기",
-      admireBtn: "꽃 감상하기",
+      admireBtn: "감상하기",
       replayBtn: "다시 피워보기",
       returnBtn: "사이트로 돌아가기",
       defaultHonorific: (name) => name.endsWith("(님)") ? name : `${name}(님)`,
@@ -28,7 +28,7 @@
       introLabel: "Leave your name",
       namePlaceholder: "Your name",
       startBtn: "Plant Seed",
-      admireBtn: "Admire Flower",
+      admireBtn: "Admire",
       replayBtn: "Bloom Again",
       returnBtn: "Back to Site",
       defaultHonorific: (name) => name,
@@ -45,7 +45,7 @@
       introLabel: "お名前を残してください",
       namePlaceholder: "お名前",
       startBtn: "種をまく",
-      admireBtn: "花を眺める",
+      admireBtn: "眺める",
       replayBtn: "もう一度咲かせる",
       returnBtn: "サイトへ戻る",
       defaultHonorific: (name) => name.endsWith("さん") ? name : `${name}さん`,
@@ -62,7 +62,7 @@
       introLabel: "留下你的名字",
       namePlaceholder: "名字",
       startBtn: "種下花種",
-      admireBtn: "欣賞花朵",
+      admireBtn: "欣賞",
       replayBtn: "再綻放一次",
       returnBtn: "回到網站",
       defaultHonorific: (name) => name,
@@ -519,7 +519,7 @@
           <div class="plugazit-flower-ending" id="plugazitFlowerEnding">
             <div class="plugazit-flower-poem" id="plugazitFlowerPoem"></div>
             <div class="plugazit-flower-ending-actions">
-              <button type="button" class="plugazit-flower-btn is-primary" id="plugazitFlowerAdmireBtn">꽃 감상하기</button>
+              <button type="button" class="plugazit-flower-btn is-primary" id="plugazitFlowerAdmireBtn">감상하기</button>
               <button type="button" class="plugazit-flower-btn" id="plugazitFlowerReplayBtn">다시 피워보기</button>
               <button type="button" class="plugazit-flower-btn" id="plugazitFlowerReturnBtn">사이트로 돌아가기</button>
             </div>

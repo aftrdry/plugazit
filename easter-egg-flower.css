@@ -86,7 +86,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   background: rgba(8, 11, 20, 0.92);
   backdrop-filter: blur(4px);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Pretendard", monospace;
@@ -126,6 +126,7 @@
   color: #f8fafc;
   font-family: inherit;
   font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -235,8 +236,8 @@
 .plugazit-flower-poem {
   max-width: 580px;
   margin-bottom: 8px;
-  font-size: clamp(9.5px, 1.5vw, 13px);
-  line-height: 1.44;
+  font-size: clamp(9px, 1.5vw, 13px);
+  line-height: 1.42;
   color: #f8fafc;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
@@ -256,21 +257,21 @@
 .plugazit-flower-ending-actions {
   display: flex;
   gap: 7px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
 }
 
 @media (max-width: 768px) {
   .plugazit-flower-btn {
     padding: 3px 6px;
-    font-size: 9.5px;
+    font-size: 9px;
   }
   .plugazit-flower-ending {
     padding: 6px 8px 8px;
   }
   .plugazit-flower-poem {
-    font-size: 9px;
-    line-height: 1.32;
+    font-size: 8.5px;
+    line-height: 1.28;
     margin-bottom: 5px;
   }
   .plugazit-flower-ending-actions {
