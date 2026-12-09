@@ -6,6 +6,9 @@ import {
   MIN_PAID_SALE_PRICE as MIN_VALID_SALE_USD,
   MAX_VALID_PRICE_USD
 } from './lib/price-extract.js';
+import { classifyPage, PAGE_OK, PAGE_NOT_FOUND } from './lib/page-status.js';
+
+const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -30,11 +33,6 @@ function isJunkCommentOrNonProduct(title, url) {
   if (/^by:\s+/i.test(t)) return true;
   if (/#comment-/i.test(u)) return true;
   return false;
-}
-
-function is404StoreHtml(html) {
-  if (!html) return false;
-  return /404 Drum Kit|Page not found/i.test(html);
 }
 
 function sanitizeHistory(history, currentSale, todayIsoDate) {
@@ -68,23 +66,23 @@ function sanitizeHistory(history, currentSale, todayIsoDate) {
   return deduped.slice(-16);
 }
 
-async function fetchHtml(url) {
+// Plain fetch of a store page. Never throws: { status, finalUrl, html, error }.
+async function fetchPage(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'User-Agent': BROWSER_UA,
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9'
       }
     });
-    if (res.status === 404) return '__HTTP_404__';
-    if (!res.ok) return null;
-    return (await res.text()).slice(0, 450000);
-  } catch {
-    return null;
+    const html = res.ok ? (await res.text()).slice(0, 450000) : '';
+    return { status: res.status, finalUrl: res.url || url, html };
+  } catch (e) {
+    return { status: undefined, finalUrl: url, html: '', error: e && e.name === 'AbortError' ? 'timeout' : String((e && e.message) || e) };
   } finally {
     clearTimeout(timer);
   }
@@ -115,26 +113,41 @@ async function getPlaywrightBrowser() {
   }
 }
 
-async function extractPricesWithHeadlessBrowser(url) {
+// Renders the page and reads its prices. Returns null when no browser is available,
+// else { state: classifyPage(...), prices (or null) }.
+async function readWithHeadlessBrowser(url) {
   const browser = await getPlaywrightBrowser();
   if (!browser) return null;
+  const pageUrl = withStoreCurrencyHint(url);
   let page = null;
   try {
-    page = await browser.newPage({
-      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
-    });
-    await page.goto(withStoreCurrencyHint(url), { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
+    page = await browser.newPage({ userAgent: BROWSER_UA });
+    let response = null;
+    let gotoError = null;
+    try {
+      response = await page.goto(pageUrl, { waitUntil: 'networkidle', timeout: 20000 });
+    } catch (e) {
+      // networkidle often times out on pages that did load; classifyPage decides from what is there.
+      gotoError = String((e && e.message) || e).split('\n')[0];
+    }
     await page.waitForTimeout(1500);
     const renderedHtml = await page.content();
-    if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
+    const state = classifyPage({
+      status: response ? response.status() : undefined,
+      html: renderedHtml,
+      title: await page.title().catch(() => undefined),
+      requestedUrl: pageUrl,
+      finalUrl: page.url(),
+      error: gotoError
+    });
+    if (state.kind !== PAGE_OK) return { state, prices: null };
 
     // Same rule as sync-deals.js: the struck-through price is never the sale price.
-    const fromDom = await extractPricesFromRenderedPage(page, url);
-    if (fromDom) return toAuditPrices(fromDom);
-
-    return toAuditPrices(extractPricesFromStaticHtml(renderedHtml));
-  } catch {
-    return null;
+    const fromDom = await extractPricesFromRenderedPage(page, url, { html: renderedHtml });
+    const prices = fromDom ? toAuditPrices(fromDom) : toAuditPrices(extractPricesFromStaticHtml(renderedHtml));
+    return { state, prices };
+  } catch (e) {
+    return { state: { kind: 'error', reason: `browser: ${String((e && e.message) || e).split('\n')[0]}` }, prices: null };
   } finally {
     if (page) await page.close().catch(() => {});
   }
@@ -168,21 +181,25 @@ async function auditAllPrices() {
 
   let checked = 0;
   let deletedJunk = 0;
-  let needsManual = 0;
+  let deletedNotFound = 0;
+  let deactivated = 0;
+  let unverified = 0;
   let mismatches = 0;
   let updated = 0;
+
+  const authHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  const rowUrl = id => `${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(id)}`;
+  const deleteRow = async row => {
+    const res = await fetch(rowUrl(row.id), { method: 'DELETE', headers: authHeaders });
+    if (!res.ok) console.error(`Failed to delete row ${row.id}: ${res.status} ${await res.text()}`);
+    return res.ok;
+  };
 
   try {
     for (const row of rows) {
       const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
       if (isJunkCommentOrNonProduct(row.title, targetUrl)) {
-        await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-          method: 'DELETE',
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`
-          }
-        });
+        await deleteRow(row);
         deletedJunk++;
         console.log(`[DELETED JUNK] "${row.title}" (${targetUrl})`);
         continue;
@@ -196,46 +213,60 @@ async function auditAllPrices() {
       const dbOrig = round2(Number(row.original_price) || 0);
       const dbRate = Number(row.discount_rate) || 0;
 
-      const html = await fetchHtml(withStoreCurrencyHint(targetUrl));
-      if (html === '__HTTP_404__' || is404StoreHtml(html)) {
-        await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-          method: 'DELETE',
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`
-          }
-        });
-        deletedJunk++;
-        console.log(`[DELETED 404] "${row.title}" (${targetUrl})`);
+      const pageUrl = withStoreCurrencyHint(targetUrl);
+      const fetched = await fetchPage(pageUrl);
+      const staticState = classifyPage({ ...fetched, requestedUrl: pageUrl });
+      if (staticState.kind === PAGE_NOT_FOUND) {
+        if (await deleteRow(row)) deletedNotFound++;
+        console.log(`[DELETED 404] "${row.title}" (${targetUrl}) - ${staticState.reason}`);
         continue;
       }
 
-      let live = html ? toAuditPrices(extractPricesFromStaticHtml(html)) : null;
+      let live = staticState.kind === PAGE_OK ? toAuditPrices(extractPricesFromStaticHtml(fetched.html)) : null;
 
       const usesDynamicDom = /pluginboutique\.com|spitfireaudio\.com/i.test(targetUrl);
-      if (usesDynamicDom || !live || live.original_price <= live.sale_price) {
-        const browserLive = await extractPricesWithHeadlessBrowser(targetUrl);
-        if (browserLive === '__HTTP_404__') {
-          await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-            method: 'DELETE',
-            headers: {
-              apikey: serviceKey,
-              Authorization: `Bearer ${serviceKey}`
-            }
-          });
-          deletedJunk++;
-          console.log(`[DELETED 404 BROWSER] "${row.title}" (${targetUrl})`);
+      const needsBrowser = usesDynamicDom || !live || live.original_price <= live.sale_price;
+      let browserRead = null;
+      if (needsBrowser) {
+        browserRead = await readWithHeadlessBrowser(targetUrl);
+        if (browserRead && browserRead.state.kind === PAGE_NOT_FOUND) {
+          if (await deleteRow(row)) deletedNotFound++;
+          console.log(`[DELETED 404 BROWSER] "${row.title}" (${targetUrl}) - ${browserRead.state.reason}`);
           continue;
         }
-        if (browserLive && browserLive.sale_price >= MIN_VALID_SALE_USD) {
-          live = browserLive;
+        if (browserRead && browserRead.prices && browserRead.prices.sale_price >= MIN_VALID_SALE_USD) {
+          live = browserRead.prices;
         }
       }
 
       if (!live || live.sale_price < MIN_VALID_SALE_USD) {
-        if (dbSale < MIN_VALID_SALE_USD || dbOrig <= 0) {
-          needsManual++;
-          console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
+        const states = [`fetch: ${staticState.reason}`];
+        if (needsBrowser) states.push(browserRead ? `browser: ${browserRead.state.reason}` : 'browser: unavailable');
+        const pageLoaded = staticState.kind === PAGE_OK || (browserRead && browserRead.state.kind === PAGE_OK);
+        // Dynamic stores show their prices only after rendering: without a browser
+        // a failed read says nothing about the page.
+        const couldRead = pageLoaded && !(usesDynamicDom && !browserRead);
+
+        if (!couldRead) {
+          unverified++;
+          console.log(`[UNVERIFIED] "${row.title}" | page not readable, row left as is | ${states.join('; ')} | url=${targetUrl}`);
+          continue;
+        }
+
+        // The page is there but shows no price we can read: do not keep showing a price nobody checked.
+        console.log(`[PRICE PARSE FAILED] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | ${states.join('; ')} | url=${targetUrl}`);
+        if (row.is_active !== false) {
+          const res = await fetch(rowUrl(row.id), {
+            method: 'PATCH',
+            headers: { ...authHeaders, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ is_active: false, updated_at: new Date().toISOString() })
+          });
+          if (res.ok) {
+            deactivated++;
+            console.log(`[DEACTIVATED] "${row.title}" (${row.id})`);
+          } else {
+            console.error(`Failed to deactivate row ${row.id}: ${res.status} ${await res.text()}`);
+          }
         }
         continue;
       }
@@ -252,14 +283,9 @@ async function auditAllPrices() {
           `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
         );
 
-        const patchRes = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+        const patchRes = await fetch(rowUrl(row.id), {
           method: 'PATCH',
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal'
-          },
+          headers: { ...authHeaders, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({
             sale_price: nextSale,
             original_price: nextOrig,
@@ -277,7 +303,11 @@ async function auditAllPrices() {
       }
     }
 
-    console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}`);
+    console.log(
+      `Audit complete. Checked: ${checked}, Mismatches: ${mismatches}, Updated: ${updated}, ` +
+        `Deactivated (price parse failed): ${deactivated}, Unverified (page not readable): ${unverified}, ` +
+        `Deleted 404: ${deletedNotFound}, Deleted junk: ${deletedJunk}`
+    );
   } finally {
     if (playwrightBrowser) {
       await playwrightBrowser.close().catch(() => {});

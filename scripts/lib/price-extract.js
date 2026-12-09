@@ -2,80 +2,185 @@
 // Both scripts must read store pages with the same rules; otherwise the audit step
 // overwrites prices the sync step verified (and vice versa).
 
-export const USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
+// ---------------------------------------------------------------------------
+// Currencies
+// ---------------------------------------------------------------------------
+
+// The only exchange-rate table in the pipeline: every amount is converted to USD with it.
+// Fixed approximations, not live rates; update them here when they drift.
+// An amount in a currency missing from this table is rejected rather than read as USD.
+export const USD_RATE = {
+  USD: 1,
+  EUR: 1.08,
+  GBP: 1.27,
+  CAD: 0.73,
+  AUD: 0.66,
+  NZD: 0.6,
+  CHF: 1.13,
+  JPY: 0.0067
+};
 export const MIN_PAID_SALE_PRICE = 4;
 export const MAX_VALID_PRICE_USD = 5000;
 export const MAX_REASONABLE_DISCOUNT_RATE = 92;
 
-const NUM = '([0-9]+(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)';
+const DOLLAR_CURRENCIES = ['USD', 'CAD', 'AUD', 'NZD'];
+const SYMBOL_TO_CODE = {
+  'US$': 'USD',
+  'CA$': 'CAD',
+  'C$': 'CAD',
+  'AU$': 'AUD',
+  'A$': 'AUD',
+  'NZ$': 'NZD',
+  '€': 'EUR',
+  '£': 'GBP',
+  '¥': 'JPY'
+};
+
+const CODE_SRC = '(?<![A-Za-z])(?:USD|EUR|GBP|CAD|AUD|NZD|CHF|JPY)(?![A-Za-z])';
+const PREFIX_MARK_SRC = `(?:(?<![A-Za-z])(?:US|CA|C|AU|A|NZ)\\$|\\$|€|£|¥|${CODE_SRC})`;
+const SUFFIX_MARK_SRC = `(?:€|£|\\$|${CODE_SRC})`;
+// "1,299.00", "1.299,00", "1 299,00", "1'299.00", "49,99", "49.99", "199".
+// A separator followed by exactly three digits groups thousands; one or two digits are decimals.
+// A plain space groups thousands only when a decimal comma follows ("1 299,00"),
+// so "x2 149 €" is not read as 2149.
+const NUM_SRC =
+  "(?<![\\d.,])(?:\\d{1,3}(?:[,.'’\\u00a0\\u202f]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,3}(?: \\d{3})+,\\d{1,2}|\\d+(?:[.,]\\d{1,2})?)(?!\\d)";
+// One amount with its currency marker, either side.
+const MONEY_SRC = `(?:${PREFIX_MARK_SRC}\\s*${NUM_SRC}|${NUM_SRC}\\s*${SUFFIX_MARK_SRC})`;
 
 export function round2(n) {
   return Math.round(Number(n) * 100) / 100;
 }
 
-export function convertToUsd(amount, currencyCodeOrSymbol) {
+// "$", "€", "C$", "eur" ... -> ISO code, or null when unknown.
+// A bare "$" means `dollarCurrency` (the page's own currency when it is a dollar one).
+export function normalizeCurrency(raw, dollarCurrency = 'USD') {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (s === '$') return dollarCurrency;
+  const up = s.toUpperCase();
+  if (SYMBOL_TO_CODE[up]) return SYMBOL_TO_CODE[up];
+  return USD_RATE[up] ? up : null;
+}
+
+// Converts to USD. Returns 0 (never a valid price) for a non-positive amount or an unknown currency.
+export function convertToUsd(amount, currencyCodeOrSymbol = 'USD') {
   const num = Number(amount);
   if (!Number.isFinite(num) || num <= 0) return 0;
-  const raw = String(currencyCodeOrSymbol || 'USD').trim().toUpperCase();
-  let rate = 1;
-  if (raw === 'EUR' || raw === '€') rate = USD_RATE.EUR;
-  else if (raw === 'GBP' || raw === '£') rate = USD_RATE.GBP;
-  return round2(num * rate);
+  const code = normalizeCurrency(currencyCodeOrSymbol);
+  if (!code) return 0;
+  return round2(num * USD_RATE[code]);
 }
 
-function toNumber(raw) {
-  return parseFloat(String(raw).replace(/,/g, ''));
+// Reads one number written in either US or European style.
+// The last "." or "," is the decimal point only when one or two digits follow it.
+export function parseAmount(raw) {
+  const s = String(raw ?? '').trim().replace(/[\s  '’]/g, '');
+  if (!/^\d[\d.,]*$/.test(s)) return NaN;
+  const lastSep = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  if (lastSep === -1) return Number(s);
+  const decimals = s.length - lastSep - 1;
+  if (decimals >= 1 && decimals <= 2) {
+    return Number(`${s.slice(0, lastSep).replace(/[.,]/g, '')}.${s.slice(lastSep + 1)}`);
+  }
+  return Number(s.replace(/[.,]/g, ''));
 }
 
-// Every plausible price in `text`, converted to USD, in the order it appears.
-// Handles "$99" and "99 €" forms without counting "$199 $99" as three prices.
-export function parseMoneyList(text) {
+// Every amount in `text` with its currency, in the order it appears:
+// [{ pos, amount, currency, usd }]. `currency` is null (and `usd` 0) when it is not one we know.
+// Handles "$99", "99 €", "USD 99", "49,99 €", "1.299,00 €" and does not read "$199 $99" as three prices.
+export function parseMoneyTokens(text, { dollarCurrency = 'USD' } = {}) {
   const s = String(text || '');
   const hits = [];
   const prefixSpans = [];
-  for (const m of s.matchAll(new RegExp(`([$€£])\\s*${NUM}`, 'g'))) {
+  // The trailing code is only looked at, not consumed, so "A$99 CAD 99" still yields "CAD 99".
+  for (const m of s.matchAll(new RegExp(`(${PREFIX_MARK_SRC})\\s*(${NUM_SRC})(?=\\s*(${CODE_SRC})|)`, 'g'))) {
     prefixSpans.push([m.index, m.index + m[0].length]);
-    hits.push({ pos: m.index, usd: convertToUsd(toNumber(m[2]), m[1]) });
+    // "$199 USD": the code after the number says which dollar it is.
+    const mark = m[1] === '$' && m[3] ? m[3] : m[1];
+    hits.push({ pos: m.index, amount: parseAmount(m[2]), currency: normalizeCurrency(mark, dollarCurrency) });
   }
-  for (const m of s.matchAll(new RegExp(`${NUM}\\s*([$€£])(?!\\s*[0-9])`, 'g'))) {
+  for (const m of s.matchAll(new RegExp(`(${NUM_SRC})\\s*(${SUFFIX_MARK_SRC})(?!\\s*\\d)`, 'g'))) {
     const start = m.index;
     const end = m.index + m[0].length;
     if (prefixSpans.some(([a, b]) => start < b && end > a)) continue;
-    hits.push({ pos: start, usd: convertToUsd(toNumber(m[1]), m[2]) });
+    hits.push({ pos: start, amount: parseAmount(m[1]), currency: normalizeCurrency(m[2], dollarCurrency) });
   }
   return hits
     .sort((a, b) => a.pos - b.pos)
-    .map(h => h.usd)
-    .filter(v => v >= MIN_PAID_SALE_PRICE && v < MAX_VALID_PRICE_USD);
+    .map(h => ({ ...h, usd: h.currency ? convertToUsd(h.amount, h.currency) : 0 }));
+}
+
+const isPlausibleUsd = v => v >= MIN_PAID_SALE_PRICE && v < MAX_VALID_PRICE_USD;
+
+// Every plausible price in `text`, converted to USD, in the order it appears.
+export function parseMoneyList(text, opts) {
+  return parseMoneyTokens(text, opts).map(h => h.usd).filter(isPlausibleUsd);
+}
+
+// USD value of the first amount right after a keyword ("now $99", "was 149,00 €"), or 0.
+// `keywordSrc` is a regex source, e.g. 'now|sale|only'.
+export function findMoneyAfterKeyword(text, keywordSrc, opts) {
+  const m = String(text || '').match(new RegExp(`\\b(?:${keywordSrc})\\s*:?\\s*(${MONEY_SRC})`, 'i'));
+  if (!m) return 0;
+  const tok = parseMoneyTokens(m[1], opts)[0];
+  return tok ? tok.usd : 0;
+}
+
+// The page's own currency, from product meta tags or JSON-LD offers. null when absent or ambiguous.
+// May be a code missing from USD_RATE; callers then get no price instead of a USD guess.
+export function detectPageCurrency(html) {
+  const s = String(html || '');
+  const found = new Set();
+  const metaRxs = [
+    /<meta[^>]+(?:property|name|itemprop)=["'](?:product:price:currency|og:price:currency|priceCurrency)["'][^>]+content=["']([A-Za-z]{3})["']/gi,
+    /<meta[^>]+content=["']([A-Za-z]{3})["'][^>]+(?:property|name|itemprop)=["'](?:product:price:currency|og:price:currency|priceCurrency)["']/gi
+  ];
+  for (const rx of metaRxs) for (const m of s.matchAll(rx)) found.add(m[1].toUpperCase());
+  if (found.size === 0) {
+    for (const m of s.matchAll(/"priceCurrency"\s*:\s*"([A-Za-z]{3})"/g)) found.add(m[1].toUpperCase());
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+
+// What a bare "$" means on a page: its own currency when that is a dollar one, else USD.
+function dollarCurrencyOf(pageCurrency) {
+  return DOLLAR_CURRENCIES.includes(pageCurrency) ? pageCurrency : 'USD';
 }
 
 // Amounts that sit next to a price but are not one: "Save $100", "$9.99/mo".
 function stripNonPriceAmounts(text) {
   return String(text || '')
-    .replace(new RegExp(`\\b(?:you\\s+save|save|saving|savings)\\s*:?\\s*(?:[$€£]\\s*${NUM}|${NUM}\\s*[$€£])`, 'gi'), ' ')
-    .replace(new RegExp(`(?:[$€£]\\s*${NUM}|${NUM}\\s*[$€£])\\s*(?:\\/|per)\\s*(?:mo|month|yr|year)\\b`, 'gi'), ' ');
+    .replace(new RegExp(`\\b(?:you\\s+save|save|saving|savings)\\s*:?\\s*${MONEY_SRC}`, 'gi'), ' ')
+    .replace(new RegExp(`${MONEY_SRC}\\s*(?:\\/|per)\\s*(?:mo|month|yr|year)\\b`, 'gi'), ' ');
 }
 
 // One rule for turning "struck-through price" + "text around it" into a sale/original pair.
-// The struck-through amounts are never taken as the sale price.
+// The struck-through amounts are never taken as the sale price, and both prices must be
+// in the same currency.
 export function pickSaleAndOriginal({
   origText,
   saleText,
+  dollarCurrency = 'USD',
   maxRatio = 35,
   minDiscount = 5,
   maxDiscount = MAX_REASONABLE_DISCOUNT_RATE,
   badgeDiscount = null,
   badgeTolerance = 15
 }) {
-  const origArr = parseMoneyList(origText);
+  const opts = { dollarCurrency };
+  const origArr = parseMoneyTokens(origText, opts).filter(t => isPlausibleUsd(t.usd));
   if (origArr.length === 0) return null;
-  const saleArr = parseMoneyList(stripNonPriceAmounts(saleText))
-    .filter(v => !origArr.some(o => Math.abs(o - v) < 0.005));
+  const saleArr = parseMoneyTokens(stripNonPriceAmounts(saleText), opts)
+    .filter(t => isPlausibleUsd(t.usd))
+    .filter(t => !origArr.some(o => o.currency === t.currency && Math.abs(o.amount - t.amount) < 0.005));
   if (saleArr.length === 0) return null;
 
-  const sale = Math.min(...saleArr);
-  const orig = origArr.find(v => v > sale && v <= sale * maxRatio);
-  if (!orig) return null;
+  const saleTok = saleArr.reduce((a, b) => (b.usd < a.usd ? b : a));
+  const sale = saleTok.usd;
+  const origTok = origArr.find(o => o.currency === saleTok.currency && o.usd > sale && o.usd <= sale * maxRatio);
+  if (!origTok) return null;
+  const orig = origTok.usd;
 
   const rate = Math.round(((orig - sale) / orig) * 100);
   if (rate < minDiscount || rate > maxDiscount) return null;
@@ -96,8 +201,9 @@ export function withStoreCurrencyHint(url) {
 // Static HTML (plain fetch, no JavaScript)
 // ---------------------------------------------------------------------------
 
+// Concrete JSON-LD offer prices as [{ usd, currency }], one per distinct USD value.
 function collectJsonLdPrices(html, fallbackCurrency) {
-  const prices = [];
+  const prices = new Map();
   const blocks = Array.from(String(html).matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
   for (const blk of blocks) {
     let parsed;
@@ -120,8 +226,10 @@ function collectJsonLdPrices(html, fallbackCurrency) {
           // Only a concrete `price`. lowPrice/highPrice of an AggregateOffer span
           // different editions and are neither a sale nor an original price.
           if (!off || off.price === undefined || off.price === null) continue;
-          const usd = convertToUsd(toNumber(off.price), off.priceCurrency || fallbackCurrency);
-          if (usd >= MIN_PAID_SALE_PRICE && usd < MAX_VALID_PRICE_USD) prices.push(usd);
+          const currency = normalizeCurrency(off.priceCurrency || fallbackCurrency);
+          if (!currency) continue;
+          const usd = convertToUsd(parseAmount(off.price), currency);
+          if (isPlausibleUsd(usd)) prices.set(round2(usd), currency);
         }
       }
       for (const val of Object.values(node)) {
@@ -129,48 +237,56 @@ function collectJsonLdPrices(html, fallbackCurrency) {
       }
     }
   }
-  return Array.from(new Set(prices.map(round2)));
+  return Array.from(prices, ([usd, currency]) => ({ usd, currency }));
 }
 
 // Returns { sale_price, original_price (null when the page shows none), discount_rate } or null.
-// Never guesses: if the page has no structured price, or several conflicting ones, it returns null
-// instead of taking the cheapest number found anywhere on the page.
+// Never guesses: if the page has no structured price, several conflicting ones, or a currency
+// we have no rate for, it returns null instead of taking the cheapest number found on the page.
 export function extractPricesFromStaticHtml(html) {
   if (!html || typeof html !== 'string') return null;
 
-  let currency = 'USD';
-  const currMeta =
-    html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["'][^>]+content=["']([A-Z]{3})["']/i) ||
-    html.match(/<meta[^>]+content=["']([A-Z]{3})["'][^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["']/i);
-  if (currMeta && currMeta[1]) currency = currMeta[1].toUpperCase();
+  const pageCurrency = detectPageCurrency(html) || 'USD';
+  const opts = { dollarCurrency: dollarCurrencyOf(pageCurrency) };
 
   let sale = null;
-  const ldPrices = collectJsonLdPrices(html, currency);
-  if (ldPrices.length === 1) sale = ldPrices[0];
+  let saleCurrency = null;
+  const ldPrices = collectJsonLdPrices(html, pageCurrency);
+  if (ldPrices.length === 1) {
+    sale = ldPrices[0].usd;
+    saleCurrency = ldPrices[0].currency;
+  }
 
   if (!sale) {
     const amtMeta =
       html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i) ||
       html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
     if (amtMeta && amtMeta[1]) {
-      const usd = convertToUsd(toNumber(amtMeta[1]), currency);
-      if (usd >= MIN_PAID_SALE_PRICE && usd < MAX_VALID_PRICE_USD) sale = usd;
+      const usd = convertToUsd(parseAmount(amtMeta[1]), pageCurrency);
+      if (isPlausibleUsd(usd)) {
+        sale = usd;
+        saleCurrency = normalizeCurrency(pageCurrency);
+      }
     }
   }
 
   if (!sale) return null;
 
   const origCandidates = [];
+  const addOrig = (text, maxRatio) => {
+    for (const t of parseMoneyTokens(text, opts)) {
+      if (t.currency === saleCurrency && t.usd > sale && t.usd <= sale * maxRatio) origCandidates.push(t.usd);
+    }
+  };
 
-  for (const m of html.matchAll(new RegExp(`<(?:del|s|strike)[^>]*>[^<$€£]{0,12}([$€£])\\s*${NUM}[^<]*<\\/(?:del|s|strike)>`, 'gi'))) {
-    const usd = convertToUsd(toNumber(m[2]), m[1]);
-    if (usd > sale && usd <= sale * 12) origCandidates.push(usd);
+  for (const m of html.matchAll(/<(del|s|strike)\b[^>]*>([^<]{0,40})<\/\1>/gi)) {
+    addOrig(m[2], 12);
   }
 
-  const descWas = html.match(new RegExp(`<meta[^>]+name=["']description["'][^>]+content=["'][^"']*?\\bwas\\s*([$€£])\\s*${NUM}`, 'i'));
-  if (descWas) {
-    const usd = convertToUsd(toNumber(descWas[2]), descWas[1]);
-    if (usd > sale && usd <= sale * 35) origCandidates.push(usd);
+  const desc = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i);
+  if (desc) {
+    const was = desc[1].match(new RegExp(`\\bwas\\s*(${MONEY_SRC})`, 'i'));
+    if (was) addOrig(was[1], 35);
   }
 
   const plainText = html
@@ -180,12 +296,10 @@ export function extractPricesFromStaticHtml(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ');
-  const wasRx = new RegExp(`\\b(?:was|list(?:\\s+price)?|regular(?:\\s+price)?|msrp)\\s*:?\\s*(?:([$€£])\\s*${NUM}|${NUM}\\s*([$€£]))`, 'gi');
-  for (const m of plainText.matchAll(wasRx)) {
-    const usd = m[1] ? convertToUsd(toNumber(m[2]), m[1]) : convertToUsd(toNumber(m[3]), m[4]);
-    if (usd > sale && usd <= sale * 35) origCandidates.push(usd);
-  }
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/[ \t\r\n]+/g, ' ');
+  const wasRx = new RegExp(`\\b(?:was|list(?:\\s+price)?|regular(?:\\s+price)?|msrp)\\s*:?\\s*(${MONEY_SRC})`, 'gi');
+  for (const m of plainText.matchAll(wasRx)) addOrig(m[1], 35);
 
   const orig = origCandidates.length > 0 ? Math.min(...origCandidates) : null;
   const discountRate = orig ? Math.round(((orig - sale) / orig) * 100) : 0;
@@ -217,9 +331,13 @@ function collectDomPricePairs(store) {
     const s = window.getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
   };
-  const textOf = el => (el ? (el.innerText || el.textContent || el.value || '') : '').replace(/\s+/g, ' ').trim();
-  const hasMoney = t => /[$€£]\s*\d|\d\s*[$€£]/.test(t);
-  const moneyCount = t => (t.match(/[$€£]\s*\d|\d(?:[.,]\d+)?\s*[$€£]/g) || []).length;
+  // Keeps non-breaking spaces: they group thousands in "1 299,00 €".
+  const textOf = el => (el ? (el.innerText || el.textContent || el.value || '') : '').replace(/[ \t\r\n\f\v]+/g, ' ').trim();
+  const CODES = 'USD|EUR|GBP|CAD|AUD|NZD|CHF|JPY';
+  const hasMoneyRx = new RegExp(`[$€£¥]\\s*\\d|\\d\\s*[$€£]|\\b(?:${CODES})\\s*\\d|\\d\\s*(?:${CODES})\\b`);
+  const moneyCountRx = new RegExp(`[$€£¥]\\s*\\d|\\d(?:[.,\\u00a0\\u202f]\\d+)*\\s*(?:[$€£]|(?:${CODES})\\b)|\\b(?:${CODES})\\s*\\d`, 'g');
+  const hasMoney = t => hasMoneyRx.test(t);
+  const moneyCount = t => (t.match(moneyCountRx) || []).length;
   const badgeOf = t => {
     const m = t.match(/(\d{1,2})\s*%\s*off/i);
     return m ? Number(m[1]) : null;
@@ -308,15 +426,18 @@ function collectDomPricePairs(store) {
 }
 
 // Reads the sale/original pair shown in the main purchase panel of an already-loaded page.
+// Pass `html` when the caller already has page.content(); it is used to find the page's currency.
 // Returns { pageTitle, imageUrl, sale_price, original_price, discount_rate } or null.
-export async function extractPricesFromRenderedPage(page, url) {
+export async function extractPricesFromRenderedPage(page, url, { html } = {}) {
   const store = storeOf(url);
+  const pageHtml = html ?? (await page.content().catch(() => ''));
+  const dollarCurrency = dollarCurrencyOf(detectPageCurrency(pageHtml));
   const dom = await page.evaluate(collectDomPricePairs, store);
   if (!dom || !Array.isArray(dom.pairs)) return null;
 
   for (const pair of dom.pairs) {
     const rule = STORE_RULES[pair.kind] || STORE_RULES.generic;
-    const picked = pickSaleAndOriginal({ ...pair, ...rule });
+    const picked = pickSaleAndOriginal({ ...pair, ...rule, dollarCurrency });
     if (picked) {
       return {
         pageTitle: dom.pageTitle || '',

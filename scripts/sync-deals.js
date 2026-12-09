@@ -1,12 +1,14 @@
 import Parser from 'rss-parser';
 import {
-  convertToUsd as convertToUsdAmount,
+  parseMoneyTokens,
+  findMoneyAfterKeyword,
   extractPricesFromRenderedPage,
   extractPricesFromStaticHtml,
   withStoreCurrencyHint,
   MIN_PAID_SALE_PRICE,
   MAX_REASONABLE_DISCOUNT_RATE
 } from './lib/price-extract.js';
+import { classifyPage, PAGE_OK, PAGE_NOT_FOUND } from './lib/page-status.js';
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
@@ -580,8 +582,9 @@ function parsePricing(title, summary) {
   const offMatch = combined.match(/(?<!up\s+to\s+)\b(\d{1,2})\s*%\s*(?:off|discount|save)\b/i);
   let discountRate = offMatch ? Math.min(92, Math.max(0, parseInt(offMatch[1], 10))) : 0;
 
-  const priceMatches = Array.from(combined.matchAll(/([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/g))
-    .map(m => convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, '')), m[1]))
+  // Amounts in a currency we have no rate for come back as 0 and are dropped here.
+  const priceMatches = parseMoneyTokens(combined)
+    .map(t => t.usd)
     .filter(n => Number.isFinite(n) && n > 0 && n <= 4000);
 
   if (isFree) {
@@ -596,15 +599,8 @@ function parsePricing(title, summary) {
   let originalPrice = 0;
   let salePrice = 0;
 
-  const explicitSaleMatch = combined.match(/\b(?:now|sale|for|only|just|price)\s*:?\s*([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
-  const explicitOrigMatch = combined.match(/\b(?:was|regular(?:\s+price)?|list(?:\s+price)?|msrp|instead\s+of|normally|valued\s+at)\s*:?\s*([$€£])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
-
-  if (explicitSaleMatch) {
-    salePrice = convertToUsdAmount(parseFloat(explicitSaleMatch[2].replace(/,/g, '')), explicitSaleMatch[1]);
-  }
-  if (explicitOrigMatch) {
-    originalPrice = convertToUsdAmount(parseFloat(explicitOrigMatch[2].replace(/,/g, '')), explicitOrigMatch[1]);
-  }
+  salePrice = findMoneyAfterKeyword(combined, 'now|sale|for|only|just|price');
+  originalPrice = findMoneyAfterKeyword(combined, 'was|regular(?:\\s+price)?|list(?:\\s+price)?|msrp|instead\\s+of|normally|valued\\s+at');
 
   if (!salePrice && priceMatches.length >= 2) {
     const sorted = [...priceMatches].sort((a, b) => a - b);
@@ -678,18 +674,23 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
 
 // Reads the live store page with a plain fetch (no JavaScript).
 // Prices come from the shared extractor: structured data only, never a guess.
+// `pageState` says whether the page is there at all (see lib/page-status.js).
 async function fetchLiveProductPageData(productUrl) {
+  if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+  const pageUrl = withStoreCurrencyHint(productUrl);
   try {
-    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
-    const res = await fetchWithTimeout(withStoreCurrencyHint(productUrl), {
+    const res = await fetchWithTimeout(pageUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml',
         'Accept-Language': 'en-US,en;q=0.9'
       }
     }, 7500);
-    if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 260000);
+    const html = res.ok ? (await res.text()).slice(0, 260000) : '';
+    const pageState = classifyPage({ status: res.status, html, requestedUrl: pageUrl, finalUrl: res.url || pageUrl });
+    if (pageState.kind !== PAGE_OK) {
+      return { pageState, imageUrl: null, liveSalePrice: null, liveOrigPrice: null };
+    }
 
     let imageUrl = null;
     const imgPatterns = [
@@ -707,12 +708,14 @@ async function fetchLiveProductPageData(productUrl) {
 
     const prices = extractPricesFromStaticHtml(html);
     return {
+      pageState,
       imageUrl,
       liveSalePrice: prices ? prices.sale_price : null,
       liveOrigPrice: prices ? prices.original_price : null
     };
-  } catch {
-    return null;
+  } catch (e) {
+    const error = e && e.name === 'AbortError' ? 'timeout' : String((e && e.message) || e);
+    return { pageState: classifyPage({ error }), imageUrl: null, liveSalePrice: null, liveOrigPrice: null };
   }
 }
 
@@ -842,6 +845,14 @@ async function saveDealRow(existingId, payload, { pricesVerified = false } = {})
   }
   if (payload.source_url && !pricesVerified) {
     const liveData = await fetchLiveProductPageData(payload.source_url);
+    if (liveData && liveData.pageState.kind === PAGE_NOT_FOUND) {
+      console.log(`[SKIP 404] "${payload.title}" (${payload.source_url}) - ${liveData.pageState.reason}`);
+      return null;
+    }
+    if (liveData && liveData.pageState.kind === PAGE_OK && !payload.is_free && !Number.isFinite(liveData.liveSalePrice)) {
+      // Kept with the feed's price; the audit step retries with a browser and deactivates it if that fails too.
+      console.log(`[PRICE PARSE FAILED] "${payload.title}" | store page has no readable price, using feed price | ${payload.source_url}`);
+    }
     if (liveData) {
       if (!payload.image_url && liveData.imageUrl) payload.image_url = liveData.imageUrl;
       if (!payload.is_free && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
@@ -965,21 +976,41 @@ async function discoverStoreLinksWithPlaywright(browser) {
 }
 
 
+// Renders a store page and reads its prices.
+// Returns { state: classifyPage(...), verified } where `verified` is null unless prices were read.
 async function verifyProductPageWithPlaywright(browser, productUrl) {
-  if (!browser) return null;
+  if (!browser) return { state: { kind: "error", reason: "browser unavailable" }, verified: null };
+  const pageUrl = withStoreCurrencyHint(productUrl);
   let page = null;
   try {
     page = await browser.newPage({
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     });
-    await page.goto(withStoreCurrencyHint(productUrl), { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
+    let response = null;
+    let gotoError = null;
+    try {
+      response = await page.goto(pageUrl, { waitUntil: "networkidle", timeout: 22000 });
+    } catch (e) {
+      // networkidle often times out on pages that did load; classifyPage decides from what is there.
+      gotoError = String((e && e.message) || e).split("\n")[0];
+    }
     await page.waitForTimeout(1500);
+    const html = await page.content();
+    const state = classifyPage({
+      status: response ? response.status() : undefined,
+      html,
+      title: await page.title().catch(() => undefined),
+      requestedUrl: pageUrl,
+      finalUrl: page.url(),
+      error: gotoError
+    });
+    if (state.kind !== PAGE_OK) return { state, verified: null };
 
-    const verified = await extractPricesFromRenderedPage(page, productUrl);
-    if (!verified) return null;
-    return { ...verified, pageTitle: cleanTitle(verified.pageTitle || "") };
-  } catch {
-    return null;
+    const verified = await extractPricesFromRenderedPage(page, productUrl, { html });
+    if (!verified) return { state, verified: null };
+    return { state, verified: { ...verified, pageTitle: cleanTitle(verified.pageTitle || "") } };
+  } catch (e) {
+    return { state: { kind: "error", reason: `browser: ${String((e && e.message) || e).split("\n")[0]}` }, verified: null };
   } finally {
     if (page) await page.close().catch(() => {});
   }
@@ -1124,8 +1155,10 @@ async function syncDeals() {
       let finalImage = null;
 
       if (/pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com/i.test(targetUrl)) {
-        const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
+        const { state, verified } = await verifyProductPageWithPlaywright(browser, targetUrl);
         if (!verified) {
+          const label = state.kind === PAGE_NOT_FOUND ? "SKIP 404" : state.kind === PAGE_OK ? "PRICE PARSE FAILED" : "SKIP UNREADABLE";
+          console.log(`[${label}] "${cand.title}" (${targetUrl}) - ${state.reason}`);
           skipped++;
           continue;
         }
