@@ -11,3 +11,4 @@ _backup_before_split/
 _backup_before_compress/
 .backups/
 !scripts/lib/fixtures/*.json
+social-out/

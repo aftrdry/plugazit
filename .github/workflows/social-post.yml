@@ -1,0 +1,82 @@
+name: Instagram Post
+
+# Every evening (19:23 KST) a draft is built from the verified deals: slides (4:5), a reel (9:16)
+# and the caption. They are kept as the run's "social-draft" artifact and shown on the run page.
+#
+# Publishing is off until the repository variable SOCIAL_PUBLISH_ENABLED is "true" and the
+# "instagram" environment holds IG_USER_ID and IG_ACCESS_TOKEN (docs/instagram.md). With required
+# reviewers on that environment, each post waits for an approval on the run page before it goes out.
+on:
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'auto (free when 3+ new freebies) | deals | free'
+        default: 'auto'
+      format:
+        description: 'auto (reel Mon/Wed/Fri/Sun, carousel otherwise) | carousel | reel | both'
+        default: 'auto'
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium and ffmpeg
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+
+      - name: Test post selection and captions
+        run: node scripts/social/social.test.js
+
+      - name: Build the draft
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/social/build-post.js --out social-out --kind "${{ inputs.kind || 'auto' }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-draft
+          path: social-out
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: vars.SOCIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: instagram
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: social-draft
+          path: social-out
+
+      - name: Publish to Instagram
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST || 'graph.instagram.com' }}
+        run: node scripts/social/publish.js --dir social-out --format "${{ inputs.format || 'auto' }}"

@@ -1,0 +1,56 @@
+// Publishes a draft built by build-post.js: uploads the media to the public Supabase Storage bucket,
+// posts the carousel (and the reel), and records the posted deal ids in history.json.
+//
+//   node scripts/social/publish.js --dir social-out [--format auto|carousel|reel|both]
+// auto (default): a reel on Mon/Wed/Fri/Sun (KST), a carousel on the other days, so the feed is not
+// doubled with the same content.
+import fs from 'fs';
+import path from 'path';
+import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
+import { igEnv, publishCarousel, publishReel, permalink } from './instagram.js';
+
+function arg(name, fallback = null) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i === -1 ? fallback : process.argv[i + 1];
+}
+
+const dir = path.resolve(arg('dir', 'social-out'));
+let format = arg('format', 'auto');
+if (format === 'auto') {
+  const day = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay(); // KST weekday, 0 = Sunday
+  format = [0, 1, 3, 5].includes(day) ? 'reel' : 'carousel';
+}
+const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+if (manifest.skip) {
+  console.log(`[SOCIAL] nothing to publish (${manifest.reason})`);
+  process.exit(0);
+}
+
+const env = igEnv(); // fails early, before uploading, when the Instagram secrets are missing
+await ensureBucket();
+const stamp = manifest.created_at.replace(/[:.]/g, '-');
+const folder = `posts/${stamp}`;
+
+const imageUrls = [];
+for (const f of manifest.feed) imageUrls.push(await upload(`${folder}/${f}`, path.join(dir, f), 'image/png'));
+const reelUrl = manifest.reel ? await upload(`${folder}/${manifest.reel}`, path.join(dir, manifest.reel), 'video/mp4') : '';
+
+const published = [];
+if (format === 'carousel' || format === 'both') {
+  const id = await publishCarousel(env, imageUrls.slice(0, 10), manifest.caption);
+  published.push({ type: 'carousel', id, link: await permalink(env, id) });
+}
+if ((format === 'reel' || format === 'both') && reelUrl) {
+  const id = await publishReel(env, reelUrl, manifest.caption, { coverUrl: imageUrls[0] });
+  published.push({ type: 'reel', id, link: await permalink(env, id) });
+}
+
+const history = await readHistory();
+const postedAt = new Date().toISOString();
+for (const id of manifest.ids) history.push({ id, posted_at: postedAt, kind: manifest.kind });
+await writeHistory(history);
+
+for (const p of published) console.log(`[SOCIAL] published ${p.type}: ${p.link || p.id}`);
+if (process.env.GITHUB_STEP_SUMMARY) {
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['## Instagram 게시 완료', ...published.map(p => `- ${p.type}: ${p.link || p.id}`)].join('\n') + '\n');
+}

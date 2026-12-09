@@ -1,0 +1,56 @@
+# 인스타그램 자동 게시 설정
+
+매일 저녁 19:23(KST)에 GitHub Actions(`.github/workflows/social-post.yml`)가 게시물 초안을 만듭니다. 아래 설정을 마치면 승인 후 인스타그램에 올라갑니다.
+
+## 무엇을 올리나
+| 항목 | 내용 |
+| --- | --- |
+| 종류 | 새 무료가 3개 이상이면 **이번 주 새 무료**, 아니면 **오늘의 할인 TOP 5** |
+| 딜 고르는 기준 | 할인율 30% 이상, 한 게시물에 브랜드당 1개, 잘 알려진 브랜드 가산점, 14일 안에 올린 딜은 제외, 하루 안에 끝나는 딜은 제외 |
+| 이미지 | 제품 이미지가 신뢰 규칙을 통과하고 실제로 열리는 것만 사용 |
+| 형식 | 월·수·금·일은 릴스(9:16, 약 18초), 나머지 요일은 캐러셀(4:5, 표지 + 제품 5장 + 마무리) |
+| 캡션 | 첫 줄 `광고 · 제휴 링크 포함`. 공정위 추천·보증 심사지침에 따라, 고지는 '더 보기'를 누르지 않아도 보이는 위치에 두고 이미지에도 넣습니다. |
+| 가격 | 동기화가 저장하고 6시간마다 가격 감사가 확인한 공식 스토어 USD 가격. 스토어가 직접 밝힌 종료일만 마감일로 표시합니다. |
+
+## 설정 순서
+
+### 1. 인스타그램 계정을 프로페셔널 계정으로 전환
+인스타그램 앱 → 설정 → 계정 유형 및 도구 → **프로페셔널 계정으로 전환** (비즈니스 또는 크리에이터).
+
+"Instagram 로그인 방식" API를 쓰므로 페이스북 페이지 연결은 필요 없습니다.
+
+### 2. Meta 앱과 액세스 토큰
+1. https://developers.facebook.com 에 로그인합니다.
+2. **앱 만들기**에서 사용 사례로 **Instagram에서 메시지 및 콘텐츠 관리**를 고릅니다.
+3. **Instagram 로그인을 통한 API 설정**에서 **계정 추가**를 누르고 플러그아지트 계정으로 로그인합니다.
+4. 권한 `instagram_business_basic`, `instagram_business_content_publish`를 허용합니다.
+5. **토큰 생성**을 누르면 아래 두 값이 나옵니다.
+   - **액세스 토큰**: 장기 토큰이며 60일 동안 유효합니다.
+   - **Instagram 사용자 ID**: 숫자로 된 ID입니다.
+6. 앱은 개발 모드로 둬도 됩니다. 앱 역할이 있는 본인 계정에 올리는 데는 보통 앱 검수가 필요 없습니다. Meta 화면에서 검수를 요구하면 그 안내를 따르세요.
+
+토큰은 채팅이나 코드에 붙여넣지 말고 다음 단계의 GitHub Secrets에만 넣으세요.
+
+### 3. GitHub 설정 (저장소 Settings)
+1. **Environments → New environment** 에서 이름을 `instagram`으로 만듭니다.
+   - **Required reviewers**에 본인을 넣습니다. 매 게시 전에 실행 화면에서 **Approve**를 눌러야 올라갑니다(반자동).
+   - **Environment secrets**에 `IG_USER_ID`(사용자 ID)와 `IG_ACCESS_TOKEN`(토큰)을 넣습니다.
+2. **Secrets and variables → Actions → Variables** 에 `SOCIAL_PUBLISH_ENABLED` = `true`를 추가합니다.
+3. (페이스북 로그인 방식 토큰을 쓰는 경우에만) Variables에 `IG_GRAPH_HOST` = `graph.facebook.com`을 추가합니다.
+
+`SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`는 동기화에서 이미 쓰는 저장소 Secrets를 그대로 씁니다.
+
+### 4. 첫 실행
+1. **Actions → Instagram Post → Run workflow**를 누릅니다.
+2. `build` 작업이 끝나면 실행 화면 요약에서 초안(제품, 가격, 캡션)을 확인합니다. 이미지와 영상은 Artifacts의 `social-draft`에서 내려받을 수 있습니다.
+3. 문제가 없으면 `publish` 작업에서 **Review deployments → Approve**를 누릅니다.
+
+첫 게시 때 Supabase Storage에 공개 버킷 `social`이 자동으로 만들어집니다. 인스타그램 API는 공개 URL로만 미디어를 가져가기 때문에 필요하고, 버킷에는 게시물 이미지·영상과 게시 기록(`history.json`)만 들어갑니다.
+
+## 운영
+- **완전 자동으로 바꾸기:** `instagram` 환경의 Required reviewers를 빼면 승인 없이 매일 올라갑니다. 초안 품질이 안정적인 것을 확인한 뒤에 바꾸길 권합니다.
+- **멈추기:** Variables의 `SOCIAL_PUBLISH_ENABLED`를 `false`로 바꾸면 초안만 만들어집니다.
+- **토큰 갱신(60일):** 만료 전에 아래 주소를 열면 새 토큰이 나오고, `IG_ACCESS_TOKEN`을 그 값으로 바꾸면 됩니다.
+  `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=<현재 토큰>`
+- **음악:** 릴스는 무음 트랙으로 올라갑니다. 저작권 문제가 없는 음원만 앱에서 직접 추가하세요.
+- **게시 한도:** 인스타그램 게시 API에는 24시간당 게시 수 제한이 있지만, 이 워크플로는 하루 1건만 올리므로 걸리지 않습니다.
