@@ -65,7 +65,8 @@ function hasValidDiscountPair(deal) {
 const SUPABASE_URL = "https://pxmkzyhayxsvbbftncwy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_J0LQJ-qjr5ISX1jRKaQ7-A_GwABw8XP";
 let supabaseClient = null;
-const ADMIN_EMAILS = ["aftrdry@outlook.kr", "aftrdry@outlook.com", "sharpmson774@gmail.com"];
+// Keep in sync with the admin e-mail list in the Supabase RLS policies (supabase/migrations).
+const ADMIN_EMAILS = ["sharpmson774@gmail.com"];
 let currentUser = null;
 let currentUserDaw = "Logic Pro";
 let rawCommunityPosts = [];
@@ -291,6 +292,7 @@ const I18N_DICT = {
     confirmDelete: '삭제하시겠습니까?',
     alertSaved: '저장되었습니다.',
     alertSubmitted: '접수되었습니다.',
+    alertSubmitFailed: '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     alertNotFound: '일치하는 정보가 없습니다.',
     alertNickAvailable: '사용 가능한 닉네임입니다.',
     alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
@@ -489,6 +491,7 @@ const I18N_DICT = {
     confirmDelete: 'Are you sure you want to delete this?',
     alertSaved: 'Saved successfully.',
     alertSubmitted: 'Submitted successfully.',
+    alertSubmitFailed: 'Could not submit. Please try again later.',
     alertNotFound: 'No matching record found.',
     alertNickAvailable: 'Nickname is available.',
     alertNickUnavailable: 'Nickname is already in use.',
@@ -687,6 +690,7 @@ const I18N_DICT = {
     confirmDelete: '削除してもよろしいですか？',
     alertSaved: '保存しました。',
     alertSubmitted: '送信しました。',
+    alertSubmitFailed: '送信できませんでした。しばらくしてからもう一度お試しください。',
     alertNotFound: '該当する情報が見つかりません。',
     alertNickAvailable: '使用可能なニックネームです。',
     alertNickUnavailable: '既に使用されているニックネームです。',
@@ -885,6 +889,7 @@ const I18N_DICT = {
     confirmDelete: '確定要刪除嗎？',
     alertSaved: '已儲存。',
     alertSubmitted: '已送出。',
+    alertSubmitFailed: '無法送出，請稍後再試。',
     alertNotFound: '查無相符資料。',
     alertNickAvailable: '此暱稱可以使用。',
     alertNickUnavailable: '此暱稱已被使用。',
@@ -1143,9 +1148,22 @@ if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
    ============================================================================ */
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
-  const div = document.createElement('div');
-  div.textContent = String(str);
-  return div.innerHTML;
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * A value as a JavaScript literal for an inline handler attribute, e.g.
+ * onclick="openPostDetail(${jsArg(id)})". The browser decodes HTML entities in the
+ * attribute before running it, so HTML escaping alone cannot keep user text inside a
+ * JS string; a JSON literal (then HTML-escaped for the attribute) can.
+ */
+function jsArg(value) {
+  return escapeHtml(JSON.stringify(value === undefined ? null : value));
 }
 
 function parseSafeHttpUrl(rawUrl) {
@@ -1333,6 +1351,9 @@ const sessionDeletedDeals = new Set();
 const sessionPostMeta = new Map();
 const sessionLocalComments = new Map();
 const sessionLocalReports = [];
+// posts the signed-in user has upvoted (from post_likes) and posts already counted as viewed this visit
+const likedPostIds = new Set();
+const viewedPostIdsThisVisit = new Set();
 const sessionLocalInquiries = [];
 
 function getIdList(storageKey) {
@@ -1408,7 +1429,7 @@ function renderCartModalContent() {
   totalEl.innerText = totalUsd === 0 ? t('freeBadge') : formatConvertedAmount(totalUsd, currentCurrency);
 
   listEl.innerHTML = items.map(d => {
-    const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
+    const safeDealId = jsArg(d.id);
     const safeStoreUrl = sanitizeUrl(d.storeUrl);
     const effectivePrice = isFreeDealItem(d) ? 0 : d.discountPrice;
     return `
@@ -1588,9 +1609,9 @@ function savePostMetaMap(map) {
 }
 function getPostStats(post) {
   const meta = sessionPostMeta.get(String(post.id)) || {};
-  const views = (Number(post.views) || 0) + (Number(meta.extraViews) || 0);
-  const likes = (Number(post.likes_count) || 0) + (Number(meta.extraLikes) || 0);
-  const voted = Boolean(meta.voted);
+  const views = Number(post.views) || 0;
+  const likes = Math.max(0, Number(post.likes_count) || 0);
+  const voted = likedPostIds.has(String(post.id));
   const daw = post.author_daw || meta.daw || '';
   const pluginTag = post.plugin_tag || meta.pluginTag || '';
   return { views, likes, voted, daw, pluginTag, editedTitle: meta.editedTitle, editedContent: meta.editedContent, editedCategory: meta.editedCategory };
@@ -2248,7 +2269,7 @@ function renderSubCategories() {
   const subs = subCategories[currentMainCat] || [];
   subBar.innerHTML = subs.map(s => {
     const label = s === '전체' ? t('catAll') : s;
-    return `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory('${s}', this)">${escapeHtml(label)}</button>`;
+    return `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory(${jsArg(s)}, this)">${escapeHtml(label)}</button>`;
   }).join('');
 }
 
@@ -2323,7 +2344,7 @@ function renderDeals() {
     const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency) : '';
     const tagClass = isFree ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
-    const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
+    const safeDealId = jsArg(d.id);
     const safeStoreUrl = sanitizeUrl(d.storeUrl);
     const isSaved = savedDealIds.includes(String(d.id));
     const isInCart = cartDealIds.includes(String(d.id));
@@ -2361,7 +2382,7 @@ function renderDeals() {
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
               <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open('${escapeHtml(safeStoreUrl)}', '_blank', 'noopener,noreferrer')">${escapeHtml(t('buyCta'))}</button>
+              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open(${jsArg(safeStoreUrl)}, '_blank', 'noopener,noreferrer')">${escapeHtml(t('buyCta'))}</button>
             </div>
           </div>
         </div>
@@ -2409,7 +2430,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   const polylinePoints = coords.map(c => `${c.x},${c.y}`).join(' ');
   const areaPath = coords.length > 1 ? `M ${coords[0].x} ${padT + plotH} L ` + coords.map(c => `${c.x} ${c.y}`).join(' L ') + ` L ${coords[coords.length - 1].x} ${padT + plotH} Z` : '';
   const minPriceVal = Math.min(...prices);
-  const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
+  const safeDealId = jsArg(deal.id);
 
   const nodesHtml = coords.map((c, idx) => {
     const priceNum = Number(c.price) || 0;
@@ -2419,7 +2440,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
     const offRate = getDealOffRateForPrice(deal, priceNum);
     const showLabel = pointsData.length <= 6 || idx % 2 === 0 || isCurrent;
     const textAnchor = idx === 0 && coords.length > 1 ? 'start' : (isCurrent && coords.length > 1 ? 'end' : 'middle');
-    return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="${textAnchor}">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" /></g>`;
+    return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="${textAnchor}">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, ${jsArg(c.date)}, ${jsArg(c.season)}, ${priceNum}, ${offRate})" /></g>`;
   }).join('');
 
   return `<svg class="ph-svg-chart" style="width:100%; min-width:520px;" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="phAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--sale-red)" stop-opacity="0.22" /><stop offset="100%" stop-color="var(--sale-red)" stop-opacity="0.0" /></linearGradient></defs>${gridLinesHtml}<path d="${areaPath}" fill="url(#phAreaGrad)" /><polyline fill="none" stroke="var(--sale-red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />${nodesHtml}</svg>`;
@@ -2450,7 +2471,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const detailContent = document.getElementById('dealDetailContent');
   const primaryDealPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
   const origPriceFormatted = deal.original && !isFree ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
-  const safeDealId = typeof deal.id === 'string' ? `'${deal.id}'` : deal.id;
+  const safeDealId = jsArg(deal.id);
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
   const isInCart = getCartDealIds().includes(String(deal.id));
@@ -2759,10 +2780,30 @@ async function fetchCommunityPosts() {
       if (listEl) listEl.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">${escapeHtml(t('commEmpty'))}</div>`;
     } else {
       rawCommunityPosts = (data || []).filter(p => !sessionDeletedPosts.has(String(p.id)));
+      await loadMyPostLikes();
       updateScrappedPostCountBadge();
       renderCommunityPosts();
     }
   } catch (err) { console.error(err); }
+}
+
+async function loadMyPostLikes() {
+  likedPostIds.clear();
+  if (!supabaseClient || !currentUser) return;
+  try {
+    const { data, error } = await supabaseClient.from('post_likes').select('post_id').eq('user_id', currentUser.id);
+    if (!error && Array.isArray(data)) data.forEach(r => likedPostIds.add(String(r.post_id)));
+  } catch (e) { /* likes are optional */ }
+}
+
+function recordPostView(post) {
+  const key = String(post.id);
+  if (viewedPostIdsThisVisit.has(key)) return;
+  viewedPostIdsThisVisit.add(key);
+  post.views = (Number(post.views) || 0) + 1;
+  if (supabaseClient && /^\d+$/.test(key)) {
+    supabaseClient.rpc('increment_post_view', { p_post_id: Number(key) }).then(() => {}, () => {});
+  }
 }
 
 function renderCommunityPosts() {
@@ -2814,7 +2855,7 @@ function renderCommunityPosts() {
     const cardClass = isNotice ? 'comm-card notice-card' : 'comm-card';
     const badgeClass = isNotice ? 'comm-category-badge notice' : 'comm-category-badge';
     const dateStr = new Date(p.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
+    const safeId = jsArg(p.id);
     const plainPreview = String(p.content || '').replace(/\[밑줄\]|\[\/밑줄\]|\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]|\*\*/g, '');
     const isScrapped = scrappedIds.includes(String(p.id));
     return `
@@ -2991,7 +3032,7 @@ async function handleStandalonePostSubmit(e) {
       alert(error.message);
     } else {
       if (insertedData && insertedData.id) {
-        sessionPostMeta.set(String(insertedData.id), { daw: currentUserDaw, pluginTag, extraViews: 1, extraLikes: 0 });
+        sessionPostMeta.set(String(insertedData.id), { daw: currentUserDaw, pluginTag });
       }
       showPage('community');
       await fetchCommunityPosts();
@@ -3018,10 +3059,7 @@ function openPostDetail(id, skipHistory = false) {
   if (!post) return;
   currentOpenPostId = post.id;
   const strId = String(post.id);
-  if (!skipHistory) {
-    const prevMeta = sessionPostMeta.get(strId) || {};
-    sessionPostMeta.set(strId, { ...prevMeta, extraViews: (Number(prevMeta.extraViews) || 0) + 1 });
-  }
+  if (!skipHistory) recordPostView(post);
 
   const stats = getPostStats(post);
   const displayCategory = stats.editedCategory || post.category;
@@ -3032,11 +3070,11 @@ function openPostDetail(id, skipHistory = false) {
   const locTag = getLocaleTag();
   const dateStr = new Date(post.created_at).toLocaleDateString(locTag, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const isMyPost = isUserOwnerOfPost(post);
-  const safeId = typeof post.id === 'string' ? `'${post.id}'` : post.id;
+  const safeId = jsArg(post.id);
   const isScrapped = getScrappedPostIds().includes(strId);
 
   actionBtns.innerHTML = `
-    <button type="button" class="nav-btn" onclick="openReportModal('post', ${safeId}, '${escapeHtml(displayTitle)}')">${escapeHtml(t('btnReport'))}</button>
+    <button type="button" class="nav-btn" onclick="openReportModal('post', ${safeId}, ${jsArg(displayTitle)})">${escapeHtml(t('btnReport'))}</button>
     ${isMyPost ? `<button type="button" class="nav-btn" onclick="triggerEditCurrentPost(${safeId})">${escapeHtml(t('btnEdit'))}</button>` : ''}
     ${isMyPost ? `<button type="button" class="nav-btn danger-outline-btn" onclick="deletePost(${safeId})">${escapeHtml(t('btnDelete'))}</button>` : ''}
   `;
@@ -3076,17 +3114,40 @@ function triggerEditCurrentPost(id) {
   if (post) showPostWritePage(post);
 }
 
-function togglePostUpvote(postId) {
+const postUpvoteInFlight = new Set();
+
+async function togglePostUpvote(postId) {
   const post = rawCommunityPosts.find(p => String(p.id) === String(postId));
   if (!post) return;
+  if (!supabaseClient || !currentUser) { if (supabaseClient) openModal('loginModal'); return; }
   const key = String(post.id);
-  const current = sessionPostMeta.get(key) || {};
-  const nextVoted = !current.voted;
-  sessionPostMeta.set(key, { ...current, voted: nextVoted, extraLikes: Math.max(0, (Number(current.extraLikes) || 0) + (nextVoted ? 1 : -1)) });
-  const stats = getPostStats(post);
-  document.getElementById('btnPostUpvote')?.classList.toggle('voted', stats.voted);
-  const countEl = document.getElementById('postUpvoteCountText');
-  if (countEl) countEl.innerText = stats.likes;
+  if (postUpvoteInFlight.has(key)) return;
+  postUpvoteInFlight.add(key);
+  const wasVoted = likedPostIds.has(key);
+  const paint = () => {
+    const stats = getPostStats(post);
+    document.getElementById('btnPostUpvote')?.classList.toggle('voted', stats.voted);
+    const countEl = document.getElementById('postUpvoteCountText');
+    if (countEl) countEl.innerText = stats.likes;
+  };
+  const apply = voted => {
+    if (voted) likedPostIds.add(key); else likedPostIds.delete(key);
+    post.likes_count = Math.max(0, (Number(post.likes_count) || 0) + (voted ? 1 : -1));
+  };
+  apply(!wasVoted);
+  paint();
+  try {
+    const { error } = wasVoted
+      ? await supabaseClient.from('post_likes').delete().match({ post_id: post.id, user_id: currentUser.id })
+      : await supabaseClient.from('post_likes').insert([{ post_id: post.id, user_id: currentUser.id }]);
+    if (error) throw error;
+  } catch (err) {
+    apply(wasVoted);
+    paint();
+    alert(t('alertSubmitFailed'));
+  } finally {
+    postUpvoteInFlight.delete(key);
+  }
 }
 
 async function renderPostComments(postId) {
@@ -3120,7 +3181,7 @@ async function renderPostComments(postId) {
     const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
     const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
     const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
-    const safeCommentId = typeof c.id === 'string' ? `'${c.id}'` : c.id;
+    const safeCommentId = jsArg(c.id);
     const shortSnippet = String(c.content || '').substring(0, 30);
     return `
       <div class="comm-comment-item">
@@ -3131,8 +3192,8 @@ async function renderPostComments(postId) {
             <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
           </div>
           <div style="display:flex; gap:0.35rem;">
-            <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, '${escapeHtml(shortSnippet)}')">${escapeHtml(t('btnReportShort'))}</button>
-            ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem('${escapeHtml(strPostId)}', ${safeCommentId})">${escapeHtml(t('btnDeleteShort'))}</button>` : ''}
+            <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, ${jsArg(shortSnippet)})">${escapeHtml(t('btnReportShort'))}</button>
+            ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem(${jsArg(strPostId)}, ${safeCommentId})">${escapeHtml(t('btnDeleteShort'))}</button>` : ''}
           </div>
         </div>
         <div class="comm-comment-body">${renderSafeContent(c.content)}</div>
@@ -3351,7 +3412,7 @@ async function fetchMyActivityPosts() {
     savedDealsEl.innerHTML = mySavedDeals.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoSavedDeals'))}</p>`
       : mySavedDeals.map(d => {
-          const safeDealId = typeof d.id === 'string' ? `'${d.id}'` : d.id;
+          const safeDealId = jsArg(d.id);
           const effectivePrice = isFreeDealItem(d) ? 0 : d.discountPrice;
           return `
             <div class="comm-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.85rem; flex-wrap:nowrap;" onclick="openDealDetailModal(${safeDealId})">
@@ -3376,7 +3437,7 @@ async function fetchMyActivityPosts() {
     listEl.innerHTML = myPosts.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoPosts'))}</p>`
       : myPosts.map(p => {
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
+          const safeId = jsArg(p.id);
           const stats = getPostStats(p);
           return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString(locTag))} · ${escapeHtml(t('commUpvoteLabel'))} ${stats.likes} · ${escapeHtml(t('commViewLabel'))} ${stats.views}</p></div>`;
         }).join('');
@@ -3387,7 +3448,7 @@ async function fetchMyActivityPosts() {
     scrapEl.innerHTML = myScrapped.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoScraps'))}</p>`
       : myScrapped.map(p => {
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
+          const safeId = jsArg(p.id);
           const stats = getPostStats(p);
           return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
         }).join('');
@@ -3635,14 +3696,20 @@ async function handleReportSubmit(e) {
       created_at: new Date().toISOString()
     };
     if (supabaseClient && currentUser) {
+      let failed = false;
       try {
-        await supabaseClient.from('reports').insert([{
+        const { error } = await supabaseClient.from('reports').insert([{
           target_type: newReport.targetType, target_id: String(newReport.targetId),
-          target_title: newReport.targetTitle, reason: newReport.reason, detail: newReport.detail, reporter_email: newReport.reporterEmail
+          post_id: newReport.postId !== null && newReport.postId !== undefined ? String(newReport.postId) : null,
+          target_title: newReport.targetTitle, reason: newReport.reason, detail: newReport.detail,
+          reporter_email: newReport.reporterEmail, reporter_id: currentUser.id
         }]);
-      } catch (err) {}
+        failed = Boolean(error);
+      } catch (err) { failed = true; }
+      if (failed) { alert(t('alertSubmitFailed')); return; }
+    } else {
+      sessionLocalReports.unshift(newReport);
     }
-    sessionLocalReports.unshift(newReport);
     closeModal('reportModal');
     alert(t('alertSubmitted'));
   });
@@ -3673,14 +3740,19 @@ async function handleInquirySubmit(e) {
       created_at: new Date().toISOString()
     };
     if (supabaseClient) {
+      let failed = false;
       try {
-        await supabaseClient.from('inquiries').insert([{
+        const { error } = await supabaseClient.from('inquiries').insert([{
           category: newInquiry.category, reply_email: newInquiry.replyEmail,
-          title: newInquiry.title, content: newInquiry.content, user_nickname: newInquiry.userNickname
+          title: newInquiry.title, content: newInquiry.content, user_nickname: newInquiry.userNickname,
+          user_id: currentUser ? currentUser.id : null
         }]);
-      } catch (err) {}
+        failed = Boolean(error);
+      } catch (err) { failed = true; }
+      if (failed) { alert(t('alertSubmitFailed')); return; }
+    } else {
+      sessionLocalInquiries.unshift(newInquiry);
     }
-    sessionLocalInquiries.unshift(newInquiry);
     closeModal('inquiryModal');
     alert(t('alertSubmitted'));
   });
@@ -3704,7 +3776,7 @@ async function renderAdminDashboard() {
         const seen = new Set(reports.map(r => String(r.id)));
         dbReports.forEach(r => {
           const key = 'db_rep_' + r.id;
-          if (!seen.has(key)) reports.push({ id: key, targetType: r.target_type || 'post', targetId: r.target_id, targetTitle: r.target_title || '', reason: r.reason || '', detail: r.detail || '', reporterEmail: r.reporter_email || '', created_at: r.created_at });
+          if (!seen.has(key)) reports.push({ id: key, dbId: r.id, targetType: r.target_type || 'post', targetId: /^\d+$/.test(String(r.target_id)) ? Number(r.target_id) : r.target_id, postId: /^\d+$/.test(String(r.post_id || '')) ? Number(r.post_id) : (r.post_id || null), targetTitle: r.target_title || '', reason: r.reason || '', detail: r.detail || '', reporterEmail: r.reporter_email || '', created_at: r.created_at });
         });
       }
     } catch (e) {}
@@ -3714,7 +3786,7 @@ async function renderAdminDashboard() {
         const seen = new Set(inquiries.map(i => String(i.id)));
         dbInq.forEach(i => {
           const key = 'db_inq_' + i.id;
-          if (!seen.has(key)) inquiries.push({ id: key, category: i.category || '문의', replyEmail: i.reply_email || '', title: i.title || '', content: i.content || '', userNickname: i.user_nickname || '', created_at: i.created_at });
+          if (!seen.has(key)) inquiries.push({ id: key, dbId: i.id, category: i.category || '문의', replyEmail: i.reply_email || '', title: i.title || '', content: i.content || '', userNickname: i.user_nickname || '', created_at: i.created_at });
         });
       }
     } catch (e) {}
@@ -3731,16 +3803,16 @@ async function renderAdminDashboard() {
     reportsEl.innerHTML = reports.length === 0
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : reports.map(r => {
-          const safeTargetId = typeof r.targetId === 'string' ? `'${r.targetId}'` : r.targetId;
-          const safePostId = typeof r.postId === 'string' ? `'${r.postId}'` : (r.postId || safeTargetId);
-          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, '${escapeHtml(r.id)}')">Delete</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport('${escapeHtml(r.id)}')">Done</button></div></div>`;
+          const safeTargetId = jsArg(r.targetId);
+          const safePostId = r.postId ? jsArg(r.postId) : safeTargetId;
+          return `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(r.reason)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(r.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.88rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(r.targetTitle)}</div>${r.detail ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.4rem;">${escapeHtml(r.detail)}</div>` : ''}<div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem;">${r.targetType === 'post' ? `<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="openPostDetail(${safeTargetId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeletePost(${safeTargetId}, ${jsArg(r.id)})">Delete</button>` : `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="adminForceDeleteComment(${safePostId}, ${safeTargetId}, ${jsArg(r.id)})">Delete</button>`}<button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminReport(${jsArg(r.id)})">Done</button></div></div>`;
         }).join('');
   }
 
   if (inquiriesEl) {
     inquiriesEl.innerHTML = inquiries.length === 0
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
-      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry('${escapeHtml(inq.id)}')">Done</button></div></div></div>`).join('');
+      : inquiries.map(inq => `<div class="admin-ticket-card"><div class="admin-ticket-top"><span class="tag-badge tag-discount">${escapeHtml(inq.category)}</span><span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(new Date(inq.created_at).toLocaleDateString(locTag))}</span></div><div style="font-size:0.9rem; font-weight:600; margin:0.35rem 0;">${escapeHtml(inq.title)}</div><div style="font-size:0.82rem; color:var(--text-primary); white-space:pre-wrap; margin-bottom:0.5rem;">${escapeHtml(inq.content)}</div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;"><span style="font-size:0.75rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(inq.replyEmail)} (${escapeHtml(inq.userNickname)})</span><div style="display:flex; gap:0.4rem;"><a href="mailto:${escapeHtml(inq.replyEmail)}?subject=${encodeURIComponent('[PlugAzit] ' + inq.title)}" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem; text-decoration:none;">Mail</a><button type="button" class="nav-btn" style="padding:0.25rem 0.65rem; font-size:0.75rem;" onclick="resolveAdminInquiry(${jsArg(inq.id)})">Done</button></div></div></div>`).join('');
   }
 
   const activePosts = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id)));
@@ -3751,7 +3823,7 @@ async function renderAdminDashboard() {
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : activePosts.map(p => {
           const stats = getPostStats(p);
-          const safeId = typeof p.id === 'string' ? `'${p.id}'` : p.id;
+          const safeId = jsArg(p.id);
           return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(p.author_nickname)}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">Delete</button></div></div>`;
         }).join('');
   }
@@ -3774,8 +3846,8 @@ async function renderAdminDashboard() {
     allCommentsEl.innerHTML = allComments.length === 0
       ? `<div style="padding:1.2rem; text-align:center; color:var(--text-secondary); font-size:0.84rem;">0</div>`
       : allComments.map(c => {
-          const safeCid = typeof c.id === 'string' ? `'${c.id}'` : c.id;
-          const safePid = typeof c._postId === 'string' ? `'${c._postId}'` : c._postId;
+          const safeCid = jsArg(c.id);
+          const safePid = jsArg(c._postId);
           return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(c.author_nickname)}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">Post</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">Delete</button></div></div>`;
         }).join('');
   }
@@ -3793,13 +3865,24 @@ async function adminForceDeleteComment(postId, commentId, reportId = null) {
   renderAdminDashboard();
 }
 
-function resolveAdminReport(reportId) {
+async function deleteAdminTicketRow(table, ticketId, prefix) {
+  const m = String(ticketId).match(new RegExp(`^${prefix}(\\d+)$`));
+  if (!m || !supabaseClient) return;
+  try {
+    const { error } = await supabaseClient.from(table).delete().eq('id', Number(m[1]));
+    if (error) alert(error.message);
+  } catch (e) { console.error(e); }
+}
+
+async function resolveAdminReport(reportId) {
   saveLocalReportsList(getLocalReportsList().filter(r => String(r.id) !== String(reportId)));
+  await deleteAdminTicketRow('reports', reportId, 'db_rep_');
   renderAdminDashboard();
 }
 
-function resolveAdminInquiry(inquiryId) {
+async function resolveAdminInquiry(inquiryId) {
   saveLocalInquiriesList(getLocalInquiriesList().filter(i => String(i.id) !== String(inquiryId)));
+  await deleteAdminTicketRow('inquiries', inquiryId, 'db_inq_');
   renderAdminDashboard();
 }
 
