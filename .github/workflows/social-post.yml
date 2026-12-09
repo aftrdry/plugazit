@@ -1,6 +1,6 @@
 name: Instagram Post
 
-# Every evening (19:23 KST) a draft is built from the verified deals: slides (4:5), a reel (9:16)
+# Every evening at 21:00 KST (the Korean Instagram evening peak) a draft is built from the verified deals: slides (4:5), a reel (9:16)
 # and the caption. They are kept as the run's "social-draft" artifact and shown on the run page.
 #
 # Publishing is off until the repository variable SOCIAL_PUBLISH_ENABLED is "true" and the
@@ -8,7 +8,7 @@ name: Instagram Post
 # reviewers on that environment, each post waits for an approval on the run page before it goes out.
 on:
   schedule:
-    - cron: '23 10 * * *'
+    - cron: '0 12 * * *' # 21:00 KST
   workflow_dispatch:
     inputs:
       kind:
