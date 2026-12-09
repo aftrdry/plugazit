@@ -7,7 +7,7 @@ export const SIZES = {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-function page(size, body, logoUrl) {
+function page(size, body, logoUrl, { ad = false } = {}) {
   const { width, height } = SIZES[size];
   const tall = size === 'reel';
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
@@ -53,7 +53,7 @@ function page(size, body, logoUrl) {
   .outro .url { font-size: 64px; font-weight: 700; color: #d96b6b; }
   .outro .small { font-size: 30px; color: #a3a3a3; line-height: 1.5; }
 </style></head><body><div class="frame">
-  <div class="top"><img class="logo" src="${esc(logoUrl)}" alt="PlugAzit"><span class="ad">광고 · 제휴 링크 포함</span></div>
+  <div class="top"><img class="logo" src="${esc(logoUrl)}" alt="PlugAzit">${ad ? '<span class="ad">광고 · 제휴 링크 포함</span>' : ''}</div>
   ${body}
 </div></body></html>`;
 }
@@ -87,5 +87,5 @@ export function outroSlide(size, { kind, logoUrl }) {
     : '가격은 게시 시점 공식 스토어 기준(USD, 세금 별도)이며<br>스토어 사정에 따라 바뀔 수 있어요.';
   return page(size, `<div class="outro"><div class="big">전체 딜과<br>가격 추이는</div><div class="url">plugazit.com</div>
     <div class="small">프로필 링크에서 바로 이동할 수 있어요.<br><br>${note}</div></div>
-    <div class="foot"><span>PlugAzit · 플러그인 할인 아지트</span><b>plugazit.com</b></div>`, logoUrl);
+    <div class="foot"><span>PlugAzit · 플러그인 할인 아지트</span><b>plugazit.com</b></div>`, logoUrl, { ad: true }); // the ad notice sits on the last slide, with the caption's
 }
