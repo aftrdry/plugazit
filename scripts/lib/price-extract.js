@@ -13,6 +13,14 @@ export function round2(n) {
   return Math.round(Number(n) * 100) / 100;
 }
 
+// Discount rate as stores show it: whole percent, rounded down (99 off 199 -> 50%, 29 off 149 -> 80%).
+export function discountRate(original, sale) {
+  const o = Number(original);
+  const s = Number(sale);
+  if (!(o > 0) || !(s >= 0) || s >= o) return 0;
+  return Math.floor(((o - s) / o) * 100 + 1e-9);
+}
+
 export function convertToUsd(amount, currencyCodeOrSymbol) {
   const num = Number(amount);
   if (!Number.isFinite(num) || num <= 0) return 0;
@@ -77,11 +85,40 @@ export function pickSaleAndOriginal({
   const orig = origArr.find(v => v > sale && v <= sale * maxRatio);
   if (!orig) return null;
 
-  const rate = Math.round(((orig - sale) / orig) * 100);
+  // The store's own badge wins (stores differ in how they round); without one, round down.
+  const computed = discountRate(orig, sale);
+  if (badgeDiscount && Math.abs(badgeDiscount - computed) > badgeTolerance) return null;
+  const rate = badgeDiscount || computed;
   if (rate < minDiscount || rate > maxDiscount) return null;
-  if (badgeDiscount && Math.abs(badgeDiscount - rate) > badgeTolerance) return null;
 
   return { sale_price: round2(sale), original_price: round2(orig), discount_rate: rate };
+}
+
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+// "65% off until Jan 05" -> ISO time when the sale ends, or null.
+// A date without a time is taken as over once that day has ended everywhere
+// (23:59:59 at UTC-12), so a deal is never dropped while the store still shows it.
+// A date without a year is the next such date, unless it passed within the last 60 days.
+export function parseStoreEndDate(text, now = new Date()) {
+  const m = String(text || '').match(/\b(?:until|ends?|expires?|through)\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i);
+  if (!m) return null;
+  const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
+  const day = Number(m[2]);
+  if (month === undefined || day < 1 || day > 31) return null;
+
+  const endOf = year => Date.UTC(year, month, day, 23, 59, 59) + 12 * 60 * 60 * 1000;
+  let ts;
+  if (m[3]) {
+    ts = endOf(Number(m[3]));
+  } else {
+    const nowMs = now.getTime();
+    const year = now.getUTCFullYear();
+    ts = endOf(year);
+    if (ts < nowMs - 60 * 24 * 60 * 60 * 1000) ts = endOf(year + 1);
+    else if (ts > nowMs + 300 * 24 * 60 * 60 * 1000) ts = endOf(year - 1);
+  }
+  return Number.isNaN(ts) ? null : new Date(ts).toISOString();
 }
 
 // Store pages that pick a currency from the visitor's location.
@@ -188,8 +225,7 @@ export function extractPricesFromStaticHtml(html) {
   }
 
   const orig = origCandidates.length > 0 ? Math.min(...origCandidates) : null;
-  const discountRate = orig ? Math.round(((orig - sale) / orig) * 100) : 0;
-  return { sale_price: round2(sale), original_price: orig ? round2(orig) : null, discount_rate: discountRate };
+  return { sale_price: round2(sale), original_price: orig ? round2(orig) : null, discount_rate: orig ? discountRate(orig, sale) : 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -221,7 +257,7 @@ function collectDomPricePairs(store) {
   const hasMoney = t => /[$€£]\s*\d|\d\s*[$€£]/.test(t);
   const moneyCount = t => (t.match(/[$€£]\s*\d|\d(?:[.,]\d+)?\s*[$€£]/g) || []).length;
   const badgeOf = t => {
-    const m = t.match(/(\d{1,2})\s*%\s*off/i);
+    const m = t.match(/(\d{1,2})\s*%\s*off/i) || t.match(/\bsave\s*(\d{1,2})\s*%/i);
     return m ? Number(m[1]) : null;
   };
   const EXCLUDE = "[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift'], [class*='recommend'], footer, nav, header";
@@ -304,11 +340,15 @@ function collectDomPricePairs(store) {
   // Plugin Boutique pages list many other products; only trust the main panel there.
   if (store !== 'pluginboutique' || !panel) fromStrikes(document.body, genericKind);
 
-  return { pageTitle, imageUrl, pairs: pairs.slice(0, 40) };
+  const panelHasStrike = !!panel && Array.from(panel.querySelectorAll(strikeSel))
+    .some(el => isVis(el) && !el.closest(EXCLUDE) && hasMoney(textOf(el)));
+  return { pageTitle, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
 }
 
 // Reads the sale/original pair shown in the main purchase panel of an already-loaded page.
-// Returns { pageTitle, imageUrl, sale_price, original_price, discount_rate } or null.
+// Returns { pageTitle, imageUrl, sale_price, original_price, discount_rate, ends_at } or null.
+// When the panel shows one price and nothing struck through, the product is not on sale:
+// that comes back as sale_price === original_price with discount_rate 0.
 export async function extractPricesFromRenderedPage(page, url) {
   const store = storeOf(url);
   const dom = await page.evaluate(collectDomPricePairs, store);
@@ -321,9 +361,31 @@ export async function extractPricesFromRenderedPage(page, url) {
       return {
         pageTitle: dom.pageTitle || '',
         imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
+        ends_at: parseStoreEndDate(pair.saleText) || parseStoreEndDate(dom.panelText),
         ...picked
       };
     }
   }
+
+  if (dom.panelText && !dom.panelHasStrike) {
+    const amounts = Array.from(new Set(parseMoneyList(stripNonPriceAmounts(dom.panelText)).map(round2)));
+    if (amounts.length === 1) {
+      return {
+        pageTitle: dom.pageTitle || '',
+        imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
+        ends_at: null,
+        sale_price: amounts[0],
+        original_price: amounts[0],
+        discount_rate: 0
+      };
+    }
+  }
   return null;
+}
+
+// True when a page loaded in the browser shows (next to) nothing: the product is gone.
+// Only for rendered pages: a plain fetch of a bot-protected store can also come back empty.
+export async function isRenderedPageEmpty(page) {
+  const len = await page.evaluate(() => (document.body ? (document.body.innerText || '').replace(/\s+/g, ' ').trim().length : 0));
+  return len < 40;
 }

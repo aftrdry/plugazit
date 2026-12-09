@@ -1,6 +1,7 @@
 import Parser from 'rss-parser';
 import {
   convertToUsd as convertToUsdAmount,
+  discountRate as computeDiscountRate,
   extractPricesFromRenderedPage,
   extractPricesFromStaticHtml,
   withStoreCurrencyHint,
@@ -623,7 +624,7 @@ function parsePricing(title, summary) {
   }
 
   if (originalPrice > salePrice && originalPrice > 0) {
-    discountRate = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
+    discountRate = computeDiscountRate(originalPrice, salePrice);
   }
 
   if (!salePrice || salePrice < MIN_PAID_SALE_PRICE) {
@@ -772,7 +773,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
         const nextOrig = (Number.isFinite(liveData.liveOrigPrice) && liveData.liveOrigPrice > nextSale)
           ? liveData.liveOrigPrice
           : Math.max(Number(row.original_price) || 0, nextSale);
-        const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : (Number(row.discount_rate) || 0);
+        const nextRate = nextOrig > nextSale ? computeDiscountRate(nextOrig, nextSale) : (Number(row.discount_rate) || 0);
         const nextHistory = buildOrAppendPriceHistory(row.price_history, { original_price: nextOrig, sale_price: nextSale, is_free: false }, todayIsoDate);
         const patchBody = {
           sale_price: nextSale,
@@ -852,7 +853,7 @@ async function saveDealRow(existingId, payload, { pricesVerified = false } = {})
           payload.original_price = Math.round((liveData.liveSalePrice / (1 - Number(payload.discount_rate) / 100)) * 100) / 100;
         }
         if (Number(payload.original_price) > payload.sale_price) {
-          payload.discount_rate = Math.round(((payload.original_price - payload.sale_price) / payload.original_price) * 100);
+          payload.discount_rate = computeDiscountRate(payload.original_price, payload.sale_price);
         }
         payload.price_history = buildOrAppendPriceHistory([], payload, String(payload.updated_at || new Date().toISOString()).slice(0, 10));
       }
@@ -1120,6 +1121,7 @@ async function syncDeals() {
 
       let pricing = null;
       let pricesVerified = false;
+      let pageEndsAt = null;
       let finalTitle = cand.title;
       let finalImage = null;
 
@@ -1136,6 +1138,14 @@ async function syncDeals() {
           is_free: false
         };
         pricesVerified = true;
+        if (verified.ends_at) {
+          if (verified.ends_at <= nowIso) {
+            // The page still shows the sale, but its own end date has passed.
+            skipped++;
+            continue;
+          }
+          pageEndsAt = verified.ends_at;
+        }
         if (verified.pageTitle && verified.pageTitle.length >= 3) {
           finalTitle = verified.pageTitle;
         }
@@ -1163,7 +1173,7 @@ async function syncDeals() {
         is_active: true,
         source_url: targetUrl,
         affiliate_url: targetUrl,
-        expires_at: expiresAt,
+        expires_at: pageEndsAt || expiresAt,
         price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
         updated_at: nowIso,
         ...(finalImage ? { image_url: finalImage } : {})

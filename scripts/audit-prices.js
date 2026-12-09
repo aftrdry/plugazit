@@ -1,6 +1,8 @@
 import {
   extractPricesFromRenderedPage,
   extractPricesFromStaticHtml,
+  isRenderedPageEmpty,
+  discountRate,
   withStoreCurrencyHint,
   round2,
   MIN_PAID_SALE_PRICE as MIN_VALID_SALE_USD,
@@ -91,16 +93,25 @@ async function fetchHtml(url) {
 }
 
 // Shared extractor result -> the shape this audit writes back (original = sale when the page shows none).
-function toAuditPrices(prices) {
+// Keeps the extractor's rate, which is the store's own badge when the page shows one.
+function toAuditPrices(prices, source) {
   if (!prices || !(prices.sale_price >= MIN_VALID_SALE_USD)) return null;
   const sale = round2(prices.sale_price);
   const orig = prices.original_price && prices.original_price > sale ? round2(prices.original_price) : sale;
+  const rate = orig > sale ? (Number(prices.discount_rate) > 0 ? Number(prices.discount_rate) : discountRate(orig, sale)) : 0;
   return {
     sale_price: sale,
     original_price: orig,
-    discount_rate: orig > sale ? Math.round(((orig - sale) / orig) * 100) : 0
+    discount_rate: rate,
+    ends_at: prices.ends_at || null,
+    // 'page': read from the rendered purchase panel, where one price and nothing struck
+    // through really means "not on sale". 'tags': a price tag without an original price,
+    // which does not prove there is no discount.
+    source
   };
 }
+
+const EMPTY_PAGE = '__EMPTY_PAGE__';
 
 async function getPlaywrightBrowser() {
   if (playwrightBrowser) return playwrightBrowser;
@@ -127,12 +138,13 @@ async function extractPricesWithHeadlessBrowser(url) {
     await page.waitForTimeout(1500);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
+    if (await isRenderedPageEmpty(page)) return EMPTY_PAGE;
 
     // Same rule as sync-deals.js: the struck-through price is never the sale price.
     const fromDom = await extractPricesFromRenderedPage(page, url);
-    if (fromDom) return toAuditPrices(fromDom);
+    if (fromDom) return toAuditPrices(fromDom, 'page');
 
-    return toAuditPrices(extractPricesFromStaticHtml(renderedHtml));
+    return toAuditPrices(extractPricesFromStaticHtml(renderedHtml), 'tags');
   } catch {
     return null;
   } finally {
@@ -149,7 +161,7 @@ async function auditAllPrices() {
     return;
   }
 
-  const listRes = await fetch(`${baseUrl}/rest/v1/deals?select=id,title,brand,sale_price,original_price,discount_rate,is_free,source_url,affiliate_url,price_history,is_active&limit=1000`, {
+  const listRes = await fetch(`${baseUrl}/rest/v1/deals?select=id,title,brand,sale_price,original_price,discount_rate,is_free,source_url,affiliate_url,price_history,is_active,expires_at&limit=1000`, {
     headers: {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`
@@ -171,6 +183,22 @@ async function auditAllPrices() {
   let needsManual = 0;
   let mismatches = 0;
   let updated = 0;
+  let deactivated = 0;
+
+  const patchRow = async (id, body) => {
+    const res = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ ...body, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) console.error(`Failed to patch row ${id}: ${res.status} ${await res.text()}`);
+    return res.ok;
+  };
 
   try {
     for (const row of rows) {
@@ -188,7 +216,7 @@ async function auditAllPrices() {
         continue;
       }
 
-      if (row.is_free) continue;
+      if (row.is_free || row.is_active === false) continue;
       if (!/^https?:\/\//i.test(targetUrl)) continue;
 
       checked++;
@@ -210,10 +238,11 @@ async function auditAllPrices() {
         continue;
       }
 
-      let live = html ? toAuditPrices(extractPricesFromStaticHtml(html)) : null;
+      let live = html ? toAuditPrices(extractPricesFromStaticHtml(html), 'tags') : null;
 
       const usesDynamicDom = /pluginboutique\.com|spitfireaudio\.com/i.test(targetUrl);
-      if (usesDynamicDom || !live || live.original_price <= live.sale_price) {
+      // The browser also reads the end date ("until Jan 05"), so use it whenever the plain fetch had none.
+      if (usesDynamicDom || !live || live.original_price <= live.sale_price || !live.ends_at) {
         const browserLive = await extractPricesWithHeadlessBrowser(targetUrl);
         if (browserLive === '__HTTP_404__') {
           await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
@@ -227,8 +256,18 @@ async function auditAllPrices() {
           console.log(`[DELETED 404 BROWSER] "${row.title}" (${targetUrl})`);
           continue;
         }
+        if (browserLive === EMPTY_PAGE) {
+          // The product page renders with no content: the product is gone. Reversible, unlike a delete.
+          if (await patchRow(row.id, { is_active: false })) deactivated++;
+          console.log(`[DEACTIVATED EMPTY PAGE] "${row.title}" (${targetUrl})`);
+          continue;
+        }
         if (browserLive && browserLive.sale_price >= MIN_VALID_SALE_USD) {
-          live = browserLive;
+          // A sale pair from the store's own price tags (plain fetch) wins over the rendered page,
+          // which also shows other products' prices; then the browser only adds the end date.
+          const staticHasPair = live && live.original_price > live.sale_price;
+          if (usesDynamicDom || !staticHasPair) live = browserLive;
+          else if (browserLive.ends_at && Math.abs(browserLive.sale_price - live.sale_price) < 0.05) live = { ...live, ends_at: browserLive.ends_at };
         }
       }
 
@@ -242,42 +281,45 @@ async function auditAllPrices() {
 
       const nextSale = live.sale_price;
       const nextOrig = live.original_price && live.original_price > nextSale ? live.original_price : nextSale;
-      const nextRate = nextOrig > nextSale ? Math.round(((nextOrig - nextSale) / nextOrig) * 100) : 0;
+      const nextRate = nextOrig > nextSale ? live.discount_rate : 0;
       const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
       const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
 
-      if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged) {
+      if (nextRate === 0 && live.source !== 'page') {
+        // Only a price tag, no original price: can't tell whether the sale ended. Leave the row alone.
+        needsManual++;
+        console.log(`[NEEDS VERIFICATION] "${row.title}" | page price ${nextSale}, no original price found | url=${targetUrl}`);
+        continue;
+      }
+      if (nextRate === 0) {
+        // The purchase panel shows one price and nothing struck through: not a deal any more.
+        if (await patchRow(row.id, { sale_price: nextSale, original_price: nextOrig, discount_rate: 0, price_history: nextHist, is_active: false })) deactivated++;
+        console.log(`[DEACTIVATED NO DISCOUNT] "${row.title}" | store price ${nextSale} (${targetUrl})`);
+        continue;
+      }
+
+      // The store's own end date replaces the default 14-day guess.
+      const nextExpires = live.ends_at || null;
+      const expiresChanged = !!nextExpires && (!row.expires_at || Math.abs(Date.parse(row.expires_at) - Date.parse(nextExpires)) > 60 * 1000);
+
+      if (Math.abs(dbSale - nextSale) >= 0.05 || Math.abs(dbOrig - nextOrig) >= 0.05 || dbRate !== nextRate || histChanged || expiresChanged) {
         mismatches++;
         console.log(
-          `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%) -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)`
+          `[MISMATCH] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} (${dbRate}%)${expiresChanged ? `, ends=${row.expires_at}` : ''} -> FIX: sale=${nextSale}, orig=${nextOrig} (${nextRate}%)${expiresChanged ? `, ends=${nextExpires}` : ''}`
         );
 
-        const patchRes = await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
-          method: 'PATCH',
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify({
-            sale_price: nextSale,
-            original_price: nextOrig,
-            discount_rate: nextRate,
-            price_history: nextHist,
-            updated_at: new Date().toISOString()
-          })
+        const ok = await patchRow(row.id, {
+          sale_price: nextSale,
+          original_price: nextOrig,
+          discount_rate: nextRate,
+          price_history: nextHist,
+          ...(expiresChanged ? { expires_at: nextExpires } : {})
         });
-
-        if (patchRes.ok) {
-          updated++;
-        } else {
-          console.error(`Failed to patch row ${row.id}: ${patchRes.status} ${await patchRes.text()}`);
-        }
+        if (ok) updated++;
       }
     }
 
-    console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}`);
+    console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}, Deactivated: ${deactivated}`);
   } finally {
     if (playwrightBrowser) {
       await playwrightBrowser.close().catch(() => {});
