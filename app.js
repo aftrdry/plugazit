@@ -86,7 +86,7 @@ const dealAutoImageCache = new Map();
 const FX_CACHE_STORAGE_KEY = 'plugazit_fx_rates_cache_v1';
 const LOCALE_STORAGE_KEY = 'plugazit_locale_pref_v1';
 const FX_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-const FALLBACK_FX_RATES = { USD: 1, KRW: 1450, JPY: 152, TWD: 32.5 };
+const FALLBACK_FX_RATES = { USD: 1, KRW: 1450, JPY: 152, TWD: 32.5, EUR: 0.926 };
 let currentFxRates = { ...FALLBACK_FX_RATES };
 
 const LOCALE_TO_CURRENCY = {
@@ -173,6 +173,7 @@ const I18N_DICT = {
     pageStatus: '{total}개 중 {start}–{end}',
     pageNavLabel: '딜 목록 페이지',
     freeLimited: '기간 한정 무료',
+    storeCurrencyNote: '오늘 환율 기준 추정',
     noSavedDeals: '저장된 항목이 없습니다.',
     commSubDesc: '믹싱 팁 · 플러그인 · 작업 피드백',
     commWriteBtn: '글쓰기',
@@ -377,6 +378,7 @@ const I18N_DICT = {
     pageStatus: '{start}–{end} of {total}',
     pageNavLabel: 'Deal list pages',
     freeLimited: 'Free for a limited time',
+    storeCurrencyNote: 'estimate at today\'s rate',
     noSavedDeals: 'No saved items.',
     commSubDesc: 'Mixing · Plugins · Feedback',
     commWriteBtn: 'Write',
@@ -581,6 +583,7 @@ const I18N_DICT = {
     pageStatus: '{total}件中 {start}–{end}',
     pageNavLabel: 'ディール一覧のページ',
     freeLimited: '期間限定無料',
+    storeCurrencyNote: '本日のレートによる目安',
     noSavedDeals: '保存された項目はありません。',
     commSubDesc: 'ミックス · プラグイン · フィードバック',
     commWriteBtn: '投稿',
@@ -785,6 +788,7 @@ const I18N_DICT = {
     pageStatus: '共 {total} 筆，第 {start}–{end} 筆',
     pageNavLabel: '優惠列表分頁',
     freeLimited: '限時免費',
+    storeCurrencyNote: '依今日匯率估算',
     noSavedDeals: '尚無收藏。',
     commSubDesc: '混音 · 外掛 · 回饋',
     commWriteBtn: '發文',
@@ -954,7 +958,8 @@ function loadCachedFxRates() {
     const jpy = Number(parsed.rates.JPY);
     const twd = Number(parsed.rates.TWD);
     if ([krw, jpy, twd].some(n => !Number.isFinite(n) || n <= 0)) return null;
-    return { USD: 1, KRW: krw, JPY: jpy, TWD: twd };
+    const eur = Number(parsed.rates.EUR);
+    return { USD: 1, KRW: krw, JPY: jpy, TWD: twd, EUR: eur > 0 ? eur : FALLBACK_FX_RATES.EUR };
   } catch (e) {
     return null;
   }
@@ -979,7 +984,8 @@ async function syncFxRatesWithCache() {
     const jpy = Number(r.JPY);
     const twd = Number(r.TWD);
     if ([krw, jpy, twd].every(n => Number.isFinite(n) && n > 0)) {
-      currentFxRates = { USD: 1, KRW: krw, JPY: jpy, TWD: twd };
+      const eur = Number(r.EUR);
+      currentFxRates = { USD: 1, KRW: krw, JPY: jpy, TWD: twd, EUR: eur > 0 ? eur : FALLBACK_FX_RATES.EUR };
       try {
         localStorage.setItem(FX_CACHE_STORAGE_KEY, JSON.stringify({
           timestamp: Date.now(),
@@ -1014,10 +1020,38 @@ function formatConvertedAmount(usdAmount, currency = currentCurrency) {
   return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
 }
 
-function formatPrimaryPriceText(usdAmount, currency = currentCurrency) {
+// Stores that sell only in their own currency (Acustica Audio: EUR) are shown in that currency,
+// exactly as on the store page; the visitor's currency is given as an estimate next to it.
+const STORE_CURRENCY_SYMBOL = { EUR: '€', GBP: '£' };
+
+function formatStoreAmount(amount, code) {
+  const n = Number(amount) || 0;
+  const num = Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2);
+  return `${STORE_CURRENCY_SYMBOL[code] || ''}${num}`;
+}
+
+function getStoreNativeAmount(deal, usdAmount) {
+  const code = deal && deal.storeCurrency;
+  const tax = window.PlugAzitTaxonomy;
+  if (!code || !tax || typeof tax.toStoreAmount !== 'function') return null;
+  return tax.toStoreAmount(usdAmount, code);
+}
+
+// "≈ ₩100,000" for a deal priced in the store's own currency, at today's exchange rate.
+function formatStoreApproxText(deal, usdAmount, currency = currentCurrency) {
+  const native = getStoreNativeAmount(deal, usdAmount);
+  if (native === null || !(native > 0)) return '';
+  const perUsd = Number(currentFxRates[deal.storeCurrency]) > 0 ? Number(currentFxRates[deal.storeCurrency]) : Number(FALLBACK_FX_RATES[deal.storeCurrency]);
+  if (!(perUsd > 0)) return '';
+  return `≈ ${formatPrimaryPriceText(native / perUsd, currency)}`;
+}
+
+function formatPrimaryPriceText(usdAmount, currency = currentCurrency, deal = null) {
   const safeUsd = Number(usdAmount);
   const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
   if (baseUsd === 0) return t('freeShort');
+  const native = deal ? getStoreNativeAmount(deal, baseUsd) : null;
+  if (native !== null) return formatStoreAmount(native, deal.storeCurrency);
   if (currency === 'USD') {
     return Number.isInteger(baseUsd) ? `$${baseUsd.toLocaleString('en-US')}` : `$${baseUsd.toFixed(2)}`;
   }
@@ -1242,6 +1276,12 @@ function isDealExpired(deal) {
   return Number(deal.daysLeft) <= 0;
 }
 
+// D-day of a store's own end date (0 = ends today); see deal-taxonomy.js storeEndDDay.
+function computeStoreDDay(expRaw, nowMs = Date.now()) {
+  const tax = window.PlugAzitTaxonomy;
+  return tax && typeof tax.storeEndDDay === 'function' ? tax.storeEndDDay(expRaw, nowMs) : null;
+}
+
 function getDealPeriodInfo(deal) {
   if (isDealExpired(deal)) {
     return { label: t('periodExpired'), badge: t('badgeExpired'), urgent: false, expired: true };
@@ -1253,6 +1293,12 @@ function getDealPeriodInfo(deal) {
   }
   if (isFreeDealItem(deal) || days >= 90) {
     return { label: t('periodPerpetual'), badge: t('badgePerpetual'), urgent: false, expired: false };
+  }
+  const dDay = deal.storeDDay;
+  if (Number.isInteger(dDay)) {
+    if (dDay === 0) return { label: t('periodToday'), badge: t('badgeToday'), urgent: true, expired: false };
+    const prefix = dDay <= 3 ? 'Urgent' : 'Normal';
+    return { label: `${t(`period${prefix}Prefix`)}${dDay}`, badge: `${t(`badge${prefix}Prefix`)}${dDay}`, urgent: dDay <= 3, expired: false };
   }
   if (days <= 1) {
     return { label: t('periodToday'), badge: t('badgeToday'), urgent: true, expired: false };
@@ -2282,7 +2328,10 @@ async function fetchDealsFromSupabase() {
           discountRateNum: rateNum,
           discountRate: rateStr,
           storeUrl: resolvedUrl,
+          storeCurrency: (window.PlugAzitTaxonomy && typeof window.PlugAzitTaxonomy.storeCurrencyOf === 'function')
+            ? window.PlugAzitTaxonomy.storeCurrencyOf(resolvedUrl) : '',
           daysLeft: computedDaysLeft,
+          storeDDay: expRaw ? computeStoreDDay(expRaw, nowMs) : null,
           expiresAt: expRaw,
           isActive: row.is_active !== false,
           imgUrl: isValidProductImageUrl(rawImg) ? rawImg : "",
@@ -2460,9 +2509,9 @@ function renderDeals() {
   container.innerHTML = filtered.slice(pg.start, pg.end).map(d => {
     const isFree = isFreeDealItem(d);
     const effectivePrice = isFree ? 0 : d.discountPrice;
-    const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
-    const secondaryPrice = formatSecondaryPriceText(effectivePrice);
-    const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency) : '';
+    const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency, d);
+    const secondaryPrice = formatSecondaryPriceText(effectivePrice) || (isFree ? '' : formatStoreApproxText(d, effectivePrice));
+    const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency, d) : '';
     const tagClass = isFree ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
     const safeDealId = jsArg(d.id);
@@ -2512,8 +2561,10 @@ function renderDeals() {
   }).join('');
 }
 
-function formatAxisPriceText(usdAmount, currencyCode) {
+function formatAxisPriceText(usdAmount, currencyCode, deal = null) {
   const num = Number(usdAmount) || 0;
+  const native = deal ? getStoreNativeAmount(deal, num) : null;
+  if (native !== null) return `${STORE_CURRENCY_SYMBOL[deal.storeCurrency] || ''}${Math.round(native)}`;
   const code = currencyCode || currentCurrency;
   if (code === 'KRW') return `₩${Math.round(num * currentFxRates.KRW).toLocaleString('ko-KR')}`;
   if (code === 'JPY') return `¥${Math.round(num * currentFxRates.JPY).toLocaleString('ja-JP')}`;
@@ -2543,7 +2594,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   for (let i = 0; i <= 3; i++) {
     const gVal = (valSpan * i) / 3;
     const gy = getY(gVal).toFixed(1);
-    const axisLabel = formatAxisPriceText(gVal, currentCurrency);
+    const axisLabel = formatAxisPriceText(gVal, currentCurrency, deal);
     gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="10.5" text-anchor="end">${escapeHtml(axisLabel)}</text>`;
   }
 
@@ -2580,7 +2631,8 @@ function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) 
   const box = document.getElementById('phInteractiveTooltip');
   if (!box) return;
   const rateBadge = offRate > 0 ? `${t('tooltipOffPrefix')}${offRate}%` : t('tooltipRegular');
-  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(priceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)})</span></div>`;
+  const tipDeal = dealsData.find(d => String(d.id) === String(dealId)) || null;
+  box.innerHTML = `<div><span class="ph-tooltip-date">${escapeHtml(dateStr)}</span><span class="ph-tooltip-season">${escapeHtml(seasonStr)}</span></div><div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(priceVal, currentCurrency, tipDeal))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${escapeHtml(rateBadge)})</span></div>`;
 }
 
 function openDealDetailModal(id, skipHistory = false) {
@@ -2590,8 +2642,9 @@ function openDealDetailModal(id, skipHistory = false) {
   const isFree = isFreeDealItem(deal);
   const effectivePrice = isFree ? 0 : deal.discountPrice;
   const detailContent = document.getElementById('dealDetailContent');
-  const primaryDealPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
-  const origPriceFormatted = deal.original && !isFree ? formatPrimaryPriceText(deal.original, currentCurrency) : '';
+  const primaryDealPrice = formatPrimaryPriceText(effectivePrice, currentCurrency, deal);
+  const origPriceFormatted = deal.original && !isFree ? formatPrimaryPriceText(deal.original, currentCurrency, deal) : '';
+  const storeApproxText = isFree ? '' : formatStoreApproxText(deal, effectivePrice);
   const safeDealId = jsArg(deal.id);
   const safeStoreUrl = sanitizeUrl(deal.storeUrl);
   const periodInfo = getDealPeriodInfo(deal);
@@ -2610,7 +2663,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
   const avgSaleUsd = refPoints.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, refPoints.length);
   const maxDiscountPct = deal.original > 0 ? getDealOffRateForPrice(deal, allTimeLow) : 100;
-  const diffLowFormatted = formatPrimaryPriceText(Math.max(0, effectivePrice - allTimeLow), currentCurrency);
+  const diffLowFormatted = formatPrimaryPriceText(Math.max(0, effectivePrice - allTimeLow), currentCurrency, deal);
   const timingEvaluation = !hasRichHistory
     ? t('metricTimingAvg')
     : (effectivePrice <= allTimeLow
@@ -2619,7 +2672,7 @@ function openDealDetailModal(id, skipHistory = false) {
 
   const statusCardMainValue = timingEvaluation;
   const statusCardSubValue = hasRichHistory
-    ? `${t('metricAvgSaleSub')}${formatPrimaryPriceText(avgSaleUsd, currentCurrency)}`
+    ? `${t('metricAvgSaleSub')}${formatPrimaryPriceText(avgSaleUsd, currentCurrency, deal)}`
     : t('metricInitialTrack');
 
   const latestPoint = historyArr[historyArr.length - 1];
@@ -2696,6 +2749,7 @@ function openDealDetailModal(id, skipHistory = false) {
               <span class="discount-price" style="font-size:1.75rem; margin-left:0.35rem;">${escapeHtml(primaryDealPrice)}</span>
             </div>
           </div>
+          ${storeApproxText ? `<div class="krw-price" style="margin-top:0.4rem;">${escapeHtml(storeApproxText)} <span style="opacity:0.7;">(${escapeHtml(t('storeCurrencyNote'))})</span></div>` : ''}
           <div style="display:flex; gap:0.55rem; margin-top:1.1rem;">
             <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
             ${storeCtaHtml}
@@ -2718,11 +2772,11 @@ function openDealDetailModal(id, skipHistory = false) {
       <div class="ph-metrics-grid">
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricMsrp'))}</div>
-          <div class="ph-metric-value">${escapeHtml(formatPrimaryPriceText(deal.original, currentCurrency))}</div>
+          <div class="ph-metric-value">${escapeHtml(formatPrimaryPriceText(deal.original, currentCurrency, deal))}</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricLow'))}</div>
-          <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatPrimaryPriceText(allTimeLow, currentCurrency))}</div>
+          <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatPrimaryPriceText(allTimeLow, currentCurrency, deal))}</div>
           <div class="ph-metric-sub">${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
         </div>
         <div class="ph-metric-card">
@@ -2741,7 +2795,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-chart-scroll-box" id="phSvgChartContainer">${buildPriceChartSvg(deal, 'all')}</div>
         <div class="ph-tooltip-box" id="phInteractiveTooltip">
           <div><span class="ph-tooltip-date">${escapeHtml(latestPoint.date)}</span><span class="ph-tooltip-season">${escapeHtml(latestPoint.season)}</span></div>
-          <div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(latestPriceVal, currentCurrency))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))})</span></div>
+          <div class="ph-tooltip-price">${escapeHtml(formatPrimaryPriceText(latestPriceVal, currentCurrency, deal))} <span style="color:var(--sale-red); margin-left:0.35rem;">(${latestOffRate > 0 ? `${escapeHtml(t('tooltipOffPrefix'))}${latestOffRate}%` : escapeHtml(t('tooltipRegular'))})</span></div>
         </div>
       </div>
 

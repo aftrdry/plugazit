@@ -143,6 +143,9 @@ eq('dom Acustica: title without the tagline, description kept for categories', m
 const squid = await runFull(`<html><head><title>SQUID-3 by Acustica Audio</title></head><body><div>€99 <s>€199</s></div><button>ADD TO CART</button></body></html>`,
   'https://www.acustica-audio.com/shop/products/SQUID3');
 eq('dom Acustica: "by <maker>" dropped from the title', squid && squid.pageTitle, 'SQUID-3');
+const thing = await runFull(`<html><head><title>THING synth Suite: 80s polysynth power with analog-inspired sound design</title></head><body><div>€99 <s>€229</s></div><button>ADD TO CART</button></body></html>`,
+  'https://www.acustica-audio.com/shop/products/THING');
+eq('dom Acustica: tagline after ":" dropped from the title', thing && thing.pageTitle, 'THING synth Suite');
 const acu = await runFull(`<html><head><title>VEGA | Drum Replacement &amp; Layering Plugin | Acustica Audio</title></head><body>
   <div class="row"><div class="text-weight-bolder" id="product-price" aria-label="Price 99 euro"> €99</div>
   <div class="row"><div class="text-strike" style="text-decoration: line-through">€199</div><div>&nbsp;(Save 50% until Dec, 25!)</div></div></div>

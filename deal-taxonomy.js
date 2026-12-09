@@ -77,6 +77,66 @@
     [/\b(synth\w*|minimoog|moog|pigments|serum|vital\b|massive|absynth|diva|repro|zebra|hive|tyrell\w*|surge(?:\s*xt)?|dexed|polymax|jupiter|juno|prophet|ob-?x\w*|wavetable|fm\s+synth|analog\s+machines|virtual\s+analog|mini\s*v|cs-?80|dx7|vocoder)\b/i, 'synth', 'Analog/Synth']
   ];
 
+  // Product lines whose names say nothing on their own ("ASH 2", "SALT 2"), by brand.
+  // Tested on the title only, before the generic rules. Source: each product's store page title.
+  var BRAND_LINE_RULES = [
+    {
+      brand: /\bacustica\b/i,
+      rules: [
+        [/^ash\b/i, 'mixing', 'Mastering Chain'],                // ASH 2 - Advanced Mastering Clipper
+        [/^(?:mystic|gold)\b/i, 'mixing', 'Channel Strip/Console'], // tube channel strip / British console strip
+        [/^(?:sky|grey)\b/i, 'mixing', 'Compressor/Limiter'],     // SA-1A / VCA compressors
+        [/^(?:salt|ruby|diamond)\b/i, 'mixing', 'EQ'],            // analog EQs / VT-5 tube EQ / Color EQ
+        [/^(?:taupe|gainstation)\b/i, 'mixing', 'Saturation/Tape'], // tape / distortion
+        [/^vega\b/i, 'synth', 'Drum/Percussion'],                 // drum replacement & layering
+        [/^(?:squid|alice|thing)\b/i, 'synth', 'Analog/Synth'],   // hybrid / sample-based / polysynth
+        [/^vista\b/i, 'fx', 'Utility/Analyzer']                   // analyzer
+      ]
+    }
+  ];
+
+  // Stores that sell in their own currency only. The DB keeps USD, converted at STORE_FX_TO_USD
+  // (the same rates as scripts/lib/price-extract.js USD_RATE), so the store's own amount is exact:
+  // 74.52 USD / 1.08 = 69 EUR.
+  var STORE_CURRENCIES = [
+    { host: 'acustica-audio.com', currency: 'EUR' }
+  ];
+  var STORE_FX_TO_USD = { EUR: 1.08, GBP: 1.27 };
+
+  function storeCurrencyOf(url) {
+    var host = '';
+    try { host = new URL(String(url || '')).hostname.toLowerCase(); } catch (e) { return ''; }
+    for (var i = 0; i < STORE_CURRENCIES.length; i++) {
+      var h = STORE_CURRENCIES[i].host;
+      if (host === h || host.slice(-(h.length + 1)) === '.' + h) return STORE_CURRENCIES[i].currency;
+    }
+    return '';
+  }
+
+  // USD as stored -> the amount the store shows, in its currency (null when unknown).
+  function toStoreAmount(usd, currency) {
+    var rate = STORE_FX_TO_USD[currency];
+    var n = Number(usd);
+    if (!rate || !isFinite(n)) return null;
+    return Math.round((n / rate) * 100) / 100;
+  }
+
+  // D-day of a store's own end date: 0 = ends today, 1 = tomorrow, ... in the visitor's calendar.
+  // Store end dates ("until Dec 10") are saved as the end of that day in the last time zone
+  // (Dec 11 11:59:59 UTC; scripts/lib/price-extract.js parseStoreEndDate) so a deal is never dropped
+  // while the store still shows it. Returns null for other end dates (e.g. the sync's 14-day default).
+  function storeEndDDay(expRaw, nowMs) {
+    var expMs = new Date(expRaw).getTime();
+    if (!expRaw || isNaN(expMs)) return null;
+    var exp = new Date(expMs);
+    if (!(exp.getUTCHours() === 11 && exp.getUTCMinutes() === 59 && exp.getUTCSeconds() === 59)) return null;
+    var DAY = 24 * 60 * 60 * 1000;
+    var storeDay = Date.UTC(exp.getUTCFullYear(), exp.getUTCMonth(), exp.getUTCDate()) - DAY;
+    var now = new Date(nowMs == null ? Date.now() : nowMs);
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((storeDay - today) / DAY));
+  }
+
   var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack)\b/i;
   var PLUGIN_SIGNAL_RX = /\b(plug-?in|vst3?|aax|\bau\b|clap|standalone|synth(?:esizer)?\s+plugin|effect\s+plugin|instrument\s+plugin)\b/i;
 
@@ -149,6 +209,15 @@
     };
 
     if (!cat) {
+      for (var b = 0; b < BRAND_LINE_RULES.length && !cat; b++) {
+        if (!BRAND_LINE_RULES[b].brand.test(brand + ' ' + url)) continue;
+        var lines = BRAND_LINE_RULES[b].rules;
+        for (var k = 0; k < lines.length; k++) {
+          if (lines[k][0].test(title)) { cat = lines[k][1]; sub = lines[k][2]; break; }
+        }
+      }
+    }
+    if (!cat) {
       for (var i = 0; i < PRODUCT_RULES.length; i++) {
         var r = PRODUCT_RULES[i];
         if (allowed(r[1]) && r[0].test(head)) { cat = r[1]; sub = r[2]; break; }
@@ -190,7 +259,11 @@
     DB_CATEGORIES: DB_CATEGORIES,
     SUB_CATEGORIES: SUB_CATEGORIES,
     classifyDeal: classifyDeal,
-    dbCategoryToCat: dbCategoryToCat
+    dbCategoryToCat: dbCategoryToCat,
+    STORE_FX_TO_USD: STORE_FX_TO_USD,
+    storeCurrencyOf: storeCurrencyOf,
+    toStoreAmount: toStoreAmount,
+    storeEndDDay: storeEndDDay
   };
   root.PlugAzitTaxonomy = api;
 })(typeof window !== 'undefined' ? window : globalThis);
