@@ -1107,7 +1107,7 @@ footer a:hover { text-decoration: underline; }
   #authNav[style*="none"], #userNav[style*="none"] { display: none !important; }
   #authNav .nav-btn, #userNav .nav-btn { white-space: nowrap !important; padding: 0.3rem 0.5rem !important; font-size: 0.72rem !important; }
   .cart-header-btn { padding: 0.3rem 0.48rem !important; font-size: 0.72rem !important; gap: 0.24rem !important; }
-  nav { width: 100% !important; margin: 0 !important; display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; overflow: visible !important; gap: 0.2rem !important; padding-bottom: 0 !important; }
+  nav { width: 100% !important; margin: 0 !important; display: flex !important; flex-wrap: nowrap !important; align-items: center !important; overflow: visible !important; gap: 0.35rem !important; justify-content: flex-start !important; padding-bottom: 0 !important; }
   .nav-tab-link { white-space: nowrap !important; flex-shrink: 0 !important; padding: 0.36rem 0.5rem !important; font-size: 0.8rem !important; }
   nav .social-link-btn { padding: 0.36rem 0.45rem !important; font-size: 0.8rem !important; }
   .toggle-switch { flex-shrink: 0 !important; margin: 0 0 0 auto !important; width: 38px !important; height: 22px !important; }
@@ -1272,6 +1272,12 @@ footer a:hover { text-decoration: underline; }
   .deals-pagination .page-gap { padding: 0; }
 }
 
+/* Phones: the four links and the theme toggle are spread evenly across the row. */
+@media (max-width: 520px) {
+  nav { justify-content: space-between !important; gap: 0.2rem !important; }
+  nav .toggle-switch { margin: 0 !important; }
+}
+
 /* Narrow phones (SE, mini): the nav row (4 links + theme toggle) must fit without clipping. */
 @media (max-width: 380px) {
   .nav-tab-link, nav .social-link-btn { padding: 0.32rem 0.38rem !important; font-size: 0.74rem !important; }
@@ -1279,4 +1285,12 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 340px) {
   nav { gap: 0.1rem !important; }
   .nav-tab-link, nav .social-link-btn { padding: 0.3rem 0.3rem !important; font-size: 0.7rem !important; }
+}
+
+/* Touch screens keep :hover after a tap, which left a box around the link just tapped
+   (Instagram/Twitter open a new tab, so the page stays with that link outlined). */
+@media (hover: none) {
+  .social-link-btn:hover, .nav-tab-link:not(.active):hover {
+    background: transparent; border-color: transparent; color: var(--text-secondary);
+  }
 }
