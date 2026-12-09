@@ -35,6 +35,18 @@ eq('end: explicit year', L.parseStoreEndDate('Sale ends March 3rd, 2027', now), 
 eq('end: none', L.parseStoreEndDate('$29.00 $149.00 80% off', now), null);
 eq('pair: no sale besides struck -> null', L.pickSaleAndOriginal({ origText: '$199', saleText: '$199' }), null);
 
+// --- price history cleanup (cases taken from the live DB)
+const pts = h => h.map(p => `${p.date}:${p.price}`).join(' ');
+eq('history: same-day misreads collapse (Pigments)',
+  pts(L.cleanPriceHistory([{ date: '2026-12-05', price: 199 }, { date: '2026-12-05', price: 99 }, { date: '2026-12-05', price: 108.99 }, { date: '2026-12-05', price: 99.99 }], 99.99, 199, '2026-12-09')),
+  '2026-12-05:199 2026-12-05:99.99');
+eq('history: reading above the original dropped (Scaler 3 bundle $198)',
+  pts(L.cleanPriceHistory([{ date: '2026-12-05', price: 99 }, { date: '2026-12-08', price: 198 }, { date: '2026-12-08', price: 69 }], 69, 99, '2026-12-09')),
+  '2026-12-05:99 2026-12-08:69');
+eq('history: real price changes kept, current appended',
+  pts(L.cleanPriceHistory([{ date: '2026-12-03', price: 249 }, { date: '2026-12-03', price: 179 }, { date: '2026-12-08', price: 249 }], 179, 249, '2026-12-09')),
+  '2026-12-03:249 2026-12-03:179 2026-12-08:249 2026-12-09:179');
+
 // --- static HTML
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 eq('static: single JSON-LD offer + <del>',

@@ -1789,44 +1789,70 @@ function resolveManufacturerBrand(rawBrand, title) {
   return cleanBrand || 'Audio Brand';
 }
 
+// Discount rate as stores show it: whole percent, rounded down (29 off 149 -> 80%, not 81%).
+function computeDisplayDiscountRate(origUsd, saleUsd) {
+  const o = Number(origUsd);
+  const p = Number(saleUsd);
+  if (!(o > 0) || !(p >= 0) || p >= o) return 0;
+  return Math.floor(((o - p) / o) * 100 + 1e-9);
+}
+
+// Rate shown next to a price in the history chart and detail metrics. The current price
+// uses the deal's own rate (the store's badge), so it always matches the card.
+function getDealOffRateForPrice(deal, priceUsd) {
+  const price = Number(priceUsd) || 0;
+  const current = Number(deal && deal.discountPrice);
+  if (Number.isFinite(current) && Math.abs(price - current) < 0.005 && Number(deal.discountRateNum) > 0) {
+    return Number(deal.discountRateNum);
+  }
+  return computeDisplayDiscountRate(deal && deal.original, price);
+}
+
+// Only recorded prices are shown: no invented points. Readings above the original price
+// are impossible and dropped; several readings on one date keep the original-price marker
+// and that date's last reading; the current price is always the last point.
 function normalizePriceHistoryPoints(rawHistory, origUsd, discUsd, createdIso) {
+  const currentPrice = Number(discUsd) >= 0 ? Number(discUsd) : 0;
+  const msrpPrice = Number(origUsd) > currentPrice ? Number(origUsd) : currentPrice;
+  const isMsrp = price => msrpPrice > currentPrice && Math.abs(price - msrpPrice) < 0.005;
+
   const valid = Array.isArray(rawHistory)
     ? rawHistory
         .filter(item => item && typeof item.date === 'string' && Number.isFinite(Number(item.price)))
-        .map(item => ({
-          date: item.date,
-          season: item.season || 'Promo',
-          price: Number(item.price)
-        }))
+        .map(item => ({ date: item.date, season: item.season || '', price: Number(item.price) }))
+        .filter(item => item.price >= 0 && item.price <= msrpPrice + 0.005)
     : [];
 
-  if (valid.length >= 3) return valid;
-
-  const now = new Date();
-  const fmt = (daysAgo) => new Date(now.getTime() - daysAgo * 86400000).toISOString().slice(0, 10);
-  const currentPrice = Number(discUsd) >= 0 ? Number(discUsd) : 0;
-  const msrpPrice = Number(origUsd) > currentPrice ? Number(origUsd) : currentPrice;
-
-  if (msrpPrice > currentPrice) {
-    const midPromo = Math.round((currentPrice + (msrpPrice - currentPrice) * 0.35) * 100) / 100;
-    return [
-      { date: fmt(120), season: 'MSRP', price: msrpPrice },
-      { date: fmt(90), season: 'Prev Sale', price: midPromo },
-      { date: fmt(45), season: 'MSRP', price: msrpPrice },
-      { date: fmt(14), season: 'Tracked', price: valid[0] ? valid[0].price : currentPrice },
-      { date: fmt(0), season: 'Current Promo', price: currentPrice }
-    ];
+  const points = [];
+  for (let i = 0; i < valid.length; ) {
+    let j = i;
+    while (j < valid.length && valid[j].date === valid[i].date) j++;
+    const sameDay = valid.slice(i, j);
+    const last = sameDay[sameDay.length - 1];
+    const marker = sameDay.slice(0, -1).find(item => isMsrp(item.price));
+    if (marker && !isMsrp(last.price)) points.push(marker);
+    points.push(last);
+    i = j;
   }
 
-  return [
-    { date: fmt(60), season: 'Initial', price: currentPrice },
-    { date: fmt(30), season: 'Tracked', price: currentPrice },
-    { date: fmt(0), season: 'Current', price: currentPrice }
-  ];
+  const lastPoint = points[points.length - 1];
+  if (!lastPoint || Math.abs(lastPoint.price - currentPrice) > 0.005) {
+    points.push({ date: new Date().toISOString().slice(0, 10), season: '', price: currentPrice });
+  }
+
+  return points.map((item, idx) => ({
+    ...item,
+    season: item.season || (idx === points.length - 1 ? 'Current' : (isMsrp(item.price) ? 'MSRP' : 'Sale'))
+  }));
 }
 
 function buildDefaultSeasonalityAndHistory(orig, disc, rateNum) {
-  const history = normalizePriceHistoryPoints([], orig, disc, null);
+  // A new deal's history is what is known today: its original price and its current price.
+  const today = new Date().toISOString().slice(0, 10);
+  const current = Number(disc) >= 0 ? Number(disc) : 0;
+  const history = Number(orig) > current
+    ? [{ date: today, season: 'MSRP', price: Number(orig) }, { date: today, season: 'Current', price: current }]
+    : [{ date: today, season: 'Current', price: current }];
   return {
     bestSeasonLabel: "Promo",
     seasonality: null,
@@ -2100,7 +2126,7 @@ async function fetchDealsFromSupabase() {
           ? 100
           : (Number.isFinite(dbRate) && dbRate > 0
               ? Math.round(dbRate)
-              : (orig > disc && orig > 0 ? Math.round(((orig - disc) / orig) * 100) : 0));
+              : computeDisplayDiscountRate(orig, disc));
         const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
 
         const { cat, sub } = mapDbCategoryToFrontend(row, isFreeDeal);
@@ -2341,7 +2367,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
     const isCurrent = idx === coords.length - 1;
     const isLowest = priceNum === minPriceVal;
     const dotColor = isCurrent ? 'var(--sale-red)' : (isLowest ? '#a3a3a3' : 'var(--text-primary)');
-    const offRate = deal.original > 0 ? Math.round(((deal.original - priceNum) / deal.original) * 100) : 0;
+    const offRate = getDealOffRateForPrice(deal, priceNum);
     const showLabel = pointsData.length <= 6 || idx % 2 === 0 || isCurrent;
     const textAnchor = idx === 0 && coords.length > 1 ? 'start' : (isCurrent && coords.length > 1 ? 'end' : 'middle');
     return `<g>${showLabel ? `<text x="${c.x}" y="${svgH - 8}" fill="var(--text-secondary)" font-size="10.5" text-anchor="${textAnchor}">${escapeHtml(c.date)}</text>` : ''}<circle class="ph-node-point" cx="${c.x}" cy="${c.y}" r="${isCurrent ? 5.5 : 4.5}" fill="${dotColor}" stroke="var(--card-bg)" stroke-width="2" onmouseenter="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" onclick="updatePriceChartTooltip(${safeDealId}, '${escapeHtml(c.date)}', '${escapeHtml(c.season)}', ${priceNum}, ${offRate})" /></g>`;
@@ -2392,7 +2418,7 @@ function openDealDetailModal(id, skipHistory = false) {
   const allTimeLow = Math.min(...historyArr.map(h => Number(h.price) || 0));
   const allTimeLowEntry = historyArr.find(h => (Number(h.price) || 0) === allTimeLow) || historyArr[historyArr.length - 1];
   const avgSaleUsd = refPoints.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0) / Math.max(1, refPoints.length);
-  const maxDiscountPct = deal.original > 0 ? Math.round(((deal.original - allTimeLow) / deal.original) * 100) : 100;
+  const maxDiscountPct = deal.original > 0 ? getDealOffRateForPrice(deal, allTimeLow) : 100;
   const diffLowFormatted = formatPrimaryPriceText(Math.max(0, effectivePrice - allTimeLow), currentCurrency);
   const timingEvaluation = !hasRichHistory
     ? t('metricTimingAvg')
@@ -2407,7 +2433,7 @@ function openDealDetailModal(id, skipHistory = false) {
 
   const latestPoint = historyArr[historyArr.length - 1];
   const latestPriceVal = Number(latestPoint.price) || 0;
-  const latestOffRate = deal.original > 0 ? Math.round(((deal.original - latestPriceVal) / deal.original) * 100) : 0;
+  const latestOffRate = deal.original > 0 ? getDealOffRateForPrice(deal, latestPriceVal) : 0;
 
   const seasonalityList = Array.isArray(deal.seasonality) && deal.seasonality.length > 0 ? deal.seasonality : [];
   const seasonalityBlockHtml = seasonalityList.length > 0
@@ -3441,7 +3467,7 @@ async function handleDealSubmit(e) {
     let customImg = document.getElementById('dealImgUrl')?.value.trim() || "";
     const ytInput = document.getElementById('dealYoutubeInput')?.value.trim() || "";
     const isFree = disc === 0;
-    const rateNum = orig > 0 ? Math.round(((orig - disc) / orig) * 100) : (isFree ? 100 : 0);
+    const rateNum = orig > 0 ? (isFree ? 100 : computeDisplayDiscountRate(orig, disc)) : (isFree ? 100 : 0);
     const rateStr = isFree ? "100% FREE" : `${rateNum}% OFF`;
     const defaults = buildDefaultSeasonalityAndHistory(orig, disc, rateNum);
     const expiresAtIso = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();

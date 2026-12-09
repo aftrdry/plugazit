@@ -2,6 +2,7 @@ import {
   extractPricesFromRenderedPage,
   extractPricesFromStaticHtml,
   isRenderedPageEmpty,
+  cleanPriceHistory,
   discountRate,
   withStoreCurrencyHint,
   round2,
@@ -19,13 +20,6 @@ function normalizeSupabaseUrl(rawUrl) {
   return u;
 }
 
-function normalizeDateStr(rawDate, fallbackIso) {
-  const s = String(rawDate || '').trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  if (/^\d{4}\.\d{2}\.\d{2}$/.test(s)) return s.replace(/\./g, '-');
-  return fallbackIso;
-}
-
 function isJunkCommentOrNonProduct(title, url) {
   const t = String(title || '').trim();
   const u = String(url || '').trim();
@@ -37,37 +31,6 @@ function isJunkCommentOrNonProduct(title, url) {
 function is404StoreHtml(html) {
   if (!html) return false;
   return /404 Drum Kit|Page not found/i.test(html);
-}
-
-function sanitizeHistory(history, currentSale, todayIsoDate) {
-  const validSale = round2(currentSale);
-  const floorPrice = Math.max(MIN_VALID_SALE_USD, round2(validSale * 0.4));
-  const rawList = (Array.isArray(history) ? history : [])
-    .filter(pt => pt && Number.isFinite(Number(pt.price)) && Number(pt.price) >= floorPrice && Number(pt.price) < MAX_VALID_PRICE_USD)
-    .map(pt => ({
-      date: normalizeDateStr(pt.date, todayIsoDate),
-      price: round2(Number(pt.price)),
-      ...(pt.season ? { season: String(pt.season) } : {})
-    }));
-
-  const deduped = [];
-  for (const pt of rawList) {
-    const prev = deduped[deduped.length - 1];
-    if (prev && prev.date === pt.date && Math.abs(prev.price - pt.price) < 0.05) {
-      continue;
-    }
-    deduped.push(pt);
-  }
-
-  if (!deduped.length) {
-    deduped.push({ date: todayIsoDate, price: validSale });
-  } else {
-    const last = deduped[deduped.length - 1];
-    if (Math.abs(last.price - validSale) >= 0.05) {
-      deduped.push({ date: todayIsoDate, price: validSale });
-    }
-  }
-  return deduped.slice(-16);
 }
 
 async function fetchHtml(url) {
@@ -282,7 +245,7 @@ async function auditAllPrices() {
       const nextSale = live.sale_price;
       const nextOrig = live.original_price && live.original_price > nextSale ? live.original_price : nextSale;
       const nextRate = nextOrig > nextSale ? live.discount_rate : 0;
-      const nextHist = sanitizeHistory(row.price_history, nextSale, todayIsoDate);
+      const nextHist = cleanPriceHistory(row.price_history, nextSale, nextOrig, todayIsoDate);
       const histChanged = JSON.stringify(row.price_history || []) !== JSON.stringify(nextHist);
 
       if (nextRate === 0 && live.source !== 'page') {
