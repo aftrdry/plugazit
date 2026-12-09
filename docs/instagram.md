@@ -36,7 +36,13 @@
    - **Required reviewers**에 본인을 넣습니다. 매 게시 전에 실행 화면에서 **Approve**를 눌러야 올라갑니다(반자동).
    - **Environment secrets**에 `IG_USER_ID`(사용자 ID)와 `IG_ACCESS_TOKEN`(토큰)을 넣습니다.
 2. **Secrets and variables → Actions → Variables** 에 `SOCIAL_PUBLISH_ENABLED` = `true`를 추가합니다.
-3. (페이스북 로그인 방식 토큰을 쓰는 경우에만) Variables에 `IG_GRAPH_HOST` = `graph.facebook.com`을 추가합니다.
+3. `IG_GRAPH_HOST`는 넣지 않아도 됩니다. 토큰 종류를 보고 자동으로 고릅니다(`EAA`로 시작하면 graph.facebook.com, 그 외는 graph.instagram.com).
+
+#### 그래프 API 탐색기(페이스북 로그인) 토큰을 쓰는 경우
+- 토큰이 `EAA`로 시작합니다. 탐색기에서 바로 받은 토큰은 1~2시간 뒤 만료되므로, **액세스 토큰 디버거**에서 **액세스 토큰 연장**을 눌러 60일짜리 장기 토큰으로 바꿔 넣으세요.
+- 필요한 권한: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`.
+- `IG_USER_ID`에는 페이스북 사용자 ID가 아니라 **인스타그램 비즈니스 계정 ID**(보통 `17841`로 시작)를 넣습니다. 탐색기에서 `me/accounts?fields=name,instagram_business_account`를 조회하면 나옵니다. 인스타그램 계정이 페이스북 페이지에 연결돼 있어야 합니다.
+- 시크릿 값에 따옴표, `Bearer `, 줄바꿈이 섞여 들어가도 자동으로 제거합니다.
 
 `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`는 동기화에서 이미 쓰는 저장소 Secrets를 그대로 씁니다.
 

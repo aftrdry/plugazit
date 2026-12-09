@@ -1,6 +1,7 @@
 // Instagram post selection, captions and slide HTML (scripts/social).
 import { isStoreEndDate, selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
+import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
 
 const { eq, done } = makeChecker();
@@ -67,5 +68,12 @@ eq('slide: advertising notice on the image', html.includes('광고 · 제휴 링
 eq('slide: text is escaped', html.includes('<script>x</script>'), false);
 eq('slide: cover lists every item', cards.every(c => coverSlide('reel', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes(c.title)), true);
 eq('slide: outro points to the site', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('plugazit.com'), true);
+
+// access token hygiene and host choice
+eq('token: quotes and line breaks stripped', cleanToken(' "IGAAxx\nyy" '), 'IGAAxxyy');
+eq('token: Bearer prefix stripped', cleanToken('Bearer EAAbc'), 'EAAbc');
+eq('host: Facebook Login token', pickGraphHost('EAAbc'), 'graph.facebook.com');
+eq('host: Instagram Login token', pickGraphHost('IGAAbc'), 'graph.instagram.com');
+eq('host: explicit variable wins', pickGraphHost('EAAbc', 'graph.instagram.com'), 'graph.instagram.com');
 
 done();
