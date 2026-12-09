@@ -41,6 +41,12 @@ eq('NI: unknown maker skipped even if cinematic', ni.some(c => c.title === 'Runa
 const merged = dedupeCandidatesByProduct([...heavy, ...ni]);
 eq('same product in two stores: the maker store is kept', merged.filter(c => /^gravity$/i.test(c.title)).map(c => c.link), ['https://heavyocity.com/products/gravity']);
 eq('dedupe keeps everything else', merged.length, heavy.length + ni.length - 1);
+// Heavyocity "Damage" is listed in the NI store under the vendor "Native Instruments".
+const damage = { title: 'Damage', brand: 'Heavyocity', link: 'https://heavyocity.com/products/damage', reseller: false };
+const niDamage = { title: 'Damage', brand: 'Native Instruments', link: 'https://www.native-instruments.com/products/damage', reseller: true };
+eq('reseller copy under another vendor name is dropped', dedupeCandidatesByProduct([damage, niDamage]).map(c => c.link), [damage.link]);
+eq('reseller-only product is kept', dedupeCandidatesByProduct([niDamage]).length, 1);
+eq('film sources keep the store feed name (NI <h1> is a tagline)', [heavy[0].titleFromFeed, ni[0].titleFromFeed, ni[0].reseller, heavy[0].reseller], [true, true, true, false]);
 
 // --- classification: instruments
 eq('Berlin Strings -> Strings', cls('Berlin Strings', 'Orchestral Tools'), ['synth', 'Cinematic/Orchestral', 'Strings']);

@@ -43,21 +43,24 @@ export const SHOPIFY_SOURCES = [
     origin: 'https://www.spitfireaudio.com',
     collection: 'all',
     brand: 'Spitfire Audio',
-    tagSummary: true // page prices follow ?currency=USD (withStoreCurrencyHint); the JSON is in another currency
+    tagSummary: true,
+    titleFromFeed: true // the page <h1> can be a tagline or a shortened name // page prices follow ?currency=USD (withStoreCurrencyHint); the JSON is in another currency
   },
   {
     name: 'Heavyocity',
     origin: 'https://heavyocity.com',
     collection: 'all',
     brand: 'Heavyocity',
-    tagSummary: true
+    tagSummary: true,
+    titleFromFeed: true // the page <h1> can be a tagline or a shortened name
   },
   {
     name: '8Dio',
     origin: 'https://8dio.com',
     collection: 'all',
     brand: '8Dio',
-    tagSummary: true
+    tagSummary: true,
+    titleFromFeed: true // the page <h1> can be a tagline or a shortened name
   },
   {
     // The NI store also sells libraries by other makers (Sonokinetic, Cinesamples, ProjectSAM, Orchestral
@@ -70,6 +73,8 @@ export const SHOPIFY_SOURCES = [
     vendors: /^(?:native instruments|heavyocity(?: media)?|spitfire audio|orchestral tools|8dio|cinesamples|projectsam|sonokinetic|strezov sampling|soundiron|sonuscore|soniccouture|sample logic|audiobro|output|impact soundworks|evolution series|sonixinema)$/i,
     vendorAlias: { 'heavyocity media': 'Heavyocity' },
     tagSummary: true,
+    titleFromFeed: true, // product <h1> is a tagline ("THE DEFINITIVE ORCHESTRAL PORTFOLIO")
+    reseller: true, // sells other makers' products: dropped when the maker's store has the same one
     pages: 6, // 1,000+ products
     max: 30
   }
@@ -166,7 +171,9 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
       feedName: source.name,
       brand,
       hint: { sale_price: sale, original_price: orig, discount_rate: Math.floor(((orig - sale) / orig) * 100) },
-      priority: !!(source.priority && source.priority.test(`${p.title} ${p.vendor || ''}`))
+      priority: !!(source.priority && source.priority.test(`${p.title} ${p.vendor || ''}`)),
+      titleFromFeed: !!source.titleFromFeed,
+      reseller: !!source.reseller
     });
   }
 
@@ -187,12 +194,19 @@ export function productKey(brand, title) {
   return `${String(brand || '').toLowerCase().replace(/\s+(?:media|audio|sampling)$/, '').replace(/[^a-z0-9]+/g, '')}|${String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}`;
 }
 
+// A reseller may list the product under another vendor name (Heavyocity "Damage" is sold as
+// "Native Instruments" in the NI store), so a reseller candidate is also dropped when any maker-store
+// candidate has the same product name.
 export function dedupeCandidatesByProduct(cands) {
+  const list = Array.isArray(cands) ? cands : [];
+  const titleOnly = t => productKey('', t);
+  const makerTitles = new Set(list.filter(c => !c.reseller).map(c => titleOnly(c.title)));
   const seen = new Set();
   const out = [];
-  for (const c of Array.isArray(cands) ? cands : []) {
+  for (const c of list) {
     const k = productKey(c.brand, c.title);
     if (seen.has(k)) continue;
+    if (c.reseller && makerTitles.has(titleOnly(c.title))) continue;
     seen.add(k);
     out.push(c);
   }

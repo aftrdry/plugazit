@@ -32,8 +32,12 @@ audit uses:
 
 ### Film score / cinematic (virtual instruments, sample libraries, presets)
 
-Checked 2026-12-09. Parse rate = product pages the shared extractor priced / pages opened in the dry
-preview (see the PR for the numbers of that run).
+Checked 2026-12-09. Dry preview (store JSON → rendered page → shared extractor, nothing written):
+Spitfire 1/1, Heavyocity 20/20, Native Instruments cinematic 27/27 pages priced (48/48); 3 products
+sold in two stores kept once. Where the store JSON and the page disagreed (Spitfire 191/239 vs
+231/289 USD; Heavyocity bundles whose JSON "compare at" is higher than the struck price on the page)
+the page was used. Titles come from the store feed for these sources, because the page `<h1>` can be
+a tagline (NI "THE DEFINITIVE ORCHESTRAL PORTFOLIO" for "Symphony Series - Collection").
 
 | Maker / store | Source | How | Status |
 |---|---|---|---|

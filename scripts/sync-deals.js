@@ -1130,7 +1130,7 @@ async function syncDeals() {
           }
           pageEndsAt = verified.ends_at;
         }
-        if (verified.pageTitle && verified.pageTitle.length >= 3) {
+        if (verified.pageTitle && verified.pageTitle.length >= 3 && !cand.titleFromFeed) {
           finalTitle = verified.pageTitle;
         }
         if (verified.imageUrl) {
