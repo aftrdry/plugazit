@@ -1,4 +1,12 @@
 import Parser from 'rss-parser';
+import {
+  convertToUsd as convertToUsdAmount,
+  extractPricesFromRenderedPage,
+  extractPricesFromStaticHtml,
+  withStoreCurrencyHint,
+  MIN_PAID_SALE_PRICE,
+  MAX_REASONABLE_DISCOUNT_RATE
+} from './lib/price-extract.js';
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
@@ -16,10 +24,7 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const DEFAULT_DEAL_TTL_DAYS = 14;
-const MIN_PAID_SALE_PRICE = 4;
-const MAX_REASONABLE_DISCOUNT_RATE = 92;
 const RSS_TIMEOUT_MS = 10000;
-const SYNC_TO_USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
 
 const parser = new Parser({
   timeout: RSS_TIMEOUT_MS,
@@ -286,16 +291,6 @@ const NON_STORE_DOMAINS = [
 const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
-function convertToUsdAmount(amount, currencyCodeOrSymbol) {
-  const num = Number(amount);
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  const raw = String(currencyCodeOrSymbol || 'USD').trim().toUpperCase();
-  let rate = 1;
-  if (raw === 'EUR' || raw === '€') rate = SYNC_TO_USD_RATE.EUR;
-  else if (raw === 'GBP' || raw === '£') rate = SYNC_TO_USD_RATE.GBP;
-  return Math.round(num * rate * 100) / 100;
-}
-
 function hasConditionalPriceContext(text) {
   const t = String(text || '').toLowerCase();
   return /\b(upgrade|crossgrade|loyalty|existing\s+users?|owners?\s+only|add-?on|trade-?in)\b/.test(t);
@@ -450,33 +445,6 @@ async function fetchProductOgImage(productUrl) {
         const u = m[1].trim().replace(/&/g, '&');
         if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(u)) {
           return u;
-        }
-      }
-    }
-    return null;
-    const fb = await extractFallbackPricePair(page);
-    if (fb) {
-      const vals = [];
-      for (const m of String(fb.rawText || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
-        const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
-        if (usd >= MIN_PAID_SALE_PRICE && usd < 5000 && !vals.includes(usd)) vals.push(usd);
-      }
-      if (vals.length >= 2) {
-        vals.sort((a, b) => a - b);
-        const salePrice = vals[0];
-        const origPrice = vals.find(v => v > salePrice && v <= salePrice * 20);
-        if (origPrice) {
-          const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
-          const badgeOk = !fb.badgeDiscount || Math.abs(fb.badgeDiscount - discountRate) <= 15;
-          if (discountRate >= 10 && discountRate <= MAX_REASONABLE_DISCOUNT_RATE && badgeOk) {
-            return {
-              pageTitle: cleanTitle(fb.pageTitle || ""),
-              imageUrl: fb.imageUrl && /^https?:\/\//i.test(fb.imageUrl) ? fb.imageUrl : null,
-              sale_price: salePrice,
-              original_price: origPrice,
-              discount_rate: discountRate
-            };
-          }
         }
       }
     }
@@ -708,57 +676,19 @@ function buildOrAppendPriceHistory(existingHistory, pricing, todayIsoDate) {
   return list.slice(-24);
 }
 
-const EXACT_STORE_PRICE_OVERRIDES = [
-  {
-    match: /melodyne[-_]?5[-_]?assistant[-_]?limited[-_]?time[-_]?offer/i,
-    sale_price: 82.5,
-    original_price: 272.8,
-    discount_rate: 70
-  },
-  {
-    match: /vibe[-_]?analog[-_]?machines/i,
-    sale_price: 31.9,
-    original_price: 108.9,
-    discount_rate: 71
-  },
-  {
-    match: /melodyne[-_]?5[-_]?studio[-_]?limited[-_]?time[-_]?offer/i,
-    sale_price: 301.4,
-    original_price: 767.8,
-    discount_rate: 61
-  },
-  {
-    match: /db[-_]?30[-_]?drum[-_]?butter/i,
-    sale_price: 70.95,
-    original_price: 141.9,
-    discount_rate: 50
-  }
-];
-
-function getExactOverrideByUrlOrTitle(url, title) {
-  const hay = `${url || ''} ${title || ''}`;
-  for (const ov of EXACT_STORE_PRICE_OVERRIDES) {
-    if (ov.match.test(hay)) return ov;
-  }
-  return null;
-}
-
-async function fetchLiveProductPageData(productUrl, titleHint = '') {
-  const exact = getExactOverrideByUrlOrTitle(productUrl, titleHint);
+// Reads the live store page with a plain fetch (no JavaScript).
+// Prices come from the shared extractor: structured data only, never a guess.
+async function fetchLiveProductPageData(productUrl) {
   try {
-    if (!productUrl || !/^https?:\/\//i.test(productUrl)) {
-      return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
-    }
-    const res = await fetchWithTimeout(productUrl, {
+    if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
+    const res = await fetchWithTimeout(withStoreCurrencyHint(productUrl), {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml',
         'Accept-Language': 'en-US,en;q=0.9'
       }
     }, 7500);
-    if (!res.ok) {
-      return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
-    }
+    if (!res.ok) return null;
     const html = (await res.text()).slice(0, 260000);
 
     let imageUrl = null;
@@ -770,81 +700,19 @@ async function fetchLiveProductPageData(productUrl, titleHint = '') {
     for (const rx of imgPatterns) {
       const m = html.match(rx);
       if (m && m[1] && !/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(m[1])) {
-        imageUrl = m[1].trim().replace(/&/g, '&');
+        imageUrl = m[1].trim().replace(/&amp;/g, '&');
         break;
       }
     }
 
-    if (exact) {
-      return {
-        imageUrl,
-        liveSalePrice: exact.sale_price,
-        liveOrigPrice: exact.original_price
-      };
-    }
-
-    let detectedCurrency = 'USD';
-    const metaCurr = html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["'][^>]+content=["']([A-Z]{3})["']/i)
-      || html.match(/<meta[^>]+content=["']([A-Z]{3})["'][^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["']/i);
-    if (metaCurr && metaCurr[1]) detectedCurrency = metaCurr[1].toUpperCase();
-
-    let liveSalePrice = null;
-    let liveOrigPrice = null;
-
-    const ldBlocks = Array.from(html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi));
-    for (const blk of ldBlocks) {
-      try {
-        const parsed = JSON.parse(blk[1].trim());
-        const stack = Array.isArray(parsed) ? [...parsed] : [parsed];
-        while (stack.length > 0) {
-          const node = stack.shift();
-          if (!node || typeof node !== 'object') continue;
-          if (node.offers) {
-            const offers = Array.isArray(node.offers) ? node.offers : [node.offers];
-            for (const off of offers) {
-              const curr = String((off && off.priceCurrency) || detectedCurrency || 'USD').toUpperCase();
-              const rawP = parseFloat(String(off && (off.price ?? off.lowPrice)).replace(/,/g, ''));
-              const rawHp = parseFloat(String(off && off.highPrice).replace(/,/g, ''));
-              const pUsd = convertToUsdAmount(rawP, curr);
-              const hpUsd = convertToUsdAmount(rawHp, curr);
-              if (pUsd > 0 && pUsd < 5000) {
-                liveSalePrice = pUsd;
-                detectedCurrency = curr;
-              }
-              if (hpUsd > (liveSalePrice || 0) && hpUsd < 5000) {
-                liveOrigPrice = hpUsd;
-              }
-            }
-          }
-          for (const val of Object.values(node)) {
-            if (val && typeof val === 'object') stack.push(val);
-          }
-        }
-      } catch {}
-    }
-
-    if (!liveSalePrice) {
-      const metaPrice = html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i)
-        || html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
-      if (metaPrice && metaPrice[1]) {
-        const val = parseFloat(metaPrice[1].replace(/,/g, ''));
-        const usdVal = convertToUsdAmount(val, detectedCurrency);
-        if (usdVal > 0 && usdVal < 5000) liveSalePrice = usdVal;
-      }
-    }
-
-    if (liveSalePrice && !liveOrigPrice) {
-      const strikeMatches = Array.from(html.matchAll(/<(?:del|s|strike)[^>]*>[^<$€£]{0,12}([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)[^<]*<\/(?:del|s|strike)>/gi))
-        .map(m => convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, '')), m[1]))
-        .filter(n => Number.isFinite(n) && n > liveSalePrice && n <= liveSalePrice * 12);
-      if (strikeMatches.length > 0) {
-        liveOrigPrice = Math.min(...strikeMatches);
-      }
-    }
-
-    return { imageUrl, liveSalePrice, liveOrigPrice };
+    const prices = extractPricesFromStaticHtml(html);
+    return {
+      imageUrl,
+      liveSalePrice: prices ? prices.sale_price : null,
+      liveOrigPrice: prices ? prices.original_price : null
+    };
   } catch {
-    return exact ? { imageUrl: null, liveSalePrice: exact.sale_price, liveOrigPrice: exact.original_price } : null;
+    return null;
   }
 }
 
@@ -898,7 +766,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
     }
 
     if (!row.is_free) {
-      const liveData = await fetchLiveProductPageData(targetUrl, row.title || '');
+      const liveData = await fetchLiveProductPageData(targetUrl);
       if (liveData && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
         const nextSale = liveData.liveSalePrice;
         const nextOrig = (Number.isFinite(liveData.liveOrigPrice) && liveData.liveOrigPrice > nextSale)
@@ -966,12 +834,14 @@ function isTrustedDealPayload(payload) {
   return true;
 }
 
-async function saveDealRow(existingId, payload) {
+// pricesVerified: the prices were read from the rendered store page (Playwright).
+// Those are what the shopper sees, so a plain-fetch read must not replace them.
+async function saveDealRow(existingId, payload, { pricesVerified = false } = {}) {
   if (!payload.image_url && payload.source_url) {
     payload.image_url = await fetchProductOgImage(payload.source_url);
   }
-  if (payload.source_url) {
-    const liveData = await fetchLiveProductPageData(payload.source_url, payload.title || '');
+  if (payload.source_url && !pricesVerified) {
+    const liveData = await fetchLiveProductPageData(payload.source_url);
     if (liveData) {
       if (!payload.image_url && liveData.imageUrl) payload.image_url = liveData.imageUrl;
       if (!payload.is_free && Number.isFinite(liveData.liveSalePrice) && liveData.liveSalePrice > 0) {
@@ -984,11 +854,13 @@ async function saveDealRow(existingId, payload) {
         if (Number(payload.original_price) > payload.sale_price) {
           payload.discount_rate = Math.round(((payload.original_price - payload.sale_price) / payload.original_price) * 100);
         }
+        payload.price_history = buildOrAppendPriceHistory([], payload, String(payload.updated_at || new Date().toISOString()).slice(0, 10));
       }
     }
   }
 
-  if (!isTrustedDealPayload(payload)) return null;
+  // Prices may have changed above: check them again with the same rules as a new candidate.
+  if (!isStrictNewDealCandidate(payload)) return null;
 
   const endpoint = existingId
     ? `${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(existingId)}`
@@ -1093,132 +965,6 @@ async function discoverStoreLinksWithPlaywright(browser) {
 }
 
 
-async function extractPluginBoutiqueMainPair(page) {
-  return await page.evaluate(() => {
-    const isVis = el => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      const s = window.getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    };
-
-    const h1 = Array.from(document.querySelectorAll("h1")).find(isVis) || document.querySelector("h1");
-    const addBtn = Array.from(document.querySelectorAll("button, a, input[type='submit']")).find(el => {
-      if (!isVis(el)) return false;
-      const t = (el.innerText || el.textContent || el.value || "").trim().toLowerCase();
-      return /add to (cart|basket)|buy now|purchase/i.test(t);
-    });
-
-    // h1과 Add to Cart 버튼이 속한 공통 메인 구매 패널 찾기
-    let anchorScope = document.body;
-    if (h1 && addBtn) {
-      let cur = h1.parentElement;
-      for (let i = 0; i < 6 && cur; i++) {
-        if (cur.contains(addBtn) && isVis(cur)) {
-          anchorScope = cur;
-          break;
-        }
-        cur = cur.parentElement;
-      }
-    } else if (addBtn) {
-      anchorScope = addBtn.closest("section, form, div") || addBtn.parentElement || document.body;
-    }
-
-    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
-    const strikeEls = Array.from(anchorScope.querySelectorAll("del, s, strike, .line-through, [class*='line-through'], [class*='strike']"))
-      .filter(isVis)
-      .filter(el => {
-        const txt = (el.innerText || el.textContent || "").trim();
-        if (!/[$€£]\s*\d/.test(txt)) return false;
-        if (el.closest("[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift']")) return false;
-        return true;
-      });
-
-    for (const sEl of strikeEls) {
-      const origTxt = (sEl.innerText || sEl.textContent || "").trim();
-      let box = sEl.parentElement;
-      for (let step = 0; step < 4 && box && anchorScope.contains(box); step++) {
-        const boxTxt = (box.innerText || box.textContent || "").replace(/\s+/g, " ").trim();
-        const matches = Array.from(boxTxt.matchAll(moneyRx));
-        if (matches.length >= 2 && boxTxt.length < 260) {
-          const pctMatch = boxTxt.match(/(\d{1,2})\s*%\s*off/i);
-          return {
-            origText: origTxt,
-            saleText: boxTxt,
-            badgeDiscount: pctMatch ? Number(pctMatch[1]) : null
-          };
-        }
-        box = box.parentElement;
-      }
-    }
-
-    return null;
-  });
-}
-
-
-async function extractWavesMainPair(page) {
-  return await page.evaluate(() => {
-    const isVis = el => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      const s = window.getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    };
-    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
-    const candidates = Array.from(document.querySelectorAll("del, s, strike, .line-through, [class*='price'], [class*='sale'], [class*='list-price'], [class*='retail']"))
-      .filter(isVis);
-    for (const el of candidates) {
-      const p = el.parentElement;
-      if (!p || !isVis(p)) continue;
-      const txt = (p.innerText || p.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt.length > 2 && txt.length < 220 && (txt.match(moneyRx) || []).length >= 2) {
-        const strike = p.querySelector("del, s, strike, .line-through, [class*='line-through']");
-        return {
-          origText: strike ? (strike.innerText || strike.textContent || "").trim() : txt,
-          saleText: txt
-        };
-      }
-    }
-    return null;
-  });
-}
-
-
-async function extractFallbackPricePair(page) {
-  return await page.evaluate(() => {
-    const isVis = el => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      const s = window.getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    };
-    const moneyRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
-    const h1 = Array.from(document.querySelectorAll("h1")).find(isVis) || document.querySelector("h1");
-    const pageTitle = h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
-    const ogImg = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
-    const imageUrl = ogImg ? (ogImg.getAttribute("content") || "").trim() : "";
-
-    const blocks = Array.from(document.querySelectorAll("div, section, span, p")).filter(isVis);
-    for (const b of blocks) {
-      if (b.closest("[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift'], footer, nav")) continue;
-      const txt = (b.innerText || b.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt.length < 4 || txt.length > 180) continue;
-      const mList = Array.from(txt.matchAll(moneyRx));
-      if (mList.length >= 2) {
-        const pct = txt.match(/(\d{1,2})\s*%\s*off/i);
-        return {
-          pageTitle,
-          imageUrl,
-          rawText: txt,
-          badgeDiscount: pct ? Number(pct[1]) : null
-        };
-      }
-    }
-    return null;
-  });
-}
-
 async function verifyProductPageWithPlaywright(browser, productUrl) {
   if (!browser) return null;
   let page = null;
@@ -1226,162 +972,12 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
     page = await browser.newPage({
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     });
-    await page.goto(productUrl, { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
+    await page.goto(withStoreCurrencyHint(productUrl), { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
-    if (/pluginboutique\.com/i.test(productUrl)) {
-      const pbPair = await extractPluginBoutiqueMainPair(page);
-      if (!pbPair) return null;
-      const parseMoneyPb = txt => {
-        const out = [];
-        for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
-          const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
-          if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
-        }
-        return out;
-      };
-      const origArr = parseMoneyPb(pbPair.origText);
-      const saleArr = parseMoneyPb(pbPair.saleText).filter(v => !origArr.includes(v));
-      if (origArr.length === 0 || saleArr.length === 0) return null;
-      const salePrice = Math.min(...saleArr);
-      const origPrice = origArr.find(v => v > salePrice && v <= salePrice * 15);
-      if (!origPrice) return null;
-      const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
-      if (discountRate < 10 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
-      if (pbPair.badgeDiscount && Math.abs(pbPair.badgeDiscount - discountRate) > 12) return null;
-      const h1Text = await page.evaluate(() => {
-        const h1 = document.querySelector("h1");
-        return h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
-      });
-      const ogImg = await page.evaluate(() => {
-        const m = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
-        return m ? (m.getAttribute("content") || "").trim() : "";
-      });
-      return {
-        pageTitle: cleanTitle(h1Text || ""),
-        imageUrl: ogImg && /^https?:\/\//i.test(ogImg) ? ogImg : null,
-        sale_price: salePrice,
-        original_price: origPrice,
-        discount_rate: discountRate
-      };
-    }
-
-    if (/waves\.com/i.test(productUrl)) {
-      const wPair = await extractWavesMainPair(page);
-      if (wPair) {
-        const parseMoneyW = txt => {
-          const out = [];
-          for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
-            const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
-            if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
-          }
-          return out;
-        };
-        const wOrigArr = parseMoneyW(wPair.origText);
-        const wSaleArr = parseMoneyW(wPair.saleText).filter(v => !wOrigArr.includes(v));
-        if (wOrigArr.length > 0 && wSaleArr.length > 0) {
-          const salePrice = Math.min(...wSaleArr);
-          const origPrice = wOrigArr.find(v => v > salePrice && v <= salePrice * 25);
-          if (origPrice) {
-            const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
-            if (discountRate >= 10 && discountRate <= MAX_REASONABLE_DISCOUNT_RATE) {
-              const h1Text = await page.evaluate(() => {
-                const h1 = document.querySelector("h1");
-                return h1 ? (h1.innerText || h1.textContent || "").replace(/\s+/g, " ").trim() : "";
-              });
-              const ogImg = await page.evaluate(() => {
-                const m = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
-                return m ? (m.getAttribute("content") || "").trim() : "";
-              });
-              return {
-                pageTitle: cleanTitle(h1Text || ""),
-                imageUrl: ogImg && /^https?:\/\//i.test(ogImg) ? ogImg : null,
-                sale_price: salePrice,
-                original_price: origPrice,
-                discount_rate: discountRate
-              };
-            }
-          }
-        }
-      }
-    }
-
-    const extracted = await page.evaluate(() => {
-      const isVisible = el => {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        const st = window.getComputedStyle(el);
-        return rect.width > 0 && rect.height > 0 && st.display !== "none" && st.visibility !== "hidden";
-      };
-
-      const h1El = Array.from(document.querySelectorAll("h1")).find(isVisible) || document.querySelector("h1");
-      const pageTitle = h1El ? (h1El.innerText || h1El.textContent || "").replace(/\s+/g, " ").trim() : "";
-
-      const ogImg = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
-      const imageUrl = ogImg ? (ogImg.getAttribute("content") || "").trim() : "";
-
-      const strikeEls = Array.from(document.querySelectorAll("del, s, strike, .line-through, .oldPrice, [class*='line-through'], [class*='strike'], [class*='was'], [class*='regular']"))
-        .filter(isVisible);
-
-      let pairedSaleText = "";
-      let pairedOrigText = "";
-      for (const sEl of strikeEls) {
-        const sTxt = (sEl.innerText || sEl.textContent || "").trim();
-        if (!/[$€£]/.test(sTxt)) continue;
-        const prev = sEl.previousElementSibling;
-        const next = sEl.nextElementSibling;
-        const parent = sEl.parentElement;
-
-        if (prev && isVisible(prev) && /[$€£]/.test(prev.innerText || prev.textContent || "")) {
-          pairedSaleText = (prev.innerText || prev.textContent || "").trim();
-          pairedOrigText = sTxt;
-          break;
-        }
-        if (next && isVisible(next) && /[$€£]/.test(next.innerText || next.textContent || "")) {
-          pairedSaleText = (next.innerText || next.textContent || "").trim();
-          pairedOrigText = sTxt;
-          break;
-        }
-        if (parent && isVisible(parent)) {
-          const pTxt = (parent.innerText || parent.textContent || "").trim();
-          if (pTxt.length > 3 && pTxt.length < 160 && /[$€£]/.test(pTxt)) {
-            pairedSaleText = pTxt;
-            pairedOrigText = sTxt;
-            break;
-          }
-        }
-      }
-
-      return { pageTitle, imageUrl, pairedSaleText, pairedOrigText };
-    });
-
-    const parseMoney = txt => {
-      const out = [];
-      for (const m of String(txt || "").matchAll(/([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g)) {
-        const usd = convertToUsdAmount(parseFloat(String(m[2]).replace(/,/g, "")), m[1]);
-        if (usd >= MIN_PAID_SALE_PRICE && usd < 5000) out.push(usd);
-      }
-      return out;
-    };
-
-    const origCandidates = parseMoney(extracted.pairedOrigText);
-    const saleCandidates = parseMoney(extracted.pairedSaleText).filter(v => !origCandidates.includes(v));
-    if (origCandidates.length === 0 || saleCandidates.length === 0) return null;
-
-    const salePrice = Math.min(...saleCandidates);
-    const origPrice = origCandidates.find(v => v > salePrice && v <= salePrice * 35);
-    if (!origPrice) return null;
-
-    const discountRate = Math.round(((origPrice - salePrice) / origPrice) * 100);
-    if (discountRate < 5 || discountRate > MAX_REASONABLE_DISCOUNT_RATE) return null;
-
-    return {
-      pageTitle: cleanTitle(extracted.pageTitle || ""),
-      imageUrl: extracted.imageUrl && /^https?:\/\//i.test(extracted.imageUrl) ? extracted.imageUrl : null,
-      sale_price: salePrice,
-      original_price: origPrice,
-      discount_rate: discountRate
-    };
+    const verified = await extractPricesFromRenderedPage(page, productUrl);
+    if (!verified) return null;
+    return { ...verified, pageTitle: cleanTitle(verified.pageTitle || "") };
   } catch {
     return null;
   } finally {
@@ -1523,6 +1119,7 @@ async function syncDeals() {
       }
 
       let pricing = null;
+      let pricesVerified = false;
       let finalTitle = cand.title;
       let finalImage = null;
 
@@ -1538,6 +1135,7 @@ async function syncDeals() {
           discount_rate: verified.discount_rate,
           is_free: false
         };
+        pricesVerified = true;
         if (verified.pageTitle && verified.pageTitle.length >= 3) {
           finalTitle = verified.pageTitle;
         }
@@ -1577,7 +1175,7 @@ async function syncDeals() {
       }
 
       try {
-        const saved = await saveDealRow(null, payload);
+        const saved = await saveDealRow(null, payload, { pricesVerified });
         if (saved) {
           added++;
           console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
