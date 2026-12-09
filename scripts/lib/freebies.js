@@ -73,7 +73,7 @@ const NON_PRODUCT_PATH_RX = /\/(?:blog|news|tutorials?|articles?|category|tag|au
 const FREE_PROOF_RX = /\bfree\b|\$\s?0(?:\.00)?\b|€\s?0(?:[.,]00)?\b|open[-\s]source/i;
 // "Free" libraries that only open in a paid host are not free (8Dio: "Full Retail version of Kontakt
 // 5.8.1 or later required. Not compatible with the free Kontakt Player").
-const REQUIRES_PAID_HOST_RX = /\b(?:full\s+(?:retail\s+)?version\s+of\s+kontakt[^.]{0,30}required|not\s+compatible\s+with\s+the\s+free\s+kontakt\s+player|requires?\s+(?:the\s+)?full\s+(?:retail\s+)?(?:version\s+of\s+)?kontakt)\b/i;
+const REQUIRES_PAID_HOST_RX = /\b(?:full\s+(?:retail\s+)?version\s+of\s+kontakt[^.]{0,30}required|kontakt\s*v?\d+(?:\.\d+)*\s+full\s+retail(?:\s+version)?\s*(?:\(or\s+later\)\s*)?required|not\s+compatible\s+with\s+the\s+free\s+kontakt\s+player|requires?\s+(?:the\s+)?full\s+(?:retail\s+)?(?:version\s+of\s+)?kontakt)\b/i;
 const GONE_RX = /\b(?:page\s+not\s+found|404\s+error|no\s+longer\s+available|discontinued|product\s+(?:is\s+)?unavailable)\b/i;
 
 export function hostOf(url) {
@@ -160,6 +160,13 @@ export function dedupeFreebies(items, existingRows = []) {
 }
 
 // Rules 1 and 4 against the page as loaded: { status, text } -> { ok, reason }.
+// A listed freebie that is not one of the curated entries (i.e. it came from a store feed) and whose
+// page now shows it needs a paid host is taken down by the sync, like a 404.
+export function isCuratedFreebieUrl(url) {
+  const n = normalizeFreebieUrl(url);
+  return !!n && CURATED_FREEBIES.some(it => normalizeFreebieUrl(it.url) === n);
+}
+
 export function checkFreebiePage({ status, text }) {
   if (!Number.isFinite(status) || status >= 400) return { ok: false, reason: `HTTP ${status}` };
   const body = String(text || '').replace(/\s+/g, ' ');

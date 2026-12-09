@@ -10,7 +10,7 @@ import {
 } from './lib/price-extract.js';
 import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
 import { classifyDeal, pickProductImage, isTrustedProductImage } from './lib/taxonomy.js';
-import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow, pickAutoFreebiesForRun } from './lib/freebies.js';
+import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow, pickAutoFreebiesForRun, isCuratedFreebieUrl } from './lib/freebies.js';
 import { createDiversityGate } from './lib/order.js';
 
 function normalizeSupabaseUrl(rawUrl) {
@@ -1067,7 +1067,9 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
     const url = String(row.affiliate_url || row.source_url || '').trim();
     if (!/^https?:\/\//i.test(url)) continue;
     const loaded = await loadPage(url);
-    if (loaded && checkFreebiePage(loaded).ok) {
+    const pageCheck = loaded ? checkFreebiePage(loaded) : null;
+    const needsPaidHost = !!(pageCheck && /paid host/.test(pageCheck.reason) && !isCuratedFreebieUrl(url));
+    if (pageCheck && pageCheck.ok) {
       const touch = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
         method: 'PATCH',
         headers: {
@@ -1081,7 +1083,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
       if (touch.ok) reverified++;
       continue;
     }
-    if (!loaded || (loaded.status !== 404 && loaded.status !== 410)) continue;
+    if (!loaded || (!needsPaidHost && loaded.status !== 404 && loaded.status !== 410)) continue;
     await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
       method: 'PATCH',
       headers: {
@@ -1092,7 +1094,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
       },
       body: JSON.stringify({ is_active: false, updated_at: nowIso })
     });
-    console.log(`[FREEBIE DEACTIVATED ${loaded.status}] "${row.title}" (${url})`);
+    console.log(`[FREEBIE DEACTIVATED ${needsPaidHost ? 'needs a paid host' : loaded.status}] "${row.title}" (${url})`);
   }
   console.log(`[FREEBIES] added ${addedFree}, re-verified ${reverified}`);
 }
