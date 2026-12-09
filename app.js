@@ -1329,6 +1329,9 @@ function isValidProductImageUrl(url, deal = null) {
   if (!safeHref) return false;
   const low = safeHref.toLowerCase();
   if (low.includes('plugazit.png')) return false;
+  // Video thumbnails and generic site banners/logos are not product images (deal-taxonomy.js).
+  const tax = window.PlugAzitTaxonomy;
+  if (tax && typeof tax.isTrustedProductImage === 'function' && !tax.isTrustedProductImage(safeHref)) return false;
   if (/(favicon|avatar|og-default|share-image|gradient|backdrop|\.svg(\?|$))/i.test(low)) return false;
   if (deal && /komplete/i.test(String(deal.title || '')) && /(gradient|mesh|abstract-bg|blur)/i.test(low)) return false;
   if (deal && /bundle/i.test(String(deal.title || '')) && /(devil-?loc)/i.test(low)) return false;
@@ -1859,7 +1862,8 @@ const subCategories = {
 
 const EXCLUDED_BROKEN_URLS = [
   /cherryaudio\.com/i,
-  /babyaud\.io/i
+  /babyaud\.io/i,
+  /airwindows\.com/i // not a recognised store (owner request, 2026-12-09)
 ];
 
 function isExcludedBrokenStoreUrl(url) {
@@ -2071,9 +2075,9 @@ function mapDbCategoryToFrontend(row, isFreeDeal) {
       title: row.title, brand: row.brand || row.distributor, category: row.category,
       url: row.source_url || row.affiliate_url || '', summary: row.tags || '', isFree: isFreeDeal
     });
-    return { cat: r.cat, sub: r.sub, paidCat: r.paidCat };
+    return { cat: r.cat, sub: r.sub, paidCat: r.paidCat, tag: r.tag || '' };
   }
-  return { ...legacyMapDbCategoryToFrontend(row, isFreeDeal), paidCat: '' };
+  return { ...legacyMapDbCategoryToFrontend(row, isFreeDeal), paidCat: '', tag: '' };
 }
 
 function legacyMapDbCategoryToFrontend(row, isFreeDeal) {
@@ -2293,11 +2297,12 @@ async function fetchDealsFromSupabase() {
               : computeDisplayDiscountRate(orig, disc));
         const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
 
-        const { cat, sub, paidCat } = mapDbCategoryToFrontend(row, isFreeDeal);
+        const { cat, sub, paidCat, tag: filmTag } = mapDbCategoryToFrontend(row, isFreeDeal);
         const resolvedBrand = resolveManufacturerBrand(row.brand || row.distributor, rawTitle);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, isFreeDeal ? 0 : disc, rateNum);
-        const rawImg = row.image_url || row.img_url || "";
+        // "&amp;" left in Shopify image URLs and http:// images (mixed content) are normalized first.
+        const rawImg = String(row.image_url || row.img_url || "").trim().replace(/&amp;/gi, "&").replace(/^http:\/\//i, "https://");
         const normalizedHistory = normalizePriceHistoryPoints(
           priceHistoryInput,
           orig,
@@ -2315,6 +2320,7 @@ async function fetchDealsFromSupabase() {
           title: rawTitle,
           cat,
           sub,
+          filmTag: filmTag || '',
           paidCat: paidCat || '',
           freeType: isFreeDeal ? (expRaw ? 'limited' : 'permanent') : '',
           desc: "",
@@ -2478,7 +2484,7 @@ function renderDeals() {
     filtered = filtered.filter(d => d.sub === currentSubCat);
   }
   if (searchKeyword !== '') {
-    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword));
+    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword) || String(d.filmTag || '').toLowerCase().includes(searchKeyword));
   }
 
   filtered.sort((a, b) => {
@@ -2540,7 +2546,7 @@ function renderDeals() {
               <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>
             </div>
             <div class="deal-title">${escapeHtml(d.title)}</div>
-            <div class="sub-cat-tag"># ${escapeHtml(d.sub)}</div>
+            <div class="sub-cat-tag"># ${escapeHtml(d.sub)}${d.filmTag ? ` · ${escapeHtml(d.filmTag)}` : ''}</div>
           </div>
           <div class="deal-action-col">
             <div class="price-box">
@@ -2725,7 +2731,7 @@ function openDealDetailModal(id, skipHistory = false) {
   detailContent.innerHTML = `
     <div class="detail-top-header">
       <div>
-        <div class="detail-brand-tag">${escapeHtml(deal.brand)}${getDealCategoryLabel(deal) ? ` · ${escapeHtml(getDealCategoryLabel(deal))}` : ''} · ${escapeHtml(deal.sub)}</div>
+        <div class="detail-brand-tag">${escapeHtml(deal.brand)}${getDealCategoryLabel(deal) ? ` · ${escapeHtml(getDealCategoryLabel(deal))}` : ''} · ${escapeHtml(deal.sub)}${deal.filmTag ? ` · ${escapeHtml(deal.filmTag)}` : ''}</div>
         <h2 class="detail-main-title">${escapeHtml(deal.title)}</h2>
       </div>
       <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">

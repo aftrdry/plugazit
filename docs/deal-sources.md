@@ -30,6 +30,31 @@ audit uses:
 | Valhalla DSP | `valhalladsp.com` | freebies list | ℹ️ fixed prices, no sales; free plugins are curated |
 | TONE3000 (NAM) | `tone3000.com` | freebies list | ℹ️ free community library of NAM profiles/IRs, not store deals |
 
+### Film score / cinematic (virtual instruments, sample libraries, presets)
+
+Checked 2026-12-09. Parse rate = product pages the shared extractor priced / pages opened in the dry
+preview (see the PR for the numbers of that run).
+
+| Maker / store | Source | How | Status |
+|---|---|---|---|
+| Spitfire Audio | `spitfireaudio.com/collections/all/products.json` | Shopify JSON → page opened with `?currency=USD` | ✅ automatic. The JSON is in another currency (191/239), so the USD page (231/289) is the price of record |
+| Heavyocity | `heavyocity.com/collections/all/products.json` | Shopify JSON → page | ✅ automatic. No `<h1>`, and the regular price is struck through by CSS only, so the extractor now also reads CSS `line-through` (generic stores only) |
+| 8Dio | `8dio.com/collections/all/products.json` | Shopify JSON → page | ✅ automatic (0 sales on 2026-12-09) |
+| Native Instruments store, cinematic | `native-instruments.com/collections/all/products.json` (6 pages) | only products tagged `cinematic` / `genre-cinematic` / `genre-orchestral` **and** sold by a standard film maker (NI, Heavyocity, Spitfire, Orchestral Tools, 8Dio, Cinesamples, ProjectSAM, Sonokinetic, Strezov, Soundiron, Sonuscore, Soniccouture, Sample Logic, Audiobro, Output, Impact Soundworks, Evolution Series, Sonixinema) | ✅ automatic. "You save $332.80" is no longer read as a price; a "Page not found" page is never priced |
+| Orchestral Tools | `orchestraltools.com/store` | — | ↪️ JavaScript store, no feed or HTML prices; its sales come through the NI store; Berlin Free Orchestra curated |
+| Cinesamples | `cinesamples.com` | — | ↪️ no feed (`/products` 404); covered through the NI store |
+| ProjectSAM | `projectsam.com` | — | ↪️ host not reachable from the pipeline; covered through the NI store |
+| Sonokinetic | `sonokinetic.net` | — | ↪️ prices converted from EUR for the visitor, sales not struck through; covered through the NI store |
+| Audiobro | `audiobro.com` | — | ❌ host not reachable from the pipeline (add `audiobro.com` to the allowed hosts, then check the markup) |
+| Output | `output.com` | — | ❌ JavaScript app shell and subscription products; Output deals come through Plugin Boutique |
+| Spectrasonics | `spectrasonics.net` | — | ℹ️ fixed prices, dealers only |
+| Sample Logic | `samplelogic.com/products/` | — | ⚠️ the extractor reads the price (no sale today) but some pages start with a marketing heading ("What is ARPOLOGY STRINGS?"); semi-automatic until a sale appears |
+| u-he | `u-he.com/shop/` | — | ℹ️ fixed prices outside seasonal sales; deals come through Plugin Boutique |
+| Best Service | `bestservice.com/en/sale.html` | — | ❌ reseller, JavaScript prices in EUR |
+
+The same product sold in two stores (Heavyocity "Gravity" on heavyocity.com and in the NI store) is
+kept once, from the maker's own store (`dedupeCandidatesByProduct`).
+
 The list of blocked sources also lives in code: `BLOCKED_BRAND_SOURCES` in `scripts/lib/brand-sources.js`.
 
 ### Ways to cover the ❌ sources
@@ -50,8 +75,10 @@ The list of blocked sources also lives in code: `BLOCKED_BRAND_SOURCES` in `scri
 - Shopify JSON is only a hint: when it disagrees with the page the page wins and the sync logs
   `[PRICE HINT]`.
 - Each brand source adds at most `BRAND_SOURCE_MAX` (default 20) candidates per run, deepest discounts first.
-- Hosts this container could not reach (spitfireaudio.com, klanghelm.com, github.io) were not checked
-  for freebies; they work in GitHub Actions but are left out until verified.
+- Hosts this container could not reach (klanghelm.com, github.io, projectsam.com, audiobro.com) were not
+  checked; they may work in GitHub Actions but are left out until verified.
+- Film stores add up to 20 candidates per run (NI cinematic: 30), deepest discounts first; Heavyocity
+  keeps most of its catalogue discounted, so the list rotates as prices change.
 
 ## Categories
 
@@ -64,6 +91,33 @@ from title, brand, store hints (`/1-Instruments/`, `/2-Effects/`, tags) and, las
 - **Effects & FX:** Pitch/Vocal, Utility/Analyzer, Modulation, Amp Sim/Guitar FX
 - **Sample Packs & Presets:** Sample Packs, Presets, Drum Kits / Loops, IR / Amp Profiles (NAM captures, cab IRs)
 - **Free:** Free Synths, Free FX, Free Mixing, Free Samples/Presets (from the item's paid category)
+
+Film score detail tag (`classifyDeal(...).tag`, shown on cards and in the popup as
+"# Cinematic/Orchestral · Strings"):
+
+- instruments (`Cinematic/Orchestral`): Choir/Vocal, Strings, Brass, Woodwinds, Cinematic Percussion,
+  Cinematic Synth/Hybrid, Guitar/Bass, Keys/Harp/Mallets, Orchestra;
+- sample packs: Risers & Impacts, Foley & Ambience, Cinematic Loops, One-shots/SFX (else Cinematic Samples);
+- presets: Ambient Presets, Film/Trailer Presets.
+
+Instruments by film-library makers (Spitfire, Heavyocity, 8Dio, Orchestral Tools, …) or tagged
+cinematic by the store go to `Cinematic/Orchestral` before the keyword rules, because their ad copy
+("dynamic", "tape", "compressed") would otherwise file a drum library under Compressor. Effect plugins
+by those makers (Heavyocity PUNISH, "Creative FX Bundle") stay effects. The detail tag only uses the
+product name and the store's own tags; with no evidence there is no tag, rather than a guess.
+
+## Product images
+
+`deal-taxonomy.js` decides which images may be stored or shown (`isTrustedProductImage`), in the sync
+and on the site alike:
+
+- never a video thumbnail (`ytimg.com`, `youtube.com`, `/vi/<id>/hqdefault.jpg`, Vimeo);
+- never a site-wide banner or logo (`…PREVIEW-IMAGE…`, `homepage_hero`, `logo-…`, `og-logo`,
+  `social-share`, `default-share`, placeholder);
+- the page's og:image first, then twitter:image (Soundtoys: generic og:image, product twitter:image);
+- `&amp;` decoded and `http://` upgraded to `https://`.
+
+With no trusted image the card shows its placeholder.
 
 ## Freebies
 
@@ -79,3 +133,17 @@ from title, brand, store hints (`/1-Instruments/`, `/2-Effects/`, tags) and, las
 
 The sync inserts new freebies that pass, and deactivates (never deletes) a listed freebie whose page
 returns 404/410.
+
+Also:
+
+- a "free" library that needs a paid host is not free (8Dio: "Full Retail version of Kontakt required,
+  not compatible with the free Kontakt Player");
+- blocked domains are never listed whatever the page says (`BLOCKED_FREEBIE_DOMAINS`: airwindows.com,
+  removed 2026-12-09 at the owner's request); the sync's `BLOCKED_DOMAINS` and the site's
+  `EXCLUDED_BROKEN_URLS` block it too.
+
+Film score freebies (2026-12-09): Spitfire BBC Symphony Orchestra Discover, Orchestral Tools Berlin
+Free Orchestra, Heavyocity Foundations Staccato Strings / Staccato Brass / Emotive Choir / Piano. Left
+out: 8Dio free libraries (need full Kontakt), NI Irish Harp / Ethereal Earth (only inside Komplete
+Start, already listed), Spitfire LABS (no per-instrument product page the pipeline can read),
+Pianobook (community uploads of uneven quality).

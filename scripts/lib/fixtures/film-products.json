@@ -1,0 +1,236 @@
+{
+ "_source": "Trimmed from heavyocity.com and native-instruments.com /products.json on 2026-12-09",
+ "heavyocity": [
+  {
+   "title": "Psychosis",
+   "handle": "psychosis",
+   "vendor": "Heavyocity Media",
+   "product_type": "",
+   "tags": [],
+   "body_html": " Fear By Design Psychosis is an unhinged toolkit of jumpscares, stings, twisted textures, unnerving rhythms, and unconventional organic instruments to conjure y",
+   "variants": [
+    {
+     "price": "329.00",
+     "compare_at_price": "399.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "AEON Melodic",
+   "handle": "aeon-melodic",
+   "vendor": "Heavyocity Store",
+   "product_type": "",
+   "tags": [
+    "Hybrid",
+    "Keys &amp; Synth",
+    "Kontakt",
+    "NKS Ready",
+    "Virtual Instruments"
+   ],
+   "body_html": " From Lyrical and expressive to dark and aggressive, AEON Melodic gives you 25 GB (12.86GB on disk) of organic and synth melodic instruments, arpeggiated instru",
+   "variants": [
+    {
+     "price": "49.00",
+     "compare_at_price": "299.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "GRAVITY",
+   "handle": "gravity",
+   "vendor": "Heavyocity Store",
+   "product_type": "",
+   "tags": [
+    "Gravity",
+    "Hybrid",
+    "Kontakt",
+    "NKS Ready",
+    "Virtual Instruments"
+   ],
+   "body_html": " GRAVITY is not just another virtual instrument - it's like having an award-winning sound design team at your fingertips. Experience the most dynamic collection",
+   "variants": [
+    {
+     "price": "179.00",
+     "compare_at_price": "449.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Ensemble Drums Collection",
+   "handle": "ms-ensembledrums",
+   "vendor": "Heavyocity Store",
+   "product_type": "",
+   "tags": [
+    "Kontakt",
+    "Master Sessions",
+    "NKS Ready",
+    "Percussion",
+    "Virtual Instruments"
+   ],
+   "body_html": " Embark on a rhythmic journey with Heavyocity's Master Sessions Ensemble Drums. It features multi-sampled ensemble kits and over 300 tempo-synced loops. ",
+   "variants": [
+    {
+     "price": "49.00",
+     "compare_at_price": "149.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Staccato Strings",
+   "handle": "foundations-staccato-strings",
+   "vendor": "Heavyocity Media",
+   "product_type": "",
+   "tags": [],
+   "body_html": " Featuring short, crisp staccatos paired with a layer of our signature sound design, all housed in a highly customizable interface – FOUNDATIONS | Staccato Stri",
+   "variants": [
+    {
+     "price": "0.00",
+     "compare_at_price": null,
+     "available": true
+    }
+   ]
+  }
+ ],
+ "nativeInstruments": [
+  {
+   "title": "Delay Pro",
+   "handle": "delay-pro",
+   "vendor": "AIR Music Technology",
+   "product_type": "",
+   "tags": [
+    "bundles",
+    "delay",
+    "effects",
+    "music-creation",
+    "other-bundles",
+    "partner-intro-offer"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "29.00",
+     "compare_at_price": "99.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Runa 2 - Cinematic Articulations",
+   "handle": "runa-2-cinematic-articulations",
+   "vendor": "Wavelet Audio",
+   "product_type": "",
+   "tags": [
+    "cinematic",
+    "concept-arrangement",
+    "concept-phrase-sampling",
+    "concept-sample-based",
+    "genre-ambient",
+    "genre-cinematic",
+    "genre-folk",
+    "instruments",
+    "kontakt-instruments",
+    "music-creation",
+    "partner-intro-offer",
+    "platform-kontakt",
+    "strings",
+    "use-case-composition",
+    "use-case-game-audio",
+    "use-case-scoring"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "143.20",
+     "compare_at_price": "179.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Gravity",
+   "handle": "gravity",
+   "vendor": "Heavyocity Media",
+   "product_type": "KOMPLETE Instrument",
+   "tags": [
+    "cinematic",
+    "instruments",
+    "music-creation"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "179.00",
+     "compare_at_price": "449.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Berlin Strings",
+   "handle": "berlin-strings",
+   "vendor": "Orchestral Tools",
+   "product_type": "KOMPLETE Instrument",
+   "tags": [
+    "cinematic",
+    "instruments",
+    "music-creation",
+    "strings"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "349.50",
+     "compare_at_price": "699.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Metropolis Ark 1",
+   "handle": "metropolis-ark-1",
+   "vendor": "Orchestral Tools",
+   "product_type": "KOMPLETE Instrument",
+   "tags": [
+    "cinematic",
+    "instruments",
+    "music-creation",
+    "strings"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "274.50",
+     "compare_at_price": "549.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Symphony Series - Woodwind",
+   "handle": "symphony-series-woodwind",
+   "vendor": "Native Instruments",
+   "product_type": "KOMPLETE Instrument",
+   "tags": [
+    "cinematic",
+    "instruments",
+    "komplete-26-ce",
+    "music-creation",
+    "vchr-kontakt-content",
+    "vchr-sseries-exclusion",
+    "woodwind"
+   ],
+   "body_html": "",
+   "variants": [
+    {
+     "price": "249.50",
+     "compare_at_price": "499.00",
+     "available": true
+    }
+   ]
+  }
+ ]
+}

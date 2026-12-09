@@ -31,26 +31,49 @@ export const CURATED_FREEBIES = [
   { brand: 'Neural Amp Modeler', title: 'Neural Amp Modeler (NAM Amp Sim Plugin)', category: 'Effects & FX', url: 'https://www.neuralampmodeler.com/users', kind: 'permanent' },
   { brand: 'TONE3000', title: 'TONE3000 NAM Profiles & IR Library', category: 'Sample Packs & Presets', url: 'https://www.tone3000.com/about', kind: 'permanent' },
   { brand: 'MeldaProduction', title: 'MFreeFXBundle (37 Free Effects)', category: 'Effects & FX', url: 'https://www.meldaproduction.com/MFreeFXBundle', kind: 'permanent' },
-  { brand: 'Airwindows', title: 'Airwindows Consolidated (Open-Source FX Collection)', category: 'Effects & FX', url: 'https://www.airwindows.com/consolidated/', kind: 'permanent' },
   { brand: 'Softube', title: 'Saturation Knob (Saturation Plugin)', category: 'Mixing & Mastering', url: 'https://www.softube.com/plug-ins/saturation-knob', kind: 'permanent' },
   { brand: 'Decent Samples', title: 'Decent Sampler (Sample Player Plugin)', category: 'Synths & Instruments', url: 'https://www.decentsamples.com/product/decent-sampler-plugin/', kind: 'permanent' },
   { brand: 'iZotope', title: 'Vinyl (Lo-Fi Plugin)', category: 'Effects & FX', url: 'https://izotope.com/products/vinyl', kind: 'permanent' },
   { brand: 'iZotope', title: 'Ozone Imager (Stereo Imaging Plugin)', category: 'Mixing & Mastering', url: 'https://izotope.com/products/ozone-imager', kind: 'permanent' },
-  { brand: 'Acustica Audio', title: 'VISTA (Audio & Plugin Analyzer)', category: 'Mixing & Mastering', url: 'https://www.acustica-audio.com/shop/products/VISTA', kind: 'permanent' }
+  { brand: 'Acustica Audio', title: 'VISTA (Audio & Plugin Analyzer)', category: 'Mixing & Mastering', url: 'https://www.acustica-audio.com/shop/products/VISTA', kind: 'permanent' },
+
+  // Film score / cinematic. Each runs in a free player (Spitfire Audio app, SINE Player, free Kontakt Player):
+  // 8Dio's free libraries were left out because they need the paid full version of Kontakt, and NI's free
+  // cinematic instruments (Irish Harp, Ethereal Earth) only come inside Komplete Start, listed above.
+  { brand: 'Spitfire Audio', title: 'BBC Symphony Orchestra Discover (Free Orchestra Library)', category: 'Synths & Instruments', url: 'https://www.spitfireaudio.com/products/bbc-symphony-orchestra-discover', kind: 'permanent' },
+  { brand: 'Orchestral Tools', title: 'Berlin Free Orchestra (Free Orchestral Library for SINE)', category: 'Synths & Instruments', url: 'https://www.orchestraltools.com/berlin-free-orchestra', kind: 'permanent' },
+  { brand: 'Heavyocity', title: 'Foundations Staccato Strings (Free Cinematic Strings)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-staccato-strings', kind: 'permanent' },
+  { brand: 'Heavyocity', title: 'Foundations Staccato Brass (Free Cinematic Brass)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-staccato-brass', kind: 'permanent' },
+  { brand: 'Heavyocity', title: 'Foundations Emotive Choir (Free Choir Library)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/emotive-choir', kind: 'permanent' },
+  { brand: 'Heavyocity', title: 'Foundations Piano (Free Scoring Piano)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-piano', kind: 'permanent' }
 ];
 
 export const FREEBIE_DOMAINS = [
   'xferrecords.com', 'tokyodawn.net', 'kilohearts.com', 'native-instruments.com', 'u-he.com', 'voxengo.com',
   'youlean.co', 'polyversemusic.com', 'valhalladsp.com', 'neuralampmodeler.com', 'tone3000.com',
-  'meldaproduction.com', 'airwindows.com', 'softube.com', 'decentsamples.com', 'izotope.com',
-  'acustica-audio.com', 'pluginboutique.com', 'spitfireaudio.com', 'arturia.com', 'vital.audio'
+  'meldaproduction.com', 'softube.com', 'decentsamples.com', 'izotope.com',
+  'acustica-audio.com', 'pluginboutique.com', 'spitfireaudio.com', 'arturia.com', 'vital.audio',
+  'orchestraltools.com', 'heavyocity.com'
 ];
+
+// Never listed, whatever the page says (removed on 2026-12-09 at the owner's request).
+export const BLOCKED_FREEBIE_DOMAINS = [
+  { domain: 'airwindows.com', reason: 'not a recognised store; product images were YouTube thumbnails' }
+];
+
+export function isBlockedFreebieUrl(url) {
+  const host = hostOf(url);
+  return !!host && BLOCKED_FREEBIE_DOMAINS.some(b => host === b.domain || host.endsWith(`.${b.domain}`));
+}
 
 const DB_CATEGORIES = ['Effects & FX', 'Mixing & Mastering', 'Synths & Instruments', 'Sample Packs & Presets'];
 const CONDITIONAL_FREE_RX = /\b(?:free\s+with\s+(?:any\s+)?(?:purchase|order|subscription)|free\s+gift|bonus\s+(?:with|when)|when\s+you\s+(?:buy|spend|purchase)|with\s+any\s+purchase|spend\s+[$€£]?\d+|free\s+trial|trial\s+version|demo\s+version|requires?\s+(?:purchase|paid))\b/i;
 const SPAM_RX = /\b(?:cracked?|warez|keygen|torrent|pirate|nulled|free\s+(?:pdf|ebook|course|tutorial))\b/i;
 const NON_PRODUCT_PATH_RX = /\/(?:blog|news|tutorials?|articles?|category|tag|author|search\?|feed|cart|checkout|account|login)(?:\/|$)/i;
 const FREE_PROOF_RX = /\bfree\b|\$\s?0(?:\.00)?\b|€\s?0(?:[.,]00)?\b|open[-\s]source/i;
+// "Free" libraries that only open in a paid host are not free (8Dio: "Full Retail version of Kontakt
+// 5.8.1 or later required. Not compatible with the free Kontakt Player").
+const REQUIRES_PAID_HOST_RX = /\b(?:full\s+(?:retail\s+)?version\s+of\s+kontakt[^.]{0,30}required|not\s+compatible\s+with\s+the\s+free\s+kontakt\s+player|requires?\s+(?:the\s+)?full\s+(?:retail\s+)?(?:version\s+of\s+)?kontakt)\b/i;
 const GONE_RX = /\b(?:page\s+not\s+found|404\s+error|no\s+longer\s+available|discontinued|product\s+(?:is\s+)?unavailable)\b/i;
 
 export function hostOf(url) {
@@ -97,6 +120,7 @@ export function validateFreebie(item, now = new Date()) {
   if (!u.pathname || u.pathname === '/') return { ok: false, reason: 'root page, not a product page' };
   if (NON_PRODUCT_PATH_RX.test(u.pathname)) return { ok: false, reason: 'not a product page' };
   const host = hostOf(url);
+  if (isBlockedFreebieUrl(url)) return { ok: false, reason: `blocked domain ${host}` };
   if (!FREEBIE_DOMAINS.some(d => host === d || host.endsWith(`.${d}`))) return { ok: false, reason: `untrusted domain ${host}` };
   const text = `${title} ${item.note || ''}`;
   if (SPAM_RX.test(text)) return { ok: false, reason: 'spam' };
@@ -142,6 +166,7 @@ export function checkFreebiePage({ status, text }) {
   if (body.length < 200) return { ok: false, reason: 'empty page' };
   if (GONE_RX.test(body.slice(0, 1500))) return { ok: false, reason: 'product gone' };
   if (!FREE_PROOF_RX.test(body)) return { ok: false, reason: 'page does not say it is free' };
+  if (REQUIRES_PAID_HOST_RX.test(body)) return { ok: false, reason: 'needs a paid host (full Kontakt)' };
   return { ok: true, reason: '' };
 }
 

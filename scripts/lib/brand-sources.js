@@ -35,8 +35,48 @@ export const SHOPIFY_SOURCES = [
     origin: 'https://www.izotope.com',
     collection: 'all',
     brand: 'iZotope'
+  },
+
+  // Film score / cinematic (virtual instruments, sample libraries, presets). Checked 2026-12-09.
+  {
+    name: 'Spitfire Audio',
+    origin: 'https://www.spitfireaudio.com',
+    collection: 'all',
+    brand: 'Spitfire Audio',
+    tagSummary: true // page prices follow ?currency=USD (withStoreCurrencyHint); the JSON is in another currency
+  },
+  {
+    name: 'Heavyocity',
+    origin: 'https://heavyocity.com',
+    collection: 'all',
+    brand: 'Heavyocity',
+    tagSummary: true
+  },
+  {
+    name: '8Dio',
+    origin: 'https://8dio.com',
+    collection: 'all',
+    brand: '8Dio',
+    tagSummary: true
+  },
+  {
+    // The NI store also sells libraries by other makers (Sonokinetic, Cinesamples, ProjectSAM, Orchestral
+    // Tools, Strezov, ...). Only its cinematic/orchestral tags, and only from the standard makers below.
+    name: 'Native Instruments (Cinematic)',
+    origin: 'https://www.native-instruments.com',
+    collection: 'all',
+    brand: null,
+    include: { tags: /^(?:cinematic|genre-cinematic|genre-orchestral|orchestral)$/i },
+    vendors: /^(?:native instruments|heavyocity(?: media)?|spitfire audio|orchestral tools|8dio|cinesamples|projectsam|sonokinetic|strezov sampling|soundiron|sonuscore|soniccouture|sample logic|audiobro|output|impact soundworks|evolution series|sonixinema)$/i,
+    vendorAlias: { 'heavyocity media': 'Heavyocity' },
+    tagSummary: true,
+    pages: 6, // 1,000+ products
+    max: 30
   }
 ];
+
+// Store tags that say what a film-score product is; passed to the classifier as the store's own words.
+const FILM_TAG_RX = /^(?:cinematic|genre-cinematic|genre-orchestral|genre-ambient|orchestral|strings|brass|woodwinds?|choir|vocals?|percussion|drums|piano|keys|synth|pads?|textures?|ambient|sound-design|use-case-sound-design|trailer|hybrid|loops?|one-shots?|presets?|risers?|impacts?|hits?|foley|fx|sfx|kontakt|nks ready|virtual instrument|sample library)$/i;
 
 export const LISTING_SOURCES = [
   {
@@ -62,7 +102,20 @@ export const BLOCKED_BRAND_SOURCES = [
   { brand: 'FabFilter', url: 'https://www.fabfilter.com/shop', status: 'no on-page sale price', reason: 'Prices are shown in a region-routed checkout (checkout.fabfilter.com) after a product is added; product pages carry no price.' },
   { brand: 'Neural DSP', url: 'https://neuraldsp.com/plugins', status: 'geo pricing, cart discounts', reason: 'Prices follow the visitor region (EUR here) and sales are applied in the cart, so the product page does not show the sale.' },
   { brand: 'Valhalla DSP', url: 'https://valhalladsp.com/shop/', status: 'no sales', reason: 'Fixed prices, no discounts; only the free plugins are curated.' },
-  { brand: 'TONE3000', url: 'https://www.tone3000.com', status: 'free community library', reason: 'NAM captures/IRs are free uploads, not store deals; only the free Neural Amp Modeler plugin is curated.' }
+  { brand: 'TONE3000', url: 'https://www.tone3000.com', status: 'free community library', reason: 'NAM captures/IRs are free uploads, not store deals; only the free Neural Amp Modeler plugin is curated.' },
+
+  // Film score makers without an automatic source of their own (2026-12-09). Several of them are
+  // covered through the Native Instruments store source (vendor list in SHOPIFY_SOURCES).
+  { brand: 'Orchestral Tools', url: 'https://www.orchestraltools.com/store', status: 'covered via NI store', reason: 'Store is rendered by JavaScript with no products.json and no prices in the HTML; its sales (Metropolis Ark, Berlin series) are read from the Native Instruments store. Berlin Free Orchestra is curated as a freebie.' },
+  { brand: 'Cinesamples', url: 'https://cinesamples.com', status: 'covered via NI store', reason: 'No public product feed (/products 404, no Shopify JSON); its libraries on sale in the Native Instruments store are collected there.' },
+  { brand: 'ProjectSAM', url: 'https://projectsam.com', status: 'covered via NI store', reason: 'projectsam.com (no www) is not reachable from this pipeline (host not allowed); its libraries on sale in the Native Instruments store are collected there.' },
+  { brand: 'Sonokinetic', url: 'https://www.sonokinetic.net/products/', status: 'covered via NI store', reason: 'Prices are converted from EUR for the visitor ($302.38) and sales are not struck through, so a sale cannot be told from the list price; collected from the Native Instruments store.' },
+  { brand: 'Audiobro', url: 'https://audiobro.com', status: 'not reachable', reason: 'audiobro.com (no www) is not reachable from this pipeline (host not allowed); add the host, then check its store markup.' },
+  { brand: 'Output', url: 'https://output.com/products', status: 'app shell, subscription', reason: 'The product pages are a JavaScript app shell (3.6 KB HTML) and most products are part of a subscription; Output deals come in through Plugin Boutique.' },
+  { brand: 'Spectrasonics', url: 'https://www.spectrasonics.net', status: 'no direct sales', reason: 'Fixed prices, sold through dealers; the official site has no store prices or sales to read.' },
+  { brand: 'Sample Logic', url: 'https://www.samplelogic.com/products/', status: 'parsed, no sale; titles unreliable', reason: 'The extractor reads the price (Ethno Fury $199, no sale) but some pages start with a marketing heading ("What is ARPOLOGY STRINGS?"), so titles need the listing text; semi-automatic until a sale appears.' },
+  { brand: 'u-he', url: 'https://u-he.com/shop/', status: 'rare sales', reason: 'Fixed prices outside seasonal sales; the free TyrellN6 is curated. Zebra and Hive deals come in through Plugin Boutique.' },
+  { brand: 'Best Service', url: 'https://www.bestservice.com/en/sale.html', status: 'JavaScript prices, EUR', reason: 'A reseller whose sale page fills prices with JavaScript in EUR; not collected.' }
 ];
 
 const EXCLUDE_TITLE_RX = /\b(?:gift\s*card|subscription|membership|rent[-\s]*to[-\s]*own|upgrade|crossgrade|update\s+from|apollo|volt\b|uafx|interface|pedal|sphere\s+l22|hardware|academic|edu(?:cation)?\s+(?:version|license))\b/i;
@@ -94,13 +147,18 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
     if (tags.some(t => EXCLUDE_TAG_RX.test(t.trim()))) continue;
     if (EXCLUDE_TYPE_RX.test(p.product_type || '')) continue;
     if (EXCLUDE_TITLE_RX.test(p.title)) continue;
+    if (source.include && source.include.tags && !tags.some(t => source.include.tags.test(t.trim()))) continue;
+    const vendor = String(p.vendor || '').trim();
+    if (source.vendors && !source.vendors.test(vendor)) continue;
 
     const link = `${source.origin}/products/${p.handle}`;
     if (seen.has(link)) continue;
     seen.add(link);
 
-    const brand = source.brand || String(p.vendor || '').trim() || source.name;
-    const typeTags = tags.filter(t => /^(?:category|type|instrument|effect)/i.test(t)).join(' ');
+    const alias = source.vendorAlias && source.vendorAlias[vendor.toLowerCase()];
+    const brand = source.brand || alias || vendor || source.name;
+    const typeTags = tags.filter(t => /^(?:category|type|instrument|effect)/i.test(t) || (source.tagSummary && FILM_TAG_RX.test(t.trim())))
+      .map(t => (source.tagSummary ? `tag:${t.trim()}` : t)).join(' ');
     out.push({
       title: String(p.title).trim(),
       summary: [p.product_type, typeTags, String(p.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)].filter(Boolean).join(' · '),
@@ -121,6 +179,24 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
     if (!picked.includes(c)) picked.push(c);
   }
   return picked;
+}
+
+// One product sold in two stores (Heavyocity "Gravity" on heavyocity.com and in the Native Instruments
+// store): keep the first one, i.e. the maker's own store (SHOPIFY_SOURCES lists makers before resellers).
+export function productKey(brand, title) {
+  return `${String(brand || '').toLowerCase().replace(/\s+(?:media|audio|sampling)$/, '').replace(/[^a-z0-9]+/g, '')}|${String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}`;
+}
+
+export function dedupeCandidatesByProduct(cands) {
+  const seen = new Set();
+  const out = [];
+  for (const c of Array.isArray(cands) ? cands : []) {
+    const k = productKey(c.brand, c.title);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(c);
+  }
+  return out;
 }
 
 // Rendered listing anchors -> candidate links for one listing source.
@@ -163,7 +239,7 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
     try {
       page = await browser.newPage({ userAgent: UA });
       const products = [];
-      for (let n = 1; n <= 4; n++) {
+      for (let n = 1; n <= (source.pages || 4); n++) {
         const resp = await page.goto(productsJsonUrl(source, n), { waitUntil: 'domcontentloaded', timeout: 25000 });
         if (!resp || !resp.ok()) break;
         let json = null;
@@ -172,7 +248,7 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
         products.push(...batch);
         if (batch.length < 250) break;
       }
-      const cands = shopifyCandidatesFromProducts(products, source, { max });
+      const cands = shopifyCandidatesFromProducts(products, source, { max: Math.min(source.max || max, max * 2) });
       log.log(`[DISCOVER] ${source.name}: ${products.length} products, ${cands.length} sale candidates`);
       found.push(...cands);
     } catch (e) {
@@ -201,8 +277,10 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
       if (page) await page.close().catch(() => {});
     }
   }
-  return found;
+  const unique = dedupeCandidatesByProduct(found);
+  if (unique.length < found.length) log.log(`[DISCOVER] ${found.length - unique.length} duplicate products across stores skipped (maker store kept)`);
+  return unique;
 }
 
 // Hosts whose candidates must be priced from the rendered page (never from feed text).
-export const RENDER_VERIFIED_HOST_RX = /pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com|uaudio\.com|plugin-alliance\.com|izotope\.com|soundtoys\.com|acustica-audio\.com/i;
+export const RENDER_VERIFIED_HOST_RX = /pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com|uaudio\.com|plugin-alliance\.com|izotope\.com|soundtoys\.com|acustica-audio\.com|heavyocity\.com|8dio\.com|native-instruments\.com/i;

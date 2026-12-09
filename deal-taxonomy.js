@@ -57,7 +57,7 @@
     // saturation / tape
     [/\b(saturat\w*|tape|decapitator|devil-?loc|radiator|distort\w*|warmth|tube|fuzz|overdrive|bit\s*crush\w*|rc-?20|retro\s*color|saturn|trash|heat|ampex|studer|j37|kramer|drum\s*butter|db-?30|bx_saturator|taupe|gainstation|clipper)\b/i, 'mixing', 'Saturation/Tape'],
     // reverb / delay
-    [/\b(reverb|verb|delay|echo|echoboy|primal\s*tap|h-?delay|timeless|supermassive|vintage\s*verb|plate\s+reverb|valhalla\s+room|shimmer|space\s*echo|galaxy\s*tape|crystalline|neoverb|atlas\s+reverb|ocean\s+way|capitol\s+chambers|sound\s+city|superplate|little\s*plate|plate\s+reverb|hitsville\s+reverb)\b/i, 'mixing', 'Reverb/Delay'],
+    [/\b(reverb|verb|delay|echo|echoboy|primal\s*tap|h-?delay|timeless|supermassive|vintage\s*verb|plate\s+reverb|valhalla\s+room|shimmer|space\s*echo|galaxy\s*tape|crystalline|neoverb|atlas\s+reverb|ocean\s+way|capitol\s+chambers|sound\s+city|superplate|little\s*plate|plate\s+reverb|hitsville\s+reverb|cinematic\s+rooms|seventh\s+heaven)\b/i, 'mixing', 'Reverb/Delay'],
     // de-esser / dynamic EQ / resonance
     [/\b(de-?ess\w*|dynamic\s*eq|soothe|pure:?smooth|resonance\s+suppress\w*|multiband|pro-?mb|pro-?ds|splitq|spliteq|f6\b|bx_dyneq|dyneq)\b/i, 'mixing', 'De-Esser/Dynamic'],
     // compressor / limiter / transient
@@ -137,7 +137,96 @@
     return Math.max(0, Math.round((storeDay - today) / DAY));
   }
 
-  var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack)\b/i;
+  // ---------------------------------------------------------------------------
+  // Product images
+  // ---------------------------------------------------------------------------
+  // A product image must show the product. Video thumbnails (a store's og:image can be its YouTube
+  // demo: https://i.ytimg.com/vi/<id>/hqdefault.jpg) and a site's generic share banner or logo
+  // ("Soundtoys_PREVIEW-IMAGE.png", "/assets/logo-<hash>.png", "og-logo-ham.jpg") are not, so they
+  // are never stored or shown; the card falls back to its placeholder instead.
+  var VIDEO_IMAGE_HOST_RX = /(^|\.)(ytimg\.com|youtube\.com|youtube-nocookie\.com|youtu\.be|ggpht\.com|vimeocdn\.com|vimeo\.com)$/i;
+  var GENERIC_IMAGE_FILE_RX = /(preview[-_]?image|homepage[-_]?hero|og[-_]?(?:logo|default)|default[-_]?(?:og|share|social)|share[-_]?image|social[-_]?share|site[-_]?(?:image|preview)|placeholder|no[-_]?image|(?:^|[-_.])logo(?:[-_.]|$)|favicon|apple-touch-icon)/i;
+
+  // "&amp;" left over from HTML attributes breaks Shopify image parameters.
+  function cleanImageUrl(url) {
+    return String(url == null ? '' : url).trim().replace(/&amp;/gi, '&');
+  }
+
+  // Returns a reason ('video-thumbnail' | 'generic-banner' | 'invalid') or '' when the image is usable.
+  function untrustedImageReason(url) {
+    var u;
+    try { u = new URL(cleanImageUrl(url)); } catch (e) { return 'invalid'; }
+    if (!/^https?:$/.test(u.protocol)) return 'invalid';
+    if (VIDEO_IMAGE_HOST_RX.test(u.hostname)) return 'video-thumbnail';
+    if (/\/vi(?:_webp)?\/[A-Za-z0-9_-]{11}\/(?:hq|mq|sd|maxres)?default\b/i.test(u.pathname)) return 'video-thumbnail';
+    var file = decodeURIComponent(u.pathname.split('/').pop() || '');
+    if (GENERIC_IMAGE_FILE_RX.test(file)) return 'generic-banner';
+    return '';
+  }
+
+  function isTrustedProductImage(url) {
+    return !!url && untrustedImageReason(url) === '';
+  }
+
+  // First usable image of a page: og:image, then twitter:image, then others (Soundtoys pages give a
+  // generic og:image but a product-specific twitter:image).
+  function pickProductImage(candidates) {
+    var list = Array.isArray(candidates) ? candidates : [];
+    for (var i = 0; i < list.length; i++) {
+      if (isTrustedProductImage(list[i])) return cleanImageUrl(list[i]).replace(/^http:\/\//i, 'https://');
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Film score / cinematic (Film Score, Cinematic, Trailer, Underscore)
+  // ---------------------------------------------------------------------------
+  // Makers whose catalogue is (almost) all orchestral / cinematic libraries. Their instruments go to
+  // synth / 'Cinematic/Orchestral' even when the product name says nothing ("AEON", "GRAVITY", "Eternity"),
+  // unless the name says it is an effect plugin (Heavyocity PUNISH, "Creative FX Bundle").
+  var FILM_LIBRARY_BRAND_RX = /\b(spitfire(?:\s+audio)?|heavyocity|8dio|orchestral\s+tools|cinesamples|projectsam|sonokinetic|strezov(?:\s+sampling)?|soundiron|sonuscore|soniccouture|audiobro|sample\s+logic|impact\s+soundworks|evolution\s+series|sonixinema|audio\s+imperia|vienna\s+symphonic\s+library|vsl|eastwest|cinematique\s+instruments)\b/i;
+  var FILM_WORD_RX = /\b(cinematic|cinema|film\s*scor\w*|scoring|trailer|underscore|orchestra\w*|symphon\w*|epic|choir|choral)\b/i;
+  var FILM_STORE_TAG_RX = /\btag:(?:cinematic|genre-cinematic|genre-orchestral|orchestral|trailer)\b/i;
+  var FILM_FX_RX = /\b(punish|fx\s+(?:bundle|collection)|creative\s+fx|microfx|effects?\s+(?:plugin|bundle|suite)|reverb|delay|compressor|saturat\w*|eq)\b/i;
+
+  // Detail tag shown next to the sub-category: instruments, then sample packs, then presets.
+  var FILM_INSTRUMENT_TAGS = [
+    [/\b(choir|choral|voices?|vocal\w*|soprano|alto|tenor|chant\w*)\b/i, 'Choir/Vocal'],
+    [/\b(strings?|violins?|violas?|cellos?|contrabass\w*|double\s+bass|spiccato|pizzicato)\b/i, 'Strings'],
+    [/\b(brass|horns?|trumpets?|trombones?|tubas?|cimbasso)\b/i, 'Brass'],
+    [/\b(woodwinds?|flutes?|clarinets?|oboes?|bassoons?|piccolo|whistles?)\b/i, 'Woodwinds'],
+    [/\b(percussion|drums?|taiko|timpani|metals|woods|hits?|damage|toms?)\b/i, 'Cinematic Percussion'],
+    [/\b(synth\w*|hybrid|pads?|pulses?|textures?|ambient|atmos\w*|drones?|soundscapes?|evolve|aeon|mosaic|sound\s+design|modular|leads?|plucks?)\b/i, 'Cinematic Synth/Hybrid'],
+    [/\b(guitars?|bass|basses|banjo|mandolin|ukulele|bouzouki)\b/i, 'Guitar/Bass'],
+    [/\b(pianos?|keys|celesta|harps?|mallets?|marimba|vibraphone|glockenspiel|music\s+box|bells?)\b/i, 'Keys/Harp/Mallets'],
+    [/\b(orchestra\w*|symphon\w*|ensembles?|ark|scoring)\b/i, 'Orchestra']
+  ];
+  var FILM_SAMPLE_TAGS = [
+    [/\b(risers?|impacts?|hits?|braams?|whooshe?s?|swells?|stingers?|booms?|transitions?)\b/i, 'Risers & Impacts'],
+    [/\b(foley|ambien\w*|atmospheres?|field\s+recordings?|room\s+tones?|backgrounds?|nature|environments?)\b/i, 'Foley & Ambience'],
+    [/\b(loops?|construction\s+kits?|grooves?|rhythms?|stems?)\b/i, 'Cinematic Loops'],
+    [/\b(one[-\s]?shots?|sfx|sound\s+effects?)\b/i, 'One-shots/SFX']
+  ];
+  var FILM_PRESET_TAGS = [
+    [/\b(ambient|atmos\w*|drones?|soundscapes?|pads?)\b/i, 'Ambient Presets'],
+    [/[\s\S]*/, 'Film/Trailer Presets']
+  ];
+
+  function firstTag(rules, text) {
+    for (var i = 0; i < rules.length; i++) if (rules[i][0].test(text)) return rules[i][1];
+    return '';
+  }
+
+  // isFilm: a film-score product; byBrand: made by a film-library maker.
+  function filmProfile(head, brand, summary) {
+    var byBrand = FILM_LIBRARY_BRAND_RX.test(brand) || FILM_LIBRARY_BRAND_RX.test(head);
+    var byWords = FILM_WORD_RX.test(head) || FILM_STORE_TAG_RX.test(summary);
+    // The store itself files it as cinematic/orchestral (tag:cinematic from a Shopify source).
+    var byStoreTag = FILM_STORE_TAG_RX.test(summary);
+    return { isFilm: byBrand || byWords, byBrand: byBrand, byStoreTag: byStoreTag };
+  }
+
+  var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|foley\s+library|sound\s+effects?\s+(?:library|pack|collection)|sfx\s+(?:library|pack|collection)|risers?\s+(?:&|and)\s+impacts?|trailer\s+(?:sfx|hits|toolkit)|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack)\b/i;
   var PLUGIN_SIGNAL_RX = /\b(plug-?in|vst3?|aax|\bau\b|clap|standalone|synth(?:esizer)?\s+plugin|effect\s+plugin|instrument\s+plugin)\b/i;
 
   function norm(s) {
@@ -208,6 +297,15 @@
       return true;
     };
 
+    // Film-library makers: instruments are 'Cinematic/Orchestral' unless the name says effect plugin.
+    // Their descriptions are ad copy ("dynamic", "tape"), so the generic keyword rules would misfile
+    // them (Heavyocity "Ethnic Drum Ensembles" is not a compressor).
+    var film = filmProfile(head, brand, summary);
+    if (!cat && (film.byBrand || film.byStoreTag) && hint !== 'effect' && !FILM_FX_RX.test(title)) {
+      cat = 'synth';
+      sub = 'Cinematic/Orchestral';
+    }
+
     if (!cat) {
       for (var b = 0; b < BRAND_LINE_RULES.length && !cat; b++) {
         if (!BRAND_LINE_RULES[b].brand.test(brand + ' ' + url)) continue;
@@ -241,11 +339,26 @@
       else { cat = 'fx'; sub = 'Modulation'; }
     }
 
+    // Detail tag for film-score products (card: "# Cinematic/Orchestral · Strings").
+    var tag = '';
+    // Evidence: the product name, then the store's own tags ("tag:strings"); never ad copy. No evidence, no tag.
+    var storeTags = (summary.match(/\btag:[^\s]+/gi) || []).join(' ').replace(/tag:/gi, '').replace(/-/g, ' ');
+    var tagText = title + ' ' + storeTags;
+    if (cat === 'synth' && sub === 'Cinematic/Orchestral') {
+      tag = firstTag(FILM_INSTRUMENT_TAGS, title) || firstTag(FILM_INSTRUMENT_TAGS, storeTags);
+    } else if (cat === 'samples' && sub !== 'IR / Amp Profiles' && film.isFilm) {
+      tag = sub === 'Presets' ? firstTag(FILM_PRESET_TAGS, tagText) : (firstTag(FILM_SAMPLE_TAGS, tagText) || 'Cinematic Samples');
+    } else if (cat === 'samples' && sub !== 'IR / Amp Profiles' && /\b(risers?|impacts?|braams?|foley|trailer)\b/i.test(title)) {
+      tag = firstTag(FILM_SAMPLE_TAGS, title);
+    }
+
     var result = {
       cat: cat,
       sub: sub,
       paidCat: cat,
       paidSub: sub,
+      tag: tag,
+      film: !!(film.isFilm || tag),
       dbCategory: DB_CATEGORIES[cat] || DB_CATEGORIES.fx
     };
     if (o.isFree) {
@@ -263,7 +376,16 @@
     STORE_FX_TO_USD: STORE_FX_TO_USD,
     storeCurrencyOf: storeCurrencyOf,
     toStoreAmount: toStoreAmount,
-    storeEndDDay: storeEndDDay
+    storeEndDDay: storeEndDDay,
+    untrustedImageReason: untrustedImageReason,
+    isTrustedProductImage: isTrustedProductImage,
+    pickProductImage: pickProductImage,
+    cleanImageUrl: cleanImageUrl,
+    FILM_TAGS: {
+      instruments: FILM_INSTRUMENT_TAGS.map(function (r) { return r[1]; }),
+      samples: FILM_SAMPLE_TAGS.map(function (r) { return r[1]; }).concat(['Cinematic Samples']),
+      presets: FILM_PRESET_TAGS.map(function (r) { return r[1]; })
+    }
   };
   root.PlugAzitTaxonomy = api;
 })(typeof window !== 'undefined' ? window : globalThis);

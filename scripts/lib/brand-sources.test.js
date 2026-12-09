@@ -81,6 +81,7 @@ eq('hint: page differs -> reported', hintMismatch({ sale_price: 49, original_pri
 eq('render-verified hosts', ['https://www.uaudio.com/products/x', 'https://www.plugin-alliance.com/products/x', 'https://www.izotope.com/products/x',
   'https://www.soundtoys.com/product/x/', 'https://www.acustica-audio.com/shop/products/X', 'https://www.pluginboutique.com/product/x', 'https://example.com/x']
   .map(u => RENDER_VERIFIED_HOST_RX.test(u)), [true, true, true, true, true, true, false]);
-eq('documented blocked sources', BLOCKED_BRAND_SOURCES.map(b => b.brand), ['FabFilter', 'Neural DSP', 'Valhalla DSP', 'TONE3000']);
+eq('documented blocked sources (mixing brands first)', BLOCKED_BRAND_SOURCES.map(b => b.brand).slice(0, 4), ['FabFilter', 'Neural DSP', 'Valhalla DSP', 'TONE3000']);
+eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.status && b.reason.length > 20), true);
 
 done();

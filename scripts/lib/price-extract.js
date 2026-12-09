@@ -2,6 +2,8 @@
 // Both scripts must read store pages with the same rules; otherwise the audit step
 // overwrites prices the sync step verified (and vice versa).
 
+import { pickProductImage } from './taxonomy.js';
+
 export const USD_RATE = { USD: 1, EUR: 1.08, GBP: 1.27 };
 export const MIN_PAID_SALE_PRICE = 4;
 export const MAX_VALID_PRICE_USD = 5000;
@@ -321,8 +323,10 @@ function collectDomPricePairs(store) {
     const a = cur.querySelector("a[href*='/manufacturers/']");
     if (a) brandName = textOf(a);
   }
-  const og = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
-  const imageUrl = og ? (og.getAttribute('content') || '').trim() : '';
+  // Every share image the page declares, in order; Node picks the first product image (pickProductImage).
+  const imageUrl = Array.from(document.querySelectorAll("meta[property='og:image'], meta[property='og:image:secure_url'], meta[name='twitter:image'], meta[property='twitter:image']"))
+    .map(m => (m.getAttribute('content') || '').trim())
+    .filter(u => /^https?:\/\//i.test(u));
 
   // Main purchase panel: the nearest ancestor of the h1 that also holds the buy button.
   const buyBtn = Array.from(document.querySelectorAll("button, a, input[type='submit']"))
@@ -363,8 +367,14 @@ function collectDomPricePairs(store) {
     : "del, s, strike, .line-through, .oldPrice, [class*='line-through'], [class*='strike'], [class*='was'], [class*='regular']"
       + (store === 'soundtoys' ? ", .full-price.saledisplay" : "");
 
+  // Generic stores: also prices struck through by CSS only (Heavyocity: <span class="tif-ml-5"> with
+  // text-decoration: line-through; Native Instruments: .compare-at-price).
+  const cssStruck = scope => store !== 'generic' ? [] : Array.from(scope.querySelectorAll('span, div, p, small, s, del, bdi'))
+    .filter(el => el.children.length === 0 && /line-through/.test(window.getComputedStyle(el).textDecorationLine || ''));
+  const strikesIn = scope => Array.from(new Set(Array.from(scope.querySelectorAll(strikeSel)).concat(cssStruck(scope))));
+
   const fromStrikes = (scope, kind) => {
-    const strikes = Array.from(scope.querySelectorAll(strikeSel))
+    const strikes = strikesIn(scope)
       .filter(isVis)
       .filter(el => !el.closest(EXCLUDE) && hasMoney(textOf(el)));
     for (const sEl of strikes) {
@@ -377,7 +387,8 @@ function collectDomPricePairs(store) {
       let box = sEl.parentElement;
       for (let step = 0; step < 4 && box && scope.contains(box); step++) {
         const boxTxt = textOf(box);
-        if (boxTxt.length < 260 && moneyCount(boxTxt) >= 2) {
+        // "You save $332.80" is not a price: a box needs two prices of its own (Native Instruments).
+        if (boxTxt.length < 260 && moneyCount(boxTxt.replace(/\b(?:you\s+save|save|savings?)\s*:?\s*[$€£]\s*[\d.,]+/gi, ' ')) >= 2) {
           push(sTxt, boxTxt, kind);
           break;
         }
@@ -406,7 +417,7 @@ function collectDomPricePairs(store) {
   // Plugin Boutique and Soundtoys pages list many other products; only trust the main panel there.
   if ((store !== 'pluginboutique' && store !== 'soundtoys') || !panel) fromStrikes(document.body, genericKind);
 
-  const panelHasStrike = !!panel && Array.from(panel.querySelectorAll(strikeSel))
+  const panelHasStrike = !!panel && strikesIn(panel)
     .some(el => isVis(el) && !el.closest(EXCLUDE) && hasMoney(textOf(el)));
   return { pageTitle, brandName, pageDescription, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
 }
@@ -419,6 +430,8 @@ export async function extractPricesFromRenderedPage(page, url) {
   const store = storeOf(url);
   const dom = await page.evaluate(collectDomPricePairs, store);
   if (!dom || !Array.isArray(dom.pairs)) return null;
+  // A 404 page can still list other products with prices (Native Instruments' "Page not found").
+  if (/^(?:page\s+not\s+found|404\b|not\s+found)/i.test(String(dom.pageTitle || '').trim())) return null;
 
   for (const pair of dom.pairs) {
     const rule = STORE_RULES[pair.kind] || STORE_RULES.generic;
@@ -428,7 +441,7 @@ export async function extractPricesFromRenderedPage(page, url) {
         pageTitle: dom.pageTitle || '',
         brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
         pageDescription: dom.pageDescription || '',
-        imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
+        imageUrl: pickProductImage([].concat(dom.imageUrl || [])),
         ends_at: parseStoreEndDate(pair.saleText) || parseStoreEndDate(dom.panelText),
         ...picked
       };
@@ -442,7 +455,7 @@ export async function extractPricesFromRenderedPage(page, url) {
         pageTitle: dom.pageTitle || '',
         brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
         pageDescription: dom.pageDescription || '',
-        imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
+        imageUrl: pickProductImage([].concat(dom.imageUrl || [])),
         ends_at: null,
         sale_price: amounts[0],
         original_price: amounts[0],
