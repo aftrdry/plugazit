@@ -1,0 +1,72 @@
+// Builds today's Instagram post (draft): picks the deals, renders the slides and the reel, writes
+// manifest.json + caption.txt into the output folder. Publishing is a separate step (publish.js).
+//
+//   node scripts/social/build-post.js --out social-out [--kind auto|deals|free] [--no-reel]
+//        [--data rows.json] [--history history.json]   (local runs without Supabase credentials)
+import fs from 'fs';
+import path from 'path';
+import { selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
+import { renderPost } from './render.js';
+import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
+
+function arg(name, fallback = null) {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const v = process.argv[i + 1];
+  return v && !v.startsWith('--') ? v : true;
+}
+
+const outDir = path.resolve(String(arg('out', 'social-out')));
+const now = Date.now();
+const rows = arg('data') ? JSON.parse(fs.readFileSync(String(arg('data')), 'utf8')) : await fetchActiveDeals();
+const history = arg('history') ? JSON.parse(fs.readFileSync(String(arg('history')), 'utf8'))
+  : (arg('data') ? [] : await readHistory());
+
+let kind = String(arg('kind', 'auto'));
+if (kind === 'auto') kind = pickPostKind(rows, { now, history });
+// A few spare candidates: a deal whose picture does not load is passed over.
+const candidates = kind === 'free' ? selectFreebies(rows, { now, history, count: 12 }) : selectDeals(rows, { now, history, count: 12 });
+const picked = [];
+for (const r of candidates) {
+  if (picked.length >= 5) break;
+  if (await imageReachable(String(r.image_url).replace(/&amp;/g, '&').replace(/^http:\/\//, 'https://'))) picked.push(r);
+  else console.log(`[SOCIAL] skipped (picture does not load): ${r.brand} ${r.title}`);
+}
+if (picked.length < 3) {
+  console.log(`[SOCIAL] only ${picked.length} ${kind} items to post today; no post.`);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({ skip: true, kind, reason: 'fewer than 3 items' }, null, 1));
+  process.exit(0);
+}
+
+const cards = picked.map(r => toCard(r, now));
+const kst = new Date(now + 9 * 3600 * 1000);
+const dateLabel = `${kst.getUTCFullYear()}.${kst.getUTCMonth() + 1}.${kst.getUTCDate()} 공식 스토어 기준`;
+const caption = buildCaption(kind, cards, { now });
+const rendered = await renderPost({ kind, cards, dateLabel }, outDir, { reel: !arg('no-reel') });
+
+const manifest = {
+  kind,
+  created_at: new Date(now).toISOString(),
+  ids: cards.map(c => c.id),
+  cards,
+  caption,
+  feed: rendered.feed,
+  reel: rendered.reel,
+  brokenImages: rendered.brokenImages
+};
+fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
+fs.writeFileSync(path.join(outDir, 'caption.txt'), caption);
+console.log(`[SOCIAL] ${kind} post: ${cards.map(c => `${c.brand} ${c.title}`).join(' | ')}`);
+console.log(`[SOCIAL] ${rendered.feed.length} feed slides${rendered.reel ? ' + reel.mp4' : ''} in ${outDir}`);
+if (rendered.brokenImages.length) console.log(`[SOCIAL] product images that did not load (fallback text shown): ${rendered.brokenImages.join(', ')}`);
+
+// GitHub Actions run page: show the draft for review
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = [`## Instagram 게시물 초안 (${kind})`, '', '이미지/영상은 이 실행의 Artifacts(social-draft)에서 내려받아 확인하세요.', '',
+    '| # | 제품 | 가격 |', '| --- | --- | --- |',
+    ...cards.map((c, i) => `| ${i + 1} | ${c.brand} ${c.title} | ${c.isFree ? '무료' : `−${c.rate}% ${c.sale} (정가 ${c.original})`}${c.until ? ` · ${c.until}` : ''} |`),
+    '', '### 캡션', '```', caption, '```'];
+  if (rendered.brokenImages.length) lines.push('', `⚠️ 이미지가 안 열린 제품: ${rendered.brokenImages.length}개 (대체 텍스트로 표시됨)`);
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+}

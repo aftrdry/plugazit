@@ -1,0 +1,71 @@
+// Instagram post selection, captions and slide HTML (scripts/social).
+import { isStoreEndDate, selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
+import { coverSlide, itemSlide, outroSlide } from './slides.js';
+import { makeChecker } from '../lib/test-helpers.js';
+
+const { eq, done } = makeChecker();
+const now = Date.parse('2026-12-09T10:00:00Z');
+const day = 24 * 3600 * 1000;
+const iso = ms => new Date(ms).toISOString();
+let nextId = 1;
+const deal = (brand, title, rate, extra = {}) => ({
+  id: nextId++, brand, title, is_free: false, is_active: true, category: 'Effects & FX',
+  discount_rate: rate, original_price: 199, sale_price: Math.round(199 * (1 - rate / 100) * 100) / 100,
+  image_url: 'https://cdn.shopify.com/s/files/1/0001/products/x.png', source_url: `https://www.soundtoys.com/product/${nextId}/`,
+  expires_at: iso(now + 10 * day + 123), created_at: iso(now - 5 * day), ...extra
+});
+
+// --- deadlines
+eq('store end date (23:59:59, whole seconds) is shown', isStoreEndDate('2026-12-17T11:59:59.000Z'), true);
+eq('store end date at midnight is shown', isStoreEndDate('2026-12-31T00:00:00+00:00'), true);
+eq('default 14-day window (milliseconds left in) is not a deadline', isStoreEndDate('2026-12-23T00:35:17.092+00:00'), false);
+
+// --- deals post
+const rows = [
+  deal('Soundtoys', 'Decapitator', 65),
+  deal('Soundtoys', 'EchoBoy', 70),
+  deal('Waves', 'CLA-76', 75),
+  deal('Obscure Co', 'Thing', 85),
+  deal('Heavyocity', 'GRAVITY', 60),
+  deal('Valhalla DSP', 'VintageVerb', 20), // too small a discount
+  deal('Eventide', 'Blackhole', 70, { image_url: 'https://i.ytimg.com/vi/abc/hqdefault.jpg' }), // video thumbnail
+  deal('FabFilter', 'Pro-Q 4', 70, { expires_at: iso(now + 6 * 3600 * 1000) }), // ends in 6 h
+  deal('UAD', 'Neve 1073', 60, { is_active: false })
+];
+const picked = selectDeals(rows, { now });
+eq('deals: one per brand; known brands get a lead, a much deeper unknown deal still beats a weaker known one', picked.map(r => r.title), ['CLA-76', 'EchoBoy', 'Thing', 'GRAVITY']);
+eq('deals: no small discounts, untrusted pictures, last-day deals or inactive rows',
+  picked.some(r => ['VintageVerb', 'Blackhole', 'Pro-Q 4', 'Neve 1073'].includes(r.title)), false);
+const history = [{ id: rows[2].id, posted_at: iso(now - 3 * day) }, { id: rows[1].id, posted_at: iso(now - 20 * day) }];
+eq('deals: a deal posted in the last 14 days waits; older posts may repeat',
+  selectDeals(rows, { now, history }).map(r => r.title), ['EchoBoy', 'Thing', 'GRAVITY']);
+
+// --- freebies post
+const free = (brand, title, ageDays) => deal(brand, title, 100, { is_free: true, sale_price: 0, original_price: 0, expires_at: null, created_at: iso(now - ageDays * day) });
+const frees = [free('iZotope', 'Vocal Doubler', 0.2), free('iZotope', 'Trash Lite', 0.3), free('iZotope', 'Ozone Imager', 1), free('Valhalla DSP', 'Supermassive', 2), free('Xfer Records', 'OTT', 30)];
+eq('free: only this week, newest first, at most 2 per brand', selectFreebies(frees, { now }).map(r => r.title), ['Vocal Doubler', 'Trash Lite', 'Supermassive']);
+eq('free: a freebie is posted once', selectFreebies(frees, { now, history: [{ id: frees[0].id, posted_at: iso(now - 100 * day) }] }).map(r => r.title), ['Trash Lite', 'Ozone Imager', 'Supermassive']);
+eq('kind: 3 new freebies -> free post', pickPostKind([...rows, ...frees], { now }), 'free');
+eq('kind: otherwise deals', pickPostKind(rows, { now }), 'deals');
+
+// --- cards and caption
+const card = toCard(deal('Spitfire Audio', 'BBC Symphony Orchestra Discover (Free Orchestra Library)', 82, { original_price: 3270, sale_price: 399, expires_at: '2026-12-17T11:59:59.000Z' }), now);
+eq('card: parenthetical blurb dropped, thousands separator, store deadline (KST)', [card.title, card.sale, card.original, card.until], ['BBC Symphony Orchestra Discover', '$399', '$3,270', '12/17까지']);
+eq('card: cents kept', toCard(deal('Waves', 'Clarity Vx', 75, { sale_price: 49.99 }), now).sale, '$49.99');
+const cards = picked.map(r => toCard(r, now));
+const cap = buildCaption('deals', cards, { now });
+eq('caption: opens with the advertising notice', cap.split('\n')[0], '광고 · 제휴 링크 포함');
+eq('caption: every deal listed with its price', cards.every(c => cap.includes(`${c.brand} ${c.title} −${c.rate}% ${c.sale}`)), true);
+eq('caption: says prices can change and where to look', /바뀔 수 있어요/.test(cap) && /plugazit\.com/.test(cap), true);
+eq('caption: at most 30 hashtags (Instagram limit)', (cap.match(/#\S+/g) || []).length <= 30, true);
+eq('caption: under 2200 characters', cap.length < 2200, true);
+eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).includes('무료 플러그인'), true);
+
+// --- slides
+const html = itemSlide('feed', { ...cards[0], title: '<script>x</script>' }, { index: 1, total: 4, logoUrl: 'file:///logo.png' });
+eq('slide: advertising notice on the image', html.includes('광고 · 제휴 링크 포함'), true);
+eq('slide: text is escaped', html.includes('<script>x</script>'), false);
+eq('slide: cover lists every item', cards.every(c => coverSlide('reel', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes(c.title)), true);
+eq('slide: outro points to the site', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('plugazit.com'), true);
+
+done();
