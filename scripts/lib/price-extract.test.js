@@ -17,7 +17,22 @@ eq('money: suffix euro', L.parseMoneyList('49 €'), [52.92]);
 // --- pickSaleAndOriginal
 eq('pair: struck price first in box', pick(L.pickSaleAndOriginal({ origText: '$199', saleText: '$199 $99 50% OFF' })), { sale: 99, orig: 199, rate: 50 });
 eq('pair: "Save $100" ignored', pick(L.pickSaleAndOriginal({ origText: '$199', saleText: '$199 $99 Save $100' })), { sale: 99, orig: 199, rate: 50 });
-eq('pair: "Save $50" not taken as sale', pick(L.pickSaleAndOriginal({ origText: '$149', saleText: '$149 $99 You save $50' })), { sale: 99, orig: 149, rate: 34 });
+eq('pair: "Save $50" not taken as sale', pick(L.pickSaleAndOriginal({ origText: '$149', saleText: '$149 $99 You save $50' })), { sale: 99, orig: 149, rate: 33 });
+
+// --- discount rate: store badge first, otherwise rounded down
+eq('rate: rounded down without badge (29 off 149 = 80.5%)', L.discountRate(149, 29), 80);
+eq('rate: exact half', L.discountRate(199, 99.5), 50);
+eq('rate: no discount', L.discountRate(99, 99), 0);
+eq('pair: badge wins over computed (75/248 = 69.8%, badge 69)', pick(L.pickSaleAndOriginal({ origText: '$248.00', saleText: '$75.00 $248.00 69% off until Dec 30', badgeDiscount: 69 })), { sale: 75, orig: 248, rate: 69 });
+eq('pair: badge rounds up (Waves 29.99/149 = 79.9%, SAVE 80%)', pick(L.pickSaleAndOriginal({ origText: '$149', saleText: '$149 $2999 Price $29.99 SAVE 80%', badgeDiscount: 80 })), { sale: 29.99, orig: 149, rate: 80 });
+
+// --- store end date
+const now = new Date('2026-12-09T00:30:00Z');
+eq('end: "until Jan 05" in December is next year', L.parseStoreEndDate('65% off until Jan 05', now), '2027-01-06T11:59:59.000Z');
+eq('end: "until Dec 17" this year', L.parseStoreEndDate('30% off until Dec 17', now), '2026-12-18T11:59:59.000Z');
+eq('end: "until Dec 08" just passed stays this year', L.parseStoreEndDate('50% off until Dec 08', now), '2026-12-09T11:59:59.000Z');
+eq('end: explicit year', L.parseStoreEndDate('Sale ends March 3rd, 2027', now), '2027-03-04T11:59:59.000Z');
+eq('end: none', L.parseStoreEndDate('$29.00 $149.00 80% off', now), null);
 eq('pair: no sale besides struck -> null', L.pickSaleAndOriginal({ origText: '$199', saleText: '$199' }), null);
 
 // --- static HTML
@@ -27,7 +42,7 @@ eq('static: single JSON-LD offer + <del>',
   { sale: 99, orig: 199, rate: 50 });
 eq('static: several JSON-LD offers -> not guessed, meta used',
   pick(L.extractPricesFromStaticHtml(`<html><meta property="product:price:amount" content="49">${ld({ '@type': 'Product', offers: [{ price: 49 }, { price: 19 }, { price: 149 }] })}<body>Was $99</body></html>`)),
-  { sale: 49, orig: 99, rate: 51 });
+  { sale: 49, orig: 99, rate: 50 });
 eq('static: no structured price -> null (old code took cheapest number on page)',
   L.extractPricesFromStaticHtml('<html><body>Our product $199. Related: Thing $9.99, Other $14</body></html>'), null);
 eq('static: AggregateOffer high/low not used as sale/original',
@@ -37,6 +52,24 @@ eq('static: AggregateOffer high/low not used as sale/original',
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const run = async (html, url) => { await page.setContent(html); return pick(await L.extractPricesFromRenderedPage(page, url)); };
+
+const runFull = async (html, url) => { await page.setContent(html); return await L.extractPricesFromRenderedPage(page, url); };
+
+const pbPanel = await runFull(`
+  <div class="product-panel"><h1>Minimoog</h1>
+    <div class="price"><s>$149.00</s> <span>$29.00</span> <span>80% off until Dec 31</span></div>
+    <button>Add to Cart</button></div>`, 'https://www.pluginboutique.com/product/x');
+eq('dom PB: badge rate and end date', pbPanel && { rate: pbPanel.discount_rate, ends: pbPanel.ends_at && pbPanel.ends_at.slice(5, 10) }, { rate: 80, ends: '01-01' });
+
+eq('dom PB: one price, nothing struck -> not on sale', await run(`
+  <div class="product-panel"><h1>ShaperBox 3 Bundle</h1><div>4.8 (1327 ratings)</div><div class="price"><span>$99.00</span></div><button>Add to Cart</button></div>
+  <section class="related"><div><del>$300</del><span>$29</span></div></section>`,
+  'https://www.pluginboutique.com/product/x'), { sale: 99, orig: 99, rate: 0 });
+
+await page.setContent('<html><body>  </body></html>');
+eq('empty rendered page detected', await L.isRenderedPageEmpty(page), true);
+await page.setContent('<html><body><h1>Atlas Reverb</h1><p>Pure algorithmic reverb built with the classic DSP approach</p></body></html>');
+eq('page with content not empty', await L.isRenderedPageEmpty(page), false);
 
 eq('dom PB: main panel, related products ignored', await run(`
   <div class="related-products"><div><del>$50</del> <span>$10</span></div></div>
@@ -58,12 +91,14 @@ eq('dom generic: strike first, then sale (old audit saved 449 as sale, 0%)', awa
   <main><h1>BBC SO Core</h1><p><del>$449</del> $314</p><a href="#">Add to cart</a></main>`,
   'https://www.spitfireaudio.com/x'), { sale: 314, orig: 449, rate: 30 });
 
-eq('dom generic: no struck price -> null (falls back to static)', await run(`
-  <main><h1>Thing</h1><p>$99</p><button>Add to cart</button></main>`, 'https://example.com/p/x'), null);
+eq('dom generic: one price, nothing struck -> not on sale', await run(`
+  <main><h1>Thing</h1><p>$99</p><button>Add to cart</button></main>`, 'https://example.com/p/x'), { sale: 99, orig: 99, rate: 0 });
+eq('dom generic: several prices, nothing struck -> not guessed', await run(`
+  <main><h1>Thing</h1><p>Standard $99</p><p>Pro $199</p><button>Add to cart</button></main>`, 'https://example.com/p/x'), null);
 
 eq('dom waves', await run(`
   <div class="product"><h1>SSL E-Channel</h1><div class="price-box"><span class="list-price"><del>$249</del></span><span class="sale-price">$29.99</span></div></div>`,
-  'https://www.waves.com/plugins/ssl-e-channel'), { sale: 29.99, orig: 249, rate: 88 });
+  'https://www.waves.com/plugins/ssl-e-channel'), { sale: 29.99, orig: 249, rate: 87 });
 
 await browser.close();
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');
