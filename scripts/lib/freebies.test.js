@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow,
-  normalizeFreebieUrl, normalizeFreebieTitle
+  normalizeFreebieUrl, normalizeFreebieTitle, isBlockedFreebieUrl, FREEBIE_DOMAINS
 } from './freebies.js';
 import { classifyDeal } from './taxonomy.js';
 import { makeChecker } from './test-helpers.js';
@@ -33,6 +33,10 @@ eq('root page is not a product page', ok({ ...good, url: 'https://vital.audio/' 
 eq('blog post is not a product page', ok({ ...good, url: 'https://valhalladsp.com/blog/supermassive-tips/' }), 'not a product page');
 eq('http rejected', ok({ ...good, url: 'http://valhalladsp.com/shop/reverb/valhalla-supermassive/' }), 'not https');
 eq('unknown category', ok({ ...good, category: 'Misc' }), 'unknown category Misc');
+// Airwindows: removed at the owner's request and never listed again, whatever the page says.
+eq('blocked domain', ok({ ...good, brand: 'Airwindows', title: 'Airwindows Consolidated', url: 'https://www.airwindows.com/consolidated/' }), 'blocked domain airwindows.com');
+eq('blocked domain is not in the curated list', CURATED_FREEBIES.filter(f => isBlockedFreebieUrl(f.url)).length, 0);
+eq('blocked domain is not a trusted freebie domain', FREEBIE_DOMAINS.includes('airwindows.com'), false);
 
 // --- duplicates against the DB (snapshot of the 9 free rows live on 2026-12-09)
 eq('url normalization', normalizeFreebieUrl('https://www.izotope.com/en/products/vinyl.html'), 'izotope.com/en/products/vinyl');
@@ -43,8 +47,11 @@ eq('already listed freebies are not added again', dupes.length, liveFree.length)
 eq('new freebies to add', fresh.map(f => f.title), [
   'Valhalla Supermassive (Reverb & Delay)', 'Valhalla Freq Echo (Frequency Shifter & Echo)', 'Valhalla Space Modulator (Flanger & Doubler)',
   'Neural Amp Modeler (NAM Amp Sim Plugin)', 'TONE3000 NAM Profiles & IR Library', 'MFreeFXBundle (37 Free Effects)',
-  'Airwindows Consolidated (Open-Source FX Collection)', 'Saturation Knob (Saturation Plugin)', 'Decent Sampler (Sample Player Plugin)',
-  'Vinyl (Lo-Fi Plugin)', 'Ozone Imager (Stereo Imaging Plugin)', 'VISTA (Audio & Plugin Analyzer)'
+  'Saturation Knob (Saturation Plugin)', 'Decent Sampler (Sample Player Plugin)',
+  'Vinyl (Lo-Fi Plugin)', 'Ozone Imager (Stereo Imaging Plugin)', 'VISTA (Audio & Plugin Analyzer)',
+  'BBC Symphony Orchestra Discover (Free Orchestra Library)', 'Berlin Free Orchestra (Free Orchestral Library for SINE)',
+  'Foundations Staccato Strings (Free Cinematic Strings)', 'Foundations Staccato Brass (Free Cinematic Brass)',
+  'Foundations Emotive Choir (Free Choir Library)', 'Foundations Piano (Free Scoring Piano)'
 ]);
 eq('same product under another url is a duplicate', dedupeFreebies([{ ...good, title: 'TDR Nova', url: 'https://www.pluginboutique.com/product/x/tdr-nova' }], liveFree).dupes.length, 1);
 eq('a deactivated row still blocks re-adding', dedupeFreebies([good], [{ title: 'Valhalla Supermassive', source_url: good.url, is_free: true, is_active: false }]).fresh.length, 0);
@@ -57,6 +64,8 @@ eq('page: $0.00', page(200, `Decent Sampler $0.00 Download${filler}`).reason || 
 eq('page: 404', page(404, `Not found${filler}`).reason, 'HTTP 404');
 eq('page: empty', page(200, 'Loading…').reason, 'empty page');
 eq('page: gone', page(200, `This product is no longer available${filler}`).reason, 'product gone');
+eq('page: free but needs the paid full Kontakt (8Dio Free Angels)', page(200, `Free Angels Free Requirements: Full Retail version of Kontakt 5.8.1 or later required. Not Compatible with the Free Kontakt Player${filler}`).reason, 'needs a paid host (full Kontakt)');
+eq('page: free Kontakt Player is fine (Heavyocity Foundations)', page(200, `Foundations Staccato Strings $0.00 FREE. Cinematic strings plugin powered by the FREE Kontakt Player${filler}`).reason || 'ok', 'ok');
 eq('page: no sign of free', page(200, `Buy now $149${filler}`).reason, 'page does not say it is free');
 
 // --- the row that is inserted, and where the site lists it
@@ -65,6 +74,11 @@ eq('row: permanent freebie', [row.is_free, row.sale_price, row.original_price, r
 const lim = freebieToDealRow({ ...good, kind: 'limited', expires_at: '2026-12-31T23:59:59Z' }, '2026-12-09T10:00:00.000Z', '2026-12-09');
 eq('row: limited freebie keeps its end date', lim.expires_at, '2026-12-31T23:59:59.000Z');
 const where = title => { const it = CURATED_FREEBIES.find(f => f.title.startsWith(title)); const r = classifyDeal({ title: it.title, brand: it.brand, category: it.category, isFree: true, url: it.url }); return r.sub; };
+const film = title => { const it = CURATED_FREEBIES.find(f => f.title.startsWith(title)); const r = classifyDeal({ title: it.title, brand: it.brand, category: it.category, isFree: true, url: it.url }); return [r.sub, r.tag]; };
+eq('site: film freebies under Free Synths with their detail tag',
+  ['BBC Symphony', 'Berlin Free Orchestra', 'Foundations Staccato Strings', 'Foundations Staccato Brass', 'Foundations Emotive Choir', 'Foundations Piano'].map(film),
+  [['Free Synths', 'Orchestra'], ['Free Synths', 'Orchestra'], ['Free Synths', 'Strings'], ['Free Synths', 'Brass'], ['Free Synths', 'Choir/Vocal'], ['Free Synths', 'Keys/Harp/Mallets']]);
+eq('film freebies do not duplicate Komplete Start or each other', dedupeFreebies(CURATED_FREEBIES.filter(f => /Foundations|Discover|Berlin Free/.test(f.title)), liveFree).fresh.length, 6);
 eq('site: free subs of the new freebies',
   ['Neural Amp Modeler', 'TONE3000', 'Decent Sampler', 'Ozone Imager', 'MFreeFXBundle'].map(where),
   ['Free FX', 'Free Samples/Presets', 'Free Synths', 'Free Mixing', 'Free FX']);

@@ -9,7 +9,7 @@ import {
   MAX_REASONABLE_DISCOUNT_RATE
 } from './lib/price-extract.js';
 import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
-import { classifyDeal } from './lib/taxonomy.js';
+import { classifyDeal, pickProductImage, isTrustedProductImage } from './lib/taxonomy.js';
 import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow } from './lib/freebies.js';
 
 function normalizeSupabaseUrl(rawUrl) {
@@ -170,7 +170,9 @@ const RSS_FEEDS = [
 const BLOCKED_DOMAINS = [
   // valhalladsp.com: no sales, but its free plugins are curated (lib/freebies.js).
   /cherryaudio\.com/i,
-  /babyaud\.io/i
+  /babyaud\.io/i,
+  // Not a recognised store; never listed (see BLOCKED_FREEBIE_DOMAINS in lib/freebies.js).
+  /airwindows\.com/i
 ];
 
 const NON_STORE_DOMAINS = [
@@ -191,7 +193,7 @@ const NON_STORE_DOMAINS = [
   /mailto:/i
 ];
 
-const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys|plugin-alliance|acustica-audio|neuraldsp|valhalladsp)/i;
+const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys|plugin-alliance|acustica-audio|neuraldsp|valhalladsp|heavyocity|8dio)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
 function hasConditionalPriceContext(text) {
@@ -325,6 +327,21 @@ function extractBestTargetUrl(item) {
   return null;
 }
 
+// og:image / twitter:image of a page -> the first real product image (no video thumbnails,
+// no site-wide share banners or logos; deal-taxonomy.js pickProductImage).
+function pickImageFromHtml(html) {
+  const found = [];
+  const rx = /<meta\b[^>]*>/gi;
+  let m;
+  while ((m = rx.exec(String(html || ''))) !== null) {
+    const tag = m[0];
+    if (!/(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["']/i.test(tag)) continue;
+    const c = tag.match(/content=["'](https?:\/\/[^"']+)["']/i);
+    if (c && !/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(c[1])) found.push(c[1]);
+  }
+  return pickProductImage(found);
+}
+
 async function fetchProductOgImage(productUrl) {
   try {
     if (!productUrl || !/^https?:\/\//i.test(productUrl)) return null;
@@ -336,22 +353,7 @@ async function fetchProductOgImage(productUrl) {
     }, 6000);
     if (!res.ok) return null;
     const html = (await res.text()).slice(0, 120000);
-    const patterns = [
-      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
-      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
-      /<meta[^>]+name=["']twitter:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
-      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+name=["']twitter:image["']/i
-    ];
-    for (const rx of patterns) {
-      const m = html.match(rx);
-      if (m && m[1]) {
-        const u = m[1].trim().replace(/&/g, '&');
-        if (!/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(u)) {
-          return u;
-        }
-      }
-    }
-    return null;
+    return pickImageFromHtml(html);
   } catch {
     return null;
   }
@@ -595,19 +597,7 @@ async function fetchLiveProductPageData(productUrl) {
     if (!res.ok) return null;
     const html = (await res.text()).slice(0, 260000);
 
-    let imageUrl = null;
-    const imgPatterns = [
-      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["'](https?:\/\/[^"']+)["']/i,
-      /<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
-      /<meta[^>]+name=["']twitter:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i
-    ];
-    for (const rx of imgPatterns) {
-      const m = html.match(rx);
-      if (m && m[1] && !/(favicon|avatar|badge|logo-icon|pixel|tracker|gravatar|emoji|1x1)/i.test(m[1])) {
-        imageUrl = m[1].trim().replace(/&amp;/g, '&');
-        break;
-      }
-    }
+    const imageUrl = pickImageFromHtml(html);
 
     const prices = extractPricesFromStaticHtml(html);
     return {
@@ -741,6 +731,8 @@ function isTrustedDealPayload(payload) {
 // pricesVerified: the prices were read from the rendered store page (Playwright).
 // Those are what the shopper sees, so a plain-fetch read must not replace them.
 async function saveDealRow(existingId, payload, { pricesVerified = false } = {}) {
+  // Never store a video thumbnail or a site banner/logo as the product image.
+  if (payload.image_url && !isTrustedProductImage(payload.image_url)) delete payload.image_url;
   if (!payload.image_url && payload.source_url) {
     payload.image_url = await fetchProductOgImage(payload.source_url);
   }
@@ -912,8 +904,8 @@ function isStrictNewDealCandidate(payload) {
 
 
 /* === PLUGAZIT STANDARD CURATION & PRICE INTEGRITY GUARD === */
-const STANDARD_BRANDS = ["FabFilter","Universal Audio","UAD","Soundtoys","Waves","Plugin Alliance","iZotope","Valhalla DSP","Valhalla","Softube","Solid State Logic","SSL","Sonnox","Eventide","Lexicon","Slate Digital","McDSP","Brainworx","Lindell Audio","Shadow Hills","Elysia","SPL","Black Box Analog Design","Pulsar Audio","Oeksound","Baby Audio","Cableguys","Kilohearts","Minimal Audio","Devious Machines","Arturia","u-he","Xfer Records","Xfer","Spectrasonics","Moog","Native Instruments","Cherry Audio","Korg","Roland","Waldorf","GForce Software","GForce","Tracktion","Modalics","Audiomodern","Neural DSP","IK Multimedia","AmpliTube","TONEX","TONE3000","Toontrack","Superior Drummer","EZdrummer","XLN Audio","Addictive Drums","Addictive Keys","GetGood Drums","GGD","Positive Grid","Overloud","Bogren Digital","Submission Audio","Spitfire Audio","Spitfire","EastWest","Cinesamples","Vienna Symphonic Library","VSL","Orchestral Tools","Heavyocity","Output","Audio Imperia","8Dio","ProjectSAM","Keepforest","Acustica Audio","Acustica","Neve","AMS Neve"];
-const CORE_STORES = ["pluginboutique.com","audiodeluxe.com","jrrshop.com","sweetwater.com","waves.com","uaudio.com","plugin-alliance.com","izotope.com","soundtoys.com","acustica-audio.com"];
+const STANDARD_BRANDS = ["FabFilter","Universal Audio","UAD","Soundtoys","Waves","Plugin Alliance","iZotope","Valhalla DSP","Valhalla","Softube","Solid State Logic","SSL","Sonnox","Eventide","Lexicon","Slate Digital","McDSP","Brainworx","Lindell Audio","Shadow Hills","Elysia","SPL","Black Box Analog Design","Pulsar Audio","Oeksound","Baby Audio","Cableguys","Kilohearts","Minimal Audio","Devious Machines","Arturia","u-he","Xfer Records","Xfer","Spectrasonics","Moog","Native Instruments","Cherry Audio","Korg","Roland","Waldorf","GForce Software","GForce","Tracktion","Modalics","Audiomodern","Neural DSP","IK Multimedia","AmpliTube","TONEX","TONE3000","Toontrack","Superior Drummer","EZdrummer","XLN Audio","Addictive Drums","Addictive Keys","GetGood Drums","GGD","Positive Grid","Overloud","Bogren Digital","Submission Audio","Spitfire Audio","Spitfire","EastWest","Cinesamples","Vienna Symphonic Library","VSL","Orchestral Tools","Heavyocity","Output","Audio Imperia","8Dio","ProjectSAM","Keepforest","Strezov Sampling","Sonokinetic","Sample Logic","Audiobro","Soundiron","Sonuscore","Soniccouture","Impact Soundworks","Acustica Audio","Acustica","Neve","AMS Neve"];
+const CORE_STORES = ["pluginboutique.com","audiodeluxe.com","jrrshop.com","sweetwater.com","waves.com","uaudio.com","plugin-alliance.com","izotope.com","soundtoys.com","acustica-audio.com","spitfireaudio.com","heavyocity.com","8dio.com","native-instruments.com"];
 const NON_STANDARD_NOISE_RX = /\b(?:sample\s*pack|loops?|construction\s*kit|preset\s*pack|soundbank|midi\s*pack|one[-\s]*shots?|drum\s*kit\s*pack|vocal\s*pack)\b/i;
 
 function isStandardDealCandidate(title, brand, url) {
@@ -1138,7 +1130,7 @@ async function syncDeals() {
           }
           pageEndsAt = verified.ends_at;
         }
-        if (verified.pageTitle && verified.pageTitle.length >= 3) {
+        if (verified.pageTitle && verified.pageTitle.length >= 3 && !cand.titleFromFeed) {
           finalTitle = verified.pageTitle;
         }
         if (verified.imageUrl) {
