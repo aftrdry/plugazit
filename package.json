@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "sync:deals": "node scripts/sync-deals.js",
-    "audit:prices": "node scripts/audit-prices.js"
+    "audit:prices": "node scripts/audit-prices.js",
+    "test:prices": "node scripts/lib/price-extract.test.js"
   },
   "dependencies": {
     "playwright": "^1.49.0",

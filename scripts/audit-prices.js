@@ -1,8 +1,11 @@
-const FX_RATE = { USD: 1, EUR: 1.09, GBP: 1.27 };
-const MIN_VALID_SALE_USD = 4;
-const MAX_VALID_PRICE_USD = 5000;
-const MAX_MSRP_RATIO = 35;
-const MAX_PB_RATIO = 15;
+import {
+  extractPricesFromRenderedPage,
+  extractPricesFromStaticHtml,
+  withStoreCurrencyHint,
+  round2,
+  MIN_PAID_SALE_PRICE as MIN_VALID_SALE_USD,
+  MAX_VALID_PRICE_USD
+} from './lib/price-extract.js';
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -12,20 +15,6 @@ function normalizeSupabaseUrl(rawUrl) {
   u = u.replace(/\/+$/, '');
   u = u.replace(/\/rest\/v1$/i, '');
   return u;
-}
-
-function round2(n) {
-  return Math.round(Number(n) * 100) / 100;
-}
-
-function toUsd(val, currOrSym) {
-  const n = Number(val);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  const code = String(currOrSym || 'USD').trim().toUpperCase();
-  let rate = 1;
-  if (code === 'EUR' || code === '€') rate = FX_RATE.EUR;
-  else if (code === 'GBP' || code === '£') rate = FX_RATE.GBP;
-  return round2(n * rate);
 }
 
 function normalizeDateStr(rawDate, fallbackIso) {
@@ -101,85 +90,16 @@ async function fetchHtml(url) {
   }
 }
 
-function extractMoneyMatches(text) {
-  const results = [];
-  const prefixRx = /([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/g;
-  const suffixRx = /([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*([$€£])/g;
-
-  for (const m of text.matchAll(prefixRx)) {
-    const usd = toUsd(parseFloat(String(m[2]).replace(/,/g, '')), m[1]);
-    if (usd && usd >= MIN_VALID_SALE_USD && usd < MAX_VALID_PRICE_USD) results.push(usd);
-  }
-  for (const m of text.matchAll(suffixRx)) {
-    const usd = toUsd(parseFloat(String(m[1]).replace(/,/g, '')), m[2]);
-    if (usd && usd >= MIN_VALID_SALE_USD && usd < MAX_VALID_PRICE_USD) results.push(usd);
-  }
-  return results;
-}
-
-function extractPricesFromHtml(html) {
-  if (!html || html === '__HTTP_404__') return null;
-
-  let currency = 'USD';
-  const currMeta =
-    html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["'][^>]+content=["']([A-Z]{3})["']/i) ||
-    html.match(/<meta[^>]+content=["']([A-Z]{3})["'][^>]+(?:property|name)=["'](?:product:price:currency|og:price:currency)["']/i);
-  if (currMeta && currMeta[1]) currency = currMeta[1].toUpperCase();
-
-  let salePrice = null;
-  let origPrice = null;
-
-  const amtMeta =
-    html.match(/<meta[^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([0-9.,]+)["']/i) ||
-    html.match(/<meta[^>]+content=["']([0-9.,]+)["'][^>]+(?:property|name)=["'](?:product:price:amount|og:price:amount)["']/i);
-  if (amtMeta && amtMeta[1]) {
-    const sUsd = toUsd(parseFloat(amtMeta[1].replace(/,/g, '')), currency);
-    if (sUsd && sUsd >= MIN_VALID_SALE_USD && sUsd < MAX_VALID_PRICE_USD) salePrice = sUsd;
-  }
-
-  const descWasMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["'][^"']*?\bwas\s*([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
-  if (descWasMatch) {
-    const wUsd = toUsd(parseFloat(descWasMatch[2].replace(/,/g, '')), descWasMatch[1]);
-    if (wUsd && wUsd > (salePrice || 0) && wUsd < MAX_VALID_PRICE_USD) {
-      origPrice = wUsd;
-    }
-  }
-
-  const strippedHtml = html
-    .replace(/<header[\s\S]*?<\/header>/gi, ' ')
-    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
-    .replace(/<div[^>]+id=["']submenu["'][^>]*>[\s\S]*?<\/div>\s*<\/section>/gi, ' ');
-
-  const plainText = strippedHtml
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ');
-
-  if (!salePrice) {
-    const moneyAll = extractMoneyMatches(plainText);
-    if (moneyAll.length > 0) {
-      salePrice = Math.min(...moneyAll);
-    }
-  }
-
-  if (!origPrice && salePrice) {
-    const wasMatches = Array.from(
-      plainText.matchAll(/\b(?:was|list(?:\s+price)?|regular(?:\s+price)?|msrp)\s*:?\s*(?:([$€£])\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)|([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*([$€£]))/gi)
-    )
-      .map(m => m[1] ? toUsd(parseFloat(String(m[2]).replace(/,/g, '')), m[1]) : toUsd(parseFloat(String(m[3]).replace(/,/g, '')), m[4]))
-      .filter(n => typeof n === 'number' && Number.isFinite(n) && n > salePrice && n <= salePrice * MAX_MSRP_RATIO);
-
-    if (wasMatches.length > 0) {
-      origPrice = Math.min(...wasMatches);
-    }
-  }
-
-  if (!salePrice || salePrice < MIN_VALID_SALE_USD) return null;
-  const finalSale = round2(salePrice);
-  const finalOrig = origPrice && origPrice > finalSale ? round2(origPrice) : finalSale;
-  const discountRate = finalOrig > finalSale ? Math.round(((finalOrig - finalSale) / finalOrig) * 100) : 0;
-  return { sale_price: finalSale, original_price: finalOrig, discount_rate: discountRate };
+// Shared extractor result -> the shape this audit writes back (original = sale when the page shows none).
+function toAuditPrices(prices) {
+  if (!prices || !(prices.sale_price >= MIN_VALID_SALE_USD)) return null;
+  const sale = round2(prices.sale_price);
+  const orig = prices.original_price && prices.original_price > sale ? round2(prices.original_price) : sale;
+  return {
+    sale_price: sale,
+    original_price: orig,
+    discount_rate: orig > sale ? Math.round(((orig - sale) / orig) * 100) : 0
+  };
 }
 
 async function getPlaywrightBrowser() {
@@ -203,115 +123,16 @@ async function extractPricesWithHeadlessBrowser(url) {
     page = await browser.newPage({
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
     });
-    const target = /spitfireaudio\.com/i.test(url)
-      ? `${url}${url.includes('?') ? '&' : '?'}currency=USD`
-      : url;
-    await page.goto(target, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
+    await page.goto(withStoreCurrencyHint(url), { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
 
-    const domFocus = await page.evaluate(() => {
-      const isVisible = el => {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        const st = window.getComputedStyle(el);
-        return rect.width > 0 && rect.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
-      };
+    // Same rule as sync-deals.js: the struck-through price is never the sale price.
+    const fromDom = await extractPricesFromRenderedPage(page, url);
+    if (fromDom) return toAuditPrices(fromDom);
 
-      const strikeEls = Array.from(document.querySelectorAll('del, s, strike, .line-through, .oldPrice, [class*="line-through"], [class*="strike"], [class*="was"]'))
-        .filter(isVisible);
-
-      let pairedSaleText = '';
-      let pairedOrigText = '';
-      for (const sEl of strikeEls) {
-        const sTxt = (sEl.innerText || sEl.textContent || '').trim();
-        if (!/[$€£]/.test(sTxt)) continue;
-        const prev = sEl.previousElementSibling;
-        const parent = sEl.parentElement;
-        if (prev && isVisible(prev) && /[$€£]/.test(prev.innerText || prev.textContent || '')) {
-          pairedSaleText = (prev.innerText || prev.textContent || '').trim();
-          pairedOrigText = sTxt;
-          break;
-        }
-        if (parent && isVisible(parent)) {
-          const pTxt = (parent.innerText || parent.textContent || '').trim();
-          if (pTxt.length > 3 && pTxt.length < 160 && /[$€£]/.test(pTxt)) {
-            pairedSaleText = pTxt;
-            pairedOrigText = sTxt;
-            break;
-          }
-        }
-      }
-
-      const cartBtn = Array.from(document.querySelectorAll('button, a')).find(el => {
-        if (!isVisible(el)) return false;
-        const t = (el.innerText || el.textContent || '').trim();
-        return /^add to cart$/i.test(t) || /add to cart/i.test(t);
-      });
-
-      let pricePairText = '';
-      if (cartBtn) {
-        let cur = cartBtn.previousElementSibling || (cartBtn.parentElement && cartBtn.parentElement.previousElementSibling);
-        for (let i = 0; i < 4 && cur; i++) {
-          if (isVisible(cur)) {
-            const txt = (cur.innerText || '').trim();
-            if (txt.length > 3 && txt.length < 180 && /[$€£]/.test(txt)) {
-              pricePairText = txt;
-              break;
-            }
-          }
-          cur = cur.previousElementSibling || cur.parentElement;
-        }
-      }
-
-      if (!pricePairText) {
-        const h1 = Array.from(document.querySelectorAll('h1')).find(isVisible) || document.querySelector('h1');
-        if (h1) {
-          let cur = h1.parentElement;
-          for (let i = 0; i < 3 && cur; i++) {
-            if (isVisible(cur)) {
-              const txt = (cur.innerText || '').trim();
-              if (txt.length > 5 && txt.length < 300 && /[$€£]/.test(txt)) {
-                pricePairText = txt;
-                break;
-              }
-            }
-            cur = cur.parentElement;
-          }
-        }
-      }
-
-      return { pairedSaleText, pairedOrigText, pricePairText };
-    });
-
-    const pSaleList = extractMoneyMatches(domFocus.pairedSaleText);
-    const pOrigList = extractMoneyMatches(domFocus.pairedOrigText);
-    if (pSaleList.length > 0 && pOrigList.length > 0) {
-      const saleVal = pSaleList[0];
-      const origVal = pOrigList.find(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO) || saleVal;
-      return {
-        sale_price: round2(saleVal),
-        original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
-      };
-    }
-
-    const pairMoney = extractMoneyMatches(domFocus.pricePairText);
-    if (pairMoney.length > 0) {
-      const saleVal = pairMoney[0];
-      const pairAbove = pairMoney.slice(1).filter(n => n > saleVal && n <= saleVal * MAX_MSRP_RATIO);
-      const maxRatio = /pluginboutique\.com/i.test(url) ? MAX_PB_RATIO : MAX_MSRP_RATIO;
-      const filteredAbove = pairMoney.slice(1).filter(n => n > saleVal && n <= saleVal * maxRatio);
-      const origVal = filteredAbove.length ? filteredAbove[0] : saleVal;
-      return {
-        sale_price: round2(saleVal),
-        original_price: round2(origVal),
-        discount_rate: origVal > saleVal ? Math.round(((origVal - saleVal) / origVal) * 100) : 0
-      };
-    }
-
-    return extractPricesFromHtml(renderedHtml);
+    return toAuditPrices(extractPricesFromStaticHtml(renderedHtml));
   } catch {
     return null;
   } finally {
@@ -375,7 +196,7 @@ async function auditAllPrices() {
       const dbOrig = round2(Number(row.original_price) || 0);
       const dbRate = Number(row.discount_rate) || 0;
 
-      const html = await fetchHtml(targetUrl);
+      const html = await fetchHtml(withStoreCurrencyHint(targetUrl));
       if (html === '__HTTP_404__' || is404StoreHtml(html)) {
         await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
           method: 'DELETE',
@@ -389,7 +210,7 @@ async function auditAllPrices() {
         continue;
       }
 
-      let live = extractPricesFromHtml(html);
+      let live = html ? toAuditPrices(extractPricesFromStaticHtml(html)) : null;
 
       const usesDynamicDom = /pluginboutique\.com|spitfireaudio\.com/i.test(targetUrl);
       if (usesDynamicDom || !live || live.original_price <= live.sale_price) {
