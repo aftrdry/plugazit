@@ -121,6 +121,44 @@ export function parseStoreEndDate(text, now = new Date()) {
   return Number.isNaN(ts) ? null : new Date(ts).toISOString();
 }
 
+// Price history as stored in deals.price_history: [{ date: 'YYYY-MM-DD', price, season? }].
+// - drops readings above the original price (impossible: a misread bundle or other product)
+//   and below 40% of the current sale price (misreads of other amounts on the page);
+// - several readings on one date keep the original-price marker and that date's last reading;
+// - the current sale price is always the last point.
+export function cleanPriceHistory(history, currentSale, currentOriginal, todayIsoDate, maxPoints = 16) {
+  const sale = round2(currentSale);
+  const orig = Number(currentOriginal) > sale ? round2(currentOriginal) : sale;
+  const floor = Math.max(MIN_PAID_SALE_PRICE, round2(sale * 0.4));
+  const isMsrp = price => orig > sale && Math.abs(price - orig) < 0.005;
+
+  const list = (Array.isArray(history) ? history : [])
+    .filter(pt => pt && Number.isFinite(Number(pt.price)))
+    .map(pt => ({
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(pt.date)) ? String(pt.date) : String(pt.date || '').replace(/\./g, '-'),
+      price: round2(Number(pt.price)),
+      ...(pt.season ? { season: String(pt.season) } : {})
+    }))
+    .filter(pt => /^\d{4}-\d{2}-\d{2}$/.test(pt.date) && pt.price >= floor && pt.price <= orig + 0.005);
+
+  const out = [];
+  for (let i = 0; i < list.length; ) {
+    let j = i;
+    while (j < list.length && list[j].date === list[i].date) j++;
+    const sameDay = list.slice(i, j);
+    const last = sameDay[sameDay.length - 1];
+    const marker = sameDay.slice(0, -1).find(pt => isMsrp(pt.price));
+    if (marker && !isMsrp(last.price)) out.push(marker);
+    const prev = out[out.length - 1];
+    if (!prev || prev.date !== last.date || Math.abs(prev.price - last.price) >= 0.005) out.push(last);
+    i = j;
+  }
+
+  const lastPt = out[out.length - 1];
+  if (!lastPt || Math.abs(lastPt.price - sale) >= 0.005) out.push({ date: todayIsoDate, price: sale });
+  return out.slice(-maxPoints);
+}
+
 // Store pages that pick a currency from the visitor's location.
 export function withStoreCurrencyHint(url) {
   if (/spitfireaudio\.com/i.test(url) && !/[?&]currency=/i.test(url)) {
