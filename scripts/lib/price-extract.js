@@ -308,9 +308,10 @@ function collectDomPricePairs(store) {
   const h1 = Array.from(document.querySelectorAll('h1')).find(isVis) || document.querySelector('h1');
   // Pages without an h1 (Acustica): the product name from og:title / <title>, before " | ".
   const ogTitle = document.querySelector("meta[property='og:title']");
-  // "MYSTIC 2 - Tube Channel Strip with NOVA | Acustica Audio" -> "MYSTIC 2"; "SQUID-3 by Acustica Audio" -> "SQUID-3"
+  // "MYSTIC 2 - Tube Channel Strip with NOVA | Acustica Audio" -> "MYSTIC 2"; "SQUID-3 by Acustica Audio" -> "SQUID-3";
+  // "THING synth Suite: 80s polysynth power ..." -> "THING synth Suite"
   const pageTitle = textOf(h1) || String((ogTitle && ogTitle.getAttribute('content')) || document.title || '')
-    .split(/\s+[|–—-]\s+/)[0].replace(/\s+by\s+[A-Z][\w .&-]{1,40}$/, '').trim();
+    .split(/\s+[|–—-]\s+|:\s+/)[0].replace(/\s+by\s+[A-Z][\w .&-]{1,40}$/, '').trim();
   // What the store says the product is, for categories (never for prices).
   const metaDesc = document.querySelector("meta[name='description'], meta[property='og:description']");
   const pageDescription = `${document.title || ''} ${(metaDesc && metaDesc.getAttribute('content')) || ''}`.replace(/\s+/g, ' ').trim().slice(0, 400);

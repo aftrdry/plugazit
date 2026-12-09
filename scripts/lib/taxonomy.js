@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(here, '..', '..', 'deal-taxonomy.js'), 'utf8');
-const sandbox = { globalThis: {} };
+const sandbox = { globalThis: {}, URL }; // URL: deal-taxonomy.js reads store hosts
 sandbox.globalThis = sandbox;
 vm.runInNewContext(source, sandbox, { filename: 'deal-taxonomy.js' });
 
@@ -19,3 +19,7 @@ export function classifyDeal(input) {
   return { ...api.classifyDeal(input) };
 }
 export const dbCategoryToCat = api.dbCategoryToCat;
+export const STORE_FX_TO_USD = { ...api.STORE_FX_TO_USD };
+export const storeCurrencyOf = api.storeCurrencyOf;
+export const toStoreAmount = api.toStoreAmount;
+export const storeEndDDay = api.storeEndDDay;

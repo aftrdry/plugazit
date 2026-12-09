@@ -12,7 +12,8 @@
     "test:pagination": "node scripts/lib/pagination.test.js",
     "test:sources": "node scripts/lib/brand-sources.test.js",
     "test:freebies": "node scripts/lib/freebies.test.js",
-    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies"
+    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies && npm run -s test:display",
+    "test:display": "node scripts/lib/store-display.test.js"
   },
   "dependencies": {
     "playwright": "^1.49.0",
