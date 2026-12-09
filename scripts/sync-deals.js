@@ -1113,6 +1113,7 @@ async function syncDeals() {
       let finalTitle = cand.title;
       let finalImage = null;
       let pageBrand = '';
+      let pageDescription = '';
 
       if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
         const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
@@ -1143,6 +1144,7 @@ async function syncDeals() {
         if (verified.imageUrl) {
           finalImage = verified.imageUrl;
         }
+        pageDescription = verified.pageDescription || '';
         if (verified.brandName && !/plugin\s*boutique|exclusive\s*bundles/i.test(verified.brandName)) {
           pageBrand = verified.brandName;
         }
@@ -1159,7 +1161,7 @@ async function syncDeals() {
         title: finalTitle,
         brand,
         category: inferCategory(`${finalTitle} ${cand.summary} ${brand}`),
-        summary: cand.summary,
+        summary: `${cand.summary || ''} ${pageDescription}`,
         url: targetUrl,
         isFree: !!pricing.is_free
       }).dbCategory;

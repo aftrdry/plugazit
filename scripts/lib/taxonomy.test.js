@@ -22,6 +22,21 @@ eq('Pitch/Vocal: Little AlterBoy', c('Little AlterBoy', 'Soundtoys', 'Effects & 
 eq('Utility: VISION 4X', c('VISION 4X', 'Excite Audio', 'Effects & FX'), ['fx', 'Utility/Analyzer', 'Effects & FX']);
 eq('Bundle: UAD Mix Tape Pro is not saturation', c('UAD Mix Tape Pro', 'Universal Audio', 'Effects & FX'), ['fx', 'Modulation', 'Effects & FX']);
 
+// --- found by the dry run over the brand stores (2026-12-09)
+const prose = 'UAD Plug-Ins · category plugins:Compressors & Limiters · Great on vocals, drums and instruments';
+eq('prose mentioning "instruments" is not an instrument tag (UA 175B)', c('UA 175B & 176 Tube Compressor Collection', 'Universal Audio', 'Effects & FX', { summary: prose }), ['mixing', 'Compressor/Limiter', 'Mixing & Mastering']);
+eq('store tag "category plugins:Instruments" is (Minimoog)', c('Moog Minimoog', 'Universal Audio', 'Effects & FX', { summary: 'category plugins:Instruments' }), ['synth', 'Analog/Synth', 'Synths & Instruments']);
+eq('keyboard instrument: Electra 88', c('Electra 88 Vintage Keyboard Studio', 'Universal Audio', 'Effects & FX', { summary: 'category plugins:Instruments' }), ['synth', 'Keys/Piano', 'Synths & Instruments']);
+eq('filter plugin by Moog is an effect', c('Moog Multimode Filter Collection', 'Universal Audio', 'Effects & FX', { summary: 'category plugins:Special Processing' }), ['fx', 'Modulation', 'Effects & FX']);
+eq('Neve 1084 Preamp & EQ is a console strip', c('Neve 1084 Preamp & EQ', 'Universal Audio', 'Effects & FX', { summary: 'category plugins:Equalizers, category plugins:Preamps & Channel Strips' }), ['mixing', 'Channel Strip/Console', 'Mixing & Mastering']);
+eq('tape machine named "Mastering" is tape', c('Ampex ATR-102 Mastering Tape Recorder', 'Universal Audio', 'Effects & FX'), ['mixing', 'Saturation/Tape', 'Mixing & Mastering']);
+eq('plural EQs: SALT 2', c('SALT 2', 'Acustica Audio', 'Effects & FX', { summary: 'SALT 2 - Three Analog EQs in One Plugin' }), ['mixing', 'EQ', 'Mixing & Mastering']);
+eq('Plugin Alliance bx_ names: bx_saturator', c('bx_saturator V2', 'Brainworx', 'Effects & FX'), ['mixing', 'Saturation/Tape', 'Mixing & Mastering']);
+eq('pitch correction: bx_crispytuner', c('bx_crispytuner', 'Brainworx', 'Effects & FX'), ['fx', 'Pitch/Vocal', 'Effects & FX']);
+eq('plate reverb: SuperPlate', c('SuperPlate', 'Soundtoys', 'Effects & FX'), ['mixing', 'Reverb/Delay', 'Mixing & Mastering']);
+eq('EQ: Sie-Q', c('Sie-Q', 'Soundtoys', 'Effects & FX'), ['mixing', 'EQ', 'Mixing & Mastering']);
+eq('compressor: Opticom XLA-3', c('Opticom XLA-3', 'ACME Audio', 'Effects & FX'), ['mixing', 'Compressor/Limiter', 'Mixing & Mastering']);
+
 // --- guitar: amp sims vs NAM profiles / IRs
 eq('Amp sim: Neural DSP Archetype', c('Archetype: Gojira X', 'Neural DSP', 'Effects & FX'), ['fx', 'Amp Sim/Guitar FX', 'Effects & FX']);
 eq('Profiles: TONE3000 NAM library is content', c('TONE3000 NAM Profiles & IR Library', 'TONE3000', 'Sample Packs & Presets'), ['samples', 'IR / Amp Profiles', 'Sample Packs & Presets']);

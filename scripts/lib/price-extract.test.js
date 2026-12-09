@@ -123,6 +123,26 @@ eq('dom Soundtoys: "full-price saledisplay" is the regular price', await run(`
 eq('dom Soundtoys rule stays off for other stores (no line-through, no pair)', await run(`
   <main><h1>X</h1><p class="price"><span class="full-price saledisplay">$199</span><span class="sale-price">On Sale $69</span></p><a href="#">Add to cart</a></main>`,
   'https://example.com/product/x'), null);
+eq('dom Soundtoys: "Not sold individually" -> the bundle price on the page is not this product\'s', await run(`
+  <section class="product-header"><div class="col-md-6 product-info"><h1>Little Plate</h1><p>Electromechanical Reverb</p>
+  <p>Included with SuperPlate and in the Soundtoys 5 bundle. Not sold individually.</p></div></section>
+  <section class="bundles"><p class="price"><span class="full-price saledisplay">$599</span><span class="sale-price">On Sale $299</span></p><a href="#">Add to cart</a></section>`,
+  'https://www.soundtoys.com/product/little-plate/'), null);
+eq('dom Soundtoys: no price in the product header -> bundle prices below are ignored', await run(`
+  <section class="product-header"><div class="col-md-6 product-info"><h1>Little Radiator</h1><p>A little tube heat for your tracks.</p></div></section>
+  <section class="bundles"><p class="price"><span class="full-price saledisplay">$599</span><span class="sale-price">On Sale $299</span></p><a href="#">Add to cart</a></section>`,
+  'https://www.soundtoys.com/product/little-radiator/'), null);
+eq('dom Soundtoys: product header price wins over bundles below', await run(`
+  <section class="product-header"><div class="col-md-6 product-info"><h1>SuperPlate</h1><p class="price"><span class="full-price saledisplay">$149</span><span class="sale-price">On Sale $49</span></p></div></section>
+  <section class="bundles"><p class="price"><span class="full-price saledisplay">$599</span><span class="sale-price">On Sale $299</span></p><a href="#">Add to cart</a></section>`,
+  'https://www.soundtoys.com/product/superplate/'), { sale: 49, orig: 149, rate: 67 });
+const mystic = await runFull(`<html><head><title>MYSTIC 2 - Tube Channel Strip with NOVA | Acustica Audio</title></head><body>
+  <div><div id="product-price">€69</div><div class="text-strike" style="text-decoration: line-through">€159</div></div><button>ADD TO CART</button></body></html>`,
+  'https://www.acustica-audio.com/shop/products/MYSTIC2');
+eq('dom Acustica: title without the tagline, description kept for categories', mystic && [mystic.pageTitle, /Tube Channel Strip/.test(mystic.pageDescription)], ['MYSTIC 2', true]);
+const squid = await runFull(`<html><head><title>SQUID-3 by Acustica Audio</title></head><body><div>€99 <s>€199</s></div><button>ADD TO CART</button></body></html>`,
+  'https://www.acustica-audio.com/shop/products/SQUID3');
+eq('dom Acustica: "by <maker>" dropped from the title', squid && squid.pageTitle, 'SQUID-3');
 const acu = await runFull(`<html><head><title>VEGA | Drum Replacement &amp; Layering Plugin | Acustica Audio</title></head><body>
   <div class="row"><div class="text-weight-bolder" id="product-price" aria-label="Price 99 euro"> €99</div>
   <div class="row"><div class="text-strike" style="text-decoration: line-through">€199</div><div>&nbsp;(Save 50% until Dec, 25!)</div></div></div>

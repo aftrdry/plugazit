@@ -41,7 +41,9 @@
     // amp sims & guitar FX
     [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra)\b/i, 'fx', 'Amp Sim/Guitar FX'],
     // pitch / vocal
-    [/\b(melodyne|auto-?tune|waves\s*tune|vocal\s*tune|topline\s+vocal|little\s*alterboy|alterboy|vocalsynth|harmony|harmonizer|formant|nectar|vocal\s*rider|clarity\s*vx|soothe\s*vox|cla\s*vocals|silk\s*vocal)\b/i, 'fx', 'Pitch/Vocal'],
+    [/\b(melodyne|auto-?tune|waves\s*tune|vocal\s*tune|topline\s+vocal|little\s*alterboy|alterboy|vocalsynth|harmony|harmonizer|formant|nectar|vocal\s*rider|clarity\s*vx|soothe\s*vox|cla\s*vocals|silk\s*vocal|bx_crispytuner|crispytuner|pitch\s*correct\w*)\b/i, 'fx', 'Pitch/Vocal'],
+    // tape machines ("Ampex ATR-102 Mastering Tape Recorder" is a tape plugin, not a mastering chain)
+    [/\b(ampex|atr-?102|tape\s+(?:recorder|machine)|studer\s*a\d+)\b/i, 'mixing', 'Saturation/Tape'],
     // mastering
     [/\b(ozone|mastering|maximi[sz]er|l[1-4]\s+ultramaximizer|pro-?l\s*2|inflator|oxford\s+inflator|elevate|limitless|tonal\s+balance|bx_masterdesk|master\s*desk|mastering\s+the\s+mix)\b/i, 'mixing', 'Mastering Chain'],
     // repair / utility / analysis / MIDI tools
@@ -50,23 +52,25 @@
     [/\b(?:synths?|instruments?)\b[^()]{0,40}\b(?:bundle|collection)\b/i, 'synth', 'Sample Library'],
     // multi-effect bundles named after tape/console words
     [/\b(mix\s*tape\s*(?:pro)?|effect\s*rack|fx\s*bundle|effects\s*bundle)\b/i, 'fx', 'Modulation'],
+    // "Tube Compressor", "Vari-Mu Compressor": a compressor, even though "tube" also means saturation
+    [/\b(?:tube|valve|vari-?mu|opto)\s+(?:compress\w*|limit\w*)/i, 'mixing', 'Compressor/Limiter'],
     // saturation / tape
-    [/\b(saturat\w*|tape|decapitator|devil-?loc|radiator|distort\w*|warmth|tube|fuzz|overdrive|bit\s*crush\w*|rc-?20|retro\s*color|saturn|trash|heat|ampex|studer|j37|kramer|drum\s*butter|db-?30)\b/i, 'mixing', 'Saturation/Tape'],
+    [/\b(saturat\w*|tape|decapitator|devil-?loc|radiator|distort\w*|warmth|tube|fuzz|overdrive|bit\s*crush\w*|rc-?20|retro\s*color|saturn|trash|heat|ampex|studer|j37|kramer|drum\s*butter|db-?30|bx_saturator|taupe|gainstation|clipper)\b/i, 'mixing', 'Saturation/Tape'],
     // reverb / delay
-    [/\b(reverb|verb|delay|echo|echoboy|primal\s*tap|h-?delay|timeless|supermassive|vintage\s*verb|plate\s+reverb|valhalla\s+room|shimmer|space\s*echo|galaxy\s*tape|crystalline|neoverb|atlas\s+reverb|ocean\s+way|capitol\s+chambers|sound\s+city)\b/i, 'mixing', 'Reverb/Delay'],
+    [/\b(reverb|verb|delay|echo|echoboy|primal\s*tap|h-?delay|timeless|supermassive|vintage\s*verb|plate\s+reverb|valhalla\s+room|shimmer|space\s*echo|galaxy\s*tape|crystalline|neoverb|atlas\s+reverb|ocean\s+way|capitol\s+chambers|sound\s+city|superplate|little\s*plate|plate\s+reverb|hitsville\s+reverb)\b/i, 'mixing', 'Reverb/Delay'],
     // de-esser / dynamic EQ / resonance
-    [/\b(de-?ess\w*|dynamic\s*eq|soothe|pure:?smooth|resonance\s+suppress\w*|multiband|pro-?mb|pro-?ds|splitq|spliteq|f6\b)\b/i, 'mixing', 'De-Esser/Dynamic'],
+    [/\b(de-?ess\w*|dynamic\s*eq|soothe|pure:?smooth|resonance\s+suppress\w*|multiband|pro-?mb|pro-?ds|splitq|spliteq|f6\b|bx_dyneq|dyneq)\b/i, 'mixing', 'De-Esser/Dynamic'],
     // compressor / limiter / transient
-    [/\b(compress\w*|limiter|1176|la-?2a|la-?3a|fairchild|distressor|cla-?76|cla-?2a|renaissance\s+(?:vox|comp)|vca|opto|glue|bus\s*comp|ssl\s+g-?master|pro-?c\s*\d?|transient|dynamics?|bern\s+unit|kotelnikov|dc1a|ott)\b/i, 'mixing', 'Compressor/Limiter'],
+    [/\b(compress\w*|limiter|1176|la-?2a|la-?3a|fairchild|distressor|cla-?76|cla-?2a|renaissance\s+(?:vox|comp)|vca|opto|glue|bus\s*comp|ssl\s+g-?master|pro-?c\s*\d?|transient|dynamics?|bern\s+unit|kotelnikov|dc1a|ott|opticom|xla-?3|sa-?1a|175b|grey\s*pro)\b/i, 'mixing', 'Compressor/Limiter'],
     // console / channel strip / preamp
     [/\b(channel\s*strip|console|preamp|ssl\s*(?:e|g|4000|9000)|neve\s*\d{3,4}|api\s*vision|cla\s*mixdown|bx_console|gold\s*\d|aquarius|1073|88rs|vision\s+channel)\b/i, 'mixing', 'Channel Strip/Console'],
     // EQ
-    [/\b(eq\b|eq\d|equali[sz]er|pro-?q|pultec|curves\s*aq|nova\b|filter\s*bank|passive\s+eq|hg-?q|eq4)\b/i, 'mixing', 'EQ'],
+    [/\b(eqs?\b|eq\d|equali[sz]er|sie-?q|pro-?q|pultec|curves\s*aq|nova\b|filter\s*bank|passive\s+eq|hg-?q|eq4)\b/i, 'mixing', 'EQ'],
     // modulation / creative FX
     [/\b(chorus|flanger|phaser|tremolo|modulat\w*|uber\s*mod|space\s*modulator|microshift|vibe\b|vibe\s+analog|wider|stereo\s*width|imager|filter|volcano|crystallizer|portal|glitch|stutter|multi-?fx|multi-?effect|effect\s*rack|kilohearts\s+essentials|creative\s+fx|lofi|lo-?fi)\b/i, 'fx', 'Modulation'],
     // instruments
     [/\b(drum\s*(?:kit\s+)?(?:plugin|instrument|sampler|machine)|addictive\s*drums|superior\s*drummer|ezdrummer|steven\s+slate\s+drums|getgood\s+drums|ggd|battery|drum\s*butter|db-?30|percussion|beatmaker|drum\s*replac\w*|intrigger)\b/i, 'synth', 'Drum/Percussion'],
-    [/\b(piano|keyscape|rhodes|wurli\w*|organ|b-?3|clavinet|addictive\s*keys|grand|upright|felt)\b/i, 'synth', 'Keys/Piano'],
+    [/\b(piano|keyscape|rhodes|wurli\w*|organ|b-?3|clavinet|addictive\s*keys|grand|upright|felt|keyboard\s+studio|electra\s*88|ravel)\b/i, 'synth', 'Keys/Piano'],
     [/\b(guitar\s+(?:instrument|library|vst)|ample\s+(?:guitar|bass)|bass\s+(?:instrument|library)|trilian|shreddage|electri\w+\s+(?:guitar|bass)|bassist|guitarist)\b/i, 'synth', 'Guitar/Bass'],
     [/\b(orchestra\w*|cinematic|symphon\w*|strings|brass|woodwinds|choir|labs|bbc\s+symphony|speldosa|hans\s+zimmer|albion|cinedream|scoring|epic\s+percussion)\b/i, 'synth', 'Cinematic/Orchestral'],
     [/\b(kontakt|sample\s*library|rompler|komplete|decent\s*sampler|pianobook|omnisphere|instrument\s+library|total\s*vi|xpand\s*!?\s*2|analog\s+lab|sampletank|uvi\s+workstation|falcon)\b/i, 'synth', 'Sample Library'],
@@ -135,7 +139,8 @@
 
     // Store hints: Plugin Boutique URLs carry the store's own section, Shopify tags a category.
     var hint = '';
-    if (/\/1-instruments\//i.test(url) || /\b(?:category(?:\s+plugins)?:\s*)?(?:instruments?|virtual\s+instruments?|synths?)\b/i.test(summary) && !/\beffects?\b/i.test(summary)) hint = 'instrument';
+    // Only the store's own category tags count ("category plugins:Instruments"), not prose that mentions instruments.
+    if (/\/1-instruments\//i.test(url) || /\bcategory(?:\s+plugins)?:\s*(?:instruments?|virtual\s+instruments?|synths?)\b/i.test(summary)) hint = 'instrument';
     if (/\/2-effects\//i.test(url) || /\/(?:3-studio-tools|effects?)\//i.test(url)) hint = 'effect';
     var allowed = function (ruleCat) {
       if (hint === 'effect') return ruleCat !== 'synth';

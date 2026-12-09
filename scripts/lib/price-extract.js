@@ -308,7 +308,12 @@ function collectDomPricePairs(store) {
   const h1 = Array.from(document.querySelectorAll('h1')).find(isVis) || document.querySelector('h1');
   // Pages without an h1 (Acustica): the product name from og:title / <title>, before " | ".
   const ogTitle = document.querySelector("meta[property='og:title']");
-  const pageTitle = textOf(h1) || String((ogTitle && ogTitle.getAttribute('content')) || document.title || '').split(/\s+[|–—]\s+/)[0].trim();
+  // "MYSTIC 2 - Tube Channel Strip with NOVA | Acustica Audio" -> "MYSTIC 2"; "SQUID-3 by Acustica Audio" -> "SQUID-3"
+  const pageTitle = textOf(h1) || String((ogTitle && ogTitle.getAttribute('content')) || document.title || '')
+    .split(/\s+[|–—-]\s+/)[0].replace(/\s+by\s+[A-Z][\w .&-]{1,40}$/, '').trim();
+  // What the store says the product is, for categories (never for prices).
+  const metaDesc = document.querySelector("meta[name='description'], meta[property='og:description']");
+  const pageDescription = `${document.title || ''} ${(metaDesc && metaDesc.getAttribute('content')) || ''}`.replace(/\s+/g, ' ').trim().slice(0, 400);
   // Maker shown next to the product name (Plugin Boutique: <a href="/manufacturers/89-XLN-Audio">).
   let brandName = '';
   for (let cur = h1 && h1.parentElement, i = 0; cur && i < 4 && !brandName; i++, cur = cur.parentElement) {
@@ -333,6 +338,14 @@ function collectDomPricePairs(store) {
     }
   } else if (buyBtn) {
     panel = buyBtn.closest('section, form, div');
+  }
+  // Soundtoys: the product header (.product-info) is the purchase panel; the rest of the page lists
+  // bundles with their own prices. A plugin "Not sold individually" has no price of its own.
+  if (store === 'soundtoys' && h1 && h1.closest('.product-info')) {
+    panel = h1.closest('.product-info');
+    if (/not\s+sold\s+individually/i.test(textOf(panel))) {
+      return { pageTitle, brandName, pageDescription, imageUrl, pairs: [], panelText: '', panelHasStrike: false };
+    }
   }
 
   const pairs = [];
@@ -389,12 +402,12 @@ function collectDomPricePairs(store) {
 
   const genericKind = store === 'pluginboutique' ? 'pluginboutique' : 'generic';
   if (panel) fromStrikes(panel, genericKind);
-  // Plugin Boutique pages list many other products; only trust the main panel there.
-  if (store !== 'pluginboutique' || !panel) fromStrikes(document.body, genericKind);
+  // Plugin Boutique and Soundtoys pages list many other products; only trust the main panel there.
+  if ((store !== 'pluginboutique' && store !== 'soundtoys') || !panel) fromStrikes(document.body, genericKind);
 
   const panelHasStrike = !!panel && Array.from(panel.querySelectorAll(strikeSel))
     .some(el => isVis(el) && !el.closest(EXCLUDE) && hasMoney(textOf(el)));
-  return { pageTitle, brandName, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
+  return { pageTitle, brandName, pageDescription, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
 }
 
 // Reads the sale/original pair shown in the main purchase panel of an already-loaded page.
@@ -413,6 +426,7 @@ export async function extractPricesFromRenderedPage(page, url) {
       return {
         pageTitle: dom.pageTitle || '',
         brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
+        pageDescription: dom.pageDescription || '',
         imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
         ends_at: parseStoreEndDate(pair.saleText) || parseStoreEndDate(dom.panelText),
         ...picked
@@ -426,6 +440,7 @@ export async function extractPricesFromRenderedPage(page, url) {
       return {
         pageTitle: dom.pageTitle || '',
         brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
+        pageDescription: dom.pageDescription || '',
         imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
         ends_at: null,
         sale_price: amounts[0],
