@@ -144,20 +144,27 @@ const HASHTAGS = {
   free: ['#무료플러그인', '#무료VST', '#VST플러그인', '#작곡', '#믹싱', '#홈레코딩', '#음악프로듀서', '#가상악기', '#freeplugins', '#freevst', '#musicproducer']
 };
 
+export const AD_NOTICE = '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.';
+
+// The first line is what the feed shows before "more": it names the count, the deepest cut and the
+// products themselves. The advertising notice closes the caption.
 export function buildCaption(kind, cards, { now = Date.now() } = {}) {
-  const lines = ['광고 · 제휴 링크 포함', ''];
+  const names = cards.map(c => c.title);
+  const teaser = names.length > 2 ? `${names.slice(0, 2).join(', ')} 외 ${names.length - 2}종` : names.join(', ');
+  const lines = [];
   if (kind === 'free') {
-    lines.push(`🎁 이번 주 새로 나온 무료 플러그인 (${mmdd(now)})`, '');
+    lines.push(`🎁 이번 주 새로 나온 무료 플러그인 ${cards.length}종 | ${teaser}`, '');
     cards.forEach((c, i) => lines.push(`${i + 1}. ${c.brand} ${c.title}${c.sub ? ` · ${c.sub}` : ''}`));
     lines.push('', '모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
   } else {
-    lines.push(`🔥 오늘의 플러그인 할인 TOP ${cards.length} (${mmdd(now)})`, '');
+    const maxRate = Math.max(...cards.map(c => Number(c.rate) || 0));
+    lines.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${maxRate}% OFF | ${teaser}`, '');
     cards.forEach((c, i) => lines.push(`${i + 1}. ${c.brand} ${c.title} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`));
-    lines.push('', '가격은 게시 시점 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.');
+    lines.push('', `가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
   }
   lines.push('전체 딜과 가격 추이는 프로필 링크 plugazit.com 에서 확인하세요 👉', '');
   const brandTags = [...new Set(cards.map(c => `#${c.brand.replace(/[^A-Za-z0-9가-힣]/g, '').toLowerCase()}`))].filter(h => h.length > 2);
   const tags = [...HASHTAGS[kind === 'free' ? 'free' : 'deals'], ...brandTags].slice(0, 20); // Instagram allows 30
-  lines.push(tags.join(' '));
+  lines.push(tags.join(' '), '', AD_NOTICE);
   return lines.join('\n');
 }

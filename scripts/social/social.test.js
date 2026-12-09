@@ -55,7 +55,8 @@ eq('card: parenthetical blurb dropped, thousands separator, store deadline (KST)
 eq('card: cents kept', toCard(deal('Waves', 'Clarity Vx', 75, { sale_price: 49.99 }), now).sale, '$49.99');
 const cards = picked.map(r => toCard(r, now));
 const cap = buildCaption('deals', cards, { now });
-eq('caption: opens with the advertising notice', cap.split('\n')[0], '광고 · 제휴 링크 포함');
+eq('caption: hook first (count, deepest cut, product names)', /^🔥 이번 주 할인 중인 플러그인 \d+종, 최대 \d+% OFF \| .+/.test(cap.split('\n')[0]), true);
+eq('caption: advertising notice closes the caption', cap.split('\n').pop(), '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.');
 eq('caption: every deal listed with its price', cards.every(c => cap.includes(`${c.brand} ${c.title} −${c.rate}% ${c.sale}`)), true);
 eq('caption: says prices can change and where to look', /바뀔 수 있어요/.test(cap) && /plugazit\.com/.test(cap), true);
 eq('caption: at most 30 hashtags (Instagram limit)', (cap.match(/#\S+/g) || []).length <= 30, true);
@@ -64,7 +65,8 @@ eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { no
 
 // --- slides
 const html = itemSlide('feed', { ...cards[0], title: '<script>x</script>' }, { index: 1, total: 4, logoUrl: 'file:///logo.png' });
-eq('slide: advertising notice on the image', html.includes('광고 · 제휴 링크 포함'), true);
+eq('slide: no advertising notice on product slides', html.includes('광고 · 제휴 링크 포함'), false);
+eq('slide: advertising notice on the last slide', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('광고 · 제휴 링크 포함'), true);
 eq('slide: text is escaped', html.includes('<script>x</script>'), false);
 eq('slide: cover lists every item', cards.every(c => coverSlide('reel', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes(c.title)), true);
 eq('slide: outro points to the site', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('plugazit.com'), true);
