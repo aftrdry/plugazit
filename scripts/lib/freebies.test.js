@@ -1,0 +1,72 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {
+  CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow,
+  normalizeFreebieUrl, normalizeFreebieTitle
+} from './freebies.js';
+import { classifyDeal } from './taxonomy.js';
+import { makeChecker } from './test-helpers.js';
+
+const { eq, done } = makeChecker();
+const here = path.dirname(fileURLToPath(import.meta.url));
+const now = new Date('2026-12-09T00:00:00Z');
+const ok = it => validateFreebie(it, now).reason || 'ok';
+const good = { brand: 'Valhalla DSP', title: 'Valhalla Supermassive', category: 'Effects & FX', url: 'https://valhalladsp.com/shop/reverb/valhalla-supermassive/', kind: 'permanent' };
+
+// --- the curated list itself meets the rules and has no internal duplicates
+eq('curated list: every item valid', CURATED_FREEBIES.map(it => [it.title, ok(it)]).filter(([, r]) => r !== 'ok'), []);
+eq('curated list: no duplicates inside it', dedupeFreebies(CURATED_FREEBIES, []).dupes.map(d => d.title), []);
+
+// --- rules
+eq('valid permanent freebie', ok(good), 'ok');
+eq('limited freebie needs an end date', ok({ ...good, kind: 'limited' }), 'limited freebie without an end date');
+eq('limited freebie already over', ok({ ...good, kind: 'limited', expires_at: '2026-12-01T00:00:00Z' }), 'limited freebie already ended');
+eq('limited freebie with a future end date', ok({ ...good, kind: 'limited', expires_at: '2026-12-31T23:59:59Z' }), 'ok');
+eq('permanent freebie must not carry an end date', ok({ ...good, expires_at: '2026-12-31T00:00:00Z' }), 'permanent freebie with an end date');
+eq('conditional: free with purchase', ok({ ...good, title: 'Free Reverb with any purchase' }), 'conditional offer');
+eq('conditional: free gift when you spend', ok({ ...good, title: 'Bonus synth', note: 'free gift when you spend $50' }), 'conditional offer');
+eq('trial is not free', ok({ ...good, title: 'Pro Suite free trial' }), 'conditional offer');
+eq('spam', ok({ ...good, title: 'Serum cracked torrent' }), 'spam');
+eq('untrusted domain', ok({ ...good, url: 'https://free-vst-downloads.example/plugin/x' }), 'untrusted domain free-vst-downloads.example');
+eq('root page is not a product page', ok({ ...good, url: 'https://vital.audio/' }), 'root page, not a product page');
+eq('blog post is not a product page', ok({ ...good, url: 'https://valhalladsp.com/blog/supermassive-tips/' }), 'not a product page');
+eq('http rejected', ok({ ...good, url: 'http://valhalladsp.com/shop/reverb/valhalla-supermassive/' }), 'not https');
+eq('unknown category', ok({ ...good, category: 'Misc' }), 'unknown category Misc');
+
+// --- duplicates against the DB (snapshot of the 9 free rows live on 2026-12-09)
+eq('url normalization', normalizeFreebieUrl('https://www.izotope.com/en/products/vinyl.html'), 'izotope.com/en/products/vinyl');
+eq('title normalization', normalizeFreebieTitle('TDR Nova (Parallel Dynamic Equalizer) - FREE VST'), 'tdr nova');
+const liveFree = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'free-deals.json'), 'utf8'));
+const { fresh, dupes } = dedupeFreebies(CURATED_FREEBIES, liveFree);
+eq('already listed freebies are not added again', dupes.length, liveFree.length);
+eq('new freebies to add', fresh.map(f => f.title), [
+  'Valhalla Supermassive (Reverb & Delay)', 'Valhalla Freq Echo (Frequency Shifter & Echo)', 'Valhalla Space Modulator (Flanger & Doubler)',
+  'Neural Amp Modeler (NAM Amp Sim Plugin)', 'TONE3000 NAM Profiles & IR Library', 'MFreeFXBundle (37 Free Effects)',
+  'Airwindows Consolidated (Open-Source FX Collection)', 'Saturation Knob (Saturation Plugin)', 'Decent Sampler (Sample Player Plugin)',
+  'Vinyl (Lo-Fi Plugin)', 'Ozone Imager (Stereo Imaging Plugin)', 'VISTA (Audio & Plugin Analyzer)'
+]);
+eq('same product under another url is a duplicate', dedupeFreebies([{ ...good, title: 'TDR Nova', url: 'https://www.pluginboutique.com/product/x/tdr-nova' }], liveFree).dupes.length, 1);
+eq('a deactivated row still blocks re-adding', dedupeFreebies([good], [{ title: 'Valhalla Supermassive', source_url: good.url, is_free: true, is_active: false }]).fresh.length, 0);
+
+// --- page check (status + what the page says)
+const page = (status, text) => checkFreebiePage({ status, text });
+const filler = ' Lorem ipsum dolor sit amet. '.repeat(10);
+eq('page: says free', page(200, `Valhalla Supermassive Free! GO TO DOWNLOADS${filler}`).reason || 'ok', 'ok');
+eq('page: $0.00', page(200, `Decent Sampler $0.00 Download${filler}`).reason || 'ok', 'ok');
+eq('page: 404', page(404, `Not found${filler}`).reason, 'HTTP 404');
+eq('page: empty', page(200, 'Loading…').reason, 'empty page');
+eq('page: gone', page(200, `This product is no longer available${filler}`).reason, 'product gone');
+eq('page: no sign of free', page(200, `Buy now $149${filler}`).reason, 'page does not say it is free');
+
+// --- the row that is inserted, and where the site lists it
+const row = freebieToDealRow(CURATED_FREEBIES.find(f => /Supermassive/.test(f.title)), '2026-12-09T10:00:00.000Z', '2026-12-09');
+eq('row: permanent freebie', [row.is_free, row.sale_price, row.original_price, row.discount_rate, row.expires_at, row.source_url === row.affiliate_url], [true, 0, 0, 100, null, true]);
+const lim = freebieToDealRow({ ...good, kind: 'limited', expires_at: '2026-12-31T23:59:59Z' }, '2026-12-09T10:00:00.000Z', '2026-12-09');
+eq('row: limited freebie keeps its end date', lim.expires_at, '2026-12-31T23:59:59.000Z');
+const where = title => { const it = CURATED_FREEBIES.find(f => f.title.startsWith(title)); const r = classifyDeal({ title: it.title, brand: it.brand, category: it.category, isFree: true, url: it.url }); return r.sub; };
+eq('site: free subs of the new freebies',
+  ['Neural Amp Modeler', 'TONE3000', 'Decent Sampler', 'Ozone Imager', 'MFreeFXBundle'].map(where),
+  ['Free FX', 'Free Samples/Presets', 'Free Synths', 'Free Mixing', 'Free FX']);
+
+done();

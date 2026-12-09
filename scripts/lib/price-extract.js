@@ -101,7 +101,8 @@ const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7,
 // (23:59:59 at UTC-12), so a deal is never dropped while the store still shows it.
 // A date without a year is the next such date, unless it passed within the last 60 days.
 export function parseStoreEndDate(text, now = new Date()) {
-  const m = String(text || '').match(/\b(?:until|ends?|expires?|through)\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i);
+  // "until Jan 05", "until Dec, 25" (Acustica), "ends March 3rd, 2027"
+  const m = String(text || '').match(/\b(?:until|ends?|expires?|through)\s+([A-Za-z]{3,9})\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i);
   if (!m) return null;
   const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
   const day = Number(m[2]);
@@ -279,6 +280,10 @@ const STORE_RULES = {
 function storeOf(url) {
   if (/pluginboutique\.com/i.test(url)) return 'pluginboutique';
   if (/waves\.com/i.test(url)) return 'waves';
+  // Soundtoys shows the regular price as <span class="full-price saledisplay">$199</span>
+  // next to "On Sale $69", without a line-through: it uses the generic rule with that span
+  // counted as the struck price.
+  if (/soundtoys\.com/i.test(url)) return 'soundtoys';
   return 'generic';
 }
 
@@ -301,7 +306,20 @@ function collectDomPricePairs(store) {
   const EXCLUDE = "[class*='bundle'], [class*='related'], [class*='upsell'], [class*='free-gift'], [class*='recommend'], footer, nav, header";
 
   const h1 = Array.from(document.querySelectorAll('h1')).find(isVis) || document.querySelector('h1');
-  const pageTitle = textOf(h1);
+  // Pages without an h1 (Acustica): the product name from og:title / <title>, before " | ".
+  const ogTitle = document.querySelector("meta[property='og:title']");
+  // "MYSTIC 2 - Tube Channel Strip with NOVA | Acustica Audio" -> "MYSTIC 2"; "SQUID-3 by Acustica Audio" -> "SQUID-3"
+  const pageTitle = textOf(h1) || String((ogTitle && ogTitle.getAttribute('content')) || document.title || '')
+    .split(/\s+[|–—-]\s+/)[0].replace(/\s+by\s+[A-Z][\w .&-]{1,40}$/, '').trim();
+  // What the store says the product is, for categories (never for prices).
+  const metaDesc = document.querySelector("meta[name='description'], meta[property='og:description']");
+  const pageDescription = `${document.title || ''} ${(metaDesc && metaDesc.getAttribute('content')) || ''}`.replace(/\s+/g, ' ').trim().slice(0, 400);
+  // Maker shown next to the product name (Plugin Boutique: <a href="/manufacturers/89-XLN-Audio">).
+  let brandName = '';
+  for (let cur = h1 && h1.parentElement, i = 0; cur && i < 4 && !brandName; i++, cur = cur.parentElement) {
+    const a = cur.querySelector("a[href*='/manufacturers/']");
+    if (a) brandName = textOf(a);
+  }
   const og = document.querySelector("meta[property='og:image'], meta[name='twitter:image']");
   const imageUrl = og ? (og.getAttribute('content') || '').trim() : '';
 
@@ -321,6 +339,14 @@ function collectDomPricePairs(store) {
   } else if (buyBtn) {
     panel = buyBtn.closest('section, form, div');
   }
+  // Soundtoys: the product header (.product-info) is the purchase panel; the rest of the page lists
+  // bundles with their own prices. A plugin "Not sold individually" has no price of its own.
+  if (store === 'soundtoys' && h1 && h1.closest('.product-info')) {
+    panel = h1.closest('.product-info');
+    if (/not\s+sold\s+individually/i.test(textOf(panel))) {
+      return { pageTitle, brandName, pageDescription, imageUrl, pairs: [], panelText: '', panelHasStrike: false };
+    }
+  }
 
   const pairs = [];
   const seen = new Set();
@@ -333,7 +359,8 @@ function collectDomPricePairs(store) {
 
   const strikeSel = store === 'pluginboutique'
     ? "del, s, strike, .line-through, [class*='line-through'], [class*='strike']"
-    : "del, s, strike, .line-through, .oldPrice, [class*='line-through'], [class*='strike'], [class*='was'], [class*='regular']";
+    : "del, s, strike, .line-through, .oldPrice, [class*='line-through'], [class*='strike'], [class*='was'], [class*='regular']"
+      + (store === 'soundtoys' ? ", .full-price.saledisplay" : "");
 
   const fromStrikes = (scope, kind) => {
     const strikes = Array.from(scope.querySelectorAll(strikeSel))
@@ -375,12 +402,12 @@ function collectDomPricePairs(store) {
 
   const genericKind = store === 'pluginboutique' ? 'pluginboutique' : 'generic';
   if (panel) fromStrikes(panel, genericKind);
-  // Plugin Boutique pages list many other products; only trust the main panel there.
-  if (store !== 'pluginboutique' || !panel) fromStrikes(document.body, genericKind);
+  // Plugin Boutique and Soundtoys pages list many other products; only trust the main panel there.
+  if ((store !== 'pluginboutique' && store !== 'soundtoys') || !panel) fromStrikes(document.body, genericKind);
 
   const panelHasStrike = !!panel && Array.from(panel.querySelectorAll(strikeSel))
     .some(el => isVis(el) && !el.closest(EXCLUDE) && hasMoney(textOf(el)));
-  return { pageTitle, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
+  return { pageTitle, brandName, pageDescription, imageUrl, pairs: pairs.slice(0, 40), panelText: panel ? textOf(panel).slice(0, 2000) : '', panelHasStrike };
 }
 
 // Reads the sale/original pair shown in the main purchase panel of an already-loaded page.
@@ -398,6 +425,8 @@ export async function extractPricesFromRenderedPage(page, url) {
     if (picked) {
       return {
         pageTitle: dom.pageTitle || '',
+        brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
+        pageDescription: dom.pageDescription || '',
         imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
         ends_at: parseStoreEndDate(pair.saleText) || parseStoreEndDate(dom.panelText),
         ...picked
@@ -410,6 +439,8 @@ export async function extractPricesFromRenderedPage(page, url) {
     if (amounts.length === 1) {
       return {
         pageTitle: dom.pageTitle || '',
+        brandName: dom.brandName && dom.brandName.length <= 60 ? dom.brandName : '',
+        pageDescription: dom.pageDescription || '',
         imageUrl: dom.imageUrl && /^https?:\/\//i.test(dom.imageUrl) ? dom.imageUrl : null,
         ends_at: null,
         sale_price: amounts[0],

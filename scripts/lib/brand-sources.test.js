@@ -1,0 +1,86 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {
+  SHOPIFY_SOURCES, LISTING_SOURCES, BLOCKED_BRAND_SOURCES, RENDER_VERIFIED_HOST_RX,
+  productsJsonUrl, shopifyCandidatesFromProducts, listingCandidatesFromAnchors, hintMismatch
+} from './brand-sources.js';
+import { makeChecker } from './test-helpers.js';
+
+const { eq, done } = makeChecker();
+const here = path.dirname(fileURLToPath(import.meta.url));
+// Trimmed from the stores' real products.json on 2026-12-09.
+const fx = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'shopify-products.json'), 'utf8'));
+const src = name => SHOPIFY_SOURCES.find(s => s.name === name);
+const brief = list => list.map(c => [c.title, c.brand, c.hint.sale_price, c.hint.original_price, c.hint.discount_rate]);
+
+eq('products.json url', productsJsonUrl(src('Universal Audio'), 2), 'https://www.uaudio.com/collections/plug-ins-on-sale/products.json?limit=250&page=2');
+
+// UAD: "Pick Any" bundles are skipped; deepest discount first, but Neve is kept as a priority pick.
+const ua = shopifyCandidatesFromProducts(fx.uaudio, src('Universal Audio'), { max: 3 });
+eq('UAD: Neve first (priority), then deepest discounts, cap 3', brief(ua), [
+  ['Neve Preamp', 'Universal Audio', 79, 99, 20],
+  ['UAD Sound City Studios Plug-In', 'Universal Audio', 49, 249, 80],
+  ['Ocean Way Microphone Collection', 'Universal Audio', 49, 149, 67]
+]);
+eq('UAD: product url from the handle', ua[1].link, 'https://www.uaudio.com/products/uad-sound-city-studios-plug-in');
+eq('UAD: pick-any bundle skipped', shopifyCandidatesFromProducts(fx.uaudio, src('Universal Audio'), { max: 20 }).some(c => /Mix Tape/.test(c.title)), false);
+
+// Plugin Alliance: brand is the product's vendor; discount rounded down (49.75% -> 49).
+const pa = shopifyCandidatesFromProducts(fx.pluginAlliance, src('Plugin Alliance'), { max: 10 });
+eq('Plugin Alliance: vendor as brand, best first', brief(pa), [
+  ['HG-Q', 'Black Box Analog Design', 29.99, 125, 76],
+  ['bx_megadual', 'Brainworx', 19.99, 75, 73],
+  ['Metric AB', 'ADPTR AUDIO', 39.99, 140, 71],
+  ['ecliptic', 'Manley', 99.99, 199, 49]
+]);
+
+// Filters
+const base = { handle: 'x', vendor: 'V', product_type: '', tags: [], variants: [{ price: '10.00', compare_at_price: '20.00' }] };
+const one = p => shopifyCandidatesFromProducts([{ ...base, ...p }], src('Plugin Alliance')).length;
+eq('kept: plain sale', one({ title: 'Plain Plugin' }), 1);
+eq('skipped: no compare_at price (not on sale)', one({ title: 'A', variants: [{ price: '10.00', compare_at_price: null }] }), 0);
+eq('skipped: compare_at equal to price', one({ title: 'A', variants: [{ price: '10.00', compare_at_price: '10.00' }] }), 0);
+eq('skipped: gift card', one({ title: 'Gift Card' }), 0);
+eq('skipped: upgrade', one({ title: 'Ozone 12 Advanced Upgrade from Standard' }), 0);
+eq('skipped: subscription', one({ title: 'All Access Subscription' }), 0);
+eq('skipped: hardware', one({ title: 'Apollo Twin X DUO' }), 0);
+eq('skipped: discontinued tag', one({ title: 'Old Thing', tags: ['discontinued'] }), 0);
+eq('skipped: first variant unavailable', one({ title: 'A', variants: [{ price: '10', compare_at_price: '20', available: false }] }), 0);
+eq('skipped: duplicate handle', shopifyCandidatesFromProducts([{ ...base, title: 'A' }, { ...base, title: 'A again' }], src('Plugin Alliance')).length, 1);
+
+// Listing pages (Soundtoys, Acustica): only product pages, no upgrades/gift cards, no duplicates.
+const st = LISTING_SOURCES.find(s => s.name === 'Soundtoys');
+const stAnchors = [
+  { href: 'https://www.soundtoys.com/product/decapitator/', text: 'Decapitator' },
+  { href: 'https://www.soundtoys.com/product/decapitator/#heroCarousel', text: '' },
+  { href: 'https://www.soundtoys.com/product/little-alterboy/', text: '$99 On Sale $49' },
+  { href: 'https://www.soundtoys.com/product/upgrades/', text: 'Upgrades' },
+  { href: 'https://www.soundtoys.com/product/gift-card/', text: 'Gift Card' },
+  { href: 'https://www.soundtoys.com/blog/decapitator-tips/', text: 'Tips' }
+];
+eq('Soundtoys listing', listingCandidatesFromAnchors(stAnchors, st).map(c => [c.title, c.link, c.brand]), [
+  ['Decapitator', 'https://www.soundtoys.com/product/decapitator/', 'Soundtoys'],
+  ['Little Alterboy', 'https://www.soundtoys.com/product/little-alterboy/', 'Soundtoys']
+]);
+const ac = LISTING_SOURCES.find(s => s.name === 'Acustica Audio');
+eq('Acustica listing', listingCandidatesFromAnchors([
+  { href: 'https://www.acustica-audio.com/shop/products/VEGA', text: '' },
+  { href: 'https://www.acustica-audio.com/shop/products/SKYSA1A?x=1', text: 'Sky SA-1A' },
+  { href: 'https://www.acustica-audio.com/store', text: 'Store' }
+], ac).map(c => [c.title, c.link]), [
+  ['VEGA', 'https://www.acustica-audio.com/shop/products/VEGA'],
+  ['Sky SA-1A', 'https://www.acustica-audio.com/shop/products/SKYSA1A']
+]);
+
+// The rendered page is the price of record; the JSON only flags a difference.
+eq('hint: same price -> nothing to report', hintMismatch({ sale_price: 49, original_price: 249 }, { sale_price: 49, original_price: 249 }), null);
+eq('hint: page differs -> reported', hintMismatch({ sale_price: 49, original_price: 249 }, { sale_price: 53.9, original_price: 273.9 }), 'store JSON 49/249 vs page 53.9/273.9');
+
+// Every brand store is priced from the rendered page.
+eq('render-verified hosts', ['https://www.uaudio.com/products/x', 'https://www.plugin-alliance.com/products/x', 'https://www.izotope.com/products/x',
+  'https://www.soundtoys.com/product/x/', 'https://www.acustica-audio.com/shop/products/X', 'https://www.pluginboutique.com/product/x', 'https://example.com/x']
+  .map(u => RENDER_VERIFIED_HOST_RX.test(u)), [true, true, true, true, true, true, false]);
+eq('documented blocked sources', BLOCKED_BRAND_SOURCES.map(b => b.brand), ['FabFilter', 'Neural DSP', 'Valhalla DSP', 'TONE3000']);
+
+done();

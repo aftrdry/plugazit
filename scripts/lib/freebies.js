@@ -1,0 +1,164 @@
+// Curated free plugins, instruments, sample libraries and presets, with the rules a freebie must meet.
+//
+// A freebie is listed only when:
+// 1. it is really free: the product page itself says so ("Free", "Free download", "$0") and the
+//    offer is not conditional ("free with purchase", "free gift", "bonus when you buy", ...);
+// 2. its kind is known: 'permanent' (always free, expires_at null) or 'limited' (free until a date,
+//    expires_at set; the site shows "Free for a limited time · D-n");
+// 3. it comes from the maker or a trusted store, on a direct product page (no blog, tutorial, root page);
+// 4. its page answers (no 404/410, not an empty page);
+// 5. it is not already listed: same URL, or the same product name, as any existing free deal.
+
+export const FREEBIE_KINDS = ['permanent', 'limited'];
+
+// Checked on 2026-12-09 from a browser: every page answered 200 and says the product is free.
+export const CURATED_FREEBIES = [
+  // Already in the DB (ids 92-101): kept here so the list is the single source and is never re-inserted.
+  { brand: 'Xfer Records', title: 'OTT (Multiband Upward/Downward Compressor)', category: 'Effects & FX', url: 'https://xferrecords.com/freeware', kind: 'permanent' },
+  { brand: 'Tokyo Dawn Labs', title: 'TDR Nova (Parallel Dynamic Equalizer)', category: 'Mixing & Mastering', url: 'https://www.tokyodawn.net/tdr-nova/', kind: 'permanent' },
+  { brand: 'Tokyo Dawn Labs', title: 'TDR Kotelnikov (Wideband Mastering Compressor)', category: 'Mixing & Mastering', url: 'https://www.tokyodawn.net/tdr-kotelnikov/', kind: 'permanent' },
+  { brand: 'Kilohearts', title: 'Kilohearts Essentials (30+ Essential FX Suite)', category: 'Effects & FX', url: 'https://kilohearts.com/products/kilohearts_essentials', kind: 'permanent' },
+  { brand: 'Native Instruments', title: 'Komplete Start (Free Synths, Samples & Effects Bundle)', category: 'Synths & Instruments', url: 'https://www.native-instruments.com/en/products/komplete/bundles/komplete-start/', kind: 'permanent' },
+  { brand: 'u-he', title: 'TyrellN6 (Virtual Analog Synthesizer)', category: 'Synths & Instruments', url: 'https://u-he.com/products/tyrelln6/', kind: 'permanent' },
+  { brand: 'Voxengo', title: 'SPAN (Real-Time FFT Audio Spectrum Analyzer)', category: 'Mixing & Mastering', url: 'https://www.voxengo.com/product/span/', kind: 'permanent' },
+  { brand: 'Youlean', title: 'Youlean Loudness Meter 2 (LUFS Metering Plugin)', category: 'Mixing & Mastering', url: 'https://youlean.co/youlean-loudness-meter/', kind: 'permanent' },
+  { brand: 'Polyverse Music', title: 'Wider (Stereo Widening Effect Plugin)', category: 'Effects & FX', url: 'https://polyversemusic.com/products/wider/', kind: 'permanent' },
+
+  // New.
+  { brand: 'Valhalla DSP', title: 'Valhalla Supermassive (Reverb & Delay)', category: 'Effects & FX', url: 'https://valhalladsp.com/shop/reverb/valhalla-supermassive/', kind: 'permanent' },
+  { brand: 'Valhalla DSP', title: 'Valhalla Freq Echo (Frequency Shifter & Echo)', category: 'Effects & FX', url: 'https://valhalladsp.com/shop/delay/valhalla-freq-echo/', kind: 'permanent' },
+  { brand: 'Valhalla DSP', title: 'Valhalla Space Modulator (Flanger & Doubler)', category: 'Effects & FX', url: 'https://valhalladsp.com/shop/modulation/valhalla-space-modulator/', kind: 'permanent' },
+  { brand: 'Neural Amp Modeler', title: 'Neural Amp Modeler (NAM Amp Sim Plugin)', category: 'Effects & FX', url: 'https://www.neuralampmodeler.com/users', kind: 'permanent' },
+  { brand: 'TONE3000', title: 'TONE3000 NAM Profiles & IR Library', category: 'Sample Packs & Presets', url: 'https://www.tone3000.com/about', kind: 'permanent' },
+  { brand: 'MeldaProduction', title: 'MFreeFXBundle (37 Free Effects)', category: 'Effects & FX', url: 'https://www.meldaproduction.com/MFreeFXBundle', kind: 'permanent' },
+  { brand: 'Airwindows', title: 'Airwindows Consolidated (Open-Source FX Collection)', category: 'Effects & FX', url: 'https://www.airwindows.com/consolidated/', kind: 'permanent' },
+  { brand: 'Softube', title: 'Saturation Knob (Saturation Plugin)', category: 'Mixing & Mastering', url: 'https://www.softube.com/plug-ins/saturation-knob', kind: 'permanent' },
+  { brand: 'Decent Samples', title: 'Decent Sampler (Sample Player Plugin)', category: 'Synths & Instruments', url: 'https://www.decentsamples.com/product/decent-sampler-plugin/', kind: 'permanent' },
+  { brand: 'iZotope', title: 'Vinyl (Lo-Fi Plugin)', category: 'Effects & FX', url: 'https://izotope.com/products/vinyl', kind: 'permanent' },
+  { brand: 'iZotope', title: 'Ozone Imager (Stereo Imaging Plugin)', category: 'Mixing & Mastering', url: 'https://izotope.com/products/ozone-imager', kind: 'permanent' },
+  { brand: 'Acustica Audio', title: 'VISTA (Audio & Plugin Analyzer)', category: 'Mixing & Mastering', url: 'https://www.acustica-audio.com/shop/products/VISTA', kind: 'permanent' }
+];
+
+export const FREEBIE_DOMAINS = [
+  'xferrecords.com', 'tokyodawn.net', 'kilohearts.com', 'native-instruments.com', 'u-he.com', 'voxengo.com',
+  'youlean.co', 'polyversemusic.com', 'valhalladsp.com', 'neuralampmodeler.com', 'tone3000.com',
+  'meldaproduction.com', 'airwindows.com', 'softube.com', 'decentsamples.com', 'izotope.com',
+  'acustica-audio.com', 'pluginboutique.com', 'spitfireaudio.com', 'arturia.com', 'vital.audio'
+];
+
+const DB_CATEGORIES = ['Effects & FX', 'Mixing & Mastering', 'Synths & Instruments', 'Sample Packs & Presets'];
+const CONDITIONAL_FREE_RX = /\b(?:free\s+with\s+(?:any\s+)?(?:purchase|order|subscription)|free\s+gift|bonus\s+(?:with|when)|when\s+you\s+(?:buy|spend|purchase)|with\s+any\s+purchase|spend\s+[$€£]?\d+|free\s+trial|trial\s+version|demo\s+version|requires?\s+(?:purchase|paid))\b/i;
+const SPAM_RX = /\b(?:cracked?|warez|keygen|torrent|pirate|nulled|free\s+(?:pdf|ebook|course|tutorial))\b/i;
+const NON_PRODUCT_PATH_RX = /\/(?:blog|news|tutorials?|articles?|category|tag|author|search\?|feed|cart|checkout|account|login)(?:\/|$)/i;
+const FREE_PROOF_RX = /\bfree\b|\$\s?0(?:\.00)?\b|€\s?0(?:[.,]00)?\b|open[-\s]source/i;
+const GONE_RX = /\b(?:page\s+not\s+found|404\s+error|no\s+longer\s+available|discontinued|product\s+(?:is\s+)?unavailable)\b/i;
+
+export function hostOf(url) {
+  try { return new URL(String(url)).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; }
+}
+
+export function normalizeFreebieUrl(url) {
+  try {
+    const u = new URL(String(url).trim());
+    return `${u.hostname.replace(/^www\./, '').toLowerCase()}${u.pathname.replace(/\/+$/, '').replace(/\.html?$/i, '').toLowerCase()}`;
+  } catch {
+    return '';
+  }
+}
+
+// "TDR Nova (Parallel Dynamic Equalizer)" -> "tdr nova"; "Valhalla Supermassive" -> "valhalla supermassive"
+export function normalizeFreebieTitle(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(/\b(?:free|plugin|plug-in|vst3?|au|aax|download|version|by)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Rules 1 (conditional offers), 2, 3. Returns { ok, reason }.
+export function validateFreebie(item, now = new Date()) {
+  if (!item || typeof item !== 'object') return { ok: false, reason: 'empty' };
+  const title = String(item.title || '').trim();
+  const url = String(item.url || '').trim();
+  if (title.length < 3 || !String(item.brand || '').trim()) return { ok: false, reason: 'missing title or brand' };
+  if (!DB_CATEGORIES.includes(item.category)) return { ok: false, reason: `unknown category ${item.category}` };
+  if (!FREEBIE_KINDS.includes(item.kind)) return { ok: false, reason: `unknown kind ${item.kind}` };
+  if (item.kind === 'limited') {
+    const t = Date.parse(item.expires_at || '');
+    if (!Number.isFinite(t)) return { ok: false, reason: 'limited freebie without an end date' };
+    if (t <= now.getTime()) return { ok: false, reason: 'limited freebie already ended' };
+  } else if (item.expires_at) {
+    return { ok: false, reason: 'permanent freebie with an end date' };
+  }
+  if (!/^https:\/\//i.test(url)) return { ok: false, reason: 'not https' };
+  let u;
+  try { u = new URL(url); } catch { return { ok: false, reason: 'bad url' }; }
+  if (!u.pathname || u.pathname === '/') return { ok: false, reason: 'root page, not a product page' };
+  if (NON_PRODUCT_PATH_RX.test(u.pathname)) return { ok: false, reason: 'not a product page' };
+  const host = hostOf(url);
+  if (!FREEBIE_DOMAINS.some(d => host === d || host.endsWith(`.${d}`))) return { ok: false, reason: `untrusted domain ${host}` };
+  const text = `${title} ${item.note || ''}`;
+  if (SPAM_RX.test(text)) return { ok: false, reason: 'spam' };
+  if (CONDITIONAL_FREE_RX.test(text)) return { ok: false, reason: 'conditional offer' };
+  return { ok: true, reason: '' };
+}
+
+// Rule 5. existingRows: deals rows ({ title, source_url, affiliate_url, is_free }) of any state, so a
+// freebie that was deactivated on purpose is not brought back.
+export function dedupeFreebies(items, existingRows = []) {
+  const urls = new Set();
+  const titles = new Set();
+  for (const r of existingRows) {
+    for (const link of [r.source_url, r.affiliate_url]) {
+      const n = normalizeFreebieUrl(link);
+      if (n) urls.add(n);
+    }
+    if (r.is_free) {
+      const t = normalizeFreebieTitle(r.title);
+      if (t) titles.add(t);
+    }
+  }
+  const fresh = [];
+  const dupes = [];
+  for (const it of items) {
+    const nu = normalizeFreebieUrl(it.url);
+    const nt = normalizeFreebieTitle(it.title);
+    if ((nu && urls.has(nu)) || (nt && titles.has(nt))) {
+      dupes.push(it);
+      continue;
+    }
+    urls.add(nu);
+    titles.add(nt);
+    fresh.push(it);
+  }
+  return { fresh, dupes };
+}
+
+// Rules 1 and 4 against the page as loaded: { status, text } -> { ok, reason }.
+export function checkFreebiePage({ status, text }) {
+  if (!Number.isFinite(status) || status >= 400) return { ok: false, reason: `HTTP ${status}` };
+  const body = String(text || '').replace(/\s+/g, ' ');
+  if (body.length < 200) return { ok: false, reason: 'empty page' };
+  if (GONE_RX.test(body.slice(0, 1500))) return { ok: false, reason: 'product gone' };
+  if (!FREE_PROOF_RX.test(body)) return { ok: false, reason: 'page does not say it is free' };
+  return { ok: true, reason: '' };
+}
+
+export function freebieToDealRow(item, nowIso, todayIsoDate) {
+  return {
+    brand: item.brand,
+    title: item.title,
+    category: item.category,
+    original_price: 0,
+    sale_price: 0,
+    discount_rate: 100,
+    is_free: true,
+    is_active: true,
+    source_url: item.url,
+    affiliate_url: item.url,
+    expires_at: item.kind === 'limited' ? new Date(item.expires_at).toISOString() : null,
+    price_history: [{ date: todayIsoDate, price: 0 }],
+    updated_at: nowIso
+  };
+}

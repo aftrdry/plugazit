@@ -1,0 +1,74 @@
+[
+ {
+  "id": 92,
+  "title": "OTT (Multiband Upward/Downward Compressor)",
+  "source_url": "https://xferrecords.com/freeware",
+  "affiliate_url": "https://xferrecords.com/freeware",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 93,
+  "title": "TDR Nova (Parallel Dynamic Equalizer)",
+  "source_url": "https://www.tokyodawn.net/tdr-nova/",
+  "affiliate_url": "https://www.tokyodawn.net/tdr-nova/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 94,
+  "title": "TDR Kotelnikov (Wideband Mastering Compressor)",
+  "source_url": "https://www.tokyodawn.net/tdr-kotelnikov/",
+  "affiliate_url": "https://www.tokyodawn.net/tdr-kotelnikov/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 95,
+  "title": "Kilohearts Essentials (30+ Essential FX Suite)",
+  "source_url": "https://kilohearts.com/products/kilohearts_essentials",
+  "affiliate_url": "https://kilohearts.com/products/kilohearts_essentials",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 96,
+  "title": "Komplete Start (Free Synths, Samples & Effects Bundle)",
+  "source_url": "https://www.native-instruments.com/en/products/komplete/bundles/komplete-start/",
+  "affiliate_url": "https://www.native-instruments.com/en/products/komplete/bundles/komplete-start/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 98,
+  "title": "TyrellN6 (Virtual Analog Synthesizer)",
+  "source_url": "https://u-he.com/products/tyrelln6/",
+  "affiliate_url": "https://u-he.com/products/tyrelln6/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 99,
+  "title": "SPAN (Real-Time FFT Audio Spectrum Analyzer)",
+  "source_url": "https://www.voxengo.com/product/span/",
+  "affiliate_url": "https://www.voxengo.com/product/span/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 100,
+  "title": "Youlean Loudness Meter 2 (LUFS Metering Plugin)",
+  "source_url": "https://youlean.co/youlean-loudness-meter/",
+  "affiliate_url": "https://youlean.co/youlean-loudness-meter/",
+  "is_free": true,
+  "is_active": true
+ },
+ {
+  "id": 101,
+  "title": "Wider (Stereo Widening Effect Plugin)",
+  "source_url": "https://polyversemusic.com/products/wider/",
+  "affiliate_url": "https://polyversemusic.com/products/wider/",
+  "is_free": true,
+  "is_active": true
+ }
+]
