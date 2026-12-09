@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: 'auto (free when 3+ new freebies) | deals | free'
+        description: 'auto (= deals: notable paid deals) | deals | free (freebie roundup)'
         default: 'auto'
       format:
         description: 'auto (reel Mon/Wed/Fri/Sun, carousel otherwise) | carousel | reel | both'

@@ -2,8 +2,10 @@
 //
 // Two kinds of post:
 // - 'deals': the day's best paid deals, one per brand, never a deal posted in the last 14 days.
-// - 'free':  freebies listed in the last 7 days that were never posted.
-// pickPostKind() chooses 'free' when there are at least 3 such freebies, otherwise 'deals'.
+// - 'free':  freebies listed in the last 7 days that were never posted. Only on request (--kind free):
+//            freebies are mostly permanent and familiar, so the daily post is always about paid deals.
+// Paid deals are "notable" first: a well-known brand, or a big cut on a full-priced product
+// (isNotableDeal). Lesser deals only fill a post that would otherwise have fewer than 3 items.
 //
 // Captions open with the advertising notice (Korean FTC endorsement guideline: at the start, visible
 // without "more"). Prices are the store's USD prices as stored by the sync and checked every 6 h by
@@ -55,13 +57,22 @@ export function scoreDeal(row, now) {
   return rate + Math.min(10, Math.log10(Math.max(orig, 1)) * 4) + fresh + known;
 }
 
+export const isWellKnownBrand = brand => WELL_KNOWN_RX.test(String(brand || '').trim());
+
+// Worth a follower's attention: a brand producers know, or at least 50% off a product that normally
+// costs $99 or more (a flagship, not a $19 utility).
+export function isNotableDeal(row) {
+  if (isWellKnownBrand(row.brand)) return true;
+  return Number(row.discount_rate) >= 50 && Number(row.original_price) >= 99;
+}
+
 export function selectDeals(rows, { now = Date.now(), history = [], count = 5, minDiscount = MIN_DISCOUNT } = {}) {
   const gate = createDiversityGate([], { brandMax: 1, seriesMax: 1 }); // one per brand in a post
   const ranked = (rows || [])
     .filter(r => !r.is_free && usable(r, now))
     .filter(r => Number(r.discount_rate) >= minDiscount && Number(r.sale_price) > 0 && Number(r.original_price) > Number(r.sale_price))
     .filter(r => !postedRecently(history, r.id, now))
-    .sort((a, b) => scoreDeal(b, now) - scoreDeal(a, now) || Number(a.id) - Number(b.id));
+    .sort((a, b) => (isNotableDeal(b) - isNotableDeal(a)) || scoreDeal(b, now) - scoreDeal(a, now) || Number(a.id) - Number(b.id));
   const out = [];
   for (const r of ranked) {
     if (out.length >= count) break;
@@ -91,8 +102,9 @@ export function selectFreebies(rows, { now = Date.now(), history = [], count = 5
   return out;
 }
 
-export function pickPostKind(rows, opts = {}) {
-  return selectFreebies(rows, opts).length >= 3 ? 'free' : 'deals';
+// The automatic post is always paid deals; a freebie roundup is made only with --kind free.
+export function pickPostKind() {
+  return 'deals';
 }
 
 const usd = n => {
