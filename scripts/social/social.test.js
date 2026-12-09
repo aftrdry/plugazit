@@ -1,5 +1,5 @@
 // Instagram post selection, captions and slide HTML (scripts/social).
-import { isStoreEndDate, selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
+import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
@@ -46,7 +46,7 @@ const free = (brand, title, ageDays) => deal(brand, title, 100, { is_free: true,
 const frees = [free('iZotope', 'Vocal Doubler', 0.2), free('iZotope', 'Trash Lite', 0.3), free('iZotope', 'Ozone Imager', 1), free('Valhalla DSP', 'Supermassive', 2), free('Xfer Records', 'OTT', 30)];
 eq('free: only this week, newest first, at most 2 per brand', selectFreebies(frees, { now }).map(r => r.title), ['Vocal Doubler', 'Trash Lite', 'Supermassive']);
 eq('free: a freebie is posted once', selectFreebies(frees, { now, history: [{ id: frees[0].id, posted_at: iso(now - 100 * day) }] }).map(r => r.title), ['Trash Lite', 'Ozone Imager', 'Supermassive']);
-eq('kind: 3 new freebies -> free post', pickPostKind([...rows, ...frees], { now }), 'free');
+eq('kind: automatic post is paid deals even with new freebies', pickPostKind([...rows, ...frees], { now }), 'deals');
 eq('kind: otherwise deals', pickPostKind(rows, { now }), 'deals');
 
 // --- cards and caption
@@ -75,5 +75,15 @@ eq('token: Bearer prefix stripped', cleanToken('Bearer EAAbc'), 'EAAbc');
 eq('host: Facebook Login token', pickGraphHost('EAAbc'), 'graph.facebook.com');
 eq('host: Instagram Login token', pickGraphHost('IGAAbc'), 'graph.instagram.com');
 eq('host: explicit variable wins', pickGraphHost('EAAbc', 'graph.instagram.com'), 'graph.instagram.com');
+
+// notable paid deals first
+eq('notable: well-known brand', isNotableDeal({ brand: 'FabFilter', discount_rate: 30, original_price: 49 }), true);
+eq('notable: big cut on a flagship', isNotableDeal({ brand: 'Smalltown DSP', discount_rate: 60, original_price: 149 }), true);
+eq('not notable: cheap utility', isNotableDeal({ brand: 'Smalltown DSP', discount_rate: 80, original_price: 29 }), false);
+{
+  const mk = (brand, title, rate, orig) => deal(brand, title, rate, { original_price: orig, sale_price: Math.round(orig * (1 - rate / 100)) });
+  const pool = [mk('Tiny DSP', 'Cheap Thing', 90, 25), mk('Soundtoys', 'Decapitator', 40, 199), mk('Big Indie', 'Flagship Synth', 60, 199), mk('Other DSP', 'Small Comp', 85, 39)];
+  eq('deals: notable deals lead, others only fill', selectDeals(pool, { now }).map(r => r.title), ['Flagship Synth', 'Decapitator', 'Cheap Thing', 'Small Comp']);
+}
 
 done();
