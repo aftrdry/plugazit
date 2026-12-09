@@ -53,7 +53,7 @@ export const FREEBIE_DOMAINS = [
   'youlean.co', 'polyversemusic.com', 'valhalladsp.com', 'neuralampmodeler.com', 'tone3000.com',
   'meldaproduction.com', 'softube.com', 'decentsamples.com', 'izotope.com',
   'acustica-audio.com', 'pluginboutique.com', 'spitfireaudio.com', 'arturia.com', 'vital.audio',
-  'orchestraltools.com', 'heavyocity.com'
+  'orchestraltools.com', 'heavyocity.com', '8dio.com'
 ];
 
 // Never listed, whatever the page says (removed on 2026-12-09 at the owner's request).
@@ -186,4 +186,18 @@ export function freebieToDealRow(item, nowIso, todayIsoDate) {
     price_history: [{ date: todayIsoDate, price: 0 }],
     updated_at: nowIso
   };
+}
+
+// Store-feed freebies (brand-sources.js shopifyFreebiesFromProducts) are checked a few per sync run.
+// The window moves every run (6 h), so over a day every new free product gets its page check even when
+// the first ones keep failing it (8Dio freebies that need the full Kontakt).
+export const AUTO_FREEBIES_PER_RUN = 6;
+export function pickAutoFreebiesForRun(items, nowMs = Date.now(), perRun = AUTO_FREEBIES_PER_RUN) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length <= perRun) return list.slice();
+  const run = Math.floor((Number(nowMs) || 0) / (6 * 60 * 60 * 1000));
+  const start = (run * perRun) % list.length;
+  const out = [];
+  for (let i = 0; i < perRun; i++) out.push(list[(start + i) % list.length]);
+  return out;
 }

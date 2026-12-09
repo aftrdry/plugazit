@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   SHOPIFY_SOURCES, LISTING_SOURCES, BLOCKED_BRAND_SOURCES, RENDER_VERIFIED_HOST_RX,
-  productsJsonUrl, shopifyCandidatesFromProducts, listingCandidatesFromAnchors, hintMismatch
+  productsJsonUrl, shopifyCandidatesFromProducts, shopifyFreebiesFromProducts, listingCandidatesFromAnchors, hintMismatch
 } from './brand-sources.js';
 import { makeChecker } from './test-helpers.js';
 
@@ -83,5 +83,46 @@ eq('render-verified hosts', ['https://www.uaudio.com/products/x', 'https://www.p
   .map(u => RENDER_VERIFIED_HOST_RX.test(u)), [true, true, true, true, true, true, false]);
 eq('documented blocked sources (mixing brands first)', BLOCKED_BRAND_SOURCES.map(b => b.brand).slice(0, 4), ['FabFilter', 'Neural DSP', 'Valhalla DSP', 'TONE3000']);
 eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.status && b.reason.length > 20), true);
+
+// --- one product line does not fill a store's candidates (2026-12-09: eight Mosaic add-ons at -58%)
+{
+  const prod = (handle, title, price, compare, extra = {}) => ({ handle, title, vendor: 'Heavyocity Media', product_type: '', tags: [], variants: [{ price: String(price), compare_at_price: compare == null ? null : String(compare), available: true }], ...extra });
+  const products = [
+    ...['Bass', 'Keys', 'Leads', 'Neon', 'Pads', 'Pluck', 'Tape', 'Voices'].map(w => prod(`mosaic-${w.toLowerCase()}`, `Mosaic ${w}`, 49, 119)),
+    prod('gravity', 'GRAVITY', 179, 449),
+    prod('rc-upgrade', 'Vocalise 2 Upgrade', 19, 39)
+  ];
+  const src = { name: 'Heavyocity', origin: 'https://heavyocity.com', collection: 'all', brand: 'Heavyocity' };
+  const titles = shopifyCandidatesFromProducts(products, src, { max: 20 }).map(c => c.title);
+  eq('store candidates: 3 Mosaic add-ons at most, other lines kept', titles, ['GRAVITY', 'Mosaic Bass', 'Mosaic Keys', 'Mosaic Leads']); // deepest discount first
+}
+
+// --- free products in store feeds (trimmed from the real 8dio.com and native-instruments.com feeds, 2026-12-09)
+{
+  const prod = (handle, title, extra = {}) => ({ handle, title, vendor: 'Native Instruments', product_type: '', tags: [], published_at: '2025-01-01T00:00:00Z', variants: [{ price: '0.00', compare_at_price: null, available: true }], ...extra });
+  const ni = { name: 'Native Instruments (Cinematic)', origin: 'https://www.native-instruments.com', collection: 'all', brand: null, vendors: /^(?:native instruments|heavyocity media)$/i, vendorAlias: { 'heavyocity media': 'Heavyocity' } };
+  const products = [
+    prod('yangqin', 'Yangqin', { tags: ['free', 'instruments', 'percussion'], published_at: '2026-11-01T00:00:00Z' }),
+    prod('kontakt-player', 'Kontakt Player', { tags: ['free', 'samplers'] }),
+    prod('komplete-kontrol', 'Komplete Kontrol', { tags: ['free', 'midi-keyboards'] }),
+    prod('creative-chords', 'Creative Chords', { tags: ['free', 'massive-x-expansions', 'sounds'] }),
+    prod('raum', 'Raum', { tags: ['effects', 'free'] }),
+    prod('cheap', 'Parked Bundle Part', { tags: ['instruments'] }), // $0 but not marked free
+    prod('paid', 'Paid Thing', { tags: ['free'], variants: [{ price: '49.00', available: true }] }),
+    prod('lilac', 'DADO - Lilac Alloy', { vendor: 'Tonal Forms', tags: ['cinematic', 'free'] }) // vendor not in the list
+  ];
+  const free = shopifyFreebiesFromProducts(products, ni, { max: 10 });
+  eq('store freebies: marked free, $0, no players/hosts/expansions, newest first', free.map(f => f.title), ['Yangqin', 'Raum']);
+  eq('store freebies: permanent, product URL, maker brand', [free[0].kind, free[0].url, free[0].brand, free[0].auto], ['permanent', 'https://www.native-instruments.com/products/yangqin', 'Native Instruments', true]);
+  const d8 = { name: '8Dio', origin: 'https://8dio.com', collection: 'all', brand: '8Dio' };
+  const d8products = [
+    prod('free-angels', 'Free Angels', { vendor: '8dio.com', product_type: 'FREE', tags: ['8Dio', 'Ambience'] }),
+    prod('free-asmr', 'Free ASMR', { vendor: '8dio.com', product_type: 'Instrument' }),
+    prod('mapping', 'Prophet X Series Mapping Utility', { vendor: '8dio.com', product_type: 'Prophet Add-On' }),
+    prod('copperphone', 'Copperphone', { vendor: '8dio.com', product_type: 'PERCUSSION', tags: ['8Dio Sale'] })
+  ];
+  eq('store freebies: 8Dio FREE type or "Free" in the name; $0 sale items are not freebies',
+    shopifyFreebiesFromProducts(d8products, d8, { max: 10 }).map(f => f.title).sort(), ['Free ASMR', 'Free Angels']);
+}
 
 done();
