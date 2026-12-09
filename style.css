@@ -1268,3 +1268,12 @@ footer a:hover { text-decoration: underline; }
   .deals-pagination .page-btn { min-width: 1.85rem; height: 1.95rem; padding: 0 0.35rem; font-size: 0.8rem; }
   .deals-pagination .page-gap { padding: 0; }
 }
+
+/* Affiliate notice near the store buttons (Korean FTC endorsement guideline: shown next to the link). */
+.affiliate-notice {
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.deals-affiliate-notice { margin: 0 0 0.75rem; }

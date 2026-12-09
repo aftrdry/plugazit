@@ -291,7 +291,8 @@ const I18N_DICT = {
     signupTermsConsent: '[필수] 만 14세 이상이며 약관 및 개인정보 처리방침에 동의합니다.',
     signupSubmitBtn: '가입 완료',
     legalHeading: '약관 및 정책',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
+    footerDisclosure: '제휴 마케팅 고지: 이 사이트의 일부 스토어 링크는 제휴 링크이며, 이를 통해 구매하면 PlugAzit가 판매처로부터 일정 수수료를 받을 수 있습니다. 구매자가 내는 가격은 같습니다.',
+    affiliateNotice: '제휴 링크 포함 · 링크를 통해 구매하면 PlugAzit가 수수료를 받을 수 있습니다 (구매 가격은 동일).',
     footerTerms: '서비스 이용약관',
     footerPrivacy: '개인정보 처리방침',
     footerInquiry: '관리자 문의',
@@ -497,6 +498,7 @@ const I18N_DICT = {
     signupSubmitBtn: 'Sign Up',
     legalHeading: 'Terms & Privacy',
     footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
+    affiliateNotice: 'Contains affiliate links · PlugAzit may earn a commission on purchases at no extra cost to you.',
     footerTerms: 'Terms of Service',
     footerPrivacy: 'Privacy Policy',
     footerInquiry: 'Contact Admin',
@@ -701,7 +703,8 @@ const I18N_DICT = {
     signupTermsConsent: '[必須] 14歳以上であり、利用規約とプライバシーポリシーに同意します。',
     signupSubmitBtn: '登録完了',
     legalHeading: '利用規約・ポリシー',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
+    footerDisclosure: 'アフィリエイト開示：当サイトの一部のストアリンクはアフィリエイトリンクです。リンク経由で購入されると、PlugAzitが販売元から手数料を受け取る場合があります。お客様の購入価格は変わりません。',
+    affiliateNotice: 'アフィリエイトリンクを含みます · 購入時にPlugAzitが手数料を受け取る場合があります（価格は同じです）。',
     footerTerms: '利用規約',
     footerPrivacy: 'プライバシーポリシー',
     footerInquiry: '管理者へ問い合わせ',
@@ -906,7 +909,8 @@ const I18N_DICT = {
     signupTermsConsent: '[必填] 年滿 14 歲並同意服務條款與隱私權政策。',
     signupSubmitBtn: '完成註冊',
     legalHeading: '條款與政策',
-    footerDisclosure: 'Affiliate Disclosure: PlugAzit may earn a commission from qualifying purchases made through links on this site at no extra cost to you.',
+    footerDisclosure: '联盟营销披露：本站部分商店链接为联盟链接，通过链接购买时 PlugAzit 可能从商家获得佣金，您支付的价格不变。',
+    affiliateNotice: '含联盟链接 · 通过链接购买时 PlugAzit 可能获得佣金（价格不变）。',
     footerTerms: '服務條款',
     footerPrivacy: '隱私權政策',
     footerInquiry: '聯繫',
@@ -1153,6 +1157,8 @@ function applyLocaleStaticUI() {
   const footerBtnPrivacy = document.getElementById('footerBtnPrivacy');
   const footerBtnInquiry = document.getElementById('footerBtnInquiry');
   if (footerDisclosure) footerDisclosure.textContent = t('footerDisclosure');
+  const dealsAffiliateNotice = document.getElementById('dealsAffiliateNotice');
+  if (dealsAffiliateNotice) dealsAffiliateNotice.textContent = t('affiliateNotice');
   if (footerBtnTerms) footerBtnTerms.textContent = t('footerTerms');
   if (footerBtnPrivacy) footerBtnPrivacy.textContent = t('footerPrivacy');
   if (footerBtnInquiry) footerBtnInquiry.textContent = t('footerInquiry');
@@ -2823,6 +2829,7 @@ function openDealDetailModal(id, skipHistory = false) {
             <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.88rem 1rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
             ${storeCtaHtml}
           </div>
+          <p class="affiliate-notice">${escapeHtml(t('affiliateNotice'))}</p>
         </div>
       </div>
     </div>
