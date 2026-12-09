@@ -1,0 +1,191 @@
+/* ============================================================================
+   PlugAzit deal taxonomy (shared by the site and the sync scripts)
+   ----------------------------------------------------------------------------
+   Loaded in the browser as a classic <script> (defines window.PlugAzitTaxonomy)
+   and in Node through vm (scripts/lib/taxonomy.js). Keep it plain ES2017 with
+   no imports or DOM access.
+
+   Site categories (cat) and their sub-categories (sub):
+     mixing  : EQ, Compressor/Limiter, Reverb/Delay, De-Esser/Dynamic,
+               Saturation/Tape, Mastering Chain, Channel Strip/Console
+     synth   : Analog/Synth, Sample Library, Cinematic/Orchestral,
+               Drum/Percussion, Keys/Piano, Guitar/Bass
+     fx      : Pitch/Vocal, Utility/Analyzer, Modulation, Amp Sim/Guitar FX
+     samples : Sample Packs, Presets, Drum Kits / Loops, IR / Amp Profiles
+     free    : Free Synths, Free FX, Free Mixing, Free Samples/Presets
+   DB category (deals.category) stays one of the four stored values below.
+   ============================================================================ */
+(function (root) {
+  'use strict';
+
+  var DB_CATEGORIES = {
+    mixing: 'Mixing & Mastering',
+    synth: 'Synths & Instruments',
+    fx: 'Effects & FX',
+    samples: 'Sample Packs & Presets'
+  };
+
+  var SUB_CATEGORIES = {
+    mixing: ['EQ', 'Compressor/Limiter', 'Reverb/Delay', 'De-Esser/Dynamic', 'Saturation/Tape', 'Mastering Chain', 'Channel Strip/Console'],
+    synth: ['Analog/Synth', 'Sample Library', 'Cinematic/Orchestral', 'Drum/Percussion', 'Keys/Piano', 'Guitar/Bass'],
+    fx: ['Pitch/Vocal', 'Utility/Analyzer', 'Modulation', 'Amp Sim/Guitar FX'],
+    samples: ['Sample Packs', 'Presets', 'Drum Kits / Loops', 'IR / Amp Profiles'],
+    free: ['Free Synths', 'Free FX', 'Free Mixing', 'Free Samples/Presets']
+  };
+
+  // Known products and brands first: they beat the generic keyword rules below.
+  // Each rule: [regex tested on "title brand", cat, sub]
+  var PRODUCT_RULES = [
+    // samples / presets / IRs / amp profiles (not plugins)
+    [/\b(nam\s+(?:profile|capture|model)s?|neural\s+amp\s+modeler\s+(?:profile|capture)s?|tone3000\s+(?:tone|profile)s?|impulse\s+responses?|cab(?:inet)?\s+irs?|\birs?\s+pack|tonex\s+(?:tone|capture)s?)\b/i, 'samples', 'IR / Amp Profiles'],
+    // amp sims & guitar FX
+    [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra)\b/i, 'fx', 'Amp Sim/Guitar FX'],
+    // pitch / vocal
+    [/\b(melodyne|auto-?tune|waves\s*tune|vocal\s*tune|topline\s+vocal|little\s*alterboy|alterboy|vocalsynth|harmony|harmonizer|formant|nectar|vocal\s*rider|clarity\s*vx|soothe\s*vox|cla\s*vocals|silk\s*vocal)\b/i, 'fx', 'Pitch/Vocal'],
+    // mastering
+    [/\b(ozone|mastering|maximi[sz]er|l[1-4]\s+ultramaximizer|pro-?l\s*2|inflator|oxford\s+inflator|elevate|limitless|tonal\s+balance|bx_masterdesk|master\s*desk|mastering\s+the\s+mix)\b/i, 'mixing', 'Mastering Chain'],
+    // repair / utility / analysis / MIDI tools
+    [/\b(rx\s*\d*|repair|de-?noise|de-?click|de-?reverb|dialogue|insight|span|analy[sz]er|meter|metering|loudness|lufs|tuner|scaler|chord|midi\s+(?:tool|generator)|melody\s+sauce|captain\s+chords|spectral\s+analy\w*|vision\s*4x|traktor|dj\s+software|sync\s*vx|metric\s*ab|vista)\b/i, 'fx', 'Utility/Analyzer'],
+    // bundles that name instruments first ("Free Synths, Samples & Effects Bundle", "Keys and Synths Bundle")
+    [/\b(?:synths?|instruments?)\b[^()]{0,40}\b(?:bundle|collection)\b/i, 'synth', 'Sample Library'],
+    // multi-effect bundles named after tape/console words
+    [/\b(mix\s*tape\s*(?:pro)?|effect\s*rack|fx\s*bundle|effects\s*bundle)\b/i, 'fx', 'Modulation'],
+    // saturation / tape
+    [/\b(saturat\w*|tape|decapitator|devil-?loc|radiator|distort\w*|warmth|tube|fuzz|overdrive|bit\s*crush\w*|rc-?20|retro\s*color|saturn|trash|heat|ampex|studer|j37|kramer|drum\s*butter|db-?30)\b/i, 'mixing', 'Saturation/Tape'],
+    // reverb / delay
+    [/\b(reverb|verb|delay|echo|echoboy|primal\s*tap|h-?delay|timeless|supermassive|vintage\s*verb|plate\s+reverb|valhalla\s+room|shimmer|space\s*echo|galaxy\s*tape|crystalline|neoverb|atlas\s+reverb|ocean\s+way|capitol\s+chambers|sound\s+city)\b/i, 'mixing', 'Reverb/Delay'],
+    // de-esser / dynamic EQ / resonance
+    [/\b(de-?ess\w*|dynamic\s*eq|soothe|pure:?smooth|resonance\s+suppress\w*|multiband|pro-?mb|pro-?ds|splitq|spliteq|f6\b)\b/i, 'mixing', 'De-Esser/Dynamic'],
+    // compressor / limiter / transient
+    [/\b(compress\w*|limiter|1176|la-?2a|la-?3a|fairchild|distressor|cla-?76|cla-?2a|renaissance\s+(?:vox|comp)|vca|opto|glue|bus\s*comp|ssl\s+g-?master|pro-?c\s*\d?|transient|dynamics?|bern\s+unit|kotelnikov|dc1a|ott)\b/i, 'mixing', 'Compressor/Limiter'],
+    // console / channel strip / preamp
+    [/\b(channel\s*strip|console|preamp|ssl\s*(?:e|g|4000|9000)|neve\s*\d{3,4}|api\s*vision|cla\s*mixdown|bx_console|gold\s*\d|aquarius|1073|88rs|vision\s+channel)\b/i, 'mixing', 'Channel Strip/Console'],
+    // EQ
+    [/\b(eq\b|eq\d|equali[sz]er|pro-?q|pultec|curves\s*aq|nova\b|filter\s*bank|passive\s+eq|hg-?q|eq4)\b/i, 'mixing', 'EQ'],
+    // modulation / creative FX
+    [/\b(chorus|flanger|phaser|tremolo|modulat\w*|uber\s*mod|space\s*modulator|microshift|vibe\b|vibe\s+analog|wider|stereo\s*width|imager|filter|volcano|crystallizer|portal|glitch|stutter|multi-?fx|multi-?effect|effect\s*rack|kilohearts\s+essentials|creative\s+fx|lofi|lo-?fi)\b/i, 'fx', 'Modulation'],
+    // instruments
+    [/\b(drum\s*(?:kit\s+)?(?:plugin|instrument|sampler|machine)|addictive\s*drums|superior\s*drummer|ezdrummer|steven\s+slate\s+drums|getgood\s+drums|ggd|battery|drum\s*butter|db-?30|percussion|beatmaker|drum\s*replac\w*|intrigger)\b/i, 'synth', 'Drum/Percussion'],
+    [/\b(piano|keyscape|rhodes|wurli\w*|organ|b-?3|clavinet|addictive\s*keys|grand|upright|felt)\b/i, 'synth', 'Keys/Piano'],
+    [/\b(guitar\s+(?:instrument|library|vst)|ample\s+(?:guitar|bass)|bass\s+(?:instrument|library)|trilian|shreddage|electri\w+\s+(?:guitar|bass)|bassist|guitarist)\b/i, 'synth', 'Guitar/Bass'],
+    [/\b(orchestra\w*|cinematic|symphon\w*|strings|brass|woodwinds|choir|labs|bbc\s+symphony|speldosa|hans\s+zimmer|albion|cinedream|scoring|epic\s+percussion)\b/i, 'synth', 'Cinematic/Orchestral'],
+    [/\b(kontakt|sample\s*library|rompler|komplete|decent\s*sampler|pianobook|omnisphere|instrument\s+library|total\s*vi|xpand\s*!?\s*2|analog\s+lab|sampletank|uvi\s+workstation|falcon)\b/i, 'synth', 'Sample Library'],
+    [/\b(synth\w*|minimoog|moog|pigments|serum|vital\b|massive|absynth|diva|repro|zebra|hive|tyrell\w*|surge(?:\s*xt)?|dexed|polymax|jupiter|juno|prophet|ob-?x\w*|wavetable|fm\s+synth|analog\s+machines|virtual\s+analog|mini\s*v|cs-?80|dx7|vocoder)\b/i, 'synth', 'Analog/Synth']
+  ];
+
+  var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack)\b/i;
+  var PLUGIN_SIGNAL_RX = /\b(plug-?in|vst3?|aax|\bau\b|clap|standalone|synth(?:esizer)?\s+plugin|effect\s+plugin|instrument\s+plugin)\b/i;
+
+  function norm(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function sampleSub(text) {
+    if (/\b(nam|neural\s+amp\s+modeler|tone3000|impulse\s+responses?|cab(?:inet)?\s+irs?|\birs?\b|tonex\s+(?:tone|capture)s?|amp\s+(?:profile|capture)s?)\b/i.test(text)) return 'IR / Amp Profiles';
+    if (/\b(preset|presets|serum|vital|wavetables?|sound\s*banks?|soundsets?|patch(?:es)?)\b/i.test(text)) return 'Presets';
+    if (/\b(drum\s*kits?|loops?|loop\s*packs?|one[-\s]?shots?|808s?|percussion|breaks?|midi\s*packs?)\b/i.test(text)) return 'Drum Kits / Loops';
+    return 'Sample Packs';
+  }
+
+  function dbCategoryToCat(dbCategory) {
+    var c = norm(dbCategory).toLowerCase();
+    if (/sample|preset/.test(c)) return 'samples';
+    if (/synth|instrument/.test(c)) return 'synth';
+    if (/mix|master/.test(c)) return 'mixing';
+    if (/effect|fx/.test(c)) return 'fx';
+    return '';
+  }
+
+  function freeSubFor(cat, sub) {
+    if (cat === 'synth') return 'Free Synths';
+    if (cat === 'samples') return 'Free Samples/Presets';
+    if (cat === 'mixing') return 'Free Mixing';
+    if (sub === 'Utility/Analyzer') return 'Free Mixing';
+    return 'Free FX';
+  }
+
+  /**
+   * Classify a deal.
+   * input: { title, brand, category (DB), summary (tags/description), url, isFree }
+   * returns { cat, sub, dbCategory, paidCat, paidSub }
+   *   cat/sub     : where the site lists it ('free' for free items)
+   *   paidCat/Sub : the product's own category, also for free items
+   *   dbCategory  : value for deals.category
+   */
+  function classifyDeal(input) {
+    var o = input || {};
+    var title = norm(o.title);
+    var brand = norm(o.brand);
+    var summary = norm(o.summary);
+    var url = norm(o.url);
+    var head = (title + ' ' + brand).toLowerCase();
+    var all = (head + ' ' + summary + ' ' + url).toLowerCase();
+
+    var cat = '';
+    var sub = '';
+
+    // Sample packs, presets and IR/profile packs are content, not plugins.
+    var looksLikeContent = SAMPLE_PACK_RX.test(head) || /\/(sample-packs?|samples|presets?|loops?)\//i.test(url)
+      || /\b(nam\s+(?:profile|capture)s?|impulse\s+responses?|tonex\s+(?:tone|capture)s?)\b/i.test(head);
+    var looksLikePlugin = PLUGIN_SIGNAL_RX.test(head);
+    if (looksLikeContent && !looksLikePlugin) {
+      cat = 'samples';
+      sub = sampleSub(head + ' ' + summary);
+    }
+
+    // Store hints: Plugin Boutique URLs carry the store's own section, Shopify tags a category.
+    var hint = '';
+    if (/\/1-instruments\//i.test(url) || /\b(?:category(?:\s+plugins)?:\s*)?(?:instruments?|virtual\s+instruments?|synths?)\b/i.test(summary) && !/\beffects?\b/i.test(summary)) hint = 'instrument';
+    if (/\/2-effects\//i.test(url) || /\/(?:3-studio-tools|effects?)\//i.test(url)) hint = 'effect';
+    var allowed = function (ruleCat) {
+      if (hint === 'effect') return ruleCat !== 'synth';
+      if (hint === 'instrument') return ruleCat === 'synth' || ruleCat === 'samples';
+      return true;
+    };
+
+    if (!cat) {
+      for (var i = 0; i < PRODUCT_RULES.length; i++) {
+        var r = PRODUCT_RULES[i];
+        if (allowed(r[1]) && r[0].test(head)) { cat = r[1]; sub = r[2]; break; }
+      }
+    }
+    if (!cat) {
+      for (var j = 0; j < PRODUCT_RULES.length; j++) {
+        var r2 = PRODUCT_RULES[j];
+        if (r2[1] === 'samples' || !allowed(r2[1])) continue;
+        if (r2[0].test(all)) { cat = r2[1]; sub = r2[2]; break; }
+      }
+    }
+    if (!cat && hint === 'instrument') { cat = 'synth'; sub = 'Analog/Synth'; }
+    if (!cat) {
+      // Fall back to the stored DB category, then to a neutral default.
+      var fromDb = dbCategoryToCat(o.category);
+      if (hint === 'effect' && fromDb === 'synth') fromDb = 'fx';
+      if (fromDb === 'samples') { cat = 'samples'; sub = sampleSub(all); }
+      else if (fromDb === 'synth') { cat = 'synth'; sub = 'Analog/Synth'; }
+      else if (fromDb === 'mixing') { cat = 'mixing'; sub = 'EQ'; }
+      else { cat = 'fx'; sub = 'Modulation'; }
+    }
+
+    var result = {
+      cat: cat,
+      sub: sub,
+      paidCat: cat,
+      paidSub: sub,
+      dbCategory: DB_CATEGORIES[cat] || DB_CATEGORIES.fx
+    };
+    if (o.isFree) {
+      result.cat = 'free';
+      result.sub = freeSubFor(cat, sub);
+    }
+    return result;
+  }
+
+  var api = {
+    DB_CATEGORIES: DB_CATEGORIES,
+    SUB_CATEGORIES: SUB_CATEGORIES,
+    classifyDeal: classifyDeal,
+    dbCategoryToCat: dbCategoryToCat
+  };
+  root.PlugAzitTaxonomy = api;
+})(typeof window !== 'undefined' ? window : globalThis);

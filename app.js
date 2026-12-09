@@ -168,6 +168,11 @@ const I18N_DICT = {
     cartItemStore: '스토어',
     cartItemRemove: '삭제',
     noDeals: '딜이 없습니다.',
+    pagePrev: '이전',
+    pageNext: '다음',
+    pageStatus: '{total}개 중 {start}–{end}',
+    pageNavLabel: '딜 목록 페이지',
+    freeLimited: '기간 한정 무료',
     noSavedDeals: '저장된 항목이 없습니다.',
     commSubDesc: '믹싱 팁 · 플러그인 · 작업 피드백',
     commWriteBtn: '글쓰기',
@@ -367,6 +372,11 @@ const I18N_DICT = {
     cartItemStore: 'Store',
     cartItemRemove: 'Remove',
     noDeals: 'No deals found.',
+    pagePrev: 'Prev',
+    pageNext: 'Next',
+    pageStatus: '{start}–{end} of {total}',
+    pageNavLabel: 'Deal list pages',
+    freeLimited: 'Free for a limited time',
     noSavedDeals: 'No saved items.',
     commSubDesc: 'Mixing · Plugins · Feedback',
     commWriteBtn: 'Write',
@@ -566,6 +576,11 @@ const I18N_DICT = {
     cartItemStore: 'ストア',
     cartItemRemove: '削除',
     noDeals: 'セールがありません。',
+    pagePrev: '前へ',
+    pageNext: '次へ',
+    pageStatus: '{total}件中 {start}–{end}',
+    pageNavLabel: 'ディール一覧のページ',
+    freeLimited: '期間限定無料',
     noSavedDeals: '保存された項目はありません。',
     commSubDesc: 'ミックス · プラグイン · フィードバック',
     commWriteBtn: '投稿',
@@ -765,6 +780,11 @@ const I18N_DICT = {
     cartItemStore: '商店',
     cartItemRemove: '移除',
     noDeals: '沒有優惠。',
+    pagePrev: '上一頁',
+    pageNext: '下一頁',
+    pageStatus: '共 {total} 筆，第 {start}–{end} 筆',
+    pageNavLabel: '優惠列表分頁',
+    freeLimited: '限時免費',
     noSavedDeals: '尚無收藏。',
     commSubDesc: '混音 · 外掛 · 回饋',
     commWriteBtn: '發文',
@@ -1227,6 +1247,10 @@ function getDealPeriodInfo(deal) {
     return { label: t('periodExpired'), badge: t('badgeExpired'), urgent: false, expired: true };
   }
   const days = Number(deal.daysLeft) || 0;
+  if (isFreeDealItem(deal) && deal.freeType === 'limited' && days < 90) {
+    const n = Math.max(1, days);
+    return { label: `${t('freeLimited')} · ${t('periodNormalPrefix')}${n}`, badge: `${t('badgeNormalPrefix')}${n}`, urgent: n <= 3, expired: false };
+  }
   if (isFreeDealItem(deal) || days >= 90) {
     return { label: t('periodPerpetual'), badge: t('badgePerpetual'), urgent: false, expired: false };
   }
@@ -1237,6 +1261,15 @@ function getDealPeriodInfo(deal) {
     return { label: `${t('periodUrgentPrefix')}${days}`, badge: `${t('badgeUrgentPrefix')}${days}`, urgent: true, expired: false };
   }
   return { label: `${t('periodNormalPrefix')}${days}`, badge: `${t('badgeNormalPrefix')}${days}`, urgent: false, expired: false };
+}
+
+const DEAL_CAT_LABEL_KEYS = { mixing: 'catMixing', synth: 'catSynth', fx: 'catFx', samples: 'catSamples', free: 'catFree' };
+
+// Main category label for a deal; free items show their product category (e.g. Mixing) rather than "FREE".
+function getDealCategoryLabel(deal) {
+  if (!deal) return '';
+  const key = DEAL_CAT_LABEL_KEYS[deal.paidCat] || (deal.cat !== 'free' ? DEAL_CAT_LABEL_KEYS[deal.cat] : '');
+  return key ? t(key) : '';
 }
 
 function getDealBadgeLabel(deal) {
@@ -1771,15 +1804,14 @@ function setDealViewMode(mode) {
 const subCategories = {
   all: [],
   saved: ["All"],
-  mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain"],
-  synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion"],
-  fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation"],
-  free: ["전체", "Free Synths", "Free FX"],
-  samples: ["전체", "Sample Packs", "Presets", "Drum Kits / Loops"]
+  mixing: ["전체", "EQ", "Compressor/Limiter", "Reverb/Delay", "De-Esser/Dynamic", "Saturation/Tape", "Mastering Chain", "Channel Strip/Console"],
+  synth: ["전체", "Analog/Synth", "Sample Library", "Cinematic/Orchestral", "Drum/Percussion", "Keys/Piano", "Guitar/Bass"],
+  fx: ["전체", "Pitch/Vocal", "Utility/Analyzer", "Modulation", "Amp Sim/Guitar FX"],
+  free: ["전체", "Free Synths", "Free FX", "Free Mixing", "Free Samples/Presets"],
+  samples: ["전체", "Sample Packs", "Presets", "Drum Kits / Loops", "IR / Amp Profiles"]
 };
 
 const EXCLUDED_BROKEN_URLS = [
-  /valhalladsp\.com/i,
   /cherryaudio\.com/i,
   /babyaud\.io/i
 ];
@@ -1796,14 +1828,16 @@ const PLUGIN_BRAND_PATTERNS = [
   { rx: /\b(vocalsynth|ozone|neutron|nectar|rx\s*\d+|trash|iris|stutter\s*edit|neoverb|vea|izotope)\b/i, brand: 'iZotope' },
   { rx: /\b(echoboy|decapitator|little\s*alterboy|alterboy|crystallizer|microshift|panman|radiator|devil-?loc|filterfreak|phase\s*mistress|tremolator|effect\s*rack|soundtoys)\b/i, brand: 'Soundtoys' },
   { rx: /\b(melodyne|celemony)\b/i, brand: 'Celemony' },
-  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life|xln\s*audio)\b/i, brand: 'XLN Audio' },
-  { rx: /\b(minimoog|polymax|opal|waterfall|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor|universal\s*audio|uad)\b/i, brand: 'Universal Audio' },
+  { rx: /\b(addictive\s*drums|addictive\s*keys|xo|rc-?20|life|drum\s*butter|db-?30|xln\s*audio)\b/i, brand: 'XLN Audio' },
+  { rx: /\b(minimoog|polymax|opal|waterfall|vibe\s*analog|la-?2a|1176|pultec|studer|capitol|lexicon|manley|distressor|universal\s*audio|uad)\b/i, brand: 'Universal Audio' },
   { rx: /\b(virtual\s*pianist|virtual\s*guitarist|virtual\s*bassist|virtual\s*drummer|beatmaker|symphonic\s*elements|usynth|finisher|ujam)\b/i, brand: 'UJAM' },
   { rx: /\b(oxford\s*inflator|oxford\s*eq|oxford\s*dynamics|envolution|transmod|claro|sonnox)\b/i, brand: 'Sonnox' },
-  { rx: /\b(scaler\s*\d*|plugin\s*boutique)\b/i, brand: 'Plugin Boutique' },
+  { rx: /\b(scaler\s*\d*)\b/i, brand: 'Scaler Music' },
+  { rx: /\b(melody\s*sauce|evabeat)\b/i, brand: 'EVAbeat' },
+  { rx: /\b(xpand!?\s*2|air\s*music)\b/i, brand: 'AIR Music Technology' },
+  { rx: /\b(portal|arcade|movement|thermal|output)\b/i, brand: 'Output' },
   { rx: /\b(speldosa|crystalline|taip|spaced\s*out|smooth\s*operator|ihny-?2|ba-?1|transit|atoms|baby\s*audio)\b/i, brand: 'BABY Audio' },
   { rx: /\b(total\s*vi|total\s*studio|sampletank|syntronik|miroslav|amplitube|t-?racks|modo\s*bass|modo\s*drum|tonex|ik\s*multimedia)\b/i, brand: 'IK Multimedia' },
-  { rx: /\b(drum\s*butter|db-?30|vibe\s*analog|thenatan)\b/i, brand: 'Thenatan' },
   { rx: /\b(pro-?q|pro-?l|pro-?c|pro-?r|pro-?mb|saturn|timeless|volcano|twin\s*3|fabfilter)\b/i, brand: 'FabFilter' },
   { rx: /\b(serum|ott|lfo\s*tool|cthulhu|xfer)\b/i, brand: 'Xfer Records' },
   { rx: /\b(kontakt|massive|absynth|maschine|reaktor|komplete|battery|guitar\s*rig|native\s*instruments)\b/i, brand: 'Native Instruments' },
@@ -1979,7 +2013,24 @@ function buildCrossStoreLinks(deal) {
   };
 }
 
+// Category for a DB row: the shared taxonomy (deal-taxonomy.js) when it is loaded,
+// otherwise the older keyword rules below. Returns { cat, sub, paidCat }.
 function mapDbCategoryToFrontend(row, isFreeDeal) {
+  if (row.cat && ['mixing', 'synth', 'fx', 'free', 'samples'].includes(row.cat) && row.sub && row.sub !== '전체') {
+    return { cat: row.cat, sub: row.sub, paidCat: row.cat === 'free' ? '' : row.cat };
+  }
+  const tax = typeof window !== 'undefined' ? window.PlugAzitTaxonomy : null;
+  if (tax && typeof tax.classifyDeal === 'function') {
+    const r = tax.classifyDeal({
+      title: row.title, brand: row.brand || row.distributor, category: row.category,
+      url: row.source_url || row.affiliate_url || '', summary: row.tags || '', isFree: isFreeDeal
+    });
+    return { cat: r.cat, sub: r.sub, paidCat: r.paidCat };
+  }
+  return { ...legacyMapDbCategoryToFrontend(row, isFreeDeal), paidCat: '' };
+}
+
+function legacyMapDbCategoryToFrontend(row, isFreeDeal) {
   const raw = `${row.category || ''} ${row.sub || ''} ${row.title || ''}`.toLowerCase();
 
   if (isFreeDeal) {
@@ -2175,7 +2226,8 @@ async function fetchDealsFromSupabase() {
 
         const expRaw = row.end_date || row.expires_at || null;
         let computedDaysLeft = isFreeDeal ? 99 : (Number(row.days_left) || 14);
-        if (!isFreeDeal && expRaw) {
+        // Free items with an end date are limited-time giveaways: count them down and drop them once over.
+        if (expRaw) {
           const expMs = new Date(expRaw).getTime();
           if (!Number.isNaN(expMs)) {
             if (expMs <= nowMs) return;
@@ -2195,7 +2247,7 @@ async function fetchDealsFromSupabase() {
               : computeDisplayDiscountRate(orig, disc));
         const rateStr = isFreeDeal ? "100% FREE" : (rateNum > 0 ? `${rateNum}% OFF` : "DEAL");
 
-        const { cat, sub } = mapDbCategoryToFrontend(row, isFreeDeal);
+        const { cat, sub, paidCat } = mapDbCategoryToFrontend(row, isFreeDeal);
         const resolvedBrand = resolveManufacturerBrand(row.brand || row.distributor, rawTitle);
         const ytInput = String(row.youtube_id || row.youtube_url || "").trim();
         const defaults = buildDefaultSeasonalityAndHistory(orig, isFreeDeal ? 0 : disc, rateNum);
@@ -2217,6 +2269,8 @@ async function fetchDealsFromSupabase() {
           title: rawTitle,
           cat,
           sub,
+          paidCat: paidCat || '',
+          freeType: isFreeDeal ? (expRaw ? 'limited' : 'permanent') : '',
           desc: "",
           original: orig,
           discountPrice: isFreeDeal ? 0 : disc,
@@ -2299,6 +2353,64 @@ function handleImgError(imgEl, dealId) {
   if (fallback) fallback.style.display = 'flex';
 }
 
+const DEALS_PAGE_SIZE = 24;
+let currentDealPage = 1;
+let lastDealFilterSignature = '';
+
+// Anything that changes which deals are listed, or how they are ordered or priced, starts again at page 1.
+function getDealFilterSignature() {
+  return JSON.stringify([
+    currentMainCat, currentSubCat,
+    (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase(),
+    document.getElementById('dealSortOption')?.value || 'recommended',
+    currentCurrency, currentLocale
+  ]);
+}
+
+function paginateDeals(total, page) {
+  const pager = typeof window !== 'undefined' ? window.PlugAzitPagination : null;
+  if (pager) return pager.paginate(total, page, DEALS_PAGE_SIZE);
+  return { page: 1, totalPages: 1, start: 0, end: total, pageSize: total, total };
+}
+
+function renderDealsPagination(pg) {
+  const nav = document.getElementById('dealsPagination');
+  if (!nav) return;
+  if (!pg || pg.totalPages <= 1) {
+    nav.innerHTML = '';
+    nav.hidden = true;
+    return;
+  }
+  nav.hidden = false;
+  nav.setAttribute('aria-label', t('pageNavLabel'));
+  const pager = window.PlugAzitPagination;
+  const isNarrow = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches;
+  const pages = pager ? pager.buildPageList(pg.page, pg.totalPages, isNarrow ? 0 : 1) : [pg.page];
+  const status = t('pageStatus')
+    .replace('{start}', String(pg.start + 1))
+    .replace('{end}', String(pg.end))
+    .replace('{total}', String(pg.total));
+  const btn = (label, target, opts = {}) => `<button type="button" class="page-btn${opts.active ? ' active' : ''}${opts.nav ? ' page-nav' : ''}"${opts.disabled ? ' disabled' : ''}${opts.active ? ' aria-current="page"' : ''}${opts.aria ? ` aria-label="${escapeHtml(opts.aria)}"` : ''} onclick="goToDealPage(${jsArg(target)})">${escapeHtml(label)}</button>`;
+  nav.innerHTML = `
+    <div class="page-btns">
+      ${btn('‹', pg.page - 1, { nav: true, disabled: pg.page <= 1, aria: t('pagePrev') })}
+      ${pages.map(p => (p === '…' ? '<span class="page-gap" aria-hidden="true">…</span>' : btn(String(p), p, { active: p === pg.page }))).join('')}
+      ${btn('›', pg.page + 1, { nav: true, disabled: pg.page >= pg.totalPages, aria: t('pageNext') })}
+    </div>
+    <div class="page-status">${escapeHtml(status)}</div>`;
+}
+
+function goToDealPage(page) {
+  const next = Number(page);
+  if (!Number.isFinite(next)) return;
+  currentDealPage = next;
+  renderDeals();
+  const anchor = document.querySelector('#dealsView .filter-control-bar') || document.getElementById('dealsContainer');
+  if (anchor && typeof anchor.scrollIntoView === 'function') {
+    anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
   if (!container) return;
@@ -2330,13 +2442,22 @@ function renderDeals() {
     return 0;
   });
 
+  const filterSignature = getDealFilterSignature();
+  if (filterSignature !== lastDealFilterSignature) {
+    currentDealPage = 1;
+    lastDealFilterSignature = filterSignature;
+  }
+  const pg = paginateDeals(filtered.length, currentDealPage);
+  currentDealPage = pg.page;
+  renderDealsPagination(pg);
+
   if (filtered.length === 0) {
     const emptyMsg = currentMainCat === 'saved' ? t('noSavedDeals') : t('noDeals');
     container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">${escapeHtml(emptyMsg)}</div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(d => {
+  container.innerHTML = filtered.slice(pg.start, pg.end).map(d => {
     const isFree = isFreeDealItem(d);
     const effectivePrice = isFree ? 0 : d.discountPrice;
     const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency);
@@ -2551,7 +2672,7 @@ function openDealDetailModal(id, skipHistory = false) {
   detailContent.innerHTML = `
     <div class="detail-top-header">
       <div>
-        <div class="detail-brand-tag">${escapeHtml(deal.brand)} · ${escapeHtml(deal.sub)}</div>
+        <div class="detail-brand-tag">${escapeHtml(deal.brand)}${getDealCategoryLabel(deal) ? ` · ${escapeHtml(getDealCategoryLabel(deal))}` : ''} · ${escapeHtml(deal.sub)}</div>
         <h2 class="detail-main-title">${escapeHtml(deal.title)}</h2>
       </div>
       <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">

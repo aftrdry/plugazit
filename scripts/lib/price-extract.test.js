@@ -32,6 +32,8 @@ eq('end: "until Jan 05" in December is next year', L.parseStoreEndDate('65% off 
 eq('end: "until Dec 17" this year', L.parseStoreEndDate('30% off until Dec 17', now), '2026-12-18T11:59:59.000Z');
 eq('end: "until Dec 08" just passed stays this year', L.parseStoreEndDate('50% off until Dec 08', now), '2026-12-09T11:59:59.000Z');
 eq('end: explicit year', L.parseStoreEndDate('Sale ends March 3rd, 2027', now), '2027-03-04T11:59:59.000Z');
+eq('end: "until Dec, 25" (Acustica)', L.parseStoreEndDate('(Save 50% until Dec, 25!)', now), '2026-12-26T11:59:59.000Z');
+eq('end: "until Dec, 10" (Acustica)', L.parseStoreEndDate('€109 €179 (Save 39% until Dec, 10!)', now), '2026-12-11T11:59:59.000Z');
 eq('end: none', L.parseStoreEndDate('$29.00 $149.00 80% off', now), null);
 eq('pair: no sale besides struck -> null', L.pickSaleAndOriginal({ origText: '$199', saleText: '$199' }), null);
 
@@ -111,6 +113,33 @@ eq('dom generic: several prices, nothing struck -> not guessed', await run(`
 eq('dom waves', await run(`
   <div class="product"><h1>SSL E-Channel</h1><div class="price-box"><span class="list-price"><del>$249</del></span><span class="sale-price">$29.99</span></div></div>`,
   'https://www.waves.com/plugins/ssl-e-channel'), { sale: 29.99, orig: 249, rate: 87 });
+
+// --- brand stores (markup copied from the live pages, 2026-12-09)
+eq('dom Soundtoys: "full-price saledisplay" is the regular price', await run(`
+  <main><h1>Decapitator</h1><p class="price"> <span class="full-price saledisplay"><!-- Reg. -->$199</span><span class="sale-price">On Sale $69</span> </p>
+  <a href="#">Add to cart</a></main>
+  <section><p class="price"><span class="full-price saledisplay">$599</span><span class="sale-price">On Sale $299</span></p></section>`,
+  'https://www.soundtoys.com/product/decapitator/'), { sale: 69, orig: 199, rate: 65 });
+eq('dom Soundtoys rule stays off for other stores (no line-through, no pair)', await run(`
+  <main><h1>X</h1><p class="price"><span class="full-price saledisplay">$199</span><span class="sale-price">On Sale $69</span></p><a href="#">Add to cart</a></main>`,
+  'https://example.com/product/x'), null);
+const acu = await runFull(`<html><head><title>VEGA | Drum Replacement &amp; Layering Plugin | Acustica Audio</title></head><body>
+  <div class="row"><div class="text-weight-bolder" id="product-price" aria-label="Price 99 euro"> €99</div>
+  <div class="row"><div class="text-strike" style="text-decoration: line-through">€199</div><div>&nbsp;(Save 50% until Dec, 25!)</div></div></div>
+  <button>ADD TO CART</button></body></html>`, 'https://www.acustica-audio.com/shop/products/VEGA');
+eq('dom Acustica: no h1 -> title from <title>, EUR converted, badge, end date',
+  acu && { title: acu.pageTitle, sale: acu.sale_price, orig: acu.original_price, rate: acu.discount_rate, ends: acu.ends_at && acu.ends_at.slice(0, 10) },
+  { title: 'VEGA', sale: 106.92, orig: 214.92, rate: 50, ends: '2026-12-26' });
+const uad = await runFull(`<main><h1>UAD Sound City Studios Plug-In</h1><div class="price"><s>$249</s> <span>$49</span></div><button>Add to Cart</button></main>`,
+  'https://www.uaudio.com/products/uad-sound-city-studios-plug-in');
+eq('dom UAD (Shopify)', pick(uad), { sale: 49, orig: 249, rate: 80 });
+const pa = await runFull(`<main><h1>ecliptic</h1><div><span class="price-item--regular"><s>$199.00</s></span> <span class="price-item--sale">$99.99</span></div><button>Add to cart</button></main>`,
+  'https://www.plugin-alliance.com/products/manley-ecliptic');
+eq('dom Plugin Alliance: rounded down (49.75% -> 49)', pick(pa), { sale: 99.99, orig: 199, rate: 49 });
+const pbBrand = await runFull(`<div><div><h1>DB-30 Drum Butter</h1><a href="/manufacturers/89-XLN-Audio">XLN Audio</a></div>
+  <div><s>$129.00</s> <span>$64.50</span> <span>50% off until Dec 09</span></div><button>Add to Cart</button></div>`,
+  'https://www.pluginboutique.com/product/2-Effects/13-Drum-FX/17009-DB-30-Drum-Butter');
+eq('dom PB: maker read next to the title', pbBrand && pbBrand.brandName, 'XLN Audio');
 
 await browser.close();
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');

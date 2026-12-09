@@ -1,0 +1,162 @@
+{
+ "uaudio": [
+  {
+   "title": "UAD Sound City Studios Plug-In",
+   "handle": "uad-sound-city-studios-plug-in",
+   "vendor": "Universal Audio",
+   "product_type": "UAD Plug-Ins",
+   "tags": [
+    "badge:sale",
+    "category plugins:Delay & Modulation",
+    "category plugins:Most Popular",
+    "category plugins:Reverb & Room"
+   ],
+   "variants": [
+    {
+     "price": "49.00",
+     "compare_at_price": "249.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Ocean Way Studios Deluxe",
+   "handle": "ocean-way-studios-deluxe",
+   "vendor": "Universal Audio",
+   "product_type": "UAD Plug-Ins",
+   "tags": [
+    "badge:sale",
+    "category plugins:Most Popular",
+    "category plugins:Reverb & Room",
+    "category:UAD Plug-Ins"
+   ],
+   "variants": [
+    {
+     "price": "99.00",
+     "compare_at_price": "249.00",
+     "available": true
+    },
+    {
+     "price": "249.00",
+     "compare_at_price": "249.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Ocean Way Microphone Collection",
+   "handle": "ocean-way-microphone-collection",
+   "vendor": "Universal Audio",
+   "product_type": "UAD Plug-Ins",
+   "tags": [
+    "badge:sale",
+    "category plugins:Mic Modeling",
+    "category:UAD Plug-Ins",
+    "on sale:true"
+   ],
+   "variants": [
+    {
+     "price": "49.00",
+     "compare_at_price": "149.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Neve Preamp",
+   "handle": "neve-preamp",
+   "vendor": "Universal Audio",
+   "product_type": "UAD Plug-Ins",
+   "tags": [
+    "badge:sale",
+    "category plugins:Most Popular",
+    "category plugins:Preamps & Channel Strips",
+    "category:UAD Plug-Ins"
+   ],
+   "variants": [
+    {
+     "price": "79.00",
+     "compare_at_price": "99.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "UAD B-Side Mix Tape",
+   "handle": "uad-mix-tape-5",
+   "vendor": "Universal Audio",
+   "product_type": "Pick Any Bundles",
+   "tags": [
+    "badge:sale",
+    "category plugins:Bundles",
+    "category plugins:Most Popular",
+    "category:UAD Plug-Ins"
+   ],
+   "variants": [
+    {
+     "price": "69.00",
+     "compare_at_price": "99.00",
+     "available": true
+    }
+   ]
+  }
+ ],
+ "pluginAlliance": [
+  {
+   "title": "ecliptic",
+   "handle": "manley-ecliptic",
+   "vendor": "Manley",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "price": "99.99",
+     "compare_at_price": "199.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "Metric AB",
+   "handle": "metric-ab",
+   "vendor": "ADPTR AUDIO",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "price": "39.99",
+     "compare_at_price": "140.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "HG-Q",
+   "handle": "hg-q",
+   "vendor": "Black Box Analog Design",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "price": "29.99",
+     "compare_at_price": "125.00",
+     "available": true
+    }
+   ]
+  },
+  {
+   "title": "bx_megadual",
+   "handle": "bx_megadual",
+   "vendor": "Brainworx",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "price": "19.99",
+     "compare_at_price": "75.00",
+     "available": true
+    }
+   ]
+  }
+ ]
+}

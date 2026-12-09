@@ -8,6 +8,9 @@ import {
   MIN_PAID_SALE_PRICE,
   MAX_REASONABLE_DISCOUNT_RATE
 } from './lib/price-extract.js';
+import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
+import { classifyDeal } from './lib/taxonomy.js';
+import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow } from './lib/freebies.js';
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
@@ -149,108 +152,7 @@ const CURATED_DIRECT_DEALS = [
   }
 ];
 
-// 검증된 상시 무료 플러그인 (개별 상품 경로)
-const CURATED_FREE_PLUGINS = [
-  {
-    brand: 'Xfer Records',
-    title: 'OTT (Multiband Upward/Downward Compressor)',
-    category: 'Effects & FX',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://xferrecords.com/freeware',
-    youtube_id: 'Xfer OTT plugin demo'
-  },
-  {
-    brand: 'Tokyo Dawn Labs',
-    title: 'TDR Nova (Parallel Dynamic Equalizer)',
-    category: 'Mixing & Mastering',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://www.tokyodawn.net/tdr-nova/',
-    youtube_id: 'TDR Nova dynamic EQ tutorial'
-  },
-  {
-    brand: 'Tokyo Dawn Labs',
-    title: 'TDR Kotelnikov (Wideband Mastering Compressor)',
-    category: 'Mixing & Mastering',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://www.tokyodawn.net/tdr-kotelnikov/',
-    youtube_id: 'TDR Kotelnikov mastering compressor'
-  },
-  {
-    brand: 'Kilohearts',
-    title: 'Kilohearts Essentials (30+ Essential FX Suite)',
-    category: 'Effects & FX',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://kilohearts.com/products/kilohearts_essentials',
-    youtube_id: 'Kilohearts Essentials free plugins'
-  },
-  {
-    brand: 'Native Instruments',
-    title: 'Komplete Start (Free Synths, Samples & Effects Bundle)',
-    category: 'Synths & Instruments',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://www.native-instruments.com/en/products/komplete/bundles/komplete-start/',
-    youtube_id: 'Native Instruments Komplete Start demo'
-  },
-  {
-    brand: 'u-he',
-    title: 'TyrellN6 (Virtual Analog Synthesizer)',
-    category: 'Synths & Instruments',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://u-he.com/products/tyrelln6/',
-    youtube_id: 'u-he TyrellN6 synth demo'
-  },
-  {
-    brand: 'Voxengo',
-    title: 'SPAN (Real-Time FFT Audio Spectrum Analyzer)',
-    category: 'Mixing & Mastering',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://www.voxengo.com/product/span/',
-    youtube_id: 'Voxengo SPAN mixing tutorial'
-  },
-  {
-    brand: 'Youlean',
-    title: 'Youlean Loudness Meter 2 (LUFS Metering Plugin)',
-    category: 'Mixing & Mastering',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://youlean.co/youlean-loudness-meter/',
-    youtube_id: 'Youlean Loudness Meter 2 tutorial'
-  },
-  {
-    brand: 'Polyverse Music',
-    title: 'Wider (Stereo Widening Effect Plugin)',
-    category: 'Effects & FX',
-    original_price: 0,
-    sale_price: 0,
-    discount_rate: 100,
-    is_free: true,
-    source_url: 'https://polyversemusic.com/products/wider/',
-    youtube_id: 'Polyverse Wider stereo plugin demo'
-  }
-];
+// Curated freebies live in lib/freebies.js (rules, list, dedupe).
 
 const RSS_FEEDS = [
   {
@@ -266,7 +168,7 @@ const RSS_FEEDS = [
 ];
 
 const BLOCKED_DOMAINS = [
-  /valhalladsp\.com/i,
+  // valhalladsp.com: no sales, but its free plugins are curated (lib/freebies.js).
   /cherryaudio\.com/i,
   /babyaud\.io/i
 ];
@@ -289,7 +191,7 @@ const NON_STORE_DOMAINS = [
   /mailto:/i
 ];
 
-const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys)/i;
+const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys|plugin-alliance|acustica-audio|neuraldsp|valhalladsp)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
 function hasConditionalPriceContext(text) {
@@ -550,7 +452,8 @@ function inferBrand(title, sourceUrl, feedName) {
     'AIR Music', 'Excite Audio', 'Fracture Sounds', 'The Crow Hill Company',
     'UJAM', 'MNTRA', 'Baby Audio', 'Celemony', 'SSL', 'sonible', 'XLN Audio', 'UVI',
     'Humble Bundle', 'Unison', 'Ghosthack', 'Black Octopus Sound', 'Sample Magic',
-    'Production Music Live', 'Cymatics', 'Prime Loops', 'Producer Loops', 'Loopcloud', 'Loopmasters'
+    'Production Music Live', 'Cymatics', 'Prime Loops', 'Producer Loops', 'Loopcloud', 'Loopmasters',
+    'Acustica Audio', 'Valhalla DSP', 'Neural DSP', 'TONE3000', 'Scaler Music', 'EVAbeat', 'Toontrack'
   ];
   for (const b of knownBrands) {
     const rx = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
@@ -719,8 +622,8 @@ async function fetchLiveProductPageData(productUrl) {
 
 async function expireStaleDealsInDb(nowIso) {
   const query = new URLSearchParams({
+    // Limited-time freebies expire too; permanent ones have no end date (null never matches lt.).
     is_active: 'eq.true',
-    is_free: 'eq.false',
     expires_at: `lt.${nowIso}`
   });
   await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
@@ -1009,8 +912,8 @@ function isStrictNewDealCandidate(payload) {
 
 
 /* === PLUGAZIT STANDARD CURATION & PRICE INTEGRITY GUARD === */
-const STANDARD_BRANDS = ["FabFilter","Universal Audio","UAD","Soundtoys","Waves","Plugin Alliance","iZotope","Valhalla DSP","Valhalla","Softube","Solid State Logic","SSL","Sonnox","Eventide","Lexicon","Slate Digital","McDSP","Brainworx","Lindell Audio","Shadow Hills","Elysia","SPL","Black Box Analog Design","Pulsar Audio","Oeksound","Baby Audio","Cableguys","Kilohearts","Minimal Audio","Devious Machines","Arturia","u-he","Xfer Records","Xfer","Spectrasonics","Moog","Native Instruments","Cherry Audio","Korg","Roland","Waldorf","GForce Software","GForce","Tracktion","Modalics","Audiomodern","Neural DSP","IK Multimedia","AmpliTube","TONEX","TONE3000","Toontrack","Superior Drummer","EZdrummer","XLN Audio","Addictive Drums","Addictive Keys","GetGood Drums","GGD","Positive Grid","Overloud","Bogren Digital","Submission Audio","Spitfire Audio","Spitfire","EastWest","Cinesamples","Vienna Symphonic Library","VSL","Orchestral Tools","Heavyocity","Output","Audio Imperia","8Dio","ProjectSAM","Keepforest"];
-const CORE_STORES = ["pluginboutique.com","audiodeluxe.com","jrrshop.com","sweetwater.com","waves.com"];
+const STANDARD_BRANDS = ["FabFilter","Universal Audio","UAD","Soundtoys","Waves","Plugin Alliance","iZotope","Valhalla DSP","Valhalla","Softube","Solid State Logic","SSL","Sonnox","Eventide","Lexicon","Slate Digital","McDSP","Brainworx","Lindell Audio","Shadow Hills","Elysia","SPL","Black Box Analog Design","Pulsar Audio","Oeksound","Baby Audio","Cableguys","Kilohearts","Minimal Audio","Devious Machines","Arturia","u-he","Xfer Records","Xfer","Spectrasonics","Moog","Native Instruments","Cherry Audio","Korg","Roland","Waldorf","GForce Software","GForce","Tracktion","Modalics","Audiomodern","Neural DSP","IK Multimedia","AmpliTube","TONEX","TONE3000","Toontrack","Superior Drummer","EZdrummer","XLN Audio","Addictive Drums","Addictive Keys","GetGood Drums","GGD","Positive Grid","Overloud","Bogren Digital","Submission Audio","Spitfire Audio","Spitfire","EastWest","Cinesamples","Vienna Symphonic Library","VSL","Orchestral Tools","Heavyocity","Output","Audio Imperia","8Dio","ProjectSAM","Keepforest","Acustica Audio","Acustica","Neve","AMS Neve"];
+const CORE_STORES = ["pluginboutique.com","audiodeluxe.com","jrrshop.com","sweetwater.com","waves.com","uaudio.com","plugin-alliance.com","izotope.com","soundtoys.com","acustica-audio.com"];
 const NON_STANDARD_NOISE_RX = /\b(?:sample\s*pack|loops?|construction\s*kit|preset\s*pack|soundbank|midi\s*pack|one[-\s]*shots?|drum\s*kit\s*pack|vocal\s*pack)\b/i;
 
 function isStandardDealCandidate(title, brand, url) {
@@ -1070,6 +973,88 @@ function extractPricesFromHtmlAndText(html, plainText) {
   return { ...prices, discount_rate };
 }
 
+// Curated freebies (lib/freebies.js): insert the ones that pass the rules, are not listed yet and whose
+// page answers and says "free". Listed freebies whose page is gone (404/410) are deactivated, not deleted.
+async function syncCuratedFreebies(browser, nowIso, todayIsoDate) {
+  if (!browser) return;
+  const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=id,title,source_url,affiliate_url,is_free,is_active&limit=2000`, {
+    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+  });
+  if (!res.ok) return;
+  const rows = await res.json();
+  if (!Array.isArray(rows)) return;
+
+  const loadPage = async url => {
+    let page = null;
+    try {
+      page = await browser.newPage({
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+      });
+      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForTimeout(2500);
+      const text = await page.evaluate(() => (document.body ? document.body.innerText : ''));
+      return { status: resp ? resp.status() : NaN, text };
+    } catch {
+      return null; // network trouble: decide nothing
+    } finally {
+      if (page) await page.close().catch(() => {});
+    }
+  };
+
+  const valid = CURATED_FREEBIES.filter(it => {
+    const v = validateFreebie(it);
+    if (!v.ok) console.log(`[FREEBIE REJECTED] "${it.title}": ${v.reason}`);
+    return v.ok;
+  });
+  const { fresh } = dedupeFreebies(valid, rows);
+  let addedFree = 0;
+  for (const it of fresh) {
+    const loaded = await loadPage(it.url);
+    if (!loaded) continue;
+    const check = checkFreebiePage(loaded);
+    if (!check.ok) {
+      console.log(`[FREEBIE SKIPPED] "${it.title}": ${check.reason} (${it.url})`);
+      continue;
+    }
+    const post = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(freebieToDealRow(it, nowIso, todayIsoDate))
+    });
+    if (post.ok) {
+      addedFree++;
+      console.log(`[FREEBIE ADDED] "${it.title}" (${it.brand}, ${it.kind})`);
+    } else {
+      console.warn(`[FREEBIE FAILED] "${it.title}": ${post.status}`);
+    }
+  }
+
+  // Broken-link check for listed freebies: only a hard 404/410 deactivates.
+  for (const row of rows.filter(r => r.is_free && r.is_active)) {
+    const url = String(row.affiliate_url || row.source_url || '').trim();
+    if (!/^https?:\/\//i.test(url)) continue;
+    const loaded = await loadPage(url);
+    if (!loaded || (loaded.status !== 404 && loaded.status !== 410)) continue;
+    await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+      method: 'PATCH',
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ is_active: false, updated_at: nowIso })
+    });
+    console.log(`[FREEBIE DEACTIVATED ${loaded.status}] "${row.title}" (${url})`);
+  }
+  console.log(`[FREEBIES] added ${addedFree}`);
+}
+
 async function syncDeals() {
   const now = new Date();
   const nowIso = now.toISOString();
@@ -1105,6 +1090,9 @@ async function syncDeals() {
   try {
     const storeDiscovered = await discoverStoreLinksWithPlaywright(browser);
     candidates.push(...storeDiscovered);
+    // Official brand stores (UAD, Plugin Alliance, iZotope, Soundtoys, Acustica Audio).
+    const brandMax = Number(process.env.BRAND_SOURCE_MAX) > 0 ? Number(process.env.BRAND_SOURCE_MAX) : DEFAULT_MAX_PER_SOURCE;
+    candidates.push(...await discoverBrandStoreCandidates(browser, { max: brandMax }));
 
     for (const cand of candidates) {
       const targetUrl = String(cand.link || "").trim();
@@ -1124,13 +1112,16 @@ async function syncDeals() {
       let pageEndsAt = null;
       let finalTitle = cand.title;
       let finalImage = null;
+      let pageBrand = '';
 
-      if (/pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com/i.test(targetUrl)) {
+      if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
         const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
         if (!verified) {
           skipped++;
           continue;
         }
+        const mismatch = hintMismatch(cand.hint, verified);
+        if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
         pricing = {
           original_price: verified.original_price,
           sale_price: verified.sale_price,
@@ -1152,6 +1143,9 @@ async function syncDeals() {
         if (verified.imageUrl) {
           finalImage = verified.imageUrl;
         }
+        if (verified.brandName && !/plugin\s*boutique|exclusive\s*bundles/i.test(verified.brandName)) {
+          pageBrand = verified.brandName;
+        }
       } else {
         pricing = parsePricing(cand.title, cand.summary);
         if (!pricing || (!pricing.is_free && pricing.original_price <= pricing.sale_price)) {
@@ -1160,8 +1154,15 @@ async function syncDeals() {
         }
       }
 
-      const brand = inferBrand(finalTitle, targetUrl, cand.feedName);
-      const category = inferCategory(`${finalTitle} ${cand.summary} ${brand}`);
+      const brand = cand.brand || pageBrand || inferBrand(finalTitle, targetUrl, cand.feedName);
+      const category = classifyDeal({
+        title: finalTitle,
+        brand,
+        category: inferCategory(`${finalTitle} ${cand.summary} ${brand}`),
+        summary: cand.summary,
+        url: targetUrl,
+        isFree: !!pricing.is_free
+      }).dbCategory;
       const payload = {
         brand,
         title: finalTitle,
@@ -1196,6 +1197,7 @@ async function syncDeals() {
         skipped++;
       }
     }
+    await syncCuratedFreebies(browser, nowIso, todayIsoDate);
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
