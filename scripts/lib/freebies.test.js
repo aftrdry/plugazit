@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow,
-  normalizeFreebieUrl, normalizeFreebieTitle, isBlockedFreebieUrl, FREEBIE_DOMAINS, pickAutoFreebiesForRun, AUTO_FREEBIES_PER_RUN
+  normalizeFreebieUrl, normalizeFreebieTitle, isBlockedFreebieUrl, FREEBIE_DOMAINS, pickAutoFreebiesForRun, AUTO_FREEBIES_PER_RUN, isCuratedFreebieUrl
 } from './freebies.js';
 import { classifyDeal } from './taxonomy.js';
 import { makeChecker } from './test-helpers.js';
@@ -95,5 +95,16 @@ eq('site: free subs of the new freebies',
 }
 eq('auto freebies: 8Dio is a trusted freebie domain (page check still applies)',
   validateFreebie({ brand: '8Dio', title: 'Free ASMR', category: 'Sample Packs & Presets', url: 'https://8dio.com/products/free-asmr', kind: 'permanent' }).ok, true);
+
+// 8Dio store-feed freebies (2026-12-09): the requirement is written "Kontakt 5.8.1 Full Retail (or later) Required"
+for (const [name, req] of [
+  ['Smiley Drum', 'Additional convolutions impulses 0.17GB Kontakt 5.8.1 Full Retail (or later) Required READ MORE SMILE!'],
+  ['Free You', 'Delivered by Download Kontakt 5.8.1 Full Retail (or later) Required READ MORE FREE TONAL'],
+  ['older wording', 'Kontakt 6 Full Retail Version Required']
+]) {
+  eq(`page: needs the full Kontakt (${name})`, page(200, `${name} Free $0 ${req}${filler}`).reason, 'needs a paid host (full Kontakt)');
+}
+eq('page: works in the free Kontakt Player is fine', page(200, `Yangqin Free download. Works in the free Kontakt Player 7.${filler}`).ok, true);
+eq('curated freebie URLs are known', [isCuratedFreebieUrl('https://xferrecords.com/freeware'), isCuratedFreebieUrl('https://8dio.com/products/smiley-drum')], [true, false]);
 
 done();

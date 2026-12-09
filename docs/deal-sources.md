@@ -164,7 +164,8 @@ Pianobook (community uploads of uneven quality).
 - Requirements: price $0, and marked free (a `free` tag, a FREE product type, or "Free" in the name).
 - Never included: players and hosts (Kontakt Player, Komplete Kontrol), utilities, and expansions that need a paid synth.
 - 6 are checked per run. The window rotates, so all of them are checked within a day.
-- They go through the same rules and page check as the curated list, including the full-Kontakt check.
+- They go through the same rules and page check as the curated list, including the full-Kontakt check. The check covers both wordings, "requires the full version of Kontakt" and 8Dio's "Kontakt 5.8.1 Full Retail (or later) Required".
+- A listed store-feed freebie whose page turns out to need a paid host is deactivated by the next sync, the same as a 404. Curated entries are never deactivated this way.
 - A curated entry wins a duplicate.
 
 **Caps** (checked before every insert; the same rules apply inside each store's candidate list):
