@@ -4,13 +4,38 @@
 // Flow: create a media container per item -> wait until it is FINISHED -> media_publish.
 // Media must be at public https URLs (Supabase Storage "social" bucket).
 
+// Secrets pasted from a browser often carry quotes, a "Bearer " prefix or line breaks; the API then
+// answers "Cannot parse access token" (code 190).
+export function cleanToken(raw) {
+  return String(raw || '').trim().replace(/^['"]|['"]$/g, '').replace(/^bearer\s+/i, '').replace(/\s+/g, '');
+}
+
+// Facebook Login tokens (Graph API Explorer, Business Suite) start with "EAA" and only work on
+// graph.facebook.com; Instagram Login tokens ("IG...") only work on graph.instagram.com.
+export function pickGraphHost(token, explicit = '') {
+  const host = String(explicit || '').trim();
+  if (host) return host;
+  return /^EAA/.test(token) ? 'graph.facebook.com' : 'graph.instagram.com';
+}
+
 export function igEnv() {
   const userId = String(process.env.IG_USER_ID || '').trim();
-  const token = String(process.env.IG_ACCESS_TOKEN || '').trim();
+  const token = cleanToken(process.env.IG_ACCESS_TOKEN);
   if (!userId || !token) throw new Error('IG_USER_ID and IG_ACCESS_TOKEN are required to publish');
-  const host = String(process.env.IG_GRAPH_HOST || 'graph.instagram.com').trim();
+  const host = pickGraphHost(token, process.env.IG_GRAPH_HOST);
   const version = String(process.env.IG_API_VERSION || 'v23.0').trim();
-  return { userId, token, base: `https://${host}/${version}` };
+  return { userId, token, host, base: `https://${host}/${version}` };
+}
+
+// Cheap check before anything is uploaded: is the token valid for this host and account?
+export async function verifyAccount(env) {
+  try {
+    return await call(env, env.userId, { fields: 'id,username' }, 'GET');
+  } catch (e) {
+    const kind = /^EAA/.test(env.token) ? 'Facebook Login (EAA...)' : `starts with "${env.token.slice(0, 4)}"`;
+    throw new Error(`${e.message}\n  host=${env.host}, token ${kind}, length ${env.token.length}. `
+      + 'Check docs/instagram.md: an EAA token needs IG_USER_ID = the Instagram business account id (17841...).');
+  }
 }
 
 async function call(env, pathPart, params = {}, method = 'POST') {

@@ -7,7 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
-import { igEnv, publishCarousel, publishReel, permalink } from './instagram.js';
+import { igEnv, verifyAccount, publishCarousel, publishReel, permalink } from './instagram.js';
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);
@@ -27,6 +27,8 @@ if (manifest.skip) {
 }
 
 const env = igEnv(); // fails early, before uploading, when the Instagram secrets are missing
+const account = await verifyAccount(env);
+console.log(`[SOCIAL] publishing as @${account.username || account.id} via ${env.host}`);
 await ensureBucket();
 const stamp = manifest.created_at.replace(/[:.]/g, '-');
 const folder = `posts/${stamp}`;
