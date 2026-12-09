@@ -22,32 +22,61 @@
   }
 
   /**
-   * Page buttons to show: first, last, and `siblings` pages either side of the
-   * current one, with '…' where pages are skipped.
-   * e.g. buildPageList(5, 10, 1) -> [1, '…', 4, 5, 6, '…', 10]
+   * Page buttons to show. Every page while they fit (up to 7 + 2 * siblings: 9 on desktop,
+   * 7 on mobile); beyond that the first, the last and `siblings` pages either side of the
+   * current one, with '…' only where two or more pages are skipped (a lone hidden page is
+   * shown as its number instead).
+   * e.g. buildPageList(5, 9, 1)  -> [1, 2, 3, 4, 5, 6, 7, 8, 9]
+   *      buildPageList(6, 12, 1) -> [1, '…', 5, 6, 7, '…', 12]
    */
   function buildPageList(page, totalPages, siblings) {
     var total = Math.max(1, Math.floor(Number(totalPages) || 1));
     var cur = Math.min(total, Math.max(1, Math.floor(Number(page) || 1)));
     var sib = Math.max(0, Math.floor(siblings === undefined ? 1 : Number(siblings) || 0));
-    // Small totals: show every page.
-    if (total <= 5 + sib * 2) {
+    var i;
+    if (total <= 7 + sib * 2) {
       var all = [];
-      for (var i = 1; i <= total; i++) all.push(i);
+      for (i = 1; i <= total; i++) all.push(i);
       return all;
     }
-    var left = Math.max(2, cur - sib);
-    var right = Math.min(total - 1, cur + sib);
-    // Keep the window the same width near the ends.
-    if (cur - sib <= 2) right = Math.min(total - 1, 2 + sib * 2 + 1);
-    if (cur + sib >= total - 1) left = Math.max(2, total - 1 - sib * 2 - 1);
+    // Same number of slots on every page: first, last, two gaps and a window of 3 + 2 * sib.
+    var width = 3 + sib * 2;
+    var left = cur - sib - 1;
+    var right = cur + sib + 1;
+    // Near an end there is no gap on that side: its slot goes to one more page.
+    if (left <= 3) { left = 2; right = Math.max(right, 2 + width); }
+    if (right >= total - 2) { right = total - 1; left = Math.min(left, total - 1 - width); }
     var out = [1];
-    if (left > 2) out.push('…');
-    for (var n = left; n <= right; n++) out.push(n);
-    if (right < total - 1) out.push('…');
+    if (left === 3) out.push(2);
+    else if (left > 3) out.push('…');
+    for (i = left; i <= right; i++) out.push(i);
+    if (right === total - 2) out.push(total - 1);
+    else if (right < total - 2) out.push('…');
     out.push(total);
     return out;
   }
 
-  root.PlugAzitPagination = { paginate: paginate, buildPageList: buildPageList };
+  /**
+   * How much of the page list fits in a row `availPx` wide when each button (or '…') takes
+   * `slotPx` including its gap. Returns { siblings, arrows } for buildPageList and the ‹ › buttons.
+   * Preference: every page with arrows, then (narrow screens) every page without arrows (they
+   * add nothing when all pages are visible), then the shortened list with 1, else 0 siblings.
+   */
+  function choosePageLayout(totalPages, availPx, slotPx, opts) {
+    var total = Math.max(1, Math.floor(Number(totalPages) || 1));
+    var slot = Number(slotPx) > 0 ? Number(slotPx) : 44;
+    var avail = Number(availPx) > 0 ? Number(availPx) : Infinity;
+    var maxSib = opts && opts.maxSiblings !== undefined ? opts.maxSiblings : 1;
+    var fits = function (n) { return n * slot <= avail + 0.5; };
+    var allSib = Math.max(maxSib, Math.ceil((total - 7) / 2)); // makes buildPageList list every page
+    if (total <= 7 + 2 * Math.max(maxSib, 1) && fits(total + 2)) return { siblings: allSib, arrows: true };
+    if (total <= 7 + 2 * Math.max(maxSib, 1) && opts && opts.allowHideArrows && fits(total)) return { siblings: allSib, arrows: false };
+    for (var sib = maxSib; sib > 0; sib--) {
+      var slots = total <= 7 + 2 * sib ? total : 5 + 2 * sib;
+      if (fits(slots + 2)) return { siblings: sib, arrows: true };
+    }
+    return { siblings: 0, arrows: true };
+  }
+
+  root.PlugAzitPagination = { paginate: paginate, buildPageList: buildPageList, choosePageLayout: choosePageLayout };
 })(typeof window !== 'undefined' ? window : globalThis);

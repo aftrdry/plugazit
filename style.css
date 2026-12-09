@@ -1261,3 +1261,10 @@ footer a:hover { text-decoration: underline; }
   .deals-pagination .page-btns { gap: 0.3rem; }
   .deals-pagination .page-btn { min-width: 2.1rem; height: 2.1rem; padding: 0 0.55rem; font-size: 0.82rem; }
 }
+/* Narrow phones (iPhone SE): keep the shortened list (‹ 1 … 4 5 6 … 9 ›) on one row. */
+@media (max-width: 380px) {
+  .deals-pagination { padding: 0; }
+  .deals-pagination .page-btns { gap: 0.2rem; flex-wrap: nowrap; }
+  .deals-pagination .page-btn { min-width: 1.85rem; height: 1.95rem; padding: 0 0.35rem; font-size: 0.8rem; }
+  .deals-pagination .page-gap { padding: 0; }
+}
