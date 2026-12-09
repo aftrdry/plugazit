@@ -1,6 +1,6 @@
 # 인스타그램 자동 게시 설정
 
-매일 저녁 19:23(KST)에 GitHub Actions(`.github/workflows/social-post.yml`)가 게시물 초안을 만듭니다. 아래 설정을 마치면 승인 후 인스타그램에 올라갑니다.
+매일 저녁 20:37(KST)에 GitHub Actions(`.github/workflows/social-post.yml`)가 게시물 초안을 만듭니다. 아래 설정을 마치면 승인 후 인스타그램에 올라갑니다.
 
 ## 무엇을 올리나
 | 항목 | 내용 |
@@ -54,6 +54,7 @@
 첫 게시 때 Supabase Storage에 공개 버킷 `social`이 자동으로 만들어집니다. 인스타그램 API는 공개 URL로만 미디어를 가져가기 때문에 필요하고, 버킷에는 게시물 이미지·영상과 게시 기록(`history.json`)만 들어갑니다.
 
 ## 운영
+- **게시 시각:** 국내 인스타그램 이용이 가장 몰리는 평일 저녁 21~22시에 맞춰 20:37에 시작합니다. 초안 생성과 GitHub 예약 지연을 합쳐 보통 21시 전후에 올라갑니다. 팔로워가 늘면 인스타그램 앱의 **인사이트 → 팔로워 활동 시간**을 보고 `social-post.yml`의 cron(UTC)을 조정하세요.
 - **완전 자동으로 바꾸기:** `instagram` 환경의 Required reviewers를 빼면 승인 없이 매일 올라갑니다. 초안 품질이 안정적인 것을 확인한 뒤에 바꾸길 권합니다.
 - **멈추기:** Variables의 `SOCIAL_PUBLISH_ENABLED`를 `false`로 바꾸면 초안만 만들어집니다.
 - **토큰 갱신(60일):** 만료 전에 아래 주소를 열면 새 토큰이 나오고, `IG_ACCESS_TOKEN`을 그 값으로 바꾸면 됩니다.
