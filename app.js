@@ -2428,9 +2428,20 @@ function paginateDeals(total, page) {
   return { page: 1, totalPages: 1, start: 0, end: total, pageSize: total, total };
 }
 
+let lastDealsPagination = null;
+let dealsPaginationResizeTimer = null;
+// Screen width decides how many page numbers fit: lay the row out again after a resize/rotation.
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    clearTimeout(dealsPaginationResizeTimer);
+    dealsPaginationResizeTimer = setTimeout(() => { if (lastDealsPagination) renderDealsPagination(lastDealsPagination); }, 150);
+  }, { passive: true });
+}
+
 function renderDealsPagination(pg) {
   const nav = document.getElementById('dealsPagination');
   if (!nav) return;
+  lastDealsPagination = pg;
   if (!pg || pg.totalPages <= 1) {
     nav.innerHTML = '';
     nav.hidden = true;
@@ -2440,7 +2451,15 @@ function renderDealsPagination(pg) {
   nav.setAttribute('aria-label', t('pageNavLabel'));
   const pager = window.PlugAzitPagination;
   const isNarrow = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches;
-  const pages = pager ? pager.buildPageList(pg.page, pg.totalPages, isNarrow ? 0 : 1) : [pg.page];
+  const isTiny = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 380px)').matches;
+  // Fit the row to the screen: every page number when there is room (9 pages fit on a phone
+  // without the arrows), otherwise the shortened list.
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const layout = pager && typeof pager.choosePageLayout === 'function'
+    ? pager.choosePageLayout(pg.totalPages, nav.clientWidth || (nav.parentElement && nav.parentElement.clientWidth) || 0,
+        (isTiny ? 2.05 : isNarrow ? 2.4 : 2.75) * remPx, { allowHideArrows: isNarrow, maxSiblings: 1 })
+    : { siblings: isNarrow ? 0 : 1, arrows: true };
+  const pages = pager ? pager.buildPageList(pg.page, pg.totalPages, layout.siblings) : [pg.page];
   const status = t('pageStatus')
     .replace('{start}', String(pg.start + 1))
     .replace('{end}', String(pg.end))
@@ -2448,9 +2467,9 @@ function renderDealsPagination(pg) {
   const btn = (label, target, opts = {}) => `<button type="button" class="page-btn${opts.active ? ' active' : ''}${opts.nav ? ' page-nav' : ''}"${opts.disabled ? ' disabled' : ''}${opts.active ? ' aria-current="page"' : ''}${opts.aria ? ` aria-label="${escapeHtml(opts.aria)}"` : ''} onclick="goToDealPage(${jsArg(target)})">${escapeHtml(label)}</button>`;
   nav.innerHTML = `
     <div class="page-btns">
-      ${btn('‹', pg.page - 1, { nav: true, disabled: pg.page <= 1, aria: t('pagePrev') })}
+      ${layout.arrows ? btn('‹', pg.page - 1, { nav: true, disabled: pg.page <= 1, aria: t('pagePrev') }) : ''}
       ${pages.map(p => (p === '…' ? '<span class="page-gap" aria-hidden="true">…</span>' : btn(String(p), p, { active: p === pg.page }))).join('')}
-      ${btn('›', pg.page + 1, { nav: true, disabled: pg.page >= pg.totalPages, aria: t('pageNext') })}
+      ${layout.arrows ? btn('›', pg.page + 1, { nav: true, disabled: pg.page >= pg.totalPages, aria: t('pageNext') }) : ''}
     </div>
     <div class="page-status">${escapeHtml(status)}</div>`;
 }
