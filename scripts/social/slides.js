@@ -33,10 +33,10 @@ function page(size, body, logoUrl) {
   .list span:last-child { color: #d96b6b; font-weight: 700; }
   /* item */
   .imgbox { margin-top: 40px; flex: 1; min-height: 0; border: 1px solid rgba(255,255,255,0.14); background: #0a0a0a;
-    display: flex; align-items: center; justify-content: center; padding: 28px; position: relative; }
+    display: flex; align-items: center; justify-content: center; padding: 108px 28px 28px; position: relative; }
   .imgbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .fallback { display: none; font-size: 54px; font-weight: 700; text-align: center; line-height: 1.25; }
-  .badge { position: absolute; top: 22px; left: 22px; background: rgba(185,58,58,0.18); border: 1px solid rgba(217,107,107,0.6);
+  .badge { position: absolute; top: 22px; left: 22px; z-index: 2; background: rgba(185,58,58,0.18); border: 1px solid rgba(217,107,107,0.6);
     color: #d96b6b; font-size: 40px; font-weight: 800; padding: 10px 20px; }
   .badge.free { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.5); color: #fff; }
   .meta { margin-top: 36px; font-size: 28px; color: #a3a3a3; letter-spacing: 0.04em; text-transform: uppercase; }
