@@ -1,4 +1,42 @@
 
+/**
+ * Plugin Boutique shows visitors in Korea prices with Korea's 10% VAT included
+ * (e.g. $29 -> $31.90, $149 -> $163.90). The DB keeps the pre-tax USD price the
+ * scripts read; the site shows the price the visitor will see on the store page.
+ * Only stores whose VAT-inclusive display has been checked are listed here.
+ */
+const STORE_DISPLAYED_VAT_BY_COUNTRY = {
+  'pluginboutique.com': { KR: 0.10 }
+};
+
+function detectVisitorCountry() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz === 'Asia/Seoul') return 'KR';
+  } catch (e) { /* ignore */ }
+  return '';
+}
+
+const VISITOR_COUNTRY = detectVisitorCountry();
+
+function getStoreDisplayedVatRate(url) {
+  if (!VISITOR_COUNTRY) return 0;
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return 0; }
+  for (const domain of Object.keys(STORE_DISPLAYED_VAT_BY_COUNTRY)) {
+    if (host === domain || host.endsWith(`.${domain}`)) {
+      return Number(STORE_DISPLAYED_VAT_BY_COUNTRY[domain][VISITOR_COUNTRY]) || 0;
+    }
+  }
+  return 0;
+}
+
+function applyDisplayedVat(amount, vatRate) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || !vatRate) return n;
+  return Math.round(n * (1 + vatRate) * 100 + 1e-6) / 100;
+}
+
 function hasValidDiscountPair(deal) {
   if (!deal || isFreeDealItem(deal)) return false;
   const orig = Number(deal.original);
@@ -2096,12 +2134,19 @@ async function fetchDealsFromSupabase() {
         } catch (e) { return; }
         if (/\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview)\b/i.test(rawTitle)) return;
 
-        const rawOrig = Number(row.original_price) || 0;
-        const rawDisc = row.sale_price !== null && row.sale_price !== undefined
+        const baseOrig = Number(row.original_price) || 0;
+        const baseDiscRaw = row.sale_price !== null && row.sale_price !== undefined
           ? Number(row.sale_price)
           : Number(row.discount_price);
-        const disc = Number.isFinite(rawDisc) && rawDisc >= 0 ? Math.round(rawDisc * 100) / 100 : 0;
+        const baseDisc = Number.isFinite(baseDiscRaw) && baseDiscRaw >= 0 ? Math.round(baseDiscRaw * 100) / 100 : 0;
+        // Show the price the visitor sees on the store page (e.g. Plugin Boutique adds VAT for Korea).
+        const vatRate = getStoreDisplayedVatRate(resolvedUrl);
+        const rawOrig = applyDisplayedVat(baseOrig, vatRate);
+        const disc = applyDisplayedVat(baseDisc, vatRate);
         const orig = rawOrig > disc ? Math.round(rawOrig * 100) / 100 : disc;
+        const priceHistoryInput = vatRate && Array.isArray(row.price_history)
+          ? row.price_history.map(p => (p && Number.isFinite(Number(p.price)) ? { ...p, price: applyDisplayedVat(p.price, vatRate) } : p))
+          : row.price_history;
 
         const paidInTextMatches = [...rawTitle.matchAll(/(?:[$€£])\s*(\d+(?:\.\d{1,2})?)/g)];
         const hasPositivePaidPrice = paidInTextMatches.some(m => parseFloat(m[1]) > 0);
@@ -2135,7 +2180,7 @@ async function fetchDealsFromSupabase() {
         const defaults = buildDefaultSeasonalityAndHistory(orig, isFreeDeal ? 0 : disc, rateNum);
         const rawImg = row.image_url || row.img_url || "";
         const normalizedHistory = normalizePriceHistoryPoints(
-          row.price_history,
+          priceHistoryInput,
           orig,
           isFreeDeal ? 0 : disc,
           row.created_at
@@ -2154,6 +2199,10 @@ async function fetchDealsFromSupabase() {
           desc: "",
           original: orig,
           discountPrice: isFreeDeal ? 0 : disc,
+          // pre-tax store prices as stored in the DB (used by the admin edit form)
+          baseOriginal: baseOrig > baseDisc ? Math.round(baseOrig * 100) / 100 : baseDisc,
+          baseDiscountPrice: isFreeDeal ? 0 : baseDisc,
+          displayedVatRate: vatRate,
           isFree: isFreeDeal,
           discountRateNum: rateNum,
           discountRate: rateStr,
@@ -2610,8 +2659,8 @@ function startEditDealItem(dealId) {
   setVal('dealMainCat', deal.cat || 'fx');
   if (typeof renderSubCategories === 'function') renderSubCategories();
   setVal('dealSubCat', deal.sub || '전체');
-  setVal('dealOrigPrice', deal.original ?? 0);
-  setVal('dealDiscPrice', isFreeDealItem(deal) ? 0 : (deal.discountPrice ?? 0));
+  setVal('dealOrigPrice', deal.baseOriginal ?? deal.original ?? 0);
+  setVal('dealDiscPrice', isFreeDealItem(deal) ? 0 : (deal.baseDiscountPrice ?? deal.discountPrice ?? 0));
   setVal('dealUrl', deal.storeUrl || '');
   setVal('dealImgUrl', deal.imgUrl || '');
   setVal('dealYoutubeInput', deal.ytQuery || deal.youtube_id || '');
