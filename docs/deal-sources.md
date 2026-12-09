@@ -151,3 +151,42 @@ Free Orchestra, Heavyocity Foundations Staccato Strings / Staccato Brass / Emoti
 out: 8Dio free libraries (need full Kontakt), NI Irish Harp / Ethereal Earth (only inside Komplete
 Start, already listed), Spitfire LABS (no per-instrument product page the pipeline can read),
 Pianobook (community uploads of uneven quality).
+
+## Freshness and variety (deal-order.js)
+
+**Sync schedule** (`.github/workflows/sync-deals.yml`, every 6 h): tests → sync → price audit.
+- Deals whose `expires_at` has passed are deactivated at the start of every sync. Paid deals get the store's own end date, or 14 days.
+- Listed freebies are re-opened every run:
+  - when the page still says free, `updated_at` is set to now (last verified);
+  - a 404/410 deactivates the freebie.
+
+**New freebies.** Besides the curated list, free products in the maker store feeds (8Dio, Native Instruments, Heavyocity, Spitfire) are picked up automatically.
+- Requirements: price $0, and marked free (a `free` tag, a FREE product type, or "Free" in the name).
+- Never included: players and hosts (Kontakt Player, Komplete Kontrol), utilities, and expansions that need a paid synth.
+- 6 are checked per run. The window rotates, so all of them are checked within a day.
+- They go through the same rules and page check as the curated list, including the full-Kontakt check.
+- A curated entry wins a duplicate.
+
+**Caps** (checked before every insert; the same rules apply inside each store's candidate list):
+
+| Rule | Limit |
+| --- | --- |
+| Active paid deals per brand | 15 |
+| Active freebies per brand | 4 |
+| Active paid deals per product line (first word of the title: "Mosaic Keys" → mosaic; short maker prefixes take two words: "bx_console") | 3 (UAD Neve: 5) |
+| The same product from a second store | refused (the row already listed stays) |
+| Upgrade / crossgrade prices (only for owners of another product) | refused |
+
+The sync never deactivates a row to enforce these caps. Rows over a cap leave through their normal expiry; a one-off clean-up is reviewed by the owner first (`planDiversityTrim`).
+
+**Recommended order on the site.**
+- Brands take turns.
+- Within a brand, newest first, and one item of each product line before a second item from the same line.
+- The brand order changes daily, so the first page rotates, and it stays the same while a visitor pages through.
+
+## Affiliate links
+
+- `STORE_AFFILIATE_PROGRAMS` in `app.js` adds a store's affiliate tag to the buy button, detail CTA and cart links. Store links carry `rel="sponsored"`.
+- Only ADSR (`a_aid=plugazit`) is filled in. Add the others when their programme approves PlugAzit:
+  - Plugin Boutique: `a_aid`;
+  - Impact stores: a `template` containing `{url}`.

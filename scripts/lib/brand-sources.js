@@ -10,6 +10,8 @@
 // Sources that cannot be collected automatically are listed in BLOCKED_BRAND_SOURCES with the reason,
 // so the limits are documented next to the code that would collect them.
 
+import { createDiversityGate } from './order.js';
+
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 export const DEFAULT_MAX_PER_SOURCE = 20;
@@ -178,14 +180,71 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
   }
 
   out.sort((a, b) => b.hint.discount_rate - a.hint.discount_rate || b.hint.original_price - a.hint.original_price);
+  // Same rules as the sync's diversity gate (deal-order.js), inside one store: at most a few items of
+  // one product line (eight "Mosaic" add-ons at the same discount would otherwise fill the source),
+  // no upgrade-only offers, no second listing of one product.
+  const gate = createDiversityGate([], { brandMax: Infinity });
   const picked = [];
+  const take = c => {
+    const item = { brand: c.brand, title: c.title, is_free: false };
+    if (gate.check(item)) return;
+    gate.add(item);
+    picked.push(c);
+  };
   const pmax = Math.min(source.priorityMax || 0, max);
-  for (const c of out) if (c.priority && picked.length < pmax) picked.push(c);
+  for (const c of out) if (c.priority && picked.length < pmax) take(c);
   for (const c of out) {
     if (picked.length >= max) break;
-    if (!picked.includes(c)) picked.push(c);
+    if (!picked.includes(c)) take(c);
   }
   return picked;
+}
+
+// Free products a maker store lists at $0 (8Dio "Free" range, Native Instruments free instruments).
+// The $0 price alone is not enough (stores park bundle parts at $0): the product must also be marked
+// free by a "free" tag, a FREE product type or "Free" in its name. Players/hosts, utilities and
+// expansions for a paid synth are left out. These are only candidates: the sync still applies the
+// freebie rules (lib/freebies.js) and opens each page before listing it.
+const FREE_TAG_RX = /^free$/i;
+const FREE_EXCLUDE_TITLE_RX = /\b(?:player|kontrol|utility|mapping|update|demo|trial|gift\s*card)\b/i;
+const FREE_EXCLUDE_TYPE_RX = /\badd[-\s]?on\b/i;
+const FREE_EXCLUDE_TAG_RX = /expansion/i;
+
+export function shopifyFreebiesFromProducts(products, source, { max = 4 } = {}) {
+  const out = [];
+  const seen = new Set();
+  for (const p of Array.isArray(products) ? products : []) {
+    if (!p || !p.handle || !p.title) continue;
+    const v = Array.isArray(p.variants) && p.variants[0];
+    if (!v || v.available === false) continue;
+    if (toNum(v.price) !== 0) continue;
+    const tags = (Array.isArray(p.tags) ? p.tags.map(String) : String(p.tags || '').split(/,\s*/)).map(t => t.trim());
+    const markedFree = tags.some(t => FREE_TAG_RX.test(t)) || /^free$/i.test(String(p.product_type || '').trim()) || /\bfree\b/i.test(p.title);
+    if (!markedFree) continue;
+    if (tags.some(t => EXCLUDE_TAG_RX.test(t) || FREE_EXCLUDE_TAG_RX.test(t))) continue;
+    if (FREE_EXCLUDE_TITLE_RX.test(p.title) || EXCLUDE_TITLE_RX.test(p.title)) continue;
+    if (FREE_EXCLUDE_TYPE_RX.test(p.product_type || '')) continue;
+    const vendor = String(p.vendor || '').trim();
+    if (source.vendors && !source.vendors.test(vendor)) continue;
+    const url = `${source.origin}/products/${p.handle}`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const alias = source.vendorAlias && source.vendorAlias[vendor.toLowerCase()];
+    out.push({
+      brand: source.brand || alias || vendor || source.name,
+      title: String(p.title).trim(),
+      url,
+      kind: 'permanent',
+      summary: [p.product_type, tags.filter(t => FILM_TAG_RX.test(t)).map(t => `tag:${t}`).join(' '),
+        String(p.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)].filter(Boolean).join(' · '),
+      feedName: source.name,
+      auto: true,
+      // newest first, so a store's new freebie is offered before the ones seen in earlier syncs
+      publishedAt: Date.parse(p.published_at || p.created_at || '') || 0
+    });
+  }
+  out.sort((a, b) => b.publishedAt - a.publishedAt);
+  return out.slice(0, max);
 }
 
 // One product sold in two stores (Heavyocity "Gravity" on heavyocity.com and in the Native Instruments
@@ -245,7 +304,8 @@ export function hintMismatch(hint, verified) {
 }
 
 // Browser-side collection. `browser` is a Playwright browser; failures are logged and skipped.
-export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_PER_SOURCE, log = console } = {}) {
+// freebies: optional array; free products found in the same store feeds are pushed into it.
+export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_PER_SOURCE, log = console, freebies = null } = {}) {
   if (!browser) return [];
   const found = [];
   for (const source of SHOPIFY_SOURCES) {
@@ -265,6 +325,11 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
       const cands = shopifyCandidatesFromProducts(products, source, { max: Math.min(source.max || max, max * 2) });
       log.log(`[DISCOVER] ${source.name}: ${products.length} products, ${cands.length} sale candidates`);
       found.push(...cands);
+      if (Array.isArray(freebies)) {
+        const free = shopifyFreebiesFromProducts(products, source);
+        if (free.length) log.log(`[DISCOVER] ${source.name}: ${free.length} free products to check`);
+        freebies.push(...free);
+      }
     } catch (e) {
       log.warn(`[DISCOVER] ${source.name} failed:`, e && e.message ? e.message : e);
     } finally {

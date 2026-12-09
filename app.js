@@ -1522,7 +1522,7 @@ function renderCartModalContent() {
           <div style="font-size:0.84rem; color:var(--sale-red); font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(formatPrimaryPriceText(effectivePrice, currentCurrency))}</div>
         </div>
         <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">${escapeHtml(t('cartItemStore'))}</a>
+          <a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="sponsored noopener" class="nav-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem; text-decoration:none;">${escapeHtml(t('cartItemStore'))}</a>
           <button type="button" class="nav-btn danger-outline-btn" style="padding:0.35rem 0.65rem; font-size:0.76rem;" onclick="toggleCartDeal(${safeDealId}, event)">${escapeHtml(t('cartItemRemove'))}</button>
         </div>
       </div>
@@ -2024,6 +2024,41 @@ function extractCleanPluginSearchKeyword(deal) {
   return title || brand || 'VST Plugin';
 }
 
+// Affiliate tags for the store links (buy buttons, detail CTA, cart). Fill a store in when its
+// programme approves PlugAzit; until then the plain store URL is used (no made-up IDs).
+//   params: query parameters added to the product URL (Post Affiliate Pro stores use a_aid)
+//   template: a tracking redirect, {url} = the encoded product URL (Impact, Partnerize, ...)
+const STORE_AFFILIATE_PROGRAMS = [
+  { host: /(^|\.)adsrsounds\.com$/i, params: { a_aid: 'plugazit' } },
+  { host: /(^|\.)pluginboutique\.com$/i, params: null },
+  { host: /(^|\.)native-instruments\.com$/i, template: '' },
+  { host: /(^|\.)waves\.com$/i, template: '' },
+  { host: /(^|\.)uaudio\.com$/i, template: '' },
+  { host: /(^|\.)plugin-alliance\.com$/i, template: '' },
+  { host: /(^|\.)izotope\.com$/i, template: '' },
+  { host: /(^|\.)soundtoys\.com$/i, template: '' },
+  { host: /(^|\.)spitfireaudio\.com$/i, template: '' },
+  { host: /(^|\.)heavyocity\.com$/i, template: '' }
+];
+
+function withAffiliateTag(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  let u;
+  try { u = new URL(url); } catch { return url; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return url;
+  const prog = STORE_AFFILIATE_PROGRAMS.find(p => p.host.test(u.hostname));
+  if (!prog) return url;
+  if (prog.template && prog.template.includes('{url}')) return prog.template.replace('{url}', encodeURIComponent(url));
+  if (prog.params) {
+    let changed = false;
+    for (const [k, v] of Object.entries(prog.params)) {
+      if (v && !u.searchParams.has(k)) { u.searchParams.set(k, v); changed = true; }
+    }
+    return changed ? u.toString() : url;
+  }
+  return url;
+}
+
 const SAMPLE_PACK_AFFILIATE_IDS = {
   adsr: 'plugazit',
   loopmasters: '',
@@ -2333,10 +2368,11 @@ async function fetchDealsFromSupabase() {
           isFree: isFreeDeal,
           discountRateNum: rateNum,
           discountRate: rateStr,
-          storeUrl: resolvedUrl,
+          storeUrl: withAffiliateTag(resolvedUrl),
           storeCurrency: (window.PlugAzitTaxonomy && typeof window.PlugAzitTaxonomy.storeCurrencyOf === 'function')
             ? window.PlugAzitTaxonomy.storeCurrencyOf(resolvedUrl) : '',
           daysLeft: computedDaysLeft,
+          created: row.created_at || '',
           storeDDay: expRaw ? computeStoreDDay(expRaw, nowMs) : null,
           expiresAt: expRaw,
           isActive: row.is_active !== false,
@@ -2515,6 +2551,14 @@ function renderDeals() {
     if (sortOption === 'endingSoon') return (Number(a.daysLeft) || 999) - (Number(b.daysLeft) || 999);
     return 0;
   });
+  // Recommended: brands take turns (newest first within a brand, one per product line before a second),
+  // and the brand order changes daily, so one maker's many items do not fill the first pages.
+  if (sortOption === 'recommended' && window.PlugAzitOrder && typeof window.PlugAzitOrder.diversifyOrder === 'function') {
+    filtered = window.PlugAzitOrder.diversifyOrder(filtered, {
+      seed: window.PlugAzitOrder.dailySeed(new Date()),
+      scoreOf: d => Number(d.discountRateNum) || 0
+    });
+  }
 
   const filterSignature = getDealFilterSignature();
   if (filterSignature !== lastDealFilterSignature) {
@@ -2577,7 +2621,7 @@ function renderDeals() {
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
               <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open(${jsArg(safeStoreUrl)}, '_blank', 'noopener,noreferrer')">${escapeHtml(t('buyCta'))}</button>
+              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open(${jsArg(safeStoreUrl)}, '_blank', 'noopener')">${escapeHtml(t('buyCta'))}</button>
             </div>
           </div>
         </div>
@@ -2719,11 +2763,11 @@ function openDealDetailModal(id, skipHistory = false) {
     ? `<div style="display:flex; gap:0.35rem; align-items:center;"><button type="button" class="nav-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="startEditDealItem(${safeDealId})">수정</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button></div>`
     : '';
 
-  const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
+  const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="sponsored noopener" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
 
   const crossStoreData = buildCrossStoreLinks(deal);
   const crossStoreButtonsHtml = crossStoreData.stores.map(st => `
-    <a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="nav-btn" style="padding:0.62rem 0.85rem; text-decoration:none; text-align:center; font-weight:600;">${escapeHtml(st.name)} →</a>
+    <a href="${escapeHtml(st.url)}" target="_blank" rel="sponsored noopener" class="nav-btn" style="padding:0.62rem 0.85rem; text-decoration:none; text-align:center; font-weight:600;">${escapeHtml(st.name)} →</a>
   `).join('');
 
   const crossStoreCompareHtml = `

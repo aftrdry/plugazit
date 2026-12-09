@@ -10,7 +10,8 @@ import {
 } from './lib/price-extract.js';
 import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
 import { classifyDeal, pickProductImage, isTrustedProductImage } from './lib/taxonomy.js';
-import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow } from './lib/freebies.js';
+import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow, pickAutoFreebiesForRun } from './lib/freebies.js';
+import { createDiversityGate } from './lib/order.js';
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
@@ -610,6 +611,21 @@ async function fetchLiveProductPageData(productUrl) {
   }
 }
 
+// Active rows (brand, title, is_free) for the diversity gate. On failure the gate starts empty, which
+// only loosens the caps for this run.
+async function fetchActiveRowsForGate() {
+  try {
+    const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=brand,title,is_free&is_active=eq.true&limit=2000`, {
+      headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
 async function expireStaleDealsInDb(nowIso) {
   const query = new URLSearchParams({
     // Limited-time freebies expire too; permanent ones have no end date (null never matches lt.).
@@ -967,7 +983,9 @@ function extractPricesFromHtmlAndText(html, plainText) {
 
 // Curated freebies (lib/freebies.js): insert the ones that pass the rules, are not listed yet and whose
 // page answers and says "free". Listed freebies whose page is gone (404/410) are deactivated, not deleted.
-async function syncCuratedFreebies(browser, nowIso, todayIsoDate) {
+// autoFreebies: free products found in maker store feeds (brand-sources.js). They pass the same rules
+// and page check as the curated list, a few per run (rotating), and the diversity gate's free cap.
+async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies = [], gate = null) {
   if (!browser) return;
   const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=id,title,source_url,affiliate_url,is_free,is_active&limit=2000`, {
     headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
@@ -998,9 +1016,24 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate) {
     if (!v.ok) console.log(`[FREEBIE REJECTED] "${it.title}": ${v.reason}`);
     return v.ok;
   });
-  const { fresh } = dedupeFreebies(valid, rows);
+  const autoItems = (Array.isArray(autoFreebies) ? autoFreebies : []).map(it => ({
+    ...it,
+    category: classifyDeal({ title: it.title, brand: it.brand, summary: it.summary || '', url: it.url, isFree: true }).dbCategory
+  })).filter(it => validateFreebie(it).ok);
+  const curatedFresh = dedupeFreebies(valid, rows).fresh;
+  // auto items after the curated ones, so a curated entry (with its descriptive title) wins a duplicate
+  const autoFresh = dedupeFreebies(autoItems, [...rows, ...curatedFresh.map(it => ({ title: it.title, source_url: it.url, is_free: true }))]).fresh;
+  const autoPicked = pickAutoFreebiesForRun(autoFresh, Date.parse(nowIso));
+  if (autoFresh.length) console.log(`[FREEBIES] ${autoFresh.length} new free products in store feeds, checking ${autoPicked.length} this run`);
   let addedFree = 0;
-  for (const it of fresh) {
+  for (const it of [...curatedFresh, ...autoPicked]) {
+    if (it.auto && gate) {
+      const why = gate.check({ brand: it.brand, title: it.title, is_free: true });
+      if (why) {
+        console.log(`[FREEBIE SKIPPED] "${it.title}": ${why}`);
+        continue;
+      }
+    }
     const loaded = await loadPage(it.url);
     if (!loaded) continue;
     const check = checkFreebiePage(loaded);
@@ -1020,17 +1053,34 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate) {
     });
     if (post.ok) {
       addedFree++;
-      console.log(`[FREEBIE ADDED] "${it.title}" (${it.brand}, ${it.kind})`);
+      if (gate) gate.add({ brand: it.brand, title: it.title, is_free: true });
+      console.log(`[FREEBIE ADDED${it.auto ? ' from store feed' : ''}] "${it.title}" (${it.brand}, ${it.kind})`);
     } else {
       console.warn(`[FREEBIE FAILED] "${it.title}": ${post.status}`);
     }
   }
 
-  // Broken-link check for listed freebies: only a hard 404/410 deactivates.
+  // Broken-link check for listed freebies: only a hard 404/410 deactivates. A page that still answers
+  // and still says free gets updated_at = now, so the DB shows when each freebie was last verified.
+  let reverified = 0;
   for (const row of rows.filter(r => r.is_free && r.is_active)) {
     const url = String(row.affiliate_url || row.source_url || '').trim();
     if (!/^https?:\/\//i.test(url)) continue;
     const loaded = await loadPage(url);
+    if (loaded && checkFreebiePage(loaded).ok) {
+      const touch = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({ updated_at: nowIso })
+      });
+      if (touch.ok) reverified++;
+      continue;
+    }
     if (!loaded || (loaded.status !== 404 && loaded.status !== 410)) continue;
     await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
       method: 'PATCH',
@@ -1044,7 +1094,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate) {
     });
     console.log(`[FREEBIE DEACTIVATED ${loaded.status}] "${row.title}" (${url})`);
   }
-  console.log(`[FREEBIES] added ${addedFree}`);
+  console.log(`[FREEBIES] added ${addedFree}, re-verified ${reverified}`);
 }
 
 async function syncDeals() {
@@ -1078,13 +1128,15 @@ async function syncDeals() {
   const browser = await launchSyncBrowser();
   let added = 0;
   let skipped = 0;
+  const gate = createDiversityGate(await fetchActiveRowsForGate());
+  const autoFreebies = [];
 
   try {
     const storeDiscovered = await discoverStoreLinksWithPlaywright(browser);
     candidates.push(...storeDiscovered);
     // Official brand stores (UAD, Plugin Alliance, iZotope, Soundtoys, Acustica Audio).
     const brandMax = Number(process.env.BRAND_SOURCE_MAX) > 0 ? Number(process.env.BRAND_SOURCE_MAX) : DEFAULT_MAX_PER_SOURCE;
-    candidates.push(...await discoverBrandStoreCandidates(browser, { max: brandMax }));
+    candidates.push(...await discoverBrandStoreCandidates(browser, { max: brandMax, freebies: autoFreebies }));
 
     for (const cand of candidates) {
       const targetUrl = String(cand.link || "").trim();
@@ -1178,11 +1230,19 @@ async function syncDeals() {
         skipped++;
         continue;
       }
+      // Diversity (deal-order.js): per-brand and per-product-line caps, one listing per product.
+      const capReason = gate.check(payload);
+      if (capReason) {
+        console.log(`[CAP] "${payload.title}" (${payload.brand}): ${capReason}`);
+        skipped++;
+        continue;
+      }
 
       try {
         const saved = await saveDealRow(null, payload, { pricesVerified });
         if (saved) {
           added++;
+          gate.add(payload);
           console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
         } else {
           skipped++;
@@ -1191,7 +1251,7 @@ async function syncDeals() {
         skipped++;
       }
     }
-    await syncCuratedFreebies(browser, nowIso, todayIsoDate);
+    await syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies, gate);
   } finally {
     if (browser) await browser.close().catch(() => {});
   }

@@ -12,11 +12,12 @@
     "test:pagination": "node scripts/lib/pagination.test.js",
     "test:sources": "node scripts/lib/brand-sources.test.js",
     "test:freebies": "node scripts/lib/freebies.test.js",
-    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies && npm run -s test:display && npm run -s test:images && npm run -s test:film && npm run -s test:dom",
+    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies && npm run -s test:display && npm run -s test:images && npm run -s test:film && npm run -s test:order && npm run -s test:dom",
     "test:display": "node scripts/lib/store-display.test.js",
     "test:images": "node scripts/lib/images.test.js",
     "test:film": "node scripts/lib/film-score.test.js",
-    "test:dom": "node scripts/lib/extract-dom.test.js"
+    "test:dom": "node scripts/lib/extract-dom.test.js",
+    "test:order": "node scripts/lib/order.test.js"
   },
   "dependencies": {
     "playwright": "^1.49.0",

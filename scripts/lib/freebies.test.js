@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow,
-  normalizeFreebieUrl, normalizeFreebieTitle, isBlockedFreebieUrl, FREEBIE_DOMAINS
+  normalizeFreebieUrl, normalizeFreebieTitle, isBlockedFreebieUrl, FREEBIE_DOMAINS, pickAutoFreebiesForRun, AUTO_FREEBIES_PER_RUN
 } from './freebies.js';
 import { classifyDeal } from './taxonomy.js';
 import { makeChecker } from './test-helpers.js';
@@ -82,5 +82,18 @@ eq('film freebies do not duplicate Komplete Start or each other', dedupeFreebies
 eq('site: free subs of the new freebies',
   ['Neural Amp Modeler', 'TONE3000', 'Decent Sampler', 'Ozone Imager', 'MFreeFXBundle'].map(where),
   ['Free FX', 'Free Samples/Presets', 'Free Synths', 'Free Mixing', 'Free FX']);
+
+// --- store-feed freebies: a few per run, the window moves every 6 h run
+{
+  const items = Array.from({ length: 14 }, (_, i) => ({ title: `F${i}` }));
+  const H6 = 6 * 60 * 60 * 1000;
+  const seen = new Set();
+  for (let run = 0; run < 3; run++) pickAutoFreebiesForRun(items, run * H6).forEach(it => seen.add(it.title));
+  eq('auto freebies: per run limit', pickAutoFreebiesForRun(items, 0).length, AUTO_FREEBIES_PER_RUN);
+  eq('auto freebies: every item checked within 3 runs (18 h)', seen.size, 14);
+  eq('auto freebies: short list all at once', pickAutoFreebiesForRun(items.slice(0, 3), 123).length, 3);
+}
+eq('auto freebies: 8Dio is a trusted freebie domain (page check still applies)',
+  validateFreebie({ brand: '8Dio', title: 'Free ASMR', category: 'Sample Packs & Presets', url: 'https://8dio.com/products/free-asmr', kind: 'permanent' }).ok, true);
 
 done();
