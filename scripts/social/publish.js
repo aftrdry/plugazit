@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
+import { postedToday } from './select.js';
 import { igEnv, verifyAccount, publishCarousel, publishReel, permalink } from './instagram.js';
 
 function arg(name, fallback = null) {
@@ -26,6 +27,12 @@ if (manifest.skip) {
   process.exit(0);
 }
 
+// Second check right before posting (a run that waited in the queue may find today's post already up).
+if (process.env.SOCIAL_ONCE_PER_DAY === 'true' && postedToday(await readHistory())) {
+  console.log('[SOCIAL] already posted today (KST); nothing to publish.');
+  process.exit(0);
+}
+
 const env = igEnv(); // fails early, before uploading, when the Instagram secrets are missing
 const account = await verifyAccount(env);
 console.log(`[SOCIAL] publishing as @${account.username || account.id} via ${env.host}`);
@@ -38,19 +45,26 @@ for (const f of manifest.feed) imageUrls.push(await upload(`${folder}/${f}`, pat
 const reelUrl = manifest.reel ? await upload(`${folder}/${manifest.reel}`, path.join(dir, manifest.reel), 'video/mp4') : '';
 
 const published = [];
+let recorded = false;
+// Written as soon as the first item is live: if a later step fails, the next scheduled run must not post again.
+const recordHistory = async () => {
+  if (recorded) return;
+  const history = await readHistory();
+  const postedAt = new Date().toISOString();
+  for (const id of manifest.ids) history.push({ id, posted_at: postedAt, kind: manifest.kind });
+  await writeHistory(history);
+  recorded = true;
+};
 if (format === 'carousel' || format === 'both') {
   const id = await publishCarousel(env, imageUrls.slice(0, 10), manifest.caption);
-  published.push({ type: 'carousel', id, link: await permalink(env, id) });
+  await recordHistory();
+  published.push({ type: 'carousel', id, link: await permalink(env, id).catch(() => '') });
 }
 if ((format === 'reel' || format === 'both') && reelUrl) {
   const id = await publishReel(env, reelUrl, manifest.caption, { coverUrl: imageUrls[0] });
-  published.push({ type: 'reel', id, link: await permalink(env, id) });
+  await recordHistory();
+  published.push({ type: 'reel', id, link: await permalink(env, id).catch(() => '') });
 }
-
-const history = await readHistory();
-const postedAt = new Date().toISOString();
-for (const id of manifest.ids) history.push({ id, posted_at: postedAt, kind: manifest.kind });
-await writeHistory(history);
 
 for (const p of published) console.log(`[SOCIAL] published ${p.type}: ${p.link || p.id}`);
 if (process.env.GITHUB_STEP_SUMMARY) {

@@ -103,6 +103,18 @@ export function selectFreebies(rows, { now = Date.now(), history = [], count = 5
 }
 
 // The automatic post is always paid deals; a freebie roundup is made only with --kind free.
+// Korean calendar day (KST) of a timestamp, e.g. '2026-12-10'.
+export function kstDay(ms) {
+  return new Date(Number(ms) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+// The schedule fires several times each evening so a delayed or dropped GitHub run never costs a day;
+// the first run that posts wins and the later ones see this and stop.
+export function postedToday(history, now = Date.now()) {
+  const today = kstDay(now);
+  return (history || []).some(h => Number.isFinite(Date.parse(h.posted_at)) && kstDay(Date.parse(h.posted_at)) === today);
+}
+
 export function pickPostKind() {
   return 'deals';
 }

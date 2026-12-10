@@ -1,5 +1,5 @@
 // Instagram post selection, captions and slide HTML (scripts/social).
-import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, toCard, buildCaption } from './select.js';
+import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, toCard, buildCaption } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
@@ -86,6 +86,16 @@ eq('not notable: cheap utility', isNotableDeal({ brand: 'Smalltown DSP', discoun
   const mk = (brand, title, rate, orig) => deal(brand, title, rate, { original_price: orig, sale_price: Math.round(orig * (1 - rate / 100)) });
   const pool = [mk('Tiny DSP', 'Cheap Thing', 90, 25), mk('Soundtoys', 'Decapitator', 40, 199), mk('Big Indie', 'Flagship Synth', 60, 199), mk('Other DSP', 'Small Comp', 85, 39)];
   eq('deals: notable deals lead, others only fill', selectDeals(pool, { now }).map(r => r.title), ['Flagship Synth', 'Decapitator', 'Cheap Thing', 'Small Comp']);
+}
+
+// one post per Korean day: the extra evening triggers stop once today's post is up
+{
+  const at = Date.parse('2026-12-10T12:30:00Z'); // 21:30 KST
+  eq('kst: 23:30 UTC is the next Korean day', kstDay(Date.parse('2026-12-10T15:30:00Z')), '2026-12-11');
+  eq('posted today: earlier run this evening', postedToday([{ id: 1, posted_at: '2026-12-10T11:50:00Z' }], at), true);
+  eq('posted today: yesterday does not count', postedToday([{ id: 1, posted_at: '2026-12-09T12:05:00Z' }], at), false);
+  eq('posted today: after midnight UTC but same KST day', postedToday([{ id: 1, posted_at: '2026-12-09T16:00:00Z' }], at), true);
+  eq('posted today: empty history', postedToday([], at), false);
 }
 
 done();
