@@ -190,7 +190,8 @@
   }
 
   function dailySeed(date) {
-    var d = date instanceof Date ? date : new Date();
+    // Duck-typed: a Date from another realm (the Node tests load this file in a vm context) fails instanceof.
+    var d = date && typeof date.getFullYear === 'function' && !isNaN(date.getTime()) ? date : new Date();
     var m = d.getMonth() + 1;
     var day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
