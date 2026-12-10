@@ -76,17 +76,56 @@ function toAuditPrices(prices, source) {
 
 const EMPTY_PAGE = '__EMPTY_PAGE__';
 
+// One launch shared by all rows; rows are audited in parallel, so concurrent callers await the same launch.
+let playwrightLaunch = null;
 async function getPlaywrightBrowser() {
   if (playwrightBrowser) return playwrightBrowser;
-  if (playwrightInitTried) return null;
-  playwrightInitTried = true;
-  try {
-    const pw = await import('playwright');
-    playwrightBrowser = await pw.chromium.launch({ headless: true });
-    return playwrightBrowser;
-  } catch {
-    return null;
+  if (!playwrightLaunch) {
+    playwrightInitTried = true;
+    playwrightLaunch = (async () => {
+      try {
+        const pw = await import('playwright');
+        playwrightBrowser = await pw.chromium.launch({ headless: true });
+        return playwrightBrowser;
+      } catch {
+        return null;
+      }
+    })();
   }
+  return playwrightLaunch;
+}
+
+// Rows are independent (each reads its own store page and patches only its own id), so they run in
+// parallel: AUDIT_CONCURRENCY at once, at most AUDIT_PER_HOST on the same store so no shop is hammered.
+const AUDIT_CONCURRENCY = Math.max(1, Number(process.env.AUDIT_CONCURRENCY) || 6);
+const AUDIT_PER_HOST = Math.max(1, Number(process.env.AUDIT_PER_HOST) || 2);
+
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+async function runPool(items, keyOf, worker) {
+  const active = new Map();
+  const queue = items.slice();
+  let running = 0;
+  return new Promise((resolve, reject) => {
+    const pump = () => {
+      if (!queue.length && running === 0) return resolve();
+      for (let i = 0; i < queue.length && running < AUDIT_CONCURRENCY; ) {
+        const key = keyOf(queue[i]);
+        if ((active.get(key) || 0) >= AUDIT_PER_HOST) { i++; continue; }
+        const item = queue.splice(i, 1)[0];
+        active.set(key, (active.get(key) || 0) + 1);
+        running++;
+        Promise.resolve().then(() => worker(item)).then(() => {
+          active.set(key, active.get(key) - 1);
+          running--;
+          pump();
+        }, reject);
+      }
+    };
+    pump();
+  });
 }
 
 async function extractPricesWithHeadlessBrowser(url) {
@@ -164,7 +203,8 @@ async function auditAllPrices() {
   };
 
   try {
-    for (const row of rows) {
+    const targetOf = row => String(row.affiliate_url || row.source_url || '').trim();
+    const auditRow = async (row) => {
       const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
       if (isJunkCommentOrNonProduct(row.title, targetUrl)) {
         await fetch(`${baseUrl}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
@@ -176,11 +216,11 @@ async function auditAllPrices() {
         });
         deletedJunk++;
         console.log(`[DELETED JUNK] "${row.title}" (${targetUrl})`);
-        continue;
+        return;
       }
 
-      if (row.is_free || row.is_active === false) continue;
-      if (!/^https?:\/\//i.test(targetUrl)) continue;
+      if (row.is_free || row.is_active === false) return;
+      if (!/^https?:\/\//i.test(targetUrl)) return;
 
       checked++;
       const dbSale = round2(Number(row.sale_price) || 0);
@@ -198,7 +238,7 @@ async function auditAllPrices() {
         });
         deletedJunk++;
         console.log(`[DELETED 404] "${row.title}" (${targetUrl})`);
-        continue;
+        return;
       }
 
       let live = html ? toAuditPrices(extractPricesFromStaticHtml(html), 'tags') : null;
@@ -217,13 +257,13 @@ async function auditAllPrices() {
           });
           deletedJunk++;
           console.log(`[DELETED 404 BROWSER] "${row.title}" (${targetUrl})`);
-          continue;
+          return;
         }
         if (browserLive === EMPTY_PAGE) {
           // The product page renders with no content: the product is gone. Reversible, unlike a delete.
           if (await patchRow(row.id, { is_active: false })) deactivated++;
           console.log(`[DEACTIVATED EMPTY PAGE] "${row.title}" (${targetUrl})`);
-          continue;
+          return;
         }
         if (browserLive && browserLive.sale_price >= MIN_VALID_SALE_USD) {
           // A sale pair from the store's own price tags (plain fetch) wins over the rendered page,
@@ -239,7 +279,7 @@ async function auditAllPrices() {
           needsManual++;
           console.log(`[NEEDS VERIFICATION] "${row.title}" | DB: sale=${dbSale}, orig=${dbOrig} | url=${targetUrl}`);
         }
-        continue;
+        return;
       }
 
       const nextSale = live.sale_price;
@@ -252,13 +292,13 @@ async function auditAllPrices() {
         // Only a price tag, no original price: can't tell whether the sale ended. Leave the row alone.
         needsManual++;
         console.log(`[NEEDS VERIFICATION] "${row.title}" | page price ${nextSale}, no original price found | url=${targetUrl}`);
-        continue;
+        return;
       }
       if (nextRate === 0) {
         // The purchase panel shows one price and nothing struck through: not a deal any more.
         if (await patchRow(row.id, { sale_price: nextSale, original_price: nextOrig, discount_rate: 0, price_history: nextHist, is_active: false })) deactivated++;
         console.log(`[DEACTIVATED NO DISCOUNT] "${row.title}" | store price ${nextSale} (${targetUrl})`);
-        continue;
+        return;
       }
 
       // The store's own end date replaces the default 14-day guess.
@@ -280,7 +320,8 @@ async function auditAllPrices() {
         });
         if (ok) updated++;
       }
-    }
+    };
+    await runPool(rows, row => hostOf(targetOf(row)), auditRow);
 
     console.log(`Audit complete. Deleted junk: ${deletedJunk}, Checked: ${checked}, Needs verification: ${needsManual}, Mismatches: ${mismatches}, Updated: ${updated}, Deactivated: ${deactivated}`);
   } finally {
