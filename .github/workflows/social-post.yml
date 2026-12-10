@@ -1,14 +1,24 @@
 name: Instagram Post
 
-# Every evening at 21:00 KST (the Korean Instagram evening peak) a draft is built from the verified deals: slides (4:5), a reel (9:16)
-# and the caption. They are kept as the run's "social-draft" artifact and shown on the run page.
+# One post every evening in the Korean Instagram peak (about 21:00 KST). GitHub delays scheduled runs,
+# most of all on the hour, and sometimes drops them, so the schedule fires several times between 20:43
+# and 23:19 KST at off-the-hour minutes. The first run that posts wins; the later ones find today's post
+# in history.json and stop (--once-per-day). A failed run is retried by the next one.
+# Each run builds a draft from the verified deals: slides (4:5), a reel (9:16) and the caption, kept as
+# the run's "social-draft" artifact and shown on the run page.
 #
 # Publishing is off until the repository variable SOCIAL_PUBLISH_ENABLED is "true" and the
 # "instagram" environment holds IG_USER_ID and IG_ACCESS_TOKEN (docs/instagram.md). With required
 # reviewers on that environment, each post waits for an approval on the run page before it goes out.
 on:
   schedule:
-    - cron: '0 12 * * *' # 21:00 KST
+    - cron: '43 11 * * *' # 20:43 KST  first try, lands around 21:00
+    - cron: '7 12 * * *'  # 21:07 KST
+    - cron: '29 12 * * *' # 21:29 KST
+    - cron: '53 12 * * *' # 21:53 KST
+    - cron: '23 13 * * *' # 22:23 KST
+    - cron: '49 13 * * *' # 22:49 KST
+    - cron: '19 14 * * *' # 23:19 KST  last try
   workflow_dispatch:
     inputs:
       kind:
@@ -47,7 +57,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/social/build-post.js --out social-out --kind "${{ inputs.kind || 'auto' }}"
+        run: node scripts/social/build-post.js --out social-out --kind "${{ inputs.kind || 'auto' }}" ${{ github.event_name == 'schedule' && '--once-per-day' || '' }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -79,4 +89,5 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }} # empty = picked from the token type
+          SOCIAL_ONCE_PER_DAY: ${{ github.event_name == 'schedule' }}
         run: node scripts/social/publish.js --dir social-out --format "${{ inputs.format || 'auto' }}"
