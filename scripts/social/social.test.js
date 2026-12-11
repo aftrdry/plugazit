@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 // Instagram post selection, captions and slide HTML (scripts/social).
-import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, describe, descriptionKey, pickHashtags } from './select.js';
+import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, krw, describe, descriptionKey, pickHashtags } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
@@ -85,6 +85,23 @@ eq('caption: no emoji except the approved 🔥', [...cap.matchAll(/\p{Extended_P
   const desc = JSON.parse(fs.readFileSync(new URL('./descriptions.json', import.meta.url), 'utf8'));
   const entries = Object.entries(desc.items);
   eq('descriptions: every entry has a source page and one plain sentence', entries.every(([, v]) => /^https:\/\//.test(v.source) && /요\.$/.test(v.ko) && !/\p{Extended_Pictographic}/u.test(v.ko)), true);
+}
+// --- won prices (KRW first, store USD after)
+eq('krw: rounded to 100 won, marked 약', [krw(34.99, 1449), krw(149, 1449.3), krw(0.99, 1449)], ['약 ₩50,700', '약 ₩215,900', '약 ₩1,400']);
+{
+  const row = deal('SSL', 'G-Master Buss Compressor', 77, { original_price: 149, sale_price: 34.99, expires_at: '2026-12-16T11:59:59.000Z' });
+  const kc = toCard(row, now, { krwRate: 1449 });
+  eq('krw card: won and USD both kept', [kc.saleKrw, kc.originalKrw, kc.sale, kc.original], ['약 ₩50,700', '약 ₩215,900', '$34.99', '$149']);
+  eq('krw card: no rate or a broken rate keeps USD only', [toCard(row, now).saleKrw, toCard(row, now, { krwRate: 0 }).saleKrw, toCard(row, now, { krwRate: 1.08 }).saleKrw], ['', '', '']);
+  const kcap = buildCaption('deals', [kc, { ...kc, id: 2, title: 'Bus Comp' }, { ...kc, id: 3, title: 'Channel' }], { now, krwRate: 1449 });
+  eq('krw caption: name line, then won price with USD after', kcap.includes('1. SSL G-Master Buss Compressor\n−77% 약 ₩50,700 (정가 약 ₩215,900) · $34.99 ~12/16\n'), true);
+  eq('krw caption: rate and payment note in the tail', /환율\(1\$ = ₩1,449\)로 환산한 금액이에요\. 실제 결제 금액은 카드사 환율·수수료·부가세에 따라 조금 달라질 수 있어요\./.test(kcap) && !/USD, 세금 별도/.test(kcap), true);
+  eq('caption: brand not repeated when the title starts with it', buildCaption('deals', [toCard(deal('SSL', 'SSL G-Master Buss Compressor', 77, { original_price: 149, sale_price: 34.99 }), now, { krwRate: 1449 })], { now, krwRate: 1449 }).includes('1. SSL G-Master Buss Compressor\n'), true);
+  const ucap = buildCaption('deals', [toCard(row, now)], { now });
+  eq('krw caption: without a rate the old USD wording stays', /−77% \$34\.99 \(정가 \$149\)/.test(ucap) && /USD, 세금 별도/.test(ucap) && !/₩/.test(ucap), true);
+  const ks = itemSlide('feed', kc, { index: 1, total: 3, logoUrl: '' });
+  eq('krw slide: won big, store USD below', ks.includes('<span class="about">약</span>₩50,700') && ks.includes('스토어 가격 $34.99 (정가 $149)'), true);
+  eq('krw slide: outro names the rate', outroSlide('feed', { kind: 'deals', logoUrl: '', krwRate: 1449 }).includes('1$ = ₩1,449'), true);
 }
 eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).includes('무료 플러그인'), true);
 

@@ -140,6 +140,12 @@ const usd = n => {
   const v = Number(n);
   return `$${v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 };
+// Won amount for Korean followers: the store's USD price at the day's rate, rounded to 100 won and marked
+// "약" (about), because the card company's rate, fees and VAT change what is actually charged.
+export const krw = (usdAmount, rate) => `약 ₩${(Math.round((Number(usdAmount) * Number(rate)) / 100) * 100).toLocaleString('ko-KR')}`;
+const usableRate = rate => Number(rate) >= 500 && Number(rate) <= 5000;
+const rateLabel = rate => `1$ = ₩${Math.round(Number(rate)).toLocaleString('ko-KR')}`;
+
 const mmdd = ms => {
   // Korean date (KST) for followers
   const d = new Date(ms + 9 * 60 * 60 * 1000);
@@ -160,7 +166,9 @@ function groupOf(row) {
 }
 
 // Card data shared by the image template and the caption.
-export function toCard(row, now = Date.now()) {
+// krwRate: KRW per USD on the day of the post. Without a usable rate the card carries USD only.
+export function toCard(row, now = Date.now(), { krwRate = null } = {}) {
+  const withKrw = !row.is_free && usableRate(krwRate);
   const end = isStoreEndDate(row.expires_at) ? t(row.expires_at) : NaN;
   return {
     id: row.id,
@@ -171,6 +179,8 @@ export function toCard(row, now = Date.now()) {
     rate: Math.round(Number(row.discount_rate) || 0),
     sale: row.is_free ? 'FREE' : usd(row.sale_price),
     original: row.is_free ? '' : usd(row.original_price),
+    saleKrw: withKrw ? krw(row.sale_price, krwRate) : '',
+    originalKrw: withKrw ? krw(row.original_price, krwRate) : '',
     until: Number.isFinite(end) ? `${mmdd(end)}까지` : '',
     sub: subLabel(row),
     group: groupOf(row)
@@ -241,16 +251,22 @@ export function pickHashtags(kind, cards, now = Date.now()) {
 
 const CAPTION_MAX = 2200;
 
+// "SSL SSL G-Master Buss Compressor" → "SSL G-Master Buss Compressor": no brand twice.
+const productName = c => (c.title.toLowerCase().startsWith(`${c.brand.toLowerCase()} `) ? c.title : `${c.brand} ${c.title}`);
+
 function itemLine(kind, c, i) {
-  if (kind === 'free') return `${i}. ${c.brand} ${c.title}`;
-  return `${i}. ${c.brand} ${c.title} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`;
+  if (kind === 'free') return `${i}. ${productName(c)}`;
+  const until = c.until ? ` ~${c.until.replace('까지', '')}` : '';
+  // Won first (what followers compare with), the store's USD price after it.
+  if (c.saleKrw) return `${i}. ${productName(c)}\n−${c.rate}% ${c.saleKrw} (정가 ${c.originalKrw}) · ${c.sale}${until}`;
+  return `${i}. ${productName(c)} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`;
 }
 
 // Emoji: only the 🔥 the owner approved for the deals hook line. Add no others without asking.
 // Layout: hook line, then every product on its own block (name and price, one plain description)
 // with a blank line between products. Five or more products in two or more parts get part headings.
 // The advertising notice closes the caption.
-export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS } = {}) {
+export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null } = {}) {
   const head = [];
   if (kind === 'free') head.push(`이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
   else head.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
@@ -261,6 +277,7 @@ export function buildCaption(kind, cards, { now = Date.now(), descriptions = DES
 
   const tail = [];
   if (kind === 'free') tail.push('모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
+  else if (usableRate(krwRate) && cards.some(c => c.saleKrw)) tail.push(`가격은 ${mmdd(now)} 공식 스토어 달러 가격을 환율(${rateLabel(krwRate)})로 환산한 금액이에요. 실제 결제 금액은 카드사 환율·수수료·부가세에 따라 조금 달라질 수 있어요.`);
   else tail.push(`가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
   tail.push('전체 딜과 가격 추이는 프로필 링크에서 확인하세요', '', pickHashtags(kind, cards, now).join(' '), '', AD_NOTICE);
 
