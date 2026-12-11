@@ -1067,11 +1067,6 @@ function formatPrimaryPriceText(usdAmount, currency = currentCurrency, deal = nu
   return `NT$${Math.round(baseUsd * rate).toLocaleString('zh-Hant-TW')}`;
 }
 
-function formatSecondaryPriceText(usdAmount) {
-  const safeUsd = Number(usdAmount);
-  const baseUsd = Number.isFinite(safeUsd) && safeUsd >= 0 ? safeUsd : 0;
-  return baseUsd === 0 ? t('freeBadge') : '';
-}
 
 function applyLocaleStaticUI() {
   document.documentElement.lang = currentLocale;
@@ -1316,6 +1311,14 @@ function getDealCategoryLabel(deal) {
   if (!deal) return '';
   const key = DEAL_CAT_LABEL_KEYS[deal.paidCat] || (deal.cat !== 'free' ? DEAL_CAT_LABEL_KEYS[deal.cat] : '');
   return key ? t(key) : '';
+}
+
+// Sub-category as shown on a card or in the popup. Free items already say "무료"/"FREE" in their badge and price,
+// so the "Free " prefix of the free sub-categories is dropped here (the filter chips keep it).
+function getDealSubLabel(deal) {
+  const sub = String((deal && deal.sub) || '').trim();
+  const shown = sub.replace(/^Free\s+/i, '');
+  return shown === 'Synths' ? 'Instruments' : shown;
 }
 
 function getDealBadgeLabel(deal) {
@@ -2579,7 +2582,8 @@ function renderDeals() {
     const isFree = isFreeDealItem(d);
     const effectivePrice = isFree ? 0 : d.discountPrice;
     const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency, d);
-    const secondaryPrice = formatSecondaryPriceText(effectivePrice) || (isFree ? '' : formatStoreApproxText(d, effectivePrice));
+    // A free card already reads "무료" in its price; a second "무료" beside it says nothing new.
+    const secondaryPrice = isFree ? '' : formatStoreApproxText(d, effectivePrice);
     const origPrice = d.original && !isFree ? formatPrimaryPriceText(d.original, currentCurrency, d) : '';
     const tagClass = isFree ? 'tag-free' : 'tag-discount';
     const badgeText = getDealBadgeLabel(d);
@@ -2604,12 +2608,12 @@ function renderDeals() {
             <div class="card-header">
               <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
                 <span class="brand-name">${escapeHtml(d.brand)}</span>
-                <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>
+                ${isFree && periodInfo.badge === t('badgePerpetual') ? '' : `<span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>`}
               </div>
               <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>
             </div>
             <div class="deal-title">${escapeHtml(d.title)}</div>
-            <div class="sub-cat-tag"># ${escapeHtml(d.sub)}${d.filmTag ? ` · ${escapeHtml(d.filmTag)}` : ''}</div>
+            <div class="sub-cat-tag"># ${escapeHtml(getDealSubLabel(d))}${d.filmTag ? ` · ${escapeHtml(d.filmTag)}` : ''}</div>
           </div>
           <div class="deal-action-col">
             <div class="price-box">
@@ -2653,7 +2657,10 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   const padB = 38;
   const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
   const prices = pointsData.map(p => Number(p.price) || 0);
-  const maxVal = Math.max(Number(deal.original) || 100, ...prices);
+  // A free item has no price to scale against: draw its flat line and label only the 0 line,
+  // instead of a made-up $100 axis (which read as ₩163,850 in KRW).
+  const allZero = !(Number(deal.original) > 0) && prices.every(v => v === 0);
+  const maxVal = allZero ? 0 : Math.max(Number(deal.original) || 100, ...prices);
   const topBound = maxVal === 0 ? 100 : Math.ceil(maxVal * 1.12);
   const valSpan = Math.max(1, topBound);
   const getX = (idx) => pointsData.length <= 1 ? padL + plotW / 2 : padL + (idx / (pointsData.length - 1)) * plotW;
@@ -2663,7 +2670,7 @@ function buildPriceChartSvg(deal, rangeMode = 'all') {
   for (let i = 0; i <= 3; i++) {
     const gVal = (valSpan * i) / 3;
     const gy = getY(gVal).toFixed(1);
-    const axisLabel = formatAxisPriceText(gVal, currentCurrency, deal);
+    const axisLabel = allZero ? (i === 0 ? t('freeShort') : '') : formatAxisPriceText(gVal, currentCurrency, deal);
     gridLinesHtml += `<line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="var(--border-color)" stroke-width="1" /><text x="${padL - 8}" y="${Number(gy) + 4}" fill="var(--text-secondary)" font-size="10.5" text-anchor="end">${escapeHtml(axisLabel)}</text>`;
   }
 
@@ -2737,7 +2744,7 @@ function openDealDetailModal(id, skipHistory = false) {
     ? t('metricTimingAvg')
     : (effectivePrice <= allTimeLow
         ? t('metricTimingLow')
-        : (effectivePrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix')}${diffLowFormatted})` : t('metricTimingAvg')));
+        : (effectivePrice <= allTimeLow * 1.15 ? `${t('metricTimingNearPrefix').replace(/\s+\(\+$/, '\u00a0(+')}\u2060${diffLowFormatted})` : t('metricTimingAvg')));
 
   const statusCardMainValue = timingEvaluation;
   const statusCardSubValue = hasRichHistory
@@ -2794,14 +2801,14 @@ function openDealDetailModal(id, skipHistory = false) {
   detailContent.innerHTML = `
     <div class="detail-top-header">
       <div>
-        <div class="detail-brand-tag">${escapeHtml(deal.brand)}${getDealCategoryLabel(deal) ? ` · ${escapeHtml(getDealCategoryLabel(deal))}` : ''} · ${escapeHtml(deal.sub)}${deal.filmTag ? ` · ${escapeHtml(deal.filmTag)}` : ''}</div>
+        <div class="detail-brand-tag">${escapeHtml(deal.brand)}${getDealCategoryLabel(deal) ? ` · ${escapeHtml(getDealCategoryLabel(deal))}` : ''} · ${escapeHtml(getDealSubLabel(deal))}${deal.filmTag ? ` · ${escapeHtml(deal.filmTag)}` : ''}</div>
         <h2 class="detail-main-title">${escapeHtml(deal.title)}</h2>
       </div>
       <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
         ${adminDeleteBtnHtml}
         <button type="button" class="nav-btn ${isSaved ? 'active' : ''}" style="padding:0.32rem 0.58rem;" aria-label="Save" onclick="toggleSaveDeal(${safeDealId}, event)">${getHeartIconSvg(isSaved)}</button>
         <span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}" style="font-size:0.76rem; padding:0.3rem 0.6rem;">${escapeHtml(periodInfo.label)}</span>
-        <span class="tag-badge tag-discount" style="font-size:0.82rem; padding:0.34rem 0.72rem;">${escapeHtml(getDealBadgeLabel(deal))}</span>
+        <span class="tag-badge ${isFree ? 'tag-free' : 'tag-discount'}" style="font-size:0.82rem; padding:0.34rem 0.72rem;">${escapeHtml(getDealBadgeLabel(deal))}</span>
       </div>
     </div>
 
@@ -2846,7 +2853,7 @@ function openDealDetailModal(id, skipHistory = false) {
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricLow'))}</div>
           <div class="ph-metric-value" style="color:var(--sale-red);">${escapeHtml(formatPrimaryPriceText(allTimeLow, currentCurrency, deal))}</div>
-          <div class="ph-metric-sub">${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})</div>
+          <div class="ph-metric-sub">${isFree && !(deal.original > 0) ? escapeHtml(allTimeLowEntry.date) : `${maxDiscountPct}% (${escapeHtml(allTimeLowEntry.date)})`}</div>
         </div>
         <div class="ph-metric-card">
           <div class="ph-metric-label">${escapeHtml(t('metricCurrent'))}</div>
@@ -4318,3 +4325,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// The "back to top" button only appears once there is somewhere to go back to: the page or an open popup has been
+// scrolled. At the top of the page it would just cover the first card on a phone.
+(function initScrollTopFab() {
+  const update = () => {
+    const cluster = document.getElementById('floatingActionCluster');
+    if (!cluster) return;
+    const modalScrolled = [...document.querySelectorAll('.modal-box')].some(el => el.scrollTop > 300);
+    cluster.classList.toggle('show-scroll-top', window.scrollY > 400 || modalScrolled);
+  };
+  document.addEventListener('scroll', update, { passive: true, capture: true });
+  window.addEventListener('load', update);
+  update();
+})();
