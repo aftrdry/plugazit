@@ -186,17 +186,24 @@ const DESCRIPTIONS = (() => {
 })();
 export const descriptionKey = (brand, title) => `${brand}::${title}`.toLowerCase().replace(/\s+/g, ' ').trim();
 const TYPE_KO = {
-  'EQ': 'EQ', 'Compressor/Limiter': '컴프레서·리미터', 'Reverb/Delay': '리버브·딜레이', 'De-Esser/Dynamic': '다이내믹 처리',
-  'Saturation/Tape': '새츄레이션·테이프', 'Mastering Chain': '마스터링', 'Channel Strip/Console': '채널 스트립·콘솔',
-  'Analog/Synth': '신디사이저', 'Sample Library': '샘플 라이브러리', 'Cinematic/Orchestral': '영화음악·오케스트라 음원',
-  'Drum/Percussion': '드럼·타악기', 'Keys/Piano': '건반·피아노', 'Guitar/Bass': '기타·베이스', 'Pitch/Vocal': '보컬·피치',
-  'Utility/Analyzer': '분석·유틸리티', 'Modulation': '모듈레이션', 'Amp Sim/Guitar FX': '앰프 시뮬레이터'
+  'EQ': 'EQ 플러그인', 'Compressor/Limiter': '컴프레서·리미터 플러그인', 'Reverb/Delay': '리버브·딜레이 플러그인',
+  'De-Esser/Dynamic': '다이내믹 처리 플러그인', 'Saturation/Tape': '새츄레이션·테이프 플러그인', 'Mastering Chain': '마스터링 플러그인',
+  'Channel Strip/Console': '채널 스트립·콘솔 플러그인', 'Analog/Synth': '신디사이저', 'Sample Library': '샘플 라이브러리',
+  'Cinematic/Orchestral': '영화음악·오케스트라 음원', 'Drum/Percussion': '드럼·타악기 음원', 'Keys/Piano': '건반·피아노 음원',
+  'Guitar/Bass': '기타·베이스 음원', 'Pitch/Vocal': '보컬·피치 보정 플러그인', 'Utility/Analyzer': '분석·유틸리티 플러그인',
+  'Modulation': '모듈레이션 플러그인', 'Amp Sim/Guitar FX': '앰프 시뮬레이터'
+};
+// '이에요' after a final consonant, '예요' after a vowel (Hangul); other scripts read as consonant-final.
+const copula = w => {
+  const ch = w.charCodeAt(w.length - 1);
+  if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 ? '이에요' : '예요';
+  return '이에요';
 };
 export function describe(card, descriptions = DESCRIPTIONS) {
   const hit = descriptions[descriptionKey(card.brand, card.title)];
   if (hit && hit.ko) return hit.ko;
   const type = TYPE_KO[card.sub];
-  return type ? `${type} 플러그인` : '';
+  return type ? `${type}${copula(type)}.` : '';
 }
 
 const GROUPS = [

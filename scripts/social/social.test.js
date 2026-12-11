@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Instagram post selection, captions and slide HTML (scripts/social).
 import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, describe, descriptionKey, pickHashtags } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
@@ -67,8 +68,9 @@ eq('caption: under 2200 characters', cap.length <= 2200, true);
   const desc = { [descriptionKey('Soundtoys', 'Decapitator')]: { ko: '아날로그 장비 다섯 종을 본뜬 새츄레이션 플러그인이에요.' } };
   const c2 = buildCaption('deals', few, { now, descriptions: desc });
   eq('caption: product followed by its sourced description', c2.includes('1. Soundtoys Decapitator −50% $49 (정가 $99)\n아날로그 장비 다섯 종을 본뜬 새츄레이션 플러그인이에요.\n\n2. '), true);
-  eq('caption: no entry gives only the type, never a guess', describe(few[1], desc), '컴프레서·리미터 플러그인');
+  eq('caption: no entry gives only the type, never a guess', describe(few[1], desc), '컴프레서·리미터 플러그인이에요.');
   eq('caption: two products, no part headings', c2.includes('[믹싱·마스터링]'), false);
+  eq('caption: type sentence ends naturally after a vowel', describe(mk('X', 'Y', 'instruments', 'Analog/Synth'), {}), '신디사이저예요.');
   const many = [...few, mk('FabFilter', 'Pro-Q 4', 'mixing', 'EQ'), mk('Spitfire Audio', 'Albion One', 'instruments', 'Cinematic/Orchestral'), mk('u-he', 'Diva', 'instruments', 'Analog/Synth')];
   const c5 = buildCaption('deals', many, { now, descriptions: desc });
   eq('caption: five products in two parts get headings', c5.includes('[믹싱·마스터링]\n\n1. ') && c5.includes('[가상악기·음원]\n\n4. '), true);
@@ -79,6 +81,11 @@ eq('caption: under 2200 characters', cap.length <= 2200, true);
   eq('caption: long descriptions trimmed to fit 2200 characters, prices kept', cl.length <= 2200 && long.every(c => cl.includes(c.title)), true);
 }
 eq('caption: no emoji except the approved 🔥', [...cap.matchAll(/\p{Extended_Pictographic}/gu)].map(m => m[0]).join(''), '🔥');
+{
+  const desc = JSON.parse(fs.readFileSync(new URL('./descriptions.json', import.meta.url), 'utf8'));
+  const entries = Object.entries(desc.items);
+  eq('descriptions: every entry has a source page and one plain sentence', entries.every(([, v]) => /^https:\/\//.test(v.source) && /요\.$/.test(v.ko) && !/\p{Extended_Pictographic}/u.test(v.ko)), true);
+}
 eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).includes('무료 플러그인'), true);
 
 // --- slides
