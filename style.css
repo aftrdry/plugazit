@@ -1057,6 +1057,9 @@ footer a:hover { text-decoration: underline; }
 .scroll-to-top-fab:active {
   transform: translateY(0) scale(0.97);
 }
+.floating-action-cluster:not(.show-scroll-top) .scroll-to-top-fab {
+  display: none;
+}
 
 /* =========================================================
    [SECTION 08] Responsive Media Queries (Mobile / iPad / PC)
@@ -1294,3 +1297,6 @@ footer a:hover { text-decoration: underline; }
     background: transparent; border-color: transparent; color: var(--text-secondary);
   }
 }
+
+/* Korean labels in the price-history metrics wrap between words, not inside one ("최저가 근/접"). */
+.ph-metric-value, .ph-metric-sub { word-break: keep-all; overflow-wrap: anywhere; }
