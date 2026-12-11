@@ -12,6 +12,7 @@
 // the price audit; the caption says they can change.
 import { isTrustedProductImage, classifyDeal } from '../lib/taxonomy.js';
 import { createDiversityGate } from '../lib/order.js';
+import fs from 'node:fs';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const REPOST_AFTER_DAYS = 14;
@@ -150,6 +151,14 @@ export function subLabel(row) {
   return c.paidSub || c.sub || '';
 }
 
+function groupOf(row) {
+  const c = classifyDeal({ title: row.title, brand: row.brand, category: row.category, url: row.source_url, isFree: !!row.is_free });
+  const cat = c.paidCat || c.cat || '';
+  if (cat === 'synth' || cat === 'samples') return 'instruments';
+  if (cat === 'mixing') return 'mixing';
+  return 'tools';
+}
+
 // Card data shared by the image template and the caption.
 export function toCard(row, now = Date.now()) {
   const end = isStoreEndDate(row.expires_at) ? t(row.expires_at) : NaN;
@@ -163,36 +172,116 @@ export function toCard(row, now = Date.now()) {
     sale: row.is_free ? 'FREE' : usd(row.sale_price),
     original: row.is_free ? '' : usd(row.original_price),
     until: Number.isFinite(end) ? `${mmdd(end)}까지` : '',
-    sub: subLabel(row)
+    sub: subLabel(row),
+    group: groupOf(row)
   };
 }
 
-const HASHTAGS = {
-  deals: ['#플러그인할인', '#VST플러그인', '#작곡', '#믹싱', '#마스터링', '#홈레코딩', '#음악프로듀서', '#가상악기', '#미디작곡', '#pluginsale', '#vstplugins', '#musicproducer'],
-  free: ['#무료플러그인', '#무료VST', '#VST플러그인', '#작곡', '#믹싱', '#홈레코딩', '#음악프로듀서', '#가상악기', '#freeplugins', '#freevst', '#musicproducer']
-};
-
 export const AD_NOTICE = '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.';
 
-// The first line is what the feed shows before "more": it names the count, the deepest cut and the
-// products themselves. The advertising notice closes the caption.
-export function buildCaption(kind, cards, { now = Date.now() } = {}) {
-  const names = cards.map(c => c.title);
-  const teaser = names.length > 2 ? `${names.slice(0, 2).join(', ')} 외 ${names.length - 2}종` : names.join(', ');
-  const lines = [];
+// One plain sentence per product, written from the maker's own product page (descriptions.json keeps
+// the source URL for every entry). A product without an entry gets only its type, never a guess.
+const DESCRIPTIONS = (() => {
+  try { return JSON.parse(fs.readFileSync(new URL('./descriptions.json', import.meta.url), 'utf8')).items || {}; } catch { return {}; }
+})();
+export const descriptionKey = (brand, title) => `${brand}::${title}`.toLowerCase().replace(/\s+/g, ' ').trim();
+const TYPE_KO = {
+  'EQ': 'EQ 플러그인', 'Compressor/Limiter': '컴프레서·리미터 플러그인', 'Reverb/Delay': '리버브·딜레이 플러그인',
+  'De-Esser/Dynamic': '다이내믹 처리 플러그인', 'Saturation/Tape': '새츄레이션·테이프 플러그인', 'Mastering Chain': '마스터링 플러그인',
+  'Channel Strip/Console': '채널 스트립·콘솔 플러그인', 'Analog/Synth': '신디사이저', 'Sample Library': '샘플 라이브러리',
+  'Cinematic/Orchestral': '영화음악·오케스트라 음원', 'Drum/Percussion': '드럼·타악기 음원', 'Keys/Piano': '건반·피아노 음원',
+  'Guitar/Bass': '기타·베이스 음원', 'Pitch/Vocal': '보컬·피치 보정 플러그인', 'Utility/Analyzer': '분석·유틸리티 플러그인',
+  'Modulation': '모듈레이션 플러그인', 'Amp Sim/Guitar FX': '앰프 시뮬레이터'
+};
+// '이에요' after a final consonant, '예요' after a vowel (Hangul); other scripts read as consonant-final.
+const copula = w => {
+  const ch = w.charCodeAt(w.length - 1);
+  if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 ? '이에요' : '예요';
+  return '이에요';
+};
+export function describe(card, descriptions = DESCRIPTIONS) {
+  const hit = descriptions[descriptionKey(card.brand, card.title)];
+  if (hit && hit.ko) return hit.ko;
+  const type = TYPE_KO[card.sub];
+  return type ? `${type}${copula(type)}.` : '';
+}
+
+const GROUPS = [
+  ['mixing', '[믹싱·마스터링]'],
+  ['instruments', '[가상악기·음원]'],
+  ['tools', '[이펙트·유틸리티]']
+];
+
+// Instagram now counts at most five hashtags per post, so each post gets five chosen for it:
+// the deal tag, the tag of its main part, one broad producer tag that rotates by day, and its top brands.
+const GROUP_TAG = { mixing: '#믹싱', instruments: '#가상악기', tools: '#작곡' };
+const BROAD_TAGS = ['#음악프로듀서', '#작곡', '#홈레코딩', '#미디작곡', '#VST플러그인', '#믹싱'];
+const brandTag = b => `#${String(b).replace(/[^A-Za-z0-9가-힣]/g, '').toLowerCase()}`;
+export function pickHashtags(kind, cards, now = Date.now()) {
+  const tags = [];
+  const add = t => { if (t && t.length > 2 && !tags.includes(t) && tags.length < 5) tags.push(t); };
+  const counts = (key) => {
+    const m = new Map();
+    for (const c of cards) m.set(key(c), (m.get(key(c)) || 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  };
   if (kind === 'free') {
-    lines.push(`🎁 이번 주 새로 나온 무료 플러그인 ${cards.length}종 | ${teaser}`, '');
-    cards.forEach((c, i) => lines.push(`${i + 1}. ${c.brand} ${c.title}${c.sub ? ` · ${c.sub}` : ''}`));
-    lines.push('', '모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
+    add('#무료플러그인'); add('#무료VST');
   } else {
-    const maxRate = Math.max(...cards.map(c => Number(c.rate) || 0));
-    lines.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${maxRate}% OFF | ${teaser}`, '');
-    cards.forEach((c, i) => lines.push(`${i + 1}. ${c.brand} ${c.title} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`));
-    lines.push('', `가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
+    add('#플러그인할인');
+    const top = counts(c => c.group)[0];
+    const cinematic = cards.filter(c => c.sub === 'Cinematic/Orchestral').length >= 2;
+    add(cinematic ? '#영화음악' : GROUP_TAG[top]);
   }
-  lines.push('전체 딜과 가격 추이는 프로필 링크 plugazit.com 에서 확인하세요 👉', '');
-  const brandTags = [...new Set(cards.map(c => `#${c.brand.replace(/[^A-Za-z0-9가-힣]/g, '').toLowerCase()}`))].filter(h => h.length > 2);
-  const tags = [...HASHTAGS[kind === 'free' ? 'free' : 'deals'], ...brandTags].slice(0, 20); // Instagram allows 30
-  lines.push(tags.join(' '), '', AD_NOTICE);
-  return lines.join('\n');
+  const day = Math.floor((Number(now) + 9 * 3600 * 1000) / 86400000);
+  for (let i = 0; i < BROAD_TAGS.length && tags.length < 3; i++) add(BROAD_TAGS[(day + i) % BROAD_TAGS.length]);
+  for (const b of counts(c => c.brand)) add(brandTag(b));
+  return tags;
+}
+
+const CAPTION_MAX = 2200;
+
+function itemLine(kind, c, i) {
+  if (kind === 'free') return `${i}. ${c.brand} ${c.title}`;
+  return `${i}. ${c.brand} ${c.title} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`;
+}
+
+// Emoji: only the 🔥 the owner approved for the deals hook line. Add no others without asking.
+// Layout: hook line, then every product on its own block (name and price, one plain description)
+// with a blank line between products. Five or more products in two or more parts get part headings.
+// The advertising notice closes the caption.
+export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS } = {}) {
+  const head = [];
+  if (kind === 'free') head.push(`이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
+  else head.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
+
+  const parts = GROUPS.map(([key, label]) => ({ label, items: cards.filter(c => (c.group || 'tools') === key) })).filter(p => p.items.length);
+  const sectioned = cards.length >= 5 && parts.length >= 2;
+  const ordered = sectioned ? parts : [{ label: '', items: cards }];
+
+  const tail = [];
+  if (kind === 'free') tail.push('모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
+  else tail.push(`가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
+  tail.push('전체 딜과 가격 추이는 프로필 링크에서 확인하세요', '', pickHashtags(kind, cards, now).join(' '), '', AD_NOTICE);
+
+  const render = (withDesc) => {
+    const body = [];
+    let n = 0;
+    for (const part of ordered) {
+      if (part.label) body.push(part.label, '');
+      for (const c of part.items) {
+        n += 1;
+        body.push(itemLine(kind, c, n));
+        const d = withDesc(n) ? describe(c, descriptions) : '';
+        if (d) body.push(d);
+        body.push('');
+      }
+    }
+    return [...head, ...body, ...tail].join('\n');
+  };
+  // Instagram cuts captions at 2,200 characters: drop descriptions from the last product up if needed.
+  let keep = cards.length;
+  let text = render(i => i <= keep);
+  while (text.length > CAPTION_MAX && keep > 0) { keep -= 1; text = render(i => i <= keep); }
+  return text;
 }
