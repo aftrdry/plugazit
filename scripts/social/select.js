@@ -200,9 +200,9 @@ export function describe(card, descriptions = DESCRIPTIONS) {
 }
 
 const GROUPS = [
-  ['mixing', '🎛 믹싱·마스터링'],
-  ['instruments', '🎹 가상악기·음원'],
-  ['tools', '🧰 이펙트·유틸리티']
+  ['mixing', '[믹싱·마스터링]'],
+  ['instruments', '[가상악기·음원]'],
+  ['tools', '[이펙트·유틸리티]']
 ];
 
 // Instagram now counts at most five hashtags per post, so each post gets five chosen for it:
@@ -239,12 +239,13 @@ function itemLine(kind, c, i) {
   return `${i}. ${c.brand} ${c.title} −${c.rate}% ${c.sale} (정가 ${c.original})${c.until ? ` ~${c.until.replace('까지', '')}` : ''}`;
 }
 
+// Emoji: only the 🔥 the owner approved for the deals hook line. Add no others without asking.
 // Layout: hook line, then every product on its own block (name and price, one plain description)
 // with a blank line between products. Five or more products in two or more parts get part headings.
 // The advertising notice closes the caption.
 export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS } = {}) {
   const head = [];
-  if (kind === 'free') head.push(`🎁 이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
+  if (kind === 'free') head.push(`이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
   else head.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
 
   const parts = GROUPS.map(([key, label]) => ({ label, items: cards.filter(c => (c.group || 'tools') === key) })).filter(p => p.items.length);
