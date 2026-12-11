@@ -1,5 +1,5 @@
 // Instagram post selection, captions and slide HTML (scripts/social).
-import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption } from './select.js';
+import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, describe, descriptionKey, pickHashtags } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
@@ -55,12 +55,29 @@ eq('card: parenthetical blurb dropped, thousands separator, store deadline (KST)
 eq('card: cents kept', toCard(deal('Waves', 'Clarity Vx', 75, { sale_price: 49.99 }), now).sale, '$49.99');
 const cards = picked.map(r => toCard(r, now));
 const cap = buildCaption('deals', cards, { now });
-eq('caption: hook first (count, deepest cut, product names)', /^🔥 이번 주 할인 중인 플러그인 \d+종, 최대 \d+% OFF \| .+/.test(cap.split('\n')[0]), true);
+eq('caption: hook first (count and deepest cut, no name list)', /^🔥 이번 주 할인 중인 플러그인 \d+종, 최대 \d+% OFF$/.test(cap.split('\n')[0]), true);
 eq('caption: advertising notice closes the caption', cap.split('\n').pop(), '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.');
 eq('caption: every deal listed with its price', cards.every(c => cap.includes(`${c.brand} ${c.title} −${c.rate}% ${c.sale}`)), true);
-eq('caption: says prices can change and where to look', /바뀔 수 있어요/.test(cap) && /plugazit\.com/.test(cap), true);
-eq('caption: at most 30 hashtags (Instagram limit)', (cap.match(/#\S+/g) || []).length <= 30, true);
-eq('caption: under 2200 characters', cap.length < 2200, true);
+eq('caption: says prices can change and points to the profile link', /바뀔 수 있어요/.test(cap) && /프로필 링크에서 확인하세요$/m.test(cap) && !/plugazit\.com/.test(cap), true);
+eq('caption: five hashtags (Instagram limit)', (cap.match(/#\S+/g) || []).length, 5);
+eq('caption: under 2200 characters', cap.length <= 2200, true);
+{
+  const mk = (brand, title, group, sub) => ({ brand, title, group, sub, rate: 50, sale: '$49', original: '$99', until: '' });
+  const few = [mk('Soundtoys', 'Decapitator', 'mixing', 'Saturation/Tape'), mk('Waves', 'CLA-2A Compressor', 'mixing', 'Compressor/Limiter')];
+  const desc = { [descriptionKey('Soundtoys', 'Decapitator')]: { ko: '아날로그 장비 다섯 종을 본뜬 새츄레이션 플러그인이에요.' } };
+  const c2 = buildCaption('deals', few, { now, descriptions: desc });
+  eq('caption: product followed by its sourced description', c2.includes('1. Soundtoys Decapitator −50% $49 (정가 $99)\n아날로그 장비 다섯 종을 본뜬 새츄레이션 플러그인이에요.\n\n2. '), true);
+  eq('caption: no entry gives only the type, never a guess', describe(few[1], desc), '컴프레서·리미터 플러그인');
+  eq('caption: two products, no part headings', c2.includes('🎛 믹싱·마스터링'), false);
+  const many = [...few, mk('FabFilter', 'Pro-Q 4', 'mixing', 'EQ'), mk('Spitfire Audio', 'Albion One', 'instruments', 'Cinematic/Orchestral'), mk('u-he', 'Diva', 'instruments', 'Analog/Synth')];
+  const c5 = buildCaption('deals', many, { now, descriptions: desc });
+  eq('caption: five products in two parts get headings', c5.includes('🎛 믹싱·마스터링\n\n1. ') && c5.includes('🎹 가상악기·음원\n\n4. '), true);
+  eq('hashtags: deal tag, part tag, a broad tag, top brands', pickHashtags('deals', many, now).slice(0, 2), ['#플러그인할인', '#믹싱']);
+  const long = Array.from({ length: 10 }, (_, i) => mk('Brand' + i, 'Product ' + i, 'mixing', 'EQ'));
+  const bigDesc = Object.fromEntries(long.map(c => [descriptionKey(c.brand, c.title), { ko: '가'.repeat(400) }]));
+  const cl = buildCaption('deals', long, { now, descriptions: bigDesc });
+  eq('caption: long descriptions trimmed to fit 2200 characters, prices kept', cl.length <= 2200 && long.every(c => cl.includes(c.title)), true);
+}
 eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).includes('무료 플러그인'), true);
 
 // --- slides
