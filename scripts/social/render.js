@@ -20,7 +20,7 @@ function slideHtmls(size, post) {
   return [
     coverSlide(size, { kind: post.kind, cards: post.cards, dateLabel: post.dateLabel, logoUrl: LOGO }),
     ...post.cards.map((c, i) => itemSlide(size, c, { index: i + 1, total: n, logoUrl: LOGO })),
-    outroSlide(size, { kind: post.kind, logoUrl: LOGO })
+    outroSlide(size, { kind: post.kind, logoUrl: LOGO, krwRate: post.cards.some(c => c.saleKrw) ? post.krwRate : null })
   ];
 }
 

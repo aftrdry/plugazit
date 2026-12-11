@@ -3,6 +3,7 @@
 //
 //   node scripts/social/build-post.js --out social-out [--kind auto|deals|free] [--no-reel]
 //        [--data rows.json] [--history history.json]   (local runs without Supabase credentials)
+//        [--krw-rate 1449]                            (fixed KRW rate instead of fetching the day's)
 import fs from 'fs';
 import path from 'path';
 import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption } from './select.js';
@@ -48,15 +49,28 @@ if (picked.length < 3) {
   process.exit(0);
 }
 
-const cards = picked.map(r => toCard(r, now));
+// The day's KRW rate (the same service the site uses). If it cannot be had, the post stays in USD
+// rather than using a stale rate.
+async function fetchKrwRate() {
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const rate = Number((await res.json())?.rates?.KRW);
+    return rate >= 500 && rate <= 5000 ? rate : null;
+  } catch { return null; }
+}
+const krwRate = arg('krw-rate') ? Number(arg('krw-rate')) : await fetchKrwRate();
+console.log(krwRate ? `[SOCIAL] KRW rate ${krwRate}` : '[SOCIAL] no KRW rate today; prices stay in USD');
+const cards = picked.map(r => toCard(r, now, { krwRate }));
 const kst = new Date(now + 9 * 3600 * 1000);
 const dateLabel = `${kst.getUTCFullYear()}.${kst.getUTCMonth() + 1}.${kst.getUTCDate()} 공식 스토어 기준`;
-const caption = buildCaption(kind, cards, { now });
-const rendered = await renderPost({ kind, cards, dateLabel }, outDir, { reel: !arg('no-reel') });
+const caption = buildCaption(kind, cards, { now, krwRate });
+const rendered = await renderPost({ kind, cards, dateLabel, krwRate }, outDir, { reel: !arg('no-reel') });
 
 const manifest = {
   kind,
   created_at: new Date(now).toISOString(),
+  krw_rate: krwRate,
   ids: cards.map(c => c.id),
   cards,
   caption,
