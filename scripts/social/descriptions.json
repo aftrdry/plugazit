@@ -1,0 +1,409 @@
+{
+ "_note": "One plain sentence per product, written from the maker's or official store's own product page (source). Products not listed here show only their type. Do not add an entry without a source page.",
+ "items": {
+  "8dio::epic symphony bundle": {
+   "ko": "8Dio의 오케스트라 Kontakt 음원 10종을 묶은 번들로, 영화·드라마 같은 극적인 시네마틱 작곡용이에요.",
+   "source": "https://www.native-instruments.com/products/epic-symphony-bundle"
+  },
+  "acme audio::opticom xla-3": {
+   "ko": "옵토(광학식) 컴프레서를 재현한 플러그인으로, 부드럽게 눌러주면서 배음 색감을 더해줘요.",
+   "source": "https://www.plugin-alliance.com/products/opticom-xla-3"
+  },
+  "acustica audio::alice-9 virtual synth": {
+   "ko": "샘플 기반 신디사이저로, 아날로그 같은 따뜻함과 넓은 스테레오감을 내세운 제품이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/ALICE9"
+  },
+  "acustica audio::ash 2": {
+   "ko": "마스터링용 클리퍼로, 펀치와 밀도를 살리면서 체감 음량을 끌어올려줘요.",
+   "source": "https://www.acustica-audio.com/shop/products/ASH2"
+  },
+  "acustica audio::diamond color eq 4": {
+   "ko": "프로듀서 Luca Pretolesi, Studio DMI와 함께 만든 시그니처 EQ예요.",
+   "source": "https://www.acustica-audio.com/shop/products/DIAMONDEQ4"
+  },
+  "acustica audio::gainstation 2": {
+   "ko": "프로듀서 Mike Dean이 직접 고른 하드웨어를 모델링한 디스토션·드라이브 플러그인이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/GAINSTATION"
+  },
+  "acustica audio::gold 6": {
+   "ko": "프리앰프 52종, 빈티지 영국 EQ 9종, 컴프레서 2종을 한 화면에 담은 채널 스트립이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/GOLD6"
+  },
+  "acustica audio::grey pro 2": {
+   "ko": "VCA 컴프레서 세 가지 성격과 프리앰프, 새츄레이션을 한데 담은 멀티 모델 컴프레서예요.",
+   "source": "https://www.acustica-audio.com/shop/products/GREYPRO2"
+  },
+  "acustica audio::mystic 2": {
+   "ko": "진공관 프리앰프 3종, 4밴드 EQ, 옵토 리미터로 이뤄진 진공관 계열 채널 스트립이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/MYSTIC2"
+  },
+  "acustica audio::ruby 3": {
+   "ko": "Doug Fearn VT-5를 바탕으로 한 진공관 EQ로, 아날로그 톤과 자연스러운 배음이 특징이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/RUBY"
+  },
+  "acustica audio::salt 2": {
+   "ko": "콘솔 EQ 세 가지 성격을 한 플러그인에 담은 아날로그 모델링 EQ예요.",
+   "source": "https://www.acustica-audio.com/shop/products/SALT2"
+  },
+  "acustica audio::shine": {
+   "ko": "두 대역 하모닉 익사이터로, 소리에 선명함과 존재감, 저음의 윤곽을 더해줘요.",
+   "source": "https://www.acustica-audio.com/shop/products/SHINE"
+  },
+  "acustica audio::sky sa-1a": {
+   "ko": "Stam Audio와 함께 SA-1A 진공관 옵토 컴프레서를 재현한 플러그인이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/SKYSA1A"
+  },
+  "acustica audio::squid-3": {
+   "ko": "하이브리드 엔진으로 하드웨어 같은 소리를 내는 Acustica의 신디사이저예요.",
+   "source": "https://www.acustica-audio.com/shop/products/SQUID3"
+  },
+  "acustica audio::taupe studio": {
+   "ko": "아날로그 테이프 머신의 동작을 새 엔진으로 재현한 테이프 에뮬레이션 플러그인이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/TAUPESTUDIO"
+  },
+  "acustica audio::thing synth suite": {
+   "ko": "패드, 베이스, 리드를 만들기 좋은 아날로그 계열 폴리 신디사이저 묶음이에요.",
+   "source": "https://www.acustica-audio.com/shop/products/THING"
+  },
+  "acustica audio::vega": {
+   "ko": "드럼 소리를 교체하거나 겹쳐 쓰는 플러그인으로, 위상 자동 정렬과 피치 조절을 지원해요.",
+   "source": "https://www.acustica-audio.com/shop/products/VEGA"
+  },
+  "air music technology::xpand!2": {
+   "ko": "Pro Tools용으로 처음 나온 워크스테이션 음원으로, 4개 파트를 동시에 쓰는 멀티 음원이에요.",
+   "source": "https://www.pluginboutique.com/product/1-Instruments/64-Virtual-Instruments/1560-Xpand-2"
+  },
+  "amek::eq 200": {
+   "ko": "초기 고급 파라메트릭 EQ를 바탕으로 한 투명한 마스터링 EQ예요.",
+   "source": "https://www.plugin-alliance.com/products/eq-200"
+  },
+  "arturia::pigments 7": {
+   "ko": "신디사이저 엔진 6종에 드래그 앤 드롭 모듈레이션과 시퀀서를 갖춘 소프트웨어 신디사이저예요.",
+   "source": "https://www.pluginboutique.com/product/1-Instruments/4-Synth/11867-Pigments-7"
+  },
+  "klevgrand::speldosa": {
+   "ko": "스웨덴 아티스트 Wintergatan과 Klevgrand가 함께 만든 오르골(뮤직박스) 음원이에요.",
+   "source": "https://www.pluginboutique.com/product/1-Instruments/64-Virtual-Instruments/10487-Speldosa"
+  },
+  "bettermaker::bus compressor": {
+   "ko": "버스에 걸어 따뜻하고 펀치 있게 묶어주는 컴프레서로, THD 노브와 사이드체인 필터가 있어요.",
+   "source": "https://www.plugin-alliance.com/products/bus-compressor"
+  },
+  "brainworx::bx_console amek 200": {
+   "ko": "AMEK EQ 200, 마스터링 컴프레서, 게이트를 합친 믹싱·마스터링 콘솔 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/bx_console-amek-200"
+  },
+  "brainworx::bx_console amek 9099": {
+   "ko": "Rupert Neve가 설계한 AMEK 9098i 콘솔 채널을 재현한 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/bx_console-amek-9099"
+  },
+  "brainworx::bx_console ssl 4000 e": {
+   "ko": "SSL 4000 E 콘솔을 재현한 채널 스트립으로, SSL이 공식 승인한 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/bx_console-ssl-4000-e"
+  },
+  "brainworx::bx_crispytuner": {
+   "ko": "초보자도 쉽게 쓸 수 있는 보컬 음정 보정 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/bx_crispytuner"
+  },
+  "brainworx::bx_dyneq v2": {
+   "ko": "다이내믹 EQ로, M/S(미드·사이드) 교차 트리거 같은 독특한 기능이 있어요.",
+   "source": "https://www.plugin-alliance.com/products/bx_dyneq-v2"
+  },
+  "brainworx::bx_masterdesk pro": {
+   "ko": "아날로그 마스터링 데스크를 재현한 플러그인으로, 쉽게 쓰면서도 세부 조정이 가능해요.",
+   "source": "https://www.plugin-alliance.com/products/brainworx-bx_masterdesk-pro"
+  },
+  "brainworx::bx_masterdesk true peak": {
+   "ko": "아날로그 마스터링 데스크에 트루 피크 리미터를 더한 버전으로, 몇 단계만으로 마스터링할 수 있어요.",
+   "source": "https://www.plugin-alliance.com/products/bx_masterdesk-true-peak"
+  },
+  "brainworx::bx_paneq": {
+   "ko": "스테레오 공간의 특정 위치에 있는 소리만 골라 EQ할 수 있는 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/bx_paneq"
+  },
+  "brainworx::bx_saturator v2": {
+   "ko": "대역별로, M/S로 나눠 새츄레이션을 걸어 소리가 믹스에서 잘 들리게 해줘요.",
+   "source": "https://www.plugin-alliance.com/products/bx_saturator-v2"
+  },
+  "celemony::melodyne 5 assistant limited time offer": {
+   "ko": "보컬의 음정, 타이밍, 비브라토, 포먼트를 편집하는 Melodyne의 중간 버전이에요.",
+   "source": "https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7687-Melodyne-5-Assistant-Limited-Time-Offer"
+  },
+  "celemony::melodyne 5 studio limited time offer": {
+   "ko": "Melodyne의 모든 기능이 들어간 최상위 버전으로, 보컬·악기·샘플을 음 단위로 편집하고 여러 트랙을 함께 다뤄요.",
+   "source": "https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7684-Melodyne-5-Studio-Limited-Time-Offer"
+  },
+  "evabeat::melody sauce 3": {
+   "ko": "장르와 스타일을 고르면 멜로디와 코드, 베이스를 MIDI로 만들어주는 작곡 보조 플러그인이에요.",
+   "source": "https://www.pluginboutique.com/product/3-Studio-Tools/93-Music-Theory-Tools/15887-Melody-Sauce-3"
+  },
+  "eventide::spliteq 2: structural transient and tonal dynamic eq plugin": {
+   "ko": "트랜지언트(어택)와 음색 부분을 나눠서 따로 다룰 수 있는 다이내믹 EQ예요.",
+   "source": "https://www.adsrsounds.com/product/software/eventide-spliteq-2-structural-transient-and-tonal-dynamic-eq-plugin/"
+  },
+  "excite audio::excite audio bundle": {
+   "ko": "Excite Audio의 이펙트와 악기 플러그인 전체를 묶은 번들이에요.",
+   "source": "https://www.pluginboutique.com/product/81-Bundles/89-Complete-Collection/9866-Excite-Audio-Bundle"
+  },
+  "excite audio::vision 4x": {
+   "ko": "스펙트로그램, 막대 그래프, 파형, 위상 미터를 한 화면에서 보여주는 분석 플러그인이에요. NOISIA와 함께 만들었어요.",
+   "source": "https://www.pluginboutique.com/product/2-Effects/25-Spectral-Analysis/9301-VISION-4X"
+  },
+  "heavyocity::ascend": {
+   "ko": "콘서트 그랜드 피아노를 정밀하게 녹음하고, 브러시·해머·이보우로 연주한 소리까지 담은 피아노 음원이에요.",
+   "source": "https://heavyocity.com/products/ascend"
+  },
+  "heavyocity::gravity": {
+   "ko": "영화음악용 패드, 라이저, 스팅, 히트 소리를 12GB 분량으로 담은 음원이에요.",
+   "source": "https://heavyocity.com/products/gravity"
+  },
+  "heavyocity::natural forces": {
+   "ko": "바람, 비, 천둥 같은 자연의 소리를 영화음악용 분위기 사운드로 다듬은 음원이에요.",
+   "source": "https://heavyocity.com/products/natural-forces"
+  },
+  "heavyocity::scoring acoustic guitars": {
+   "ko": "나일론·스틸 기타 소리를 바탕으로 패드와 리듬 패턴을 만드는 영화음악용 어쿠스틱 기타 음원이에요.",
+   "source": "https://heavyocity.com/products/scoring-acoustic-guitars"
+  },
+  "izotope::nectar 5: vocal mixing and production plugin suite": {
+   "ko": "보컬 믹싱과 프로덕션에 필요한 처리를 한데 묶은 보컬 플러그인 모음이에요.",
+   "source": "https://www.adsrsounds.com/product/software/izotope-nectar-5-vocal-mixing-and-production-plugin-suite/"
+  },
+  "knif audio::soma": {
+   "ko": "깨끗하고 정밀하게 조정할 수 있는 패시브 진공관 EQ로, 마스터링용으로 만들어졌어요.",
+   "source": "https://www.plugin-alliance.com/products/soma"
+  },
+  "lindell audio::50 series": {
+   "ko": "API 콘솔의 다이내믹스와 EQ 섹션을 담은 채널 스트립으로, 드럼과 기타에 많이 써요.",
+   "source": "https://www.plugin-alliance.com/products/50-series"
+  },
+  "lindell audio::69 series": {
+   "ko": "1970년대 록 사운드를 만든 Helios 콘솔 계열 채널 스트립으로, 프리앰프, EQ, FET 컴프레서가 들어 있어요.",
+   "source": "https://www.plugin-alliance.com/products/69-series"
+  },
+  "louder than liftoff::silver bullet mk2": {
+   "ko": "Louder Than Liftoff의 스테레오 톤 앰프·EQ 랙을 재현한 새츄레이션 플러그인이에요.",
+   "source": "https://www.plugin-alliance.com/products/silver-bullet-mk2"
+  },
+  "lunacy::beam 2.0": {
+   "ko": "리버브, 그래뉼러 등 여러 이펙트를 모듈처럼 조합해 쓰는 멀티 이펙트 플러그인이에요.",
+   "source": "https://www.pluginboutique.com/product/2-Effects/53-Multi-Effect-/11990-BEAM-2-0"
+  },
+  "maor appelbaum mastering & hendyamps::the oven": {
+   "ko": "부티크 하드웨어를 바탕으로 한 컬러 박스로, 소리에 질감과 색을 더해줘요.",
+   "source": "https://www.plugin-alliance.com/products/the-oven"
+  },
+  "native instruments::absynth 6: semi-modular hybrid synthesizer plugin": {
+   "ko": "여러 합성 방식을 섞어 쓰는 세미 모듈러 하이브리드 신디사이저예요.",
+   "source": "https://www.adsrsounds.com/product/software/native-instruments-absynth-6-semi-modular-hybrid-synthesizer-plugin/"
+  },
+  "native instruments::guitar rig 7 pro: amp simulator and multi-fx rack": {
+   "ko": "기타 앰프 시뮬레이터와 멀티 이펙트를 랙처럼 조합해 쓰는 플러그인이에요.",
+   "source": "https://www.adsrsounds.com/product/software/native-instruments-guitar-rig-7-pro-amp-simulator-and-multi-fx-rack/"
+  },
+  "native instruments::massive xl: wavetable synthesizer plugin": {
+   "ko": "웨이브테이블 신디사이저로, 공식 프리셋 501개가 함께 들어 있어요.",
+   "source": "https://www.adsrsounds.com/product/software/native-instruments-massive-xl-wavetable-synthesizer-plugin/"
+  },
+  "native instruments::symphony series - collection": {
+   "ko": "여섯 가지 오케스트라·솔리스트 라이브러리를 묶어 풀 오케스트라 편성을 할 수 있게 한 컬렉션이에요.",
+   "source": "https://www.native-instruments.com/products/symphony-series-collection"
+  },
+  "native instruments::traktor play: 2-deck dj software application": {
+   "ko": "2개 덱을 쓰는 입문용 DJ 소프트웨어예요.",
+   "source": "https://www.adsrsounds.com/product/software/native-instruments-traktor-play-2-deck-dj-software-application/"
+  },
+  "native instruments::traktor pro 4: 4-deck dj software application": {
+   "ko": "4개 덱을 쓰는 DJ 소프트웨어예요.",
+   "source": "https://www.adsrsounds.com/product/software/native-instruments-traktor-pro-4-4-deck-dj-software-application/"
+  },
+  "orchestral tools::berlin strings": {
+   "ko": "Orchestral Tools의 현악 앙상블 라이브러리로, 세밀하게 녹음된 것이 특징이에요.",
+   "source": "https://www.native-instruments.com/products/berlin-strings"
+  },
+  "output::portal": {
+   "ko": "들어온 소리를 잘게 쪼개 다시 짜는 그래뉼러 이펙트로, 원래 소리와 어울리는 결과를 내도록 만들어졌어요.",
+   "source": "https://www.pluginboutique.com/product/2-Effects/45-Granular-FX/5458-Portal"
+  },
+  "scaler music::scaler 3": {
+   "ko": "화성과 코드 진행을 눈으로 보며 만들 수 있는 작곡·음악 이론 플러그인이에요.",
+   "source": "https://www.pluginboutique.com/product/3-Studio-Tools/93-Music-Theory-Tools/14563-Scaler-3"
+  },
+  "shadow hills::optomax": {
+   "ko": "Brainworx와 Shadow Hills가 함께 만든 옵토 컴프레서로, 믹싱과 마스터링 모두에 써요.",
+   "source": "https://www.plugin-alliance.com/products/optomax"
+  },
+  "sonible::pure:smooth: ai resonance suppression and de-harshing plugin": {
+   "ko": "소리의 거슬리는 공진과 날카로움을 AI가 찾아 줄여주는 플러그인이에요.",
+   "source": "https://www.adsrsounds.com/product/software/sonible-puresmooth-ai-resonance-suppression-and-de-harshing-plugin/"
+  },
+  "soniccouture::orchestral chimes collection": {
+   "ko": "튜블러 벨, 글로켄슈필, 크로탈레스를 녹음한 오케스트라 타악기 음원이에요.",
+   "source": "https://www.native-instruments.com/products/orchestral-chimes-collection"
+  },
+  "sonnox::oxford inflator": {
+   "ko": "믹스나 마스터에 걸면 소리를 더 크고 생기 있게 만들어주는 플러그인이에요.",
+   "source": "https://www.pluginboutique.com/product/2-Effects/9-Limiter/492-Oxford-Inflator"
+  },
+  "soundtoys::crystallizer": {
+   "ko": "피치 시프트와 그래뉼러 리버스 에코를 섞은 사운드 디자인용 이펙트예요.",
+   "source": "https://www.soundtoys.com/product/crystallizer/"
+  },
+  "soundtoys::decapitator": {
+   "ko": "아날로그 장비를 모델링한 새츄레이션 플러그인으로, 은은한 색감부터 강한 왜곡까지 낼 수 있어요.",
+   "source": "https://www.soundtoys.com/product/decapitator/"
+  },
+  "soundtoys::devil-loc deluxe": {
+   "ko": "드럼을 강하게 눌러 크게 만드는 공격적인 컴프레서예요.",
+   "source": "https://www.soundtoys.com/product/devil-loc-deluxe/"
+  },
+  "soundtoys::echoboy": {
+   "ko": "여러 시대의 에코 장비를 한 플러그인에 담은 딜레이로, 보컬 에코에 특히 많이 써요.",
+   "source": "https://www.soundtoys.com/product/echoboy/"
+  },
+  "soundtoys::effect rack": {
+   "ko": "Soundtoys 이펙트 14종을 한 플러그인 안에서 쌓아 쓸 수 있는 랙이에요.",
+   "source": "https://www.soundtoys.com/product/effect-rack/"
+  },
+  "soundtoys::filterfreak": {
+   "ko": "아날로그 필터 스윕과 리듬감 있는 필터 효과를 만드는 플러그인이에요.",
+   "source": "https://www.soundtoys.com/product/filterfreak/"
+  },
+  "soundtoys::microshift": {
+   "ko": "보컬을 넓게 펼치는 스튜디오 기법을 재현한 스테레오 확장 플러그인이에요.",
+   "source": "https://www.soundtoys.com/product/microshift/"
+  },
+  "soundtoys::panman": {
+   "ko": "박자에 맞춰 소리를 좌우로 움직이는 오토 패닝 플러그인이에요.",
+   "source": "https://www.soundtoys.com/product/panman/"
+  },
+  "soundtoys::phasemistress": {
+   "ko": "아날로그 느낌의 페이저 플러그인으로, 박자에 맞춰 움직이게 할 수 있어요.",
+   "source": "https://www.soundtoys.com/product/phasemistress/"
+  },
+  "soundtoys::primaltap": {
+   "ko": "빈티지 듀얼 딜레이를 모델링한 플러그인으로, 프리즈 기능으로 로파이 루프도 만들 수 있어요.",
+   "source": "https://www.soundtoys.com/product/primaltap/"
+  },
+  "soundtoys::radiator": {
+   "ko": "1567a 진공관 믹서를 모델링한 플러그인으로, 베이스와 드럼에 드라이브와 빈티지 톤을 더해줘요.",
+   "source": "https://www.soundtoys.com/product/radiator/"
+  },
+  "soundtoys::sie-q": {
+   "ko": "독일 빈티지 EQ를 모델링한 플러그인으로, 고음은 시원하게 저음은 부드럽게 다듬어줘요.",
+   "source": "https://www.soundtoys.com/product/sie-q/"
+  },
+  "soundtoys::soundtoys 5": {
+   "ko": "EchoBoy, Decapitator 등 Soundtoys 플러그인 23종을 모두 담은 번들이에요.",
+   "source": "https://www.soundtoys.com/product/soundtoys-5/"
+  },
+  "soundtoys::superplate": {
+   "ko": "클래식 플레이트 리버브 다섯 종을 담은 리버브 플러그인이에요.",
+   "source": "https://www.soundtoys.com/product/superplate/"
+  },
+  "soundtoys::tremolator": {
+   "ko": "기타 앰프의 트레몰로부터 박자에 맞춘 리드미컬한 효과까지 만드는 플러그인이에요.",
+   "source": "https://www.soundtoys.com/product/tremolator/"
+  },
+  "ssl::ssl g-master buss compressor": {
+   "ko": "SSL 4000 G 콘솔의 마스터 버스 컴프레서를 모델링한 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/ssl-g-master-buss-compressor"
+  },
+  "strezov sampling::afflatus chapter i strings": {
+   "ko": "영화, 게임, TV 음악과 팝 작업에 쓰기 좋은 현악 라이브러리예요.",
+   "source": "https://www.native-instruments.com/products/afflatus-chapter-i-strings"
+  },
+  "tomo audiolabs::lisa": {
+   "ko": "하드웨어 다이내믹 EQ를 모델링한 플러그인으로, 대역마다 옵토 컴프레서가 걸려요.",
+   "source": "https://www.plugin-alliance.com/products/lisa"
+  },
+  "unfiltered audio::triad": {
+   "ko": "여러 대역으로 나눠 다양한 이펙트와 모듈레이션을 조합하는 모듈러 멀티밴드 이펙트예요.",
+   "source": "https://www.plugin-alliance.com/products/triad"
+  },
+  "universal audio::empirical labs el8 distressor compressor": {
+   "ko": "Distressor 컴프레서를 정식 라이선스로 재현한 플러그인으로, 드럼과 보컬에 많이 써요.",
+   "source": "https://www.uaudio.com/products/empirical-labs-el8-distressor-compressor"
+  },
+  "universal audio::moog minimoog": {
+   "ko": "Moog와 함께 만든 Minimoog Model D 공식 에뮬레이션으로, 두꺼운 아날로그 베이스와 리드 소리가 특징이에요.",
+   "source": "https://www.uaudio.com/products/moog-minimoog"
+  },
+  "universal audio::neve preamp": {
+   "ko": "클래스 A Neve 마이크 프리앰프를 재현한 플러그인으로, 소리에 음악적인 새츄레이션을 더해줘요.",
+   "source": "https://www.uaudio.com/products/neve-preamp"
+  },
+  "universal audio::ravel": {
+   "ko": "건반의 미세한 공명까지 재현해 반응이 자연스러운 소프트웨어 피아노예요.",
+   "source": "https://www.uaudio.com/products/ravel"
+  },
+  "universal audio::ua 175b & 176 tube compressor collection": {
+   "ko": "Bill Putnam Sr.가 설계한 빈티지 진공관 컴프레서 두 종을 재현해, 보컬과 드럼에 빈티지한 압축과 질감을 더해줘요.",
+   "source": "https://www.uaudio.com/products/ua-tube-compressor-collection"
+  },
+  "waves::atlas reverb": {
+   "ko": "꽉 찬 믹스 안에서 깊이와 공간감, 움직임을 더하도록 만든 리버브예요.",
+   "source": "https://www.waves.com/plugins/atlas-reverb"
+  },
+  "waves::cla vocals": {
+   "ko": "믹싱 엔지니어 Chris Lord-Alge와 함께 만든 보컬 플러그인으로, 라디오에서 듣던 록 보컬 사운드를 빠르게 만들어줘요.",
+   "source": "https://www.waves.com/plugins/cla-vocals"
+  },
+  "waves::cla-76 compressor / limiter": {
+   "ko": "1960년대 클래스 A 리미팅 앰프를 바탕으로 한 컴프레서로, 아주 빠른 어택이 특징이에요.",
+   "source": "https://www.waves.com/plugins/cla-76-compressor-limiter"
+  },
+  "waves::clarity vx®": {
+   "ko": "보컬에서 배경 잡음을 빠르게 지워주는 노이즈 제거 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/clarity-vx"
+  },
+  "waves::curves aq": {
+   "ko": "소리를 분석해 EQ 커브 5가지를 제안해주는 자동 EQ 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/curves-aq"
+  },
+  "waves::f6 floating-band dynamic eq": {
+   "ko": "여섯 밴드가 각각 컴프레서처럼 반응하는 다이내믹 EQ로, M/S 처리와 스펙트럼 분석기를 갖췄어요.",
+   "source": "https://www.waves.com/plugins/f6-floating-band-dynamic-eq"
+  },
+  "waves::h-delay hybrid delay": {
+   "ko": "필터, 플랜저, 슬랩백, 핑퐁 딜레이까지 낼 수 있는 하이브리드 딜레이예요.",
+   "source": "https://www.waves.com/plugins/h-delay-hybrid-delay"
+  },
+  "waves::intrigger drum replacer": {
+   "ko": "녹음된 드럼 소리를 샘플로 빠르게 바꿔주는 드럼 리플레이서예요.",
+   "source": "https://www.waves.com/plugins/intrigger-drum-replacer"
+  },
+  "waves::l4 ultramaximizer": {
+   "ko": "음량은 키우면서 다이내믹스는 살려주는 마스터링 리미터로, 트루 피크와 LUFS 미터를 갖췄어요.",
+   "source": "https://www.waves.com/plugins/l4-ultramaximizer"
+  },
+  "waves::renaissance vox": {
+   "ko": "게이트, 압축, 출력 노브 세 개만으로 쓰는 보컬 컴프레서예요.",
+   "source": "https://www.waves.com/plugins/renaissance-vox"
+  },
+  "waves::silk vocal": {
+   "ko": "보컬의 거슬리는 공진을 찾아 고르게 다듬어주는 보컬 전용 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/silk-vocal"
+  },
+  "waves::sync vx": {
+   "ko": "겹쳐 녹음한 보컬의 타이밍과 음정을 리드 보컬에 자동으로 맞춰주는 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/sync-vx"
+  },
+  "waves::vocal rider®": {
+   "ko": "보컬 음량을 자동으로 고르게 맞춰줘서, 볼륨 오토메이션을 일일이 그리지 않아도 돼요.",
+   "source": "https://www.waves.com/plugins/vocal-rider"
+  },
+  "waves::waves harmony": {
+   "ko": "보컬 한 줄로 최대 8성부 화음을 만들어주는 하모니 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/waves-harmony"
+  },
+  "waves::waves tune real-time": {
+   "ko": "노래하는 동안 실시간으로 음정을 잡아주는 보컬 튜닝 플러그인이에요.",
+   "source": "https://www.waves.com/plugins/waves-tune-real-time"
+  },
+  "xln audio::rc-20 retro color v2": {
+   "ko": "빈티지 녹음 장비의 잡음과 흔들림을 재현해 소리에 빈티지한 색을 더하는 플러그인이에요.",
+   "source": "https://www.pluginboutique.com/product/2-Effects/44-Saturation/18184-RC-20-Retro-Color-v2"
+  }
+ }
+}

@@ -12,3 +12,4 @@ _backup_before_compress/
 .backups/
 !scripts/lib/fixtures/*.json
 social-out/
+!scripts/social/descriptions.json
