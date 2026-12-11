@@ -26,7 +26,7 @@ on:
         description: 'auto (= deals: notable paid deals) | deals | free (freebie roundup)'
         default: 'auto'
       format:
-        description: 'auto (reel Mon/Wed/Fri/Sun, carousel otherwise) | carousel | reel | both'
+        description: 'auto (= carousel, card news) | carousel | reel | both'
         default: 'auto'
 
 concurrency:

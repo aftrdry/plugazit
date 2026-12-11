@@ -2,8 +2,7 @@
 // posts the carousel (and the reel), and records the posted deal ids in history.json.
 //
 //   node scripts/social/publish.js --dir social-out [--format auto|carousel|reel|both]
-// auto (default): a reel on Mon/Wed/Fri/Sun (KST), a carousel on the other days, so the feed is not
-// doubled with the same content.
+// auto (default) = carousel (card news) every day, as the owner prefers; a reel only when asked for.
 import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
@@ -17,10 +16,7 @@ function arg(name, fallback = null) {
 
 const dir = path.resolve(arg('dir', 'social-out'));
 let format = arg('format', 'auto');
-if (format === 'auto') {
-  const day = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay(); // KST weekday, 0 = Sunday
-  format = [0, 1, 3, 5].includes(day) ? 'reel' : 'carousel';
-}
+if (format === 'auto') format = 'carousel';
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
 if (manifest.skip) {
   console.log(`[SOCIAL] nothing to publish (${manifest.reason})`);
