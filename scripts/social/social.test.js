@@ -1,5 +1,5 @@
 // Instagram post selection, captions and slide HTML (scripts/social).
-import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, toCard, buildCaption } from './select.js';
+import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { makeChecker } from '../lib/test-helpers.js';
@@ -97,5 +97,14 @@ eq('not notable: cheap utility', isNotableDeal({ brand: 'Smalltown DSP', discoun
   eq('posted today: after midnight UTC but same KST day', postedToday([{ id: 1, posted_at: '2026-12-09T16:00:00Z' }], at), true);
   eq('posted today: empty history', postedToday([], at), false);
 }
+
+// scheduled posts only in the evening window (a late GitHub run must not post in the afternoon)
+eq('window: 15:49 KST is outside', inPostingWindow(Date.parse('2026-12-11T06:49:00Z')), false);
+eq('window: 20:43 KST is inside', inPostingWindow(Date.parse('2026-12-11T11:43:00Z')), true);
+eq('window: 23:59 KST is inside', inPostingWindow(Date.parse('2026-12-11T14:59:00Z')), true);
+eq('window: 00:10 KST next day is outside', inPostingWindow(Date.parse('2026-12-11T15:10:00Z')), false);
+eq('skip: late afternoon run', scheduledSkipReason([], Date.parse('2026-12-11T06:49:00Z')), 'outside the 20:00-24:00 KST posting window');
+eq('skip: evening, nothing posted yet', scheduledSkipReason([{ posted_at: '2026-12-10T13:26:00Z' }], Date.parse('2026-12-11T12:07:00Z')), '');
+eq('skip: evening, already posted', scheduledSkipReason([{ posted_at: '2026-12-11T11:50:00Z' }], Date.parse('2026-12-11T12:29:00Z')), 'already posted today (KST)');
 
 done();

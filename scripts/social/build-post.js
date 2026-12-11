@@ -5,7 +5,7 @@
 //        [--data rows.json] [--history history.json]   (local runs without Supabase credentials)
 import fs from 'fs';
 import path from 'path';
-import { selectDeals, selectFreebies, pickPostKind, postedToday, toCard, buildCaption } from './select.js';
+import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption } from './select.js';
 import { renderPost } from './render.js';
 import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
 
@@ -22,11 +22,12 @@ const rows = arg('data') ? JSON.parse(fs.readFileSync(String(arg('data')), 'utf8
 const history = arg('history') ? JSON.parse(fs.readFileSync(String(arg('history')), 'utf8'))
   : (arg('data') ? [] : await readHistory());
 
-// Scheduled runs pass --once-per-day: when today's post (KST) is already up, there is nothing to do.
-if (arg('once-per-day') && postedToday(history, now)) {
-  console.log('[SOCIAL] already posted today (KST); this run stops here.');
+// Scheduled runs pass --once-per-day: they post only in the evening window and only once per KST day.
+const skipReason = arg('once-per-day') ? scheduledSkipReason(history, now) : '';
+if (skipReason) {
+  console.log(`[SOCIAL] ${skipReason}; this run stops here.`);
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({ skip: true, reason: 'already posted today' }, null, 1));
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({ skip: true, reason: skipReason }, null, 1));
   process.exit(0);
 }
 

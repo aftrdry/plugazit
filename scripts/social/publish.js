@@ -7,7 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
-import { postedToday } from './select.js';
+import { scheduledSkipReason } from './select.js';
 import { igEnv, verifyAccount, publishCarousel, publishReel, permalink } from './instagram.js';
 
 function arg(name, fallback = null) {
@@ -27,10 +27,14 @@ if (manifest.skip) {
   process.exit(0);
 }
 
-// Second check right before posting (a run that waited in the queue may find today's post already up).
-if (process.env.SOCIAL_ONCE_PER_DAY === 'true' && postedToday(await readHistory())) {
-  console.log('[SOCIAL] already posted today (KST); nothing to publish.');
-  process.exit(0);
+// Second check right before posting (a run that waited in the queue may find today's post already up,
+// or the evening window over).
+if (process.env.SOCIAL_ONCE_PER_DAY === 'true') {
+  const reason = scheduledSkipReason(await readHistory());
+  if (reason) {
+    console.log(`[SOCIAL] ${reason}; nothing to publish.`);
+    process.exit(0);
+  }
 }
 
 const env = igEnv(); // fails early, before uploading, when the Instagram secrets are missing

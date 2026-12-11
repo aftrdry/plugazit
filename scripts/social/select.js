@@ -115,6 +115,22 @@ export function postedToday(history, now = Date.now()) {
   return (history || []).some(h => Number.isFinite(Date.parse(h.posted_at)) && kstDay(Date.parse(h.posted_at)) === today);
 }
 
+// Scheduled posts go out only in the Korean evening peak. GitHub sometimes runs a scheduled job
+// hours late (12/11 one ran at 15:49 KST); such a run must not post in the afternoon.
+export const POST_WINDOW_KST = { from: 20 * 60, to: 24 * 60 }; // minutes after midnight KST: 20:00-24:00
+export function inPostingWindow(now = Date.now()) {
+  const d = new Date(Number(now) + 9 * 60 * 60 * 1000);
+  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return m >= POST_WINDOW_KST.from && m < POST_WINDOW_KST.to;
+}
+
+// Why a scheduled run should not post now, or '' when it may.
+export function scheduledSkipReason(history, now = Date.now()) {
+  if (!inPostingWindow(now)) return 'outside the 20:00-24:00 KST posting window';
+  if (postedToday(history, now)) return 'already posted today (KST)';
+  return '';
+}
+
 export function pickPostKind() {
   return 'deals';
 }

@@ -3,7 +3,8 @@ name: Instagram Post
 # One post every evening in the Korean Instagram peak (about 21:00 KST). GitHub delays scheduled runs,
 # most of all on the hour, and sometimes drops them, so the schedule fires several times between 20:43
 # and 23:19 KST at off-the-hour minutes. The first run that posts wins; the later ones find today's post
-# in history.json and stop (--once-per-day). A failed run is retried by the next one.
+# in history.json and stop (--once-per-day). A failed run is retried by the next one. A scheduled run
+# that GitHub starts hours late (outside 20:00-24:00 KST) skips instead of posting in the daytime.
 # Each run builds a draft from the verified deals: slides (4:5), a reel (9:16) and the caption, kept as
 # the run's "social-draft" artifact and shown on the run page.
 #
