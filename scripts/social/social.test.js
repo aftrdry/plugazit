@@ -2,6 +2,7 @@ import fs from 'node:fs';
 // Instagram post selection, captions and slide HTML (scripts/social).
 import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, krw, describe, descriptionKey, pickHashtags } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
+import { daysLeft } from './instagram.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { metricValues, kstDate } from './insights.js';
 import { resolveMediaUrl, parseDealIds, pickNamedDeals } from './manual-reel.js';
@@ -115,6 +116,12 @@ eq('slide: advertising notice on the cover (seen before swiping)', coverSlide('f
 eq('slide: advertising notice on the last slide', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('광고 · 제휴 링크 포함'), true);
 eq('slide: text is escaped', html.includes('<script>x</script>'), false);
 eq('slide: cover lists every item', cards.every(c => coverSlide('reel', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes(c.title)), true);
+{
+  const dup = [{ brand: 'Waves', title: 'Waves Tune Real-Time', rate: 82 }, { brand: 'Sonnox', title: 'Sonnox Producer Power Bundle', rate: 84 }, { brand: 'Brainworx', title: 'bx_saturator V2', rate: 85 }];
+  const html = coverSlide('feed', { kind: 'deals', cards: dup, dateLabel: 'd', logoUrl: '' });
+  eq('slide: cover never shows the brand twice', /Waves Waves|Sonnox Sonnox/.test(html), false);
+  eq('slide: cover adds the brand when the title lacks it', html.includes('Brainworx bx_saturator V2'), true);
+}
 eq('slide: outro points to the site', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('plugazit.com'), true);
 
 // access token hygiene and host choice
@@ -180,4 +187,9 @@ eq('reel: an id that is not an active deal stops the post', missingRefused, 'not
   eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[2] !== '', true);
 }
 
+// --- token expiry warning
+eq('token: 0 means never expires', daysLeft(0), null);
+eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.parse('2026-12-13T00:00:00Z')), 57);
+
 done();
+

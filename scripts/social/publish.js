@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
 import { scheduledSkipReason } from './select.js';
-import { igEnv, verifyAccount, publishCarousel, publishReel, permalink } from './instagram.js';
+import { igEnv, verifyAccount, publishCarousel, publishReel, permalink, tokenExpiry } from './instagram.js';
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);
@@ -36,6 +36,16 @@ if (process.env.SOCIAL_ONCE_PER_DAY === 'true') {
 const env = igEnv(); // fails early, before uploading, when the Instagram secrets are missing
 const account = await verifyAccount(env);
 console.log(`[SOCIAL] publishing as @${account.username || account.id} via ${env.host}`);
+const expiry = await tokenExpiry(env);
+if (expiry.known) {
+  if (expiry.days === null) console.log(`[SOCIAL] token: ${expiry.type || 'token'}, never expires`);
+  else {
+    const when = new Date(expiry.expiresAt * 1000).toISOString().slice(0, 10);
+    console.log(`[SOCIAL] token: ${expiry.type || 'token'}, expires ${when} (${expiry.days} days left)`);
+    // GitHub shows ::warning:: on the run page; the weekly check reads this line too.
+    if (expiry.days <= 14) console.log(`::warning::Instagram token expires ${when} (${expiry.days} days). Replace IG_ACCESS_TOKEN (docs/instagram.md).`);
+  }
+} else if (expiry.error) console.log(`[SOCIAL] token expiry not checked: ${expiry.error}`);
 await ensureBucket();
 const stamp = manifest.created_at.replace(/[:.]/g, '-');
 const folder = `posts/${stamp}`;

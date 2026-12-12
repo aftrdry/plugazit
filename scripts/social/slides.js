@@ -1,3 +1,4 @@
+import { productName } from './select.js';
 // HTML for each slide of a post, in the site's look (black, white hairlines, sale red, Pretendard).
 // One template for both sizes: feed 1080x1350 (4:5) and reels 1080x1920 (9:16).
 export const SIZES = {
@@ -63,7 +64,7 @@ function page(size, body, logoUrl, { ad = false } = {}) {
 export function coverSlide(size, { kind, cards, dateLabel, logoUrl }) {
   const head = kind === 'free' ? '새로 나온<br>무료 플러그인' : `오늘의<br>플러그인 할인<br>TOP ${cards.length}`;
   const kicker = kind === 'free' ? 'FREE THIS WEEK' : 'TODAY’S DEALS';
-  const list = cards.map(c => `<div><span>${esc(c.brand)} ${esc(c.title)}</span><span>${c.isFree ? 'FREE' : `−${c.rate}%`}</span></div>`).join('');
+  const list = cards.map(c => `<div><span>${esc(productName(c))}</span><span>${c.isFree ? 'FREE' : `−${c.rate}%`}</span></div>`).join('');
   return page(size, `<div class="cover"><div class="kicker">${kicker}</div><div class="headline">${head}</div>
     <div class="date">${esc(dateLabel)}</div><div class="list">${list}</div></div>
     <div class="foot"><span>밀어서 보기 →</span><b>plugazit.com</b></div>`, logoUrl, { ad: true }); // first slide: label seen before swiping
