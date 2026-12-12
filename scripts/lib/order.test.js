@@ -93,6 +93,15 @@ eq('inactive rows do not count', createDiversityGate([{ brand: 'A', title: 'X', 
   const days = new Set(['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'].map(seed => diversifyOrder(items, { seed })[0].brand));
   eq('order: the first brand rotates over days', days.size > 1, true);
 }
+{
+  // Sample packs / expansions are counted apart from a brand's plugins (contentBrandMax).
+  const plugins = Array.from({ length: 15 }, (_, i) => ({ brand: 'Native Instruments', title: `Plugin${i}`, is_free: false, category: 'Synths & Instruments' }));
+  const g = createDiversityGate(plugins);
+  eq('content: brand cap for plugins reached', g.check({ brand: 'Native Instruments', title: 'Another Synth', is_free: false, category: 'Synths & Instruments' }), 'brand cap 15 for Native Instruments');
+  eq('content: expansions still fit beside 15 plugins', g.check({ brand: 'Native Instruments', title: 'Borough Chops (Maschine Expansion)', is_free: false, category: 'Sample Packs & Presets' }), '');
+  for (let i = 0; i < 8; i++) g.add({ brand: 'Native Instruments', title: `Pack${i} (Leap Expansion)`, is_free: false, category: 'Sample Packs & Presets' });
+  eq('content: own cap of 8', g.check({ brand: 'Native Instruments', title: 'Extra (Leap Expansion)', is_free: false, category: 'Sample Packs & Presets' }), 'content cap 8 for Native Instruments');
+}
 eq('daily seed is the local date', dailySeed(new Date(2026, 11, 9, 23, 30)), '2026-12-09');
 eq('default caps', [DEFAULT_CAPS.brandMax, DEFAULT_CAPS.freeBrandMax, DEFAULT_CAPS.seriesMax], [15, 4, 3]);
 

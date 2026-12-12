@@ -615,7 +615,7 @@ async function fetchLiveProductPageData(productUrl) {
 // only loosens the caps for this run.
 async function fetchActiveRowsForGate() {
   try {
-    const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=brand,title,is_free&is_active=eq.true&limit=2000`, {
+    const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=brand,title,is_free,category&is_active=eq.true&limit=2000`, {
       headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
     });
     if (!res.ok) return [];
@@ -1136,7 +1136,7 @@ async function syncDeals() {
   try {
     const storeDiscovered = await discoverStoreLinksWithPlaywright(browser);
     candidates.push(...storeDiscovered);
-    // Official brand stores (UAD, Plugin Alliance, iZotope, Soundtoys, Acustica Audio).
+    // Official brand stores (UAD, Plugin Alliance, iZotope, Soundtoys, Acustica Audio, film-score makers, NI expansions).
     const brandMax = Number(process.env.BRAND_SOURCE_MAX) > 0 ? Number(process.env.BRAND_SOURCE_MAX) : DEFAULT_MAX_PER_SOURCE;
     candidates.push(...await discoverBrandStoreCandidates(browser, { max: brandMax, freebies: autoFreebies }));
 

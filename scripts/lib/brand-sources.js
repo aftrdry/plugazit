@@ -72,6 +72,7 @@ export const SHOPIFY_SOURCES = [
     collection: 'all',
     brand: null,
     include: { tags: /^(?:cinematic|genre-cinematic|genre-orchestral|orchestral)$/i },
+    exclude: { tags: /expansions$/i }, // expansions are collected by the source below
     vendors: /^(?:native instruments|heavyocity(?: media)?|spitfire audio|orchestral tools|8dio|cinesamples|projectsam|sonokinetic|strezov sampling|soundiron|sonuscore|soniccouture|sample logic|audiobro|output|impact soundworks|evolution series|sonixinema)$/i,
     vendorAlias: { 'heavyocity media': 'Heavyocity' },
     tagSummary: true,
@@ -79,6 +80,29 @@ export const SHOPIFY_SOURCES = [
     reseller: true, // sells other makers' products: dropped when the maker's store has the same one
     pages: 6, // 1,000+ products
     max: 30
+  },
+
+  // Sample packs / presets: Native Instruments' own expansions (checked 2026-12-12). Only NI-made ones
+  // (the store also sells third-party Leap packs) and only for NI software; the Akai MPC editions need
+  // other makers' hardware and are left out. The title gets the product line, so the site files it under
+  // Sample Packs & Presets from the title alone ("140 Bass" alone reads as a bass instrument).
+  {
+    name: 'Native Instruments (Expansions)',
+    origin: 'https://www.native-instruments.com',
+    collection: 'all',
+    brand: 'Native Instruments',
+    vendors: /^native instruments$/i,
+    include: { tags: /^(?:maschine-expansions|massive-x-expansions|leap-expansions)$/i },
+    excludeTitle: /\bbundle\b/i, // bundles add plugins ("Italo Disco Bundle": samples, loops and plugins)
+    titleSuffix: [
+      [/^massive-x-expansions$/i, 'Massive X Expansion'],
+      [/^leap-expansions$/i, 'Leap Expansion'],
+      [/^maschine-expansions$/i, 'Maschine Expansion']
+    ],
+    titleFromFeed: true,
+    freebies: false, // NI's free products are already read by the source above
+    pages: 6,
+    max: 8
   }
 ];
 
@@ -138,6 +162,14 @@ export function productsJsonUrl(source, page = 1) {
   return `${source.origin}/collections/${source.collection}/products.json?limit=250&page=${page}`;
 }
 
+// Product line for a title, from the store's own tags (source.titleSuffix: [[tagRx, label], ...]).
+function titleSuffixFor(source, tags) {
+  for (const [rx, label] of source.titleSuffix || []) {
+    if (tags.some(t => rx.test(String(t).trim()))) return label;
+  }
+  return '';
+}
+
 // products.json -> sale candidates, best first.
 // Only the default (first) variant counts: that is the one the product page shows first.
 export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_MAX_PER_SOURCE } = {}) {
@@ -154,7 +186,9 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
     if (tags.some(t => EXCLUDE_TAG_RX.test(t.trim()))) continue;
     if (EXCLUDE_TYPE_RX.test(p.product_type || '')) continue;
     if (EXCLUDE_TITLE_RX.test(p.title)) continue;
+    if (source.excludeTitle && source.excludeTitle.test(p.title)) continue;
     if (source.include && source.include.tags && !tags.some(t => source.include.tags.test(t.trim()))) continue;
+    if (source.exclude && source.exclude.tags && tags.some(t => source.exclude.tags.test(t.trim()))) continue;
     const vendor = String(p.vendor || '').trim();
     if (source.vendors && !source.vendors.test(vendor)) continue;
 
@@ -164,10 +198,15 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
 
     const alias = source.vendorAlias && source.vendorAlias[vendor.toLowerCase()];
     const brand = source.brand || alias || vendor || source.name;
+    const suffix = titleSuffixFor(source, tags);
+    const baseTitle = String(p.title).trim();
+    const title = suffix && !baseTitle.toLowerCase().includes(suffix.toLowerCase()) ? `${baseTitle} (${suffix})` : baseTitle;
     const typeTags = tags.filter(t => /^(?:category|type|instrument|effect)/i.test(t) || (source.tagSummary && FILM_TAG_RX.test(t.trim())))
       .map(t => (source.tagSummary ? `tag:${t.trim()}` : t)).join(' ');
     out.push({
-      title: String(p.title).trim(),
+      title,
+      line: suffix,
+      publishedAt: Date.parse(p.published_at || p.created_at || '') || 0,
       summary: [p.product_type, typeTags, String(p.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)].filter(Boolean).join(' · '),
       link,
       feedName: source.name,
@@ -180,6 +219,16 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
   }
 
   out.sort((a, b) => b.hint.discount_rate - a.hint.discount_rate || b.hint.original_price - a.hint.original_price);
+  if (source.titleSuffix) {
+    // Expansions mostly share one sale price: newest first, then the product lines take turns
+    // (Maschine, Massive X, Leap), so a run of one line in name order does not fill the source.
+    out.sort((a, b) => b.hint.discount_rate - a.hint.discount_rate || b.publishedAt - a.publishedAt);
+    const lines = new Map();
+    for (const c of out) { if (!lines.has(c.line)) lines.set(c.line, []); lines.get(c.line).push(c); }
+    const queues = [...lines.values()];
+    out.length = 0;
+    for (let i = 0; queues.some(q => i < q.length); i++) for (const q of queues) if (q[i]) out.push(q[i]);
+  }
   // Same rules as the sync's diversity gate (deal-order.js), inside one store: at most a few items of
   // one product line (eight "Mosaic" add-ons at the same discount would otherwise fill the source),
   // no upgrade-only offers, no second listing of one product.
@@ -325,7 +374,7 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
       const cands = shopifyCandidatesFromProducts(products, source, { max: Math.min(source.max || max, max * 2) });
       log.log(`[DISCOVER] ${source.name}: ${products.length} products, ${cands.length} sale candidates`);
       found.push(...cands);
-      if (Array.isArray(freebies)) {
+      if (Array.isArray(freebies) && source.freebies !== false) {
         const free = shopifyFreebiesFromProducts(products, source);
         if (free.length) log.log(`[DISCOVER] ${source.name}: ${free.length} free products to check`);
         freebies.push(...free);

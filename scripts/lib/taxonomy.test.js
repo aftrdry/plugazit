@@ -60,6 +60,13 @@ eq('Free: SPAN (analyzer) -> Free Mixing', f('SPAN (Real-Time FFT Audio Spectrum
 eq('Free: TONE3000 -> Free Samples/Presets', f('TONE3000 NAM Profiles & IR Library', 'TONE3000', 'Sample Packs & Presets'), ['free', 'Free Samples/Presets', 'samples']);
 eq('Free: Decent Sampler -> Free Synths', f('Decent Sampler (Sample Player Plugin)', 'Decent Samples', 'Synths & Instruments'), ['free', 'Free Synths', 'synth']);
 
+// --- Native Instruments expansions (title carries the product line) are sample/preset content
+const ni = t => { const r = classifyDeal({ title: t, brand: 'Native Instruments', category: '', url: 'https://www.native-instruments.com/products/x', isFree: false }); return [r.cat, r.sub, r.dbCategory]; };
+eq('NI: Massive X expansion -> Presets', ni('140 Bass (Massive X Expansion)'), ['samples', 'Presets', 'Sample Packs & Presets']);
+eq('NI: Leap expansion -> Drum Kits / Loops', ni('Songwriter Drums (Leap Expansion)'), ['samples', 'Drum Kits / Loops', 'Sample Packs & Presets']);
+eq('NI: Maschine expansion -> Sample Packs', ni('Borough Chops (Maschine Expansion)'), ['samples', 'Sample Packs', 'Sample Packs & Presets']);
+eq('NI: Massive X itself stays a synth', ni('Massive X')[0], 'synth');
+
 // --- every live deal (snapshot of the 58 active rows) gets a valid category and a listed sub
 const rows = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'current-deals.json'), 'utf8'));
 const bad = [];

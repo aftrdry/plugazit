@@ -61,6 +61,24 @@ kept once, from the maker's own store (`dedupeCandidatesByProduct`).
 
 The list of blocked sources also lives in code: `BLOCKED_BRAND_SOURCES` in `scripts/lib/brand-sources.js`.
 
+### Sample packs & presets (official expansions only)
+
+Sample packs and presets are listed only from a maker's own store and only for the maker's own
+software. Third-party pack shops (ADSR, Loopmasters, Cymatics, ...) and titles such as "sample pack",
+"loops" or "preset pack" stay blocked (`NON_STANDARD_NOISE_RX`), as before.
+
+| Source | Where | Rule | Status (2026-12-12) |
+|---|---|---|---|
+| Native Instruments expansions | `native-instruments.com/collections/all/products.json` | tags `maschine-expansions` / `massive-x-expansions` / `leap-expansions`, vendor Native Instruments only (no third-party Leap packs, no Akai MPC editions, no bundles); the title gets the product line, e.g. "Borough Chops (Maschine Expansion)"; up to 8 per run, the lines take turns, newest first | ✅ automatic. 279 expansions at −50% in the holiday sale; 4 pages checked by hand, price and image read correctly |
+| Toontrack EZX/SDX, IK Multimedia TONEX/AmpliTube packs, Arturia sound banks | `toontrack.com`, `ikmultimedia.com`, `arturia.com` | — | ⏳ not added yet: toontrack.com and ikmultimedia.com are not reachable from the session that wrote this, so their store markup has not been checked |
+
+Classification: "Massive X Expansion" → Presets, "Leap Expansion" → Drum Kits / Loops,
+"Maschine Expansion" → Sample Packs. A brand's sample/preset items have their own cap
+(`contentBrandMax`: 8), so they do not take the places of its plugins (`brandMax`: 15).
+
+On the site, the 샘플팩 / 프리셋 tab is shown only while it has at least one paid item (free ones are
+listed under FREE); when it empties, a visitor on that tab is moved to 전체.
+
 ### Ways to cover the ❌ sources
 
 - **Store pages at a reseller.** FabFilter and Neural DSP products sold on Plugin Boutique / Sweetwater
