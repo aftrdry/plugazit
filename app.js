@@ -1595,10 +1595,7 @@ async function pullLatestCloudPreferences() {
       currentUser = data.user;
       const changed = applyCloudPreferencesFromUser(data.user);
       if (changed) {
-        if (!dealsData.some(d => d.cat === "samples")) {
-      dealsData.push(...existingSampleDeals);
-    }
-    updateSavedDealCountBadge();
+        updateSavedDealCountBadge();
         updateScrappedPostCountBadge();
         updateCartCountBadge();
         if (currentActivePage === 'deals') renderDeals();
@@ -2269,7 +2266,6 @@ async function autoFetchDealOgImage() {
 }
 
 async function fetchDealsFromSupabase() {
-  const existingSampleDeals = dealsData.filter(d => d.cat === "samples");
   dealsData.length = 0;
   if (!supabaseClient) { renderDeals(); return; }
   const nowMs = Date.now();
@@ -2528,9 +2524,25 @@ function goToDealPage(page) {
   }
 }
 
+// The Samples & Presets tab shows only while it has paid items (free ones are listed under FREE).
+function updateSamplesChipVisibility() {
+  const chip = document.getElementById('btnMainCatSamples');
+  if (!chip) return;
+  const has = dealsData.some(d => d.cat === 'samples');
+  chip.hidden = !has;
+  if (!has && currentMainCat === 'samples') {
+    document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('btnMainCatAll')?.classList.add('active');
+    currentMainCat = 'all';
+    currentSubCat = (subCategories.all || [])[0] || '';
+    renderSubCategories();
+  }
+}
+
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
   if (!container) return;
+  updateSamplesChipVisibility();
   const searchKeyword = (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase();
   const sortOption = document.getElementById('dealSortOption')?.value || 'recommended';
   const savedDealIds = getSavedDealIds();

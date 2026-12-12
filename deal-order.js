@@ -17,7 +17,8 @@
   'use strict';
 
   var DEFAULT_CAPS = {
-    brandMax: 15,      // active paid deals per brand
+    brandMax: 15,      // active paid deals per brand (plugins and instruments)
+    contentBrandMax: 8, // active paid sample packs / presets / expansions per brand, counted apart from its plugins
     freeBrandMax: 4,   // active freebies per brand
     seriesMax: 3,      // active paid deals per brand product line
     // Lines whose members are separate hardware emulations, not add-ons of one product.
@@ -61,6 +62,12 @@
     return brandKey(brand) + '|' + titleWords(brand, t).join(' ');
   }
 
+  // Sample packs, presets and expansions (deals.category "Sample Packs & Presets") have their own
+  // per-brand count, so a maker's expansions do not use up the places of its plugins.
+  function isContent(item) {
+    return /sample|preset/i.test(String((item && item.category) || ''));
+  }
+
   function isUpgradeOffer(title) {
     return UPGRADE_RX.test(String(title || ''));
   }
@@ -87,8 +94,8 @@
   }
 
   /**
-   * rows: active deals ({ brand, title, is_free }). Returns
-   * { check(item) -> '' | reason, add(item) }, item = { brand, title, is_free }.
+   * rows: active deals ({ brand, title, is_free, category }). Returns
+   * { check(item) -> '' | reason, add(item) }, item = { brand, title, is_free, category }.
    */
   function createDiversityGate(rows, caps) {
     var c = capsWith(caps);
@@ -106,7 +113,9 @@
           return '';
         }
         if (isUpgradeOffer(item.title)) return 'upgrade-only offer';
-        if ((paid[b] || 0) >= c.brandMax) return 'brand cap ' + c.brandMax + ' for ' + item.brand;
+        if (isContent(item)) {
+          if ((paid[b + '#content'] || 0) >= c.contentBrandMax) return 'content cap ' + c.contentBrandMax + ' for ' + item.brand;
+        } else if ((paid[b] || 0) >= c.brandMax) return 'brand cap ' + c.brandMax + ' for ' + item.brand;
         var s = seriesKey(item.brand, item.title);
         var lim = seriesLimit(c, b, s);
         if (s && (series[b + '|' + s] || 0) >= lim) return 'series cap ' + lim + ' for ' + item.brand + ' "' + s + '"';
@@ -116,7 +125,8 @@
         var b = brandKey(item.brand);
         products[productKey(item.brand, item.title)] = true;
         if (item.is_free) { free[b] = (free[b] || 0) + 1; return; }
-        paid[b] = (paid[b] || 0) + 1;
+        var pb = isContent(item) ? b + '#content' : b;
+        paid[pb] = (paid[pb] || 0) + 1;
         var s = seriesKey(item.brand, item.title);
         if (s) series[b + '|' + s] = (series[b + '|' + s] || 0) + 1;
       }

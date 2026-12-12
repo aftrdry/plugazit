@@ -97,6 +97,27 @@ eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.
   eq('store candidates: 3 Mosaic add-ons at most, other lines kept', titles, ['GRAVITY', 'Mosaic Bass', 'Mosaic Keys', 'Mosaic Leads']); // deepest discount first
 }
 
+// --- NI expansions (trimmed from the real native-instruments.com feed, 2026-12-12)
+{
+  const prod = (handle, title, tag, published, vendor = 'Native Instruments', price = 24.5, compare = 49) => ({ handle, title, vendor, product_type: '', tags: [tag, 'sounds'], published_at: published, variants: [{ price: String(price), compare_at_price: String(compare), available: true }] });
+  const products = [
+    prod('amplified-funk', 'Amplified Funk', 'maschine-expansions', '2020-01-01T00:00:00Z'),
+    prod('borough-chops', 'Borough Chops', 'maschine-expansions', '2025-06-01T00:00:00Z'),
+    prod('anima-ascent', 'Anima Ascent', 'maschine-expansions', '2021-01-01T00:00:00Z'),
+    prod('140-bass', '140 Bass', 'massive-x-expansions', '2023-01-01T00:00:00Z', 'Native Instruments', 7.5, 15),
+    prod('songwriter-drums', 'Songwriter Drums', 'leap-expansions', '2024-01-01T00:00:00Z', 'Native Instruments', 9.5, 19),
+    prod('60s-guitar', '60s Guitar', 'leap-expansions', '2025-09-01T00:00:00Z', 'Image Sounds', 19.5, 39),
+    prod('analog-dreams-mpc', 'Analog Dreams MPC Edition', 'mpc-editions', '2025-09-01T00:00:00Z', 'Native Instruments', 14.5, 29),
+    prod('italo-disco-bundle', 'Italo Disco Bundle', 'leap-expansions', '2026-01-01T00:00:00Z', 'Native Instruments', 44.5, 117),
+    prod('damage', 'Damage', 'cinematic', '2019-01-01T00:00:00Z', 'Native Instruments', 99, 299)
+  ];
+  const titles = shopifyCandidatesFromProducts(products, src('Native Instruments (Expansions)'), { max: 4 }).map(c => c.title);
+  eq('NI expansions: NI-made only, no bundles, lines take turns, newest first, product line in the title',
+    titles, ['Borough Chops (Maschine Expansion)', 'Songwriter Drums (Leap Expansion)', '140 Bass (Massive X Expansion)', 'Anima Ascent (Maschine Expansion)']);
+  const cine = shopifyCandidatesFromProducts([...products, { ...products[0], tags: ['maschine-expansions', 'cinematic'] }], src('Native Instruments (Cinematic)'), { max: 10 }).map(c => c.title);
+  eq('NI cinematic source leaves expansions to the expansions source', cine, ['Damage']);
+}
+
 // --- free products in store feeds (trimmed from the real 8dio.com and native-instruments.com feeds, 2026-12-09)
 {
   const prod = (handle, title, extra = {}) => ({ handle, title, vendor: 'Native Instruments', product_type: '', tags: [], published_at: '2025-01-01T00:00:00Z', variants: [{ price: '0.00', compare_at_price: null, available: true }], ...extra });

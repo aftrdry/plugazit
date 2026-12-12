@@ -326,6 +326,7 @@ nav {
 .cat-chip:hover {
   background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover); transform: translateY(-1px);
 }
+.cat-chip[hidden] { display: none !important; }
 .cat-chip.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
 }
