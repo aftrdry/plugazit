@@ -93,6 +93,10 @@ export const SHOPIFY_SOURCES = [
     vendors: /^ik multimedia$/i,
     excludeTitle: /\b(?:add-?on|total\s+studio)\b/i,
     titleFromFeed: true, // product <h1> is upper case ("AMPLITUBE 5")
+    // Some edition pages (AmpliTube 5 MAX v2, SampleTank 4 MAX…) open the product family's page, whose
+    // headline price is the base edition's. The feed (USD on the sync runner) is right there, so an item
+    // is only added when the page and the feed agree.
+    requireHintMatch: true,
     pages: 2,
     max: 20
   },
@@ -299,6 +303,7 @@ export function shopifyCandidatesFromProducts(products, source, { max = DEFAULT_
       hint: { sale_price: sale, original_price: orig, discount_rate: Math.floor(((orig - sale) / orig) * 100) },
       priority: !!(source.priority && source.priority.test(`${p.title} ${p.vendor || ''}`)),
       titleFromFeed: !!source.titleFromFeed,
+      requireHintMatch: !!source.requireHintMatch,
       reseller: !!source.reseller
     });
   }

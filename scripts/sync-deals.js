@@ -1190,6 +1190,11 @@ async function syncDeals() {
           continue;
         }
         const mismatch = hintMismatch(cand.hint, verified);
+        if (mismatch && cand.requireHintMatch) {
+          console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
+          skipped++;
+          continue;
+        }
         if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
         pricing = {
           original_price: verified.original_price,
@@ -1207,6 +1212,11 @@ async function syncDeals() {
           continue;
         }
         const mismatch = hintMismatch(cand.hint, verified);
+        if (mismatch && cand.requireHintMatch) {
+          console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
+          skipped++;
+          continue;
+        }
         if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
         pricing = {
           original_price: verified.original_price,
