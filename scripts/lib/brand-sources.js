@@ -363,8 +363,18 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
       page = await browser.newPage({ userAgent: UA });
       const products = [];
       for (let n = 1; n <= (source.pages || 4); n++) {
-        const resp = await page.goto(productsJsonUrl(source, n), { waitUntil: 'domcontentloaded', timeout: 25000 });
-        if (!resp || !resp.ok()) break;
+        const url = productsJsonUrl(source, n);
+        let resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        // A store can refuse one runner for a while (403/429/5xx); wait and try that page once more.
+        if (resp && [403, 429, 500, 502, 503, 504].includes(resp.status())) {
+          log.warn(`[DISCOVER] ${source.name}: page ${n} answered ${resp.status()}, retrying in 20 s`);
+          await page.waitForTimeout(20000);
+          resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        }
+        if (!resp || !resp.ok()) {
+          log.warn(`[DISCOVER] ${source.name}: page ${n} answered ${resp ? resp.status() : 'no response'}; stopping this store`);
+          break;
+        }
         let json = null;
         try { json = JSON.parse(await resp.text()); } catch { json = null; }
         const batch = json && Array.isArray(json.products) ? json.products : [];
