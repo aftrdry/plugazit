@@ -54,6 +54,26 @@ async function call(env, pathPart, params = {}, method = 'POST') {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Days until a Facebook Login (EAA) token stops working: null = never expires (a Page token made from a
+// long-lived user token) or unknown. A plain long-lived user token lasts 60 days, and posting then stops
+// with code 190, so publish.js warns two weeks ahead. Never throws.
+export function daysLeft(expiresAtSec, nowMs = Date.now()) {
+  const t = Number(expiresAtSec);
+  if (!Number.isFinite(t) || t <= 0) return null;
+  return Math.floor((t * 1000 - nowMs) / 86400000);
+}
+export async function tokenExpiry(env) {
+  if (!/^EAA/.test(env.token)) return { known: false };
+  try {
+    const d = (await call(env, 'debug_token', { input_token: env.token }, 'GET')).data || {};
+    const ends = [d.expires_at, d.data_access_expires_at].map(Number).filter(n => Number.isFinite(n) && n > 0);
+    const soonest = ends.length ? Math.min(...ends) : 0;
+    return { known: true, type: d.type || '', expiresAt: soonest, days: daysLeft(soonest) };
+  } catch (e) {
+    return { known: false, error: e.message };
+  }
+}
+
 export async function waitFinished(env, containerId, { timeoutMs = 300000 } = {}) {
   const start = Date.now();
   for (;;) {

@@ -34,6 +34,9 @@ on:
       from_run:
         description: 'Optional: id of an earlier run whose draft to publish again (e.g. as a carousel), instead of building a new one'
         default: ''
+      deal_ids:
+        description: 'Optional: exactly these deal ids, in order (e.g. 384,219,195), e.g. to re-post a corrected post; the 14-day rule is not applied'
+        default: ''
       once_per_day:
         description: 'true = behave like a scheduled run: post only 20:00-24:00 KST and only once per KST day (used by the Supabase scheduler)'
         default: 'false'
@@ -51,7 +54,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -68,7 +71,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/social/build-post.js --out social-out --kind "${{ inputs.kind || 'auto' }}" ${{ (github.event_name == 'schedule' || inputs.once_per_day == 'true') && '--once-per-day' || '' }}
+          DEAL_IDS: ${{ inputs.deal_ids }}
+        run: node scripts/social/build-post.js --out social-out --kind "${{ inputs.kind || 'auto' }}" --ids "$DEAL_IDS" ${{ (github.event_name == 'schedule' || inputs.once_per_day == 'true') && '--once-per-day' || '' }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -90,7 +94,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - uses: actions/download-artifact@v4
         with:

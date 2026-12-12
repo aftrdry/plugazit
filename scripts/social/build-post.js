@@ -1,15 +1,16 @@
 // Builds today's Instagram post (draft): picks the deals, renders the slides and the reel, writes
 // manifest.json + caption.txt into the output folder. Publishing is a separate step (publish.js).
 //
-//   node scripts/social/build-post.js --out social-out [--kind auto|deals|free] [--no-reel]
+//   node scripts/social/build-post.js --out social-out [--kind auto|deals|free] [--no-reel] [--ids 12,34,56]
 //        [--data rows.json] [--history history.json]   (local runs without Supabase credentials)
 //        [--krw-rate 1449]                            (fixed KRW rate instead of fetching the day's)
 import fs from 'fs';
 import path from 'path';
-import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption } from './select.js';
+import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption, productName } from './select.js';
 import { renderPost } from './render.js';
 import { fetchKrwRate } from './fx.js';
 import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
+import { parseDealIds, pickNamedDeals } from './manual-reel.js';
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);
@@ -35,8 +36,13 @@ if (skipReason) {
 
 let kind = String(arg('kind', 'auto'));
 if (kind === 'auto') kind = pickPostKind(rows, { now, history });
-// A few spare candidates: a deal whose picture does not load is passed over.
-const candidates = kind === 'free' ? selectFreebies(rows, { now, history, count: 12 }) : selectDeals(rows, { now, history, count: 12 });
+// --ids 384,219,195: exactly these active deals, in this order (re-posting a corrected post); the
+// 14-day history rule is not applied. Otherwise a few spare candidates: a deal whose picture does
+// not load is passed over.
+const namedIds = parseDealIds(arg('ids') === true ? '' : arg('ids'));
+const candidates = namedIds.length ? pickNamedDeals(rows, namedIds)
+  : (kind === 'free' ? selectFreebies(rows, { now, history, count: 12 }) : selectDeals(rows, { now, history, count: 12 }));
+if (namedIds.length && candidates.every(r => r.is_free)) kind = 'free';
 const picked = [];
 for (const r of candidates) {
   if (picked.length >= 5) break;
@@ -71,7 +77,7 @@ const manifest = {
 };
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
 fs.writeFileSync(path.join(outDir, 'caption.txt'), caption);
-console.log(`[SOCIAL] ${kind} post: ${cards.map(c => `${c.brand} ${c.title}`).join(' | ')}`);
+console.log(`[SOCIAL] ${kind} post: ${cards.map(productName).join(' | ')}`);
 console.log(`[SOCIAL] ${rendered.feed.length} feed slides${rendered.reel ? ' + reel.mp4' : ''} in ${outDir}`);
 if (rendered.brokenImages.length) console.log(`[SOCIAL] product images that did not load (fallback text shown): ${rendered.brokenImages.join(', ')}`);
 
