@@ -1737,8 +1737,11 @@ function resetToHome() {
     allBtn.classList.add('active');
   }
   renderSubCategories();
+  // The logo always lands on the first page of all deals, at the very top, whatever page was open.
+  currentDealPage = 1;
   renderDeals();
   showPage('deals');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function isUserAdmin(user) {
   const role = user?.app_metadata?.role || user?.user_metadata?.role || '';
