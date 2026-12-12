@@ -2414,6 +2414,7 @@ function setMainCategory(cat, el) {
   document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
   currentMainCat = cat;
+  logSiteEvent('category_view', { category: cat });
   const subs = subCategories[cat] || [];
   currentSubCat = subs.length > 0 ? subs[0] : '';
   renderSubCategories();
@@ -2634,7 +2635,7 @@ function renderDeals() {
             </div>
             <div style="display:flex; gap:0.45rem; width:100%;">
               <button type="button" class="nav-btn ${isInCart ? 'active' : ''}" style="padding:0.76rem 0.78rem; display:inline-flex; align-items:center; justify-content:center;" title="Deal Bag" onclick="toggleCartDeal(${safeDealId}, event)">${getCartIconSvg(isInCart)}</button>
-              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); window.open(${jsArg(safeStoreUrl)}, '_blank', 'noopener')">${escapeHtml(t('buyCta'))}</button>
+              <button type="button" class="btn-buy" style="flex:1;" onclick="event.stopPropagation(); logStoreClick(${safeDealId}, ${jsArg(safeStoreUrl)}); window.open(${jsArg(safeStoreUrl)}, '_blank', 'noopener')">${escapeHtml(t('buyCta'))}</button>
             </div>
           </div>
         </div>
@@ -2723,6 +2724,7 @@ function updatePriceChartTooltip(dealId, dateStr, seasonStr, priceVal, offRate) 
 function openDealDetailModal(id, skipHistory = false) {
   const deal = dealsData.find(d => String(d.id) === String(id));
   if (!deal || isDealExpired(deal)) return;
+  if (!skipHistory) logSiteEvent('deal_open', { dealId: deal.dbRowId ?? deal.id, category: deal.cat });
   currentOpenDealId = deal.id;
   const isFree = isFreeDealItem(deal);
   const effectivePrice = isFree ? 0 : deal.discountPrice;
@@ -2779,11 +2781,11 @@ function openDealDetailModal(id, skipHistory = false) {
     ? `<div style="display:flex; gap:0.35rem; align-items:center;"><button type="button" class="nav-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="startEditDealItem(${safeDealId})">수정</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.32rem 0.7rem; font-size:0.76rem; white-space:nowrap;" onclick="deleteDealItem(${safeDealId})">${escapeHtml(t('btnDeleteShort'))}</button></div>`
     : '';
 
-  const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="sponsored noopener" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
+  const storeCtaHtml = `<a href="${escapeHtml(safeStoreUrl)}" target="_blank" rel="sponsored noopener" onclick="logStoreClick(${safeDealId}, this.href)" class="btn-buy" style="flex:1; padding:0.88rem; font-size:0.92rem;">${escapeHtml(t('detailStoreCta'))}</a>`;
 
   const crossStoreData = buildCrossStoreLinks(deal);
   const crossStoreButtonsHtml = crossStoreData.stores.map(st => `
-    <a href="${escapeHtml(st.url)}" target="_blank" rel="sponsored noopener" class="nav-btn" style="padding:0.62rem 0.85rem; text-decoration:none; text-align:center; font-weight:600;">${escapeHtml(st.name)} →</a>
+    <a href="${escapeHtml(st.url)}" target="_blank" rel="sponsored noopener" onclick="logStoreClick(${safeDealId}, this.href)" class="nav-btn" style="padding:0.62rem 0.85rem; text-decoration:none; text-align:center; font-weight:600;">${escapeHtml(st.name)} →</a>
   `).join('');
 
   const crossStoreCompareHtml = `
@@ -4289,6 +4291,61 @@ function initScrollSpreadMotion() {
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Anonymous usage events (site_events table): page views, opened deals, store clicks, categories.
+// No cookies, no IP, no account id. "session" is a random id in this tab's sessionStorage only.
+// The traffic source (utm_source, else the referring site, else "direct") is read once at load,
+// before the address bar is cleaned, and kept for the tab's session.
+// ---------------------------------------------------------------------------------------------
+const SITE_EVENT_SOURCE = (() => {
+  try {
+    const kept = sessionStorage.getItem('plugazit_src');
+    if (kept) return kept;
+    const utm = new URLSearchParams(window.location.search).get('utm_source');
+    let src = utm ? utm.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) : '';
+    if (!src && document.referrer) {
+      const host = new URL(document.referrer).hostname.replace(/^www\./, '');
+      if (host && host !== window.location.hostname.replace(/^www\./, '')) src = host.slice(0, 80);
+    }
+    src = src || 'direct';
+    sessionStorage.setItem('plugazit_src', src);
+    return src;
+  } catch (e) { return 'direct'; }
+})();
+
+function siteSessionId() {
+  try {
+    let sid = sessionStorage.getItem('plugazit_sid');
+    if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('plugazit_sid', sid); }
+    return sid;
+  } catch (e) { return ''; }
+}
+
+function logSiteEvent(event, extra = {}) {
+  try {
+    if (!supabaseClient) return;
+    if (!/plugazit\.(com|vercel\.app)$/.test(window.location.hostname)) return; // not from local or preview copies
+    const row = {
+      event,
+      source: SITE_EVENT_SOURCE,
+      device: window.matchMedia('(max-width: 768px)').matches ? 'mobile' : 'desktop',
+      locale: currentLocale,
+      session: siteSessionId()
+    };
+    if (extra.dealId != null && Number.isFinite(Number(extra.dealId))) row.deal_id = Number(extra.dealId);
+    if (extra.category) row.category = String(extra.category).slice(0, 40);
+    if (extra.store) row.store = String(extra.store).slice(0, 80);
+    supabaseClient.from('site_events').insert(row).then(() => {}, () => {});
+  } catch (e) {}
+}
+
+function logStoreClick(dealId, url) {
+  const deal = dealsData.find(d => String(d.id) === String(dealId));
+  let store = '';
+  try { store = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+  logSiteEvent('store_click', { dealId: deal ? (deal.dbRowId ?? deal.id) : null, store, category: deal ? deal.cat : '' });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     const savedTheme = localStorage.getItem('plugazit_theme');
@@ -4303,6 +4360,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentCurrency = LOCALE_TO_CURRENCY[currentLocale] || parsedLocale.currency || 'KRW';
       }
     }
+    logSiteEvent('page_view');
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
 

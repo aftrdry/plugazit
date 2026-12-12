@@ -1,0 +1,36 @@
+name: Instagram Insights
+
+# Once a day (10:17 KST, after the previous evening's post has had a night to collect views), saves the
+# account's and recent posts' Instagram numbers into Supabase (instagram_insights), and deletes
+# anonymous site_events older than a year. Uses the same secrets as the Instagram Post workflow.
+on:
+  schedule:
+    - cron: '17 1 * * *' # 10:17 KST
+  workflow_dispatch:
+
+concurrency:
+  group: instagram-insights
+  cancel-in-progress: false
+
+jobs:
+  insights:
+    if: vars.SOCIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: instagram
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Save insights
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+        run: node scripts/social/insights.js

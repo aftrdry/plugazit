@@ -97,3 +97,8 @@ export async function permalink(env, mediaId) {
     return '';
   }
 }
+
+// Read-only Graph API call (insights.js).
+export function graphGet(env, pathPart, params = {}) {
+  return call(env, pathPart, params, 'GET');
+}

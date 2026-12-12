@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKind, postedToday, kstDay, inPostingWindow, scheduledSkipReason, toCard, buildCaption, krw, describe, descriptionKey, pickHashtags } from './select.js';
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
+import { metricValues, kstDate } from './insights.js';
 import { makeChecker } from '../lib/test-helpers.js';
 
 const { eq, done } = makeChecker();
@@ -148,5 +149,14 @@ eq('window: 00:10 KST next day is outside', inPostingWindow(Date.parse('2026-12-
 eq('skip: late afternoon run', scheduledSkipReason([], Date.parse('2026-12-11T06:49:00Z')), 'outside the 20:00-24:00 KST posting window');
 eq('skip: evening, nothing posted yet', scheduledSkipReason([{ posted_at: '2026-12-10T13:26:00Z' }], Date.parse('2026-12-11T12:07:00Z')), '');
 eq('skip: evening, already posted', scheduledSkipReason([{ posted_at: '2026-12-11T11:50:00Z' }], Date.parse('2026-12-11T12:29:00Z')), 'already posted today (KST)');
+
+// --- insights parsing
+eq('insights: values[] and total_value shapes both read', metricValues({ data: [
+  { name: 'reach', period: 'day', values: [{ value: 3 }, { value: 7 }] },
+  { name: 'profile_views', total_value: { value: 2 } },
+  { name: 'saved', values: [] }
+] }), { reach: 7, profile_views: 2 });
+eq('insights: empty answer', metricValues({}), {});
+eq('insights: KST date', [kstDate(Date.parse('2026-12-11T14:59:00Z')), kstDate(Date.parse('2026-12-11T15:00:00Z'))], ['2026-12-11', '2026-12-12']);
 
 done();
