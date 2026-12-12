@@ -80,9 +80,10 @@ export async function publishCarousel(env, imageUrls, caption) {
   return pub.id;
 }
 
-export async function publishReel(env, videoUrl, caption, { coverUrl = '' } = {}) {
+export async function publishReel(env, videoUrl, caption, { coverUrl = '', thumbOffsetMs = null } = {}) {
   const params = { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true' };
   if (coverUrl) params.cover_url = coverUrl;
+  else if (Number.isFinite(thumbOffsetMs) && thumbOffsetMs >= 0) params.thumb_offset = String(Math.round(thumbOffsetMs));
   const c = await call(env, `${env.userId}/media`, params);
   await waitFinished(env, c.id, { timeoutMs: 600000 });
   const pub = await call(env, `${env.userId}/media_publish`, { creation_id: c.id });

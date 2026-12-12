@@ -187,6 +187,9 @@ export function toCard(row, now = Date.now(), { krwRate = null } = {}) {
   };
 }
 
+// Korean endorsement guidelines want the advertising label where it is seen without tapping "더 보기":
+// the caption's first line starts with AD_LABEL, and the closing line says what the advertising is.
+export const AD_LABEL = '[광고]';
 export const AD_NOTICE = '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.';
 
 // One plain sentence per product, written from the maker's own product page (descriptions.json keeps
@@ -266,10 +269,13 @@ function itemLine(kind, c, i) {
 // Layout: hook line, then every product on its own block (name and price, one plain description)
 // with a blank line between products. Five or more products in two or more parts get part headings.
 // The advertising notice closes the caption.
-export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null } = {}) {
+// intro: optional lines of the owner's own (a hand-made reel's hook), placed right under the first line.
+export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null, intro = '' } = {}) {
   const head = [];
-  if (kind === 'free') head.push(`이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
-  else head.push(`🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
+  if (kind === 'free') head.push(`${AD_LABEL} 이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
+  else head.push(`${AD_LABEL} 🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
+  const introText = String(intro || '').replace(/\r/g, '').replace(/\\n/g, '\n').trim();
+  if (introText) head.push(introText, '');
 
   const parts = GROUPS.map(([key, label]) => ({ label, items: cards.filter(c => (c.group || 'tools') === key) })).filter(p => p.items.length);
   const sectioned = cards.length >= 5 && parts.length >= 2;

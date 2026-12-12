@@ -4,6 +4,7 @@ import { isStoreEndDate, isNotableDeal, selectDeals, selectFreebies, pickPostKin
 import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { metricValues, kstDate } from './insights.js';
+import { resolveMediaUrl, parseDealIds, pickNamedDeals } from './manual-reel.js';
 import { makeChecker } from '../lib/test-helpers.js';
 
 const { eq, done } = makeChecker();
@@ -57,7 +58,7 @@ eq('card: parenthetical blurb dropped, thousands separator, store deadline (KST)
 eq('card: cents kept', toCard(deal('Waves', 'Clarity Vx', 75, { sale_price: 49.99 }), now).sale, '$49.99');
 const cards = picked.map(r => toCard(r, now));
 const cap = buildCaption('deals', cards, { now });
-eq('caption: hook first (count and deepest cut, no name list)', /^🔥 이번 주 할인 중인 플러그인 \d+종, 최대 \d+% OFF$/.test(cap.split('\n')[0]), true);
+eq('caption: hook first (count and deepest cut, no name list)', /^\[광고\] 🔥 이번 주 할인 중인 플러그인 \d+종, 최대 \d+% OFF$/.test(cap.split('\n')[0]), true);
 eq('caption: advertising notice closes the caption', cap.split('\n').pop(), '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.');
 eq('caption: every deal listed with its price', cards.every(c => cap.includes(`${c.brand} ${c.title} −${c.rate}% ${c.sale}`)), true);
 eq('caption: says prices can change and points to the profile link', /바뀔 수 있어요/.test(cap) && /프로필 링크에서 확인하세요$/m.test(cap) && !/plugazit\.com/.test(cap), true);
@@ -104,11 +105,13 @@ eq('krw: rounded to 100 won, marked 약', [krw(34.99, 1449), krw(149, 1449.3), k
   eq('krw slide: won big, store USD below', ks.includes('<span class="about">약</span>₩50,700') && ks.includes('스토어 가격 $34.99 (정가 $149)'), true);
   eq('krw slide: outro names the rate', outroSlide('feed', { kind: 'deals', logoUrl: '', krwRate: 1449 }).includes('1$ = ₩1,449'), true);
 }
+eq('caption: free post also starts with the advertising label', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).startsWith('[광고] 이번 주 새로 나온 무료 플러그인'), true);
 eq('caption: free post wording', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).includes('무료 플러그인'), true);
 
 // --- slides
 const html = itemSlide('feed', { ...cards[0], title: '<script>x</script>' }, { index: 1, total: 4, logoUrl: 'file:///logo.png' });
 eq('slide: no advertising notice on product slides', html.includes('광고 · 제휴 링크 포함'), false);
+eq('slide: advertising notice on the cover (seen before swiping)', coverSlide('feed', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes('광고 · 제휴 링크 포함'), true);
 eq('slide: advertising notice on the last slide', outroSlide('feed', { kind: 'deals', logoUrl: '' }).includes('광고 · 제휴 링크 포함'), true);
 eq('slide: text is escaped', html.includes('<script>x</script>'), false);
 eq('slide: cover lists every item', cards.every(c => coverSlide('reel', { kind: 'deals', cards, dateLabel: 'd', logoUrl: '' }).includes(c.title)), true);
@@ -158,5 +161,21 @@ eq('insights: values[] and total_value shapes both read', metricValues({ data: [
 ] }), { reach: 7, profile_views: 2 });
 eq('insights: empty answer', metricValues({}), {});
 eq('insights: KST date', [kstDate(Date.parse('2026-12-11T14:59:00Z')), kstDate(Date.parse('2026-12-11T15:00:00Z'))], ['2026-12-11', '2026-12-12']);
+
+// --- hand-made reels
+const pub = p => `https://x.supabase.co/storage/v1/object/public/social/${p}`;
+eq('reel: bucket path and https URL', [resolveMediaUrl('manual/a.mp4', pub), resolveMediaUrl('/social/manual/a.mp4', pub), resolveMediaUrl('https://cdn.example.com/a.mp4', pub), resolveMediaUrl('', pub)],
+  [pub('manual/a.mp4'), pub('manual/a.mp4'), 'https://cdn.example.com/a.mp4', '']);
+let httpRefused = false; try { resolveMediaUrl('http://x/a.mp4', pub); } catch { httpRefused = true; }
+eq('reel: plain http refused', httpRefused, true);
+eq('reel: deal ids parsed in order', parseDealIds('203, 154 9x,0, 12'), [203, 154, 12]);
+eq('reel: named deals keep the given order', pickNamedDeals([{ id: 1 }, { id: 2 }, { id: 3 }], [3, 1]).map(r => r.id), [3, 1]);
+let missingRefused = ''; try { pickNamedDeals([{ id: 1 }], [1, 99]); } catch (e) { missingRefused = e.message; }
+eq('reel: an id that is not an active deal stops the post', missingRefused, 'not active deals: 99');
+{
+  const ic = buildCaption('deals', cards.slice(0, 3), { now, intro: '오늘은 직접 써본 플러그인 3개!\\n솔직 후기 남겨요' });
+  eq('reel: intro sits under the [광고] first line', ic.split('\n').slice(0, 5), [ic.split('\n')[0], '', '오늘은 직접 써본 플러그인 3개!', '솔직 후기 남겨요', '']);
+  eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[2] !== '', true);
+}
 
 done();
