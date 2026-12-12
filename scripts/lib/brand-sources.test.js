@@ -151,6 +151,7 @@ eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.
     ikp('resing-addon', 'Unlimited Model Generation Add-on for ReSing', 'Software', 99.99, 149.99),
     ikp('total-studio-5-max', 'Total Studio 5 MAX', 'Software', 299.99, 599.99)
   ];
+  eq('IK: page price must match the feed', shopifyCandidatesFromProducts(products, src('IK Multimedia'), { max: 20 }).every(c => c.requireHintMatch === true), true);
   eq('IK: software only, no add-ons or Total Studio', shopifyCandidatesFromProducts(products, src('IK Multimedia'), { max: 20 }).map(c => c.title).sort(),
     ['AmpliTube 5', 'TONEX - Signature Collections Vol 1']);
 }
