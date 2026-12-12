@@ -70,10 +70,11 @@ software. Third-party pack shops (ADSR, Loopmasters, Cymatics, ...) and titles s
 | Source | Where | Rule | Status (2026-12-12) |
 |---|---|---|---|
 | Native Instruments expansions | `native-instruments.com/collections/all/products.json` | tags `maschine-expansions` / `massive-x-expansions` / `leap-expansions`, vendor Native Instruments only (no third-party Leap packs, no Akai MPC editions, no bundles); the title gets the product line, e.g. "Borough Chops (Maschine Expansion)"; up to 8 per run, the lines take turns, newest first | ✅ automatic. 279 expansions at −50% in the holiday sale; 4 pages checked by hand, price and image read correctly |
-| Toontrack EZX/SDX, IK Multimedia TONEX/AmpliTube packs, Arturia sound banks | `toontrack.com`, `ikmultimedia.com`, `arturia.com` | — | ⏳ not added yet: toontrack.com and ikmultimedia.com are not reachable from the session that wrote this, so their store markup has not been checked |
+| Toontrack sound expansions | `toontrack.com/wp-json/wc/store/v1/products?on_sale=true` (WooCommerce Store API) | Toontrack's own categories `sdx` / `ezx` / `ekx` / `ebx` only (no MIDI packs, no EZmix presets, no bundles); USD prices only; up to 8 per run, the four lines take turns, deepest discount first | ✅ automatic. Priced from the product page's plain HTML price block ("Regular USD 89 · Sale USD 71", `STATIC_VERIFIED_HOST_RX`), because its JSON-LD carries the same numbers under wrong currencies (143 "EUR"). 8/8 dry-run candidates matched the page |
+| IK Multimedia TONEX/AmpliTube packs, Arturia sound banks | `ikmultimedia.com`, `arturia.com` | — | ⏳ not added yet: ikmultimedia.com (no www) was not reachable when this was written; Arturia's sound-bank store has not been located |
 
 Classification: "Massive X Expansion" → Presets, "Leap Expansion" → Drum Kits / Loops,
-"Maschine Expansion" → Sample Packs. A brand's sample/preset items have their own cap
+"Maschine Expansion" → Sample Packs; Toontrack SDX / EZX → Drum Kits / Loops, EKX / EBX → Sample Packs. A brand's sample/preset items have their own cap
 (`contentBrandMax`: 8), so they do not take the places of its plugins (`brandMax`: 15).
 
 On the site, the 샘플팩 / 프리셋 tab is shown only while it has at least one paid item (free ones are

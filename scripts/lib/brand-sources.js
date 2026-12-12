@@ -106,6 +106,76 @@ export const SHOPIFY_SOURCES = [
   }
 ];
 
+// WooCommerce stores with a public Store API (/wp-json/wc/store/v1/products). Like the Shopify JSON,
+// it only picks candidates; each one is priced again from its own product page before it is listed.
+// Toontrack (checked 2026-12-12): only its sound expansions for its own instruments, by Toontrack's own
+// categories (SDX for Superior Drummer, EZX for EZdrummer, EKX for EZkeys, EBX for EZbass). MIDI packs
+// and EZmix presets are left out.
+export const WOO_SOURCES = [
+  {
+    name: 'Toontrack',
+    origin: 'https://www.toontrack.com',
+    brand: 'Toontrack',
+    lines: [
+      ['sdx', 'SDX'],
+      ['ezx', 'EZX'],
+      ['ekx', 'EKX'],
+      ['ebx', 'EBX']
+    ],
+    pages: 6,
+    max: 8
+  }
+];
+
+export function wooProductsUrl(source, page = 1) {
+  return `${source.origin}/wp-json/wc/store/v1/products?on_sale=true&per_page=100&page=${page}`;
+}
+
+const decodeEntities = t => String(t || '')
+  .replace(/&#0?38;|&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&#8217;|&rsquo;/g, '’')
+  .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+// Store API products -> sale candidates. Prices come in minor units with their currency; only USD counts.
+// The lines take turns (SDX, EZX, EKX, EBX), deepest discount first within a line.
+export function wooCandidatesFromProducts(products, source, { max = DEFAULT_MAX_PER_SOURCE } = {}) {
+  const byLine = new Map(source.lines.map(([slug]) => [slug, []]));
+  const seen = new Set();
+  for (const p of Array.isArray(products) ? products : []) {
+    if (!p || !p.permalink || !p.name || p.is_purchasable === false) continue;
+    const slugs = (p.categories || []).map(c => String(c.slug || ''));
+    const line = source.lines.find(([slug]) => slugs.includes(slug));
+    if (!line) continue;
+    const pr = p.prices || {};
+    if (pr.currency_code !== 'USD') continue;
+    const unit = 10 ** (Number(pr.currency_minor_unit) || 0);
+    const sale = Number(pr.sale_price) / unit;
+    const orig = Number(pr.regular_price) / unit;
+    if (!(sale > 0) || !(orig > sale)) continue;
+    const title = decodeEntities(p.name);
+    if (EXCLUDE_TITLE_RX.test(title) || /\bbundle\b/i.test(title)) continue;
+    const link = String(p.permalink).split('?')[0];
+    if (seen.has(link)) continue;
+    seen.add(link);
+    byLine.get(line[0]).push({
+      title,
+      summary: [`${line[1]} sound expansion`, decodeEntities(String(p.short_description || '').replace(/<[^>]+>/g, ' ')).slice(0, 300)].join(' · '),
+      link,
+      feedName: source.name,
+      brand: source.brand,
+      hint: { sale_price: sale, original_price: orig, discount_rate: Math.floor(((orig - sale) / orig) * 100) },
+      priority: false,
+      titleFromFeed: true,
+      staticPriced: true
+    });
+  }
+  const queues = [...byLine.values()].map(q => q.sort((a, b) => b.hint.discount_rate - a.hint.discount_rate));
+  const out = [];
+  for (let i = 0; out.length < max && queues.some(q => i < q.length); i++) {
+    for (const q of queues) if (q[i] && out.length < max) out.push(q[i]);
+  }
+  return out;
+}
+
 // Store tags that say what a film-score product is; passed to the classifier as the store's own words.
 const FILM_TAG_RX = /^(?:cinematic|genre-cinematic|genre-orchestral|genre-ambient|orchestral|strings|brass|woodwinds?|choir|vocals?|percussion|drums|piano|keys|synth|pads?|textures?|ambient|sound-design|use-case-sound-design|trailer|hybrid|loops?|one-shots?|presets?|risers?|impacts?|hits?|foley|fx|sfx|kontakt|nks ready|virtual instrument|sample library)$/i;
 
@@ -396,6 +466,33 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
     }
   }
 
+  for (const source of WOO_SOURCES) {
+    let page = null;
+    try {
+      page = await browser.newPage({ userAgent: UA });
+      const products = [];
+      for (let n = 1; n <= (source.pages || 4); n++) {
+        const resp = await page.goto(wooProductsUrl(source, n), { waitUntil: 'domcontentloaded', timeout: 30000 });
+        if (!resp || !resp.ok()) {
+          log.warn(`[DISCOVER] ${source.name}: page ${n} answered ${resp ? resp.status() : 'no response'}; stopping this store`);
+          break;
+        }
+        let json = null;
+        try { json = JSON.parse(await resp.text()); } catch { json = null; }
+        const batch = Array.isArray(json) ? json : [];
+        products.push(...batch);
+        if (batch.length < 100) break;
+      }
+      const cands = wooCandidatesFromProducts(products, source, { max: Math.min(source.max || max, max * 2) });
+      log.log(`[DISCOVER] ${source.name}: ${products.length} products on sale, ${cands.length} expansion candidates`);
+      found.push(...cands);
+    } catch (e) {
+      log.warn(`[DISCOVER] ${source.name} failed:`, e && e.message ? e.message : e);
+    } finally {
+      if (page) await page.close().catch(() => {});
+    }
+  }
+
   for (const source of LISTING_SOURCES) {
     let page = null;
     try {
@@ -421,4 +518,8 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
 }
 
 // Hosts whose candidates must be priced from the rendered page (never from feed text).
+// Hosts priced from the product page's plain HTML (the store's own price block), not the rendered page:
+// Toontrack fills its rendered panel from an API, but the HTML already carries "Regular USD 89 · Sale USD 71".
+export const STATIC_VERIFIED_HOST_RX = /(?:^|\/\/)(?:www\.)?toontrack\.com\//i;
+
 export const RENDER_VERIFIED_HOST_RX = /pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com|uaudio\.com|plugin-alliance\.com|izotope\.com|soundtoys\.com|acustica-audio\.com|heavyocity\.com|8dio\.com|native-instruments\.com/i;
