@@ -723,6 +723,7 @@ footer a:hover { text-decoration: underline; }
   line-height: 1.6;
 }
 .footer-sep { color: var(--silver-hairline); }
+.footer-ceo-contact { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
 .footer-ceo-role { color: var(--text-secondary); font-weight: 400; margin-right: 0.15rem; }
 .footer-ceo-name { color: var(--text-primary); font-weight: 500; }
 .footer-affiliate-disclosure {
@@ -1307,6 +1308,15 @@ footer a:hover { text-decoration: underline; }
    bottom so the floating language / back-to-top buttons do not sit on the footer links. */
 @media (max-width: 640px) {
   .footer-contact-line { flex-direction: column; gap: 0.15rem; }
-  .footer-contact-line .footer-sep { display: none; }
-  footer { padding-bottom: 5.5rem; }
+  /* © on its own line; CEO and e-mail stay together on the next one */
+  .footer-contact-line .footer-sep-copy { display: none; }
+  .footer-affiliate-disclosure .fd-line { display: block; }
+  .footer-links { gap: 0.5rem; }
+  .footer-links button { white-space: nowrap; padding: 0 0.15rem; }
+  footer { padding-bottom: 9rem; }
+}
+/* Narrow phones (320–360 px): a smaller notice so each part stays on one line. */
+@media (max-width: 360px) {
+  .footer-affiliate-disclosure { font-size: 0.64rem; }
+  .footer-links, .footer-links button { font-size: 0.72rem; }
 }

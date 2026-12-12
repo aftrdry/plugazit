@@ -291,7 +291,7 @@ const I18N_DICT = {
     signupTermsConsent: '[필수] 만 14세 이상이며 약관 및 개인정보 처리방침에 동의합니다.',
     signupSubmitBtn: '가입 완료',
     legalHeading: '약관 및 정책',
-    footerDisclosure: '일부 스토어 링크는 제휴 링크로, 구매 시 PlugAzit가 수수료를 받을 수 있습니다(구매 가격 동일).',
+    footerDisclosure: '일부 스토어 링크는 제휴 링크로,\n구매 시 PlugAzit가 수수료를 받을 수 있습니다(구매 가격 동일).',
     footerTerms: '서비스 이용약관',
     footerPrivacy: '개인정보 처리방침',
     footerInquiry: '관리자 문의',
@@ -496,7 +496,7 @@ const I18N_DICT = {
     signupTermsConsent: '[Required] I am 14+ and agree to Terms and Privacy Policy.',
     signupSubmitBtn: 'Sign Up',
     legalHeading: 'Terms & Privacy',
-    footerDisclosure: 'Some store links are affiliate links; PlugAzit may earn a commission at no extra cost to you.',
+    footerDisclosure: 'Some store links are affiliate links;\nPlugAzit may earn a commission at no extra cost to you.',
     footerTerms: 'Terms of Service',
     footerPrivacy: 'Privacy Policy',
     footerInquiry: 'Contact Admin',
@@ -701,7 +701,7 @@ const I18N_DICT = {
     signupTermsConsent: '[必須] 14歳以上であり、利用規約とプライバシーポリシーに同意します。',
     signupSubmitBtn: '登録完了',
     legalHeading: '利用規約・ポリシー',
-    footerDisclosure: '一部のストアリンクはアフィリエイトリンクで、購入時にPlugAzitが手数料を受け取る場合があります（価格は同じです）。',
+    footerDisclosure: '一部のストアリンクはアフィリエイトリンクで、\n購入時にPlugAzitが手数料を受け取る場合があります（価格は同じです）。',
     footerTerms: '利用規約',
     footerPrivacy: 'プライバシーポリシー',
     footerInquiry: '管理者へ問い合わせ',
@@ -906,7 +906,7 @@ const I18N_DICT = {
     signupTermsConsent: '[必填] 年滿 14 歲並同意服務條款與隱私權政策。',
     signupSubmitBtn: '完成註冊',
     legalHeading: '條款與政策',
-    footerDisclosure: '部分商店链接为联盟链接，购买时 PlugAzit 可能获得佣金（价格不变）。',
+    footerDisclosure: '部分商店链接为联盟链接，\n购买时 PlugAzit 可能获得佣金（价格不变）。',
     footerTerms: '服務條款',
     footerPrivacy: '隱私權政策',
     footerInquiry: '聯繫',
@@ -1147,7 +1147,19 @@ function applyLocaleStaticUI() {
   const footerBtnTerms = document.getElementById('footerBtnTerms');
   const footerBtnPrivacy = document.getElementById('footerBtnPrivacy');
   const footerBtnInquiry = document.getElementById('footerBtnInquiry');
-  if (footerDisclosure) footerDisclosure.textContent = t('footerDisclosure');
+  if (footerDisclosure) {
+    // Two parts: one line on wide screens, a clean break at the "\n" on phones (style.css .fd-line).
+    footerDisclosure.textContent = '';
+    const parts = t('footerDisclosure').split('\n');
+    parts.forEach((part, i) => {
+      // a space after "," or ";" (Korean, English); none after the CJK comma (Japanese, Chinese)
+      if (i) footerDisclosure.append(/[,;]$/.test(parts[i - 1]) ? ' ' : '');
+      const span = document.createElement('span');
+      span.className = 'fd-line';
+      span.textContent = part;
+      footerDisclosure.append(span);
+    });
+  }
   if (footerBtnTerms) footerBtnTerms.textContent = t('footerTerms');
   if (footerBtnPrivacy) footerBtnPrivacy.textContent = t('footerPrivacy');
   if (footerBtnInquiry) footerBtnInquiry.textContent = t('footerInquiry');
