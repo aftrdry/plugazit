@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption } from './select.js';
 import { renderPost } from './render.js';
+import { fetchKrwRate } from './fx.js';
 import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
 
 function arg(name, fallback = null) {
@@ -49,16 +50,6 @@ if (picked.length < 3) {
   process.exit(0);
 }
 
-// The day's KRW rate (the same service the site uses). If it cannot be had, the post stays in USD
-// rather than using a stale rate.
-async function fetchKrwRate() {
-  try {
-    const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return null;
-    const rate = Number((await res.json())?.rates?.KRW);
-    return rate >= 500 && rate <= 5000 ? rate : null;
-  } catch { return null; }
-}
 const krwRate = arg('krw-rate') ? Number(arg('krw-rate')) : await fetchKrwRate();
 console.log(krwRate ? `[SOCIAL] KRW rate ${krwRate}` : '[SOCIAL] no KRW rate today; prices stay in USD');
 const cards = picked.map(r => toCard(r, now, { krwRate }));

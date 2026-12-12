@@ -66,7 +66,7 @@ export function coverSlide(size, { kind, cards, dateLabel, logoUrl }) {
   const list = cards.map(c => `<div><span>${esc(c.brand)} ${esc(c.title)}</span><span>${c.isFree ? 'FREE' : `−${c.rate}%`}</span></div>`).join('');
   return page(size, `<div class="cover"><div class="kicker">${kicker}</div><div class="headline">${head}</div>
     <div class="date">${esc(dateLabel)}</div><div class="list">${list}</div></div>
-    <div class="foot"><span>밀어서 보기 →</span><b>plugazit.com</b></div>`, logoUrl);
+    <div class="foot"><span>밀어서 보기 →</span><b>plugazit.com</b></div>`, logoUrl, { ad: true }); // first slide: label seen before swiping
 }
 
 // "약 ₩50,700" with a smaller "약", so the number stays the first thing read.

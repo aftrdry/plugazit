@@ -1,0 +1,67 @@
+name: Instagram Manual Reel
+
+# Posts a reel the owner edited by hand, with the daily posts' caption (won prices, descriptions,
+# hashtags, [광고] label). Upload the MP4 in Supabase: Storage > social > manual/ , then run this
+# workflow from the Actions tab. Run it once with "preview" to see the caption on the run page first.
+# docs/instagram.md, section "직접 만든 릴스 올리기".
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Video: path in the social bucket (manual/1212.mp4) or an https URL'
+        required: true
+      deals:
+        description: 'Deal ids shown in the video, in order (e.g. 203,154). Empty = today''s picks'
+        default: ''
+      intro:
+        description: 'Optional: your own line(s) under the first line (use \n for a line break)'
+        default: ''
+      cover:
+        description: 'Optional cover image: path in the social bucket (manual/1212-cover.jpg)'
+        default: ''
+      thumb_ms:
+        description: 'Optional: cover frame from the video at this millisecond (used when no cover image)'
+        default: ''
+      counts_as_today:
+        description: 'Counts as today''s post (the evening carousel then skips today)'
+        type: boolean
+        default: true
+      preview:
+        description: 'Preview only: show the caption, post nothing'
+        type: boolean
+        default: true
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    if: vars.SOCIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: instagram
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Post the reel
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          VIDEO: ${{ inputs.video }}
+          DEALS: ${{ inputs.deals }}
+          INTRO: ${{ inputs.intro }}
+          COVER: ${{ inputs.cover }}
+          THUMB_MS: ${{ inputs.thumb_ms }}
+        run: |
+          args=(--video "$VIDEO" --deals "$DEALS" --intro "$INTRO" --cover "$COVER" --thumb-ms "$THUMB_MS" --counts-as-today "${{ inputs.counts_as_today }}")
+          if [ "${{ inputs.preview }}" = "true" ]; then args+=(--dry-run); fi
+          node scripts/social/manual-reel.js "${args[@]}"
