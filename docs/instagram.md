@@ -84,3 +84,28 @@ CapCut, Vrew 등으로 직접 편집한 릴스를 매일 게시물과 같은 캡
    - 영상에 쓴 딜은 14일 동안 자동 게시물에 다시 나오지 않습니다.
 
 딜 id가 활성 딜이 아니면 게시하지 않고 멈춥니다. 잘못된 가격이 올라가지 않게 하려는 장치입니다.
+
+## Reliable schedule (Supabase pg_cron)
+
+GitHub's own cron dropped or delayed this workflow and the deal sync by up to 17 hours (12/10–12/12).
+Supabase now starts both through GitHub's `workflow_dispatch` API
+(`supabase/migrations/20261213000000_github_dispatch_schedule.sql`):
+
+| Job | When (KST) | Starts |
+|---|---|---|
+| `plugazit-social-post-2107` | 21:07 daily | `social-post.yml` with `once_per_day=true` |
+| `plugazit-social-post-2207` | 22:07 daily (second try) | same |
+| `plugazit-sync-deals` | every 6 h at :17 | `sync-deals.yml` |
+
+The GitHub schedules stay as a backup. `once_per_day=true` applies the same rules as a scheduled run:
+post only between 20:00 and 24:00 KST and only once per KST day, so a second start does not post twice.
+The sync workflow has a concurrency group, so two syncs never overlap.
+
+**One-time setup (owner only, never paste the token in chat):**
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+   Repository access: only `aftrdry/plugazit`. Permissions → Repository → **Actions: Read and write**. Nothing else.
+2. Supabase dashboard → Project Settings → Vault → Add new secret. Name `github_dispatch_token`, value = the token.
+
+Without the secret the jobs only log a notice. Check the result after the next run:
+`select * from cron.job_run_details order by start_time desc limit 5;` and
+`select status_code, content from net._http_response order by created desc limit 5;` (204 = started).

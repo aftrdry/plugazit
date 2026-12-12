@@ -5,6 +5,12 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
+# GitHub's schedule is unreliable here, so Supabase (pg_cron) also starts this workflow every 6 hours.
+# Never two syncs at once: a second start waits for the running one.
+concurrency:
+  group: sync-deals
+  cancel-in-progress: false
+
 jobs:
   sync-deals:
     runs-on: ubuntu-latest
