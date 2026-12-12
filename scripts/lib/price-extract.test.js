@@ -20,6 +20,9 @@ const pick = r => r && { sale: r.sale_price, orig: r.original_price, rate: r.dis
   eq('toontrack: no sale -> one price, no discount', pick(L.extractPricesFromStaticHtml(tt.ezx_nosale)), { sale: 89, orig: 89, rate: 0 });
 }
 
+eq('currency hint: IK Multimedia pages in USD', L.withStoreCurrencyHint('https://ikmultimedia.com/products/amplitube5'), 'https://ikmultimedia.com/products/amplitube5?currency=USD');
+eq('currency hint: other stores unchanged', L.withStoreCurrencyHint('https://www.toontrack.com/product/x/'), 'https://www.toontrack.com/product/x/');
+
 // --- parseMoneyList
 eq('money: "$199 $99" is two prices', L.parseMoneyList('$199 $99'), [199, 99]);
 eq('money: suffix euro', L.parseMoneyList('49 €'), [52.92]);

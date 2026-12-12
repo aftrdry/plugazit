@@ -164,7 +164,8 @@ export function cleanPriceHistory(history, currentSale, currentOriginal, todayIs
 
 // Store pages that pick a currency from the visitor's location.
 export function withStoreCurrencyHint(url) {
-  if (/spitfireaudio\.com/i.test(url) && !/[?&]currency=/i.test(url)) {
+  // Spitfire and IK Multimedia price by visitor region; ?currency=USD shows the USD prices.
+  if (/spitfireaudio\.com|ikmultimedia\.com/i.test(url) && !/[?&]currency=/i.test(url)) {
     return `${url}${url.includes('?') ? '&' : '?'}currency=USD`;
   }
   return url;

@@ -75,6 +75,18 @@ eq('Toontrack: EKX -> Sample Packs', tt('Cinematic Pads EKX'), ['samples', 'Samp
 eq('Toontrack: EBX -> Sample Packs', tt('Session Legend EBX'), ['samples', 'Sample Packs', 'Sample Packs & Presets']);
 eq('Toontrack: EZdrummer 3 itself stays an instrument', tt('EZdrummer 3')[0], 'synth');
 
+// --- IK Multimedia product lines
+const ik = t => { const r = classifyDeal({ title: t, brand: 'IK Multimedia', category: '', url: 'https://ikmultimedia.com/products/x', isFree: false }); return [r.cat, r.sub]; };
+eq('IK: TONEX Signature Collection -> IR / Amp Profiles', ik('TONEX - Signature Collections Vol 1'), ['samples', 'IR / Amp Profiles']);
+eq('IK: TONEX 2 -> Amp Sim', ik('TONEX 2'), ['fx', 'Amp Sim/Guitar FX']);
+eq('IK: MODO BASS 2 -> Guitar/Bass', ik('MODO BASS 2'), ['synth', 'Guitar/Bass']);
+eq('IK: MODO DRUM -> Drum/Percussion', ik('MODO DRUM 1.5'), ['synth', 'Drum/Percussion']);
+eq('IK: Pianoverse -> Keys/Piano', ik('Pianoverse - Black Pearl B200'), ['synth', 'Keys/Piano']);
+eq('IK: T-RackS 6 -> Mastering Chain', ik('T-RackS 6'), ['mixing', 'Mastering Chain']);
+eq('IK: T-RackS Tape Machine Collection -> Saturation/Tape', ik('T-RackS Tape Machine Collection'), ['mixing', 'Saturation/Tape']);
+eq('IK: ReSing -> Pitch/Vocal', ik('ReSing'), ['fx', 'Pitch/Vocal']);
+eq('IK: ReSing voices pack -> Presets', ik("ReSing Voices Vol 2 Producer's Pack"), ['samples', 'Presets']);
+
 // --- every live deal (snapshot of the 58 active rows) gets a valid category and a listed sub
 const rows = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'current-deals.json'), 'utf8'));
 const bad = [];

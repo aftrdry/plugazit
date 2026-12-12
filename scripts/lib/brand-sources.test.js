@@ -140,6 +140,21 @@ eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.
   eq('Toontrack: candidates are priced from the page HTML', [c[0].staticPriced, STATIC_VERIFIED_HOST_RX.test(c[0].link), STATIC_VERIFIED_HOST_RX.test('https://www.native-instruments.com/products/x')], [true, true, false]);
 }
 
+// --- IK Multimedia store (trimmed from the real ikmultimedia.com feed, 2026-12-12)
+{
+  const ikp = (handle, title, type, price, compare) => ({ handle, title, vendor: 'IK Multimedia', product_type: type, tags: [], variants: [{ price: String(price), compare_at_price: String(compare), available: true }] });
+  const products = [
+    ikp('amplitube5', 'AmpliTube 5', 'Software', 29.99, 199.99),
+    ikp('tonex-signature-vol1', 'TONEX - Signature Collections Vol 1', 'Software', 129.99, 299.99),
+    ikp('tonex-pedal', 'TONEX Pedal', 'Hardware', 299.99, 429.99),
+    ikp('iloud-stand', 'iLoud Stand', 'Accessories', 49.99, 69.99),
+    ikp('resing-addon', 'Unlimited Model Generation Add-on for ReSing', 'Software', 99.99, 149.99),
+    ikp('total-studio-5-max', 'Total Studio 5 MAX', 'Software', 299.99, 599.99)
+  ];
+  eq('IK: software only, no add-ons or Total Studio', shopifyCandidatesFromProducts(products, src('IK Multimedia'), { max: 20 }).map(c => c.title).sort(),
+    ['AmpliTube 5', 'TONEX - Signature Collections Vol 1']);
+}
+
 // --- free products in store feeds (trimmed from the real 8dio.com and native-instruments.com feeds, 2026-12-09)
 {
   const prod = (handle, title, extra = {}) => ({ handle, title, vendor: 'Native Instruments', product_type: '', tags: [], published_at: '2025-01-01T00:00:00Z', variants: [{ price: '0.00', compare_at_price: null, available: true }], ...extra });

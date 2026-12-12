@@ -82,6 +82,21 @@ export const SHOPIFY_SOURCES = [
     max: 30
   },
 
+  // IK Multimedia's own store (checked 2026-12-12): software only (EXCLUDE_TYPE_RX drops its Hardware and
+  // Accessories types). Prices follow the visitor's region; ?currency=USD (withStoreCurrencyHint) shows USD.
+  // Add-ons for another product and the Total Studio mega-bundle are left out.
+  {
+    name: 'IK Multimedia',
+    origin: 'https://ikmultimedia.com',
+    collection: 'all',
+    brand: 'IK Multimedia',
+    vendors: /^ik multimedia$/i,
+    excludeTitle: /\b(?:add-?on|total\s+studio)\b/i,
+    titleFromFeed: true, // product <h1> is upper case ("AMPLITUBE 5")
+    pages: 2,
+    max: 20
+  },
+
   // Sample packs / presets: Native Instruments' own expansions (checked 2026-12-12). Only NI-made ones
   // (the store also sells third-party Leap packs) and only for NI software; the Akai MPC editions need
   // other makers' hardware and are left out. The title gets the product line, so the site files it under
@@ -522,4 +537,4 @@ export async function discoverBrandStoreCandidates(browser, { max = DEFAULT_MAX_
 // Toontrack fills its rendered panel from an API, but the HTML already carries "Regular USD 89 · Sale USD 71".
 export const STATIC_VERIFIED_HOST_RX = /(?:^|\/\/)(?:www\.)?toontrack\.com\//i;
 
-export const RENDER_VERIFIED_HOST_RX = /pluginboutique\.com|waves\.com|arturia\.com|spitfireaudio\.com|uaudio\.com|plugin-alliance\.com|izotope\.com|soundtoys\.com|acustica-audio\.com|heavyocity\.com|8dio\.com|native-instruments\.com/i;
+export const RENDER_VERIFIED_HOST_RX = /pluginboutique\.com|ikmultimedia\.com|waves\.com|arturia\.com|spitfireaudio\.com|uaudio\.com|plugin-alliance\.com|izotope\.com|soundtoys\.com|acustica-audio\.com|heavyocity\.com|8dio\.com|native-instruments\.com/i;
