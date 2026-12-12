@@ -260,7 +260,7 @@ export function pickHashtags(kind, cards, now = Date.now()) {
 const CAPTION_MAX = 2200;
 
 // "SSL SSL G-Master Buss Compressor" → "SSL G-Master Buss Compressor": no brand twice.
-const productName = c => (c.title.toLowerCase().startsWith(`${c.brand.toLowerCase()} `) ? c.title : `${c.brand} ${c.title}`);
+export const productName = c => (!c.brand || String(c.title).toLowerCase().startsWith(`${String(c.brand).toLowerCase()} `) ? String(c.title) : `${c.brand} ${c.title}`);
 
 function itemLine(kind, c, i) {
   if (kind === 'free') return `${i}. ${productName(c)}`;

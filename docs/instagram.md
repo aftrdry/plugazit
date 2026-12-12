@@ -109,3 +109,18 @@ The sync workflow has a concurrency group, so two syncs never overlap.
 Without the secret the jobs only log a notice. Check the result after the next run:
 `select * from cron.job_run_details order by start_time desc limit 5;` and
 `select status_code, content from net._http_response order by created desc limit 5;` (204 = started).
+
+## Missed nights, re-posts and the token
+
+- **Catch-up post:** a missed night can be posted by hand any time ("Run workflow", no inputs). Only posts made
+  in the 20:00–24:00 KST window count as that day's post, so a catch-up at 01:00 does not stop the evening post.
+- **Re-post exact deals:** "Run workflow" → `deal_ids` = `384,219,195,284,372` (in order) rebuilds a post with
+  exactly those active deals, without the 14-day rule (e.g. after deleting a post that had a mistake).
+- **Token expiry:** every publish logs `[SOCIAL] token: …, expires YYYY-MM-DD (N days left)` and puts a warning on
+  the run page from 14 days before. A plain long-lived Facebook user token lasts 60 days. A **Page access token**
+  made from a long-lived user token does not expire, so it never needs replacing:
+  1. Graph API Explorer → your app → User token with `instagram_basic`, `instagram_content_publish`,
+     `pages_show_list`, `pages_read_engagement` → **Generate Access Token**.
+  2. Access Token Debugger → **Extend Access Token** (long-lived user token).
+  3. Explorer with that token: `GET me/accounts` → copy the `access_token` of the PlugAzit Facebook Page.
+  4. Debugger on that Page token should say **Expires: Never** → put it in `IG_ACCESS_TOKEN` (environment `instagram`).
