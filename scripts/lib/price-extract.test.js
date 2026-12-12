@@ -10,6 +10,19 @@ const eq = (name, got, want) => {
 };
 const pick = r => r && { sale: r.sale_price, orig: r.original_price, rate: r.discount_rate };
 
+// --- Toontrack: price block "Regular USD 89 · Sale USD 71"; its JSON-LD offers carry wrong currencies
+// (trimmed from toontrack.com product pages, 2026-12-12)
+{
+  const fs = await import('fs');
+  const tt = JSON.parse(fs.readFileSync(new URL('./fixtures/toontrack-pages.json', import.meta.url), 'utf8'));
+  eq('toontrack: EZX on sale', pick(L.extractPricesFromStaticHtml(tt.ezx_sale)), { sale: 71, orig: 89, rate: 20 });
+  eq('toontrack: SDX on sale (variable product)', pick(L.extractPricesFromStaticHtml(tt.sdx_sale)), { sale: 143, orig: 179, rate: 20 });
+  eq('toontrack: no sale -> one price, no discount', pick(L.extractPricesFromStaticHtml(tt.ezx_nosale)), { sale: 89, orig: 89, rate: 0 });
+}
+
+eq('currency hint: IK Multimedia pages in USD', L.withStoreCurrencyHint('https://ikmultimedia.com/products/amplitube5'), 'https://ikmultimedia.com/products/amplitube5?currency=USD');
+eq('currency hint: other stores unchanged', L.withStoreCurrencyHint('https://www.toontrack.com/product/x/'), 'https://www.toontrack.com/product/x/');
+
 // --- parseMoneyList
 eq('money: "$199 $99" is two prices', L.parseMoneyList('$199 $99'), [199, 99]);
 eq('money: suffix euro', L.parseMoneyList('49 €'), [52.92]);

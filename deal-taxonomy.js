@@ -92,6 +92,25 @@
         [/^(?:squid|alice|thing)\b/i, 'synth', 'Analog/Synth'],   // hybrid / sample-based / polysynth
         [/^vista\b/i, 'fx', 'Utility/Analyzer']                   // analyzer
       ]
+    },
+    {
+      // IK Multimedia product lines (official store names, checked 2026-12-12)
+      brand: /\bik\s*multimedia\b|ikmultimedia\.com/i,
+      rules: [
+        [/^tonex\b.*\bcollections?\b/i, 'samples', 'IR / Amp Profiles'], // TONEX Signature Collections: tone-model packs
+        [/^(?:tonex|amplitube)\b/i, 'fx', 'Amp Sim/Guitar FX'],
+        [/^leslie\b/i, 'fx', 'Modulation'],                              // rotary speaker effects
+        [/^(?:hammond|pianoverse)\b/i, 'synth', 'Keys/Piano'],
+        [/^modo\s*drum\b/i, 'synth', 'Drum/Percussion'],
+        [/^modo\b/i, 'synth', 'Guitar/Bass'],                             // MODO BASS, MODO MAX
+        [/^sampletank\b/i, 'synth', 'Sample Library'],
+        [/^sinphonica\b/i, 'synth', 'Cinematic/Orchestral'],
+        [/^resing\b.*\bvoices?\b.*\bpack\b/i, 'samples', 'Presets'],     // voice models for ReSing
+        [/^resing\b/i, 'fx', 'Pitch/Vocal'],
+        [/^(?:t-?racks|lurssen)\b.*\btape\b|^tascam\b/i, 'mixing', 'Saturation/Tape'],
+        [/^(?:t-?racks|lurssen)\b/i, 'mixing', 'Mastering Chain'],
+        [/^sunset\s+sound\b/i, 'mixing', 'Reverb/Delay']
+      ]
     }
   ];
 
@@ -226,7 +245,7 @@
     return { isFilm: byBrand || byWords, byBrand: byBrand, byStoreTag: byStoreTag };
   }
 
-  var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|foley\s+library|sound\s+effects?\s+(?:library|pack|collection)|sfx\s+(?:library|pack|collection)|risers?\s+(?:&|and)\s+impacts?|trailer\s+(?:sfx|hits|toolkit)|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack|(?:maschine|massive\s*x|leap|battery|komplete)\s+expansions?)\b/i;
+  var SAMPLE_PACK_RX = /\b(sample\s*packs?|preset\s*(?:pack|bank)s?|presets?\s+for|serum\s+presets?|vital\s+presets?|sound\s*banks?|soundsets?|construction\s*kits?|loop\s*packs?|loops?\b|one[-\s]?shots?|drum\s*kits?|midi\s*packs?|wav\s+samples|stems?\s+pack|vocal\s+(?:pack|chops|samples)|foley\s+pack|foley\s+library|sound\s+effects?\s+(?:library|pack|collection)|sfx\s+(?:library|pack|collection)|risers?\s+(?:&|and)\s+impacts?|trailer\s+(?:sfx|hits|toolkit)|cymatics|loopmasters|loopcloud|producer\s*loops|prime\s*loops|sample\s*magic|black\s*octopus|ghosthack|unison\s+(?:pack|drum)|splice\s+pack|(?:maschine|massive\s*x|leap|battery|komplete)\s+expansions?|ezx|sdx|ekx|ebx)\b/i;
   var PLUGIN_SIGNAL_RX = /\b(plug-?in|vst3?|aax|\bau\b|clap|standalone|synth(?:esizer)?\s+plugin|effect\s+plugin|instrument\s+plugin)\b/i;
 
   function norm(s) {
@@ -239,6 +258,10 @@
     if (/\bmassive\s*x\s+expansions?\b/i.test(text)) return 'Presets';
     if (/\bleap\s+expansions?\b/i.test(text)) return 'Drum Kits / Loops';
     if (/\bmaschine\s+expansions?\b/i.test(text)) return 'Sample Packs';
+    // Toontrack expansions: SDX / EZX are drum kits (Superior Drummer, EZdrummer); EKX / EBX are
+    // keys and bass libraries (EZkeys, EZbass).
+    if (/\b(?:sdx|ezx)\b/i.test(text)) return 'Drum Kits / Loops';
+    if (/\b(?:ekx|ebx)\b/i.test(text)) return 'Sample Packs';
     if (/\b(preset|presets|serum|vital|wavetables?|sound\s*banks?|soundsets?|patch(?:es)?)\b/i.test(text)) return 'Presets';
     if (/\b(drum\s*kits?|loops?|loop\s*packs?|one[-\s]?shots?|808s?|percussion|breaks?|midi\s*packs?)\b/i.test(text)) return 'Drum Kits / Loops';
     return 'Sample Packs';

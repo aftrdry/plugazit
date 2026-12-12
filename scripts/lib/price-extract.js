@@ -164,7 +164,8 @@ export function cleanPriceHistory(history, currentSale, currentOriginal, todayIs
 
 // Store pages that pick a currency from the visitor's location.
 export function withStoreCurrencyHint(url) {
-  if (/spitfireaudio\.com/i.test(url) && !/[?&]currency=/i.test(url)) {
+  // Spitfire and IK Multimedia price by visitor region; ?currency=USD shows the USD prices.
+  if (/spitfireaudio\.com|ikmultimedia\.com/i.test(url) && !/[?&]currency=/i.test(url)) {
     return `${url}${url.includes('?') ? '&' : '?'}currency=USD`;
   }
   return url;
@@ -213,8 +214,40 @@ function collectJsonLdPrices(html, fallbackCurrency) {
 // Returns { sale_price, original_price (null when the page shows none), discount_rate } or null.
 // Never guesses: if the page has no structured price, or several conflicting ones, it returns null
 // instead of taking the cheapest number found anywhere on the page.
+// Toontrack (WooCommerce theme): the product's own price block reads "Regular USD 89 · Sale USD 71",
+// with the regular price in <del class="sale_price_stroke">. Its JSON-LD offers carry the same numbers
+// under the wrong currencies ("143 EUR", "1356 SEK"), so the generic reader must not be used there.
+// Returns the pair, { sale = original, discount 0 } when the block shows one price, or null when the
+// page has no such block (every other store).
+function toontrackPanelPrices(html) {
+  const start = html.indexOf('class="product-submenu-price');
+  if (start === -1) return null;
+  const block = html.slice(start, start + 4000)
+    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ');
+  const amount = label => {
+    const m = block.match(new RegExp(`${label}\\s+USD\\s*${NUM}`, 'i'));
+    return m ? toNumber(m[1]) : NaN;
+  };
+  const regular = amount('Regular');
+  const sale = amount('Sale');
+  if (Number.isFinite(regular) && Number.isFinite(sale)) {
+    if (!(sale >= MIN_PAID_SALE_PRICE) || !(regular > sale) || regular >= MAX_VALID_PRICE_USD) return null;
+    return { sale_price: round2(sale), original_price: round2(regular), discount_rate: discountRate(regular, sale) };
+  }
+  // No sale: the block shows a single "USD 89" and no Regular / Sale labels.
+  const head = block.slice(0, 300);
+  const only = head.match(new RegExp(`USD\\s*${NUM}`, 'i'));
+  if (only && !/\b(?:Regular|Sale)\b/i.test(head)) {
+    const price = toNumber(only[1]);
+    if (price >= MIN_PAID_SALE_PRICE && price < MAX_VALID_PRICE_USD) return { sale_price: round2(price), original_price: round2(price), discount_rate: 0 };
+  }
+  return null;
+}
+
 export function extractPricesFromStaticHtml(html) {
   if (!html || typeof html !== 'string') return null;
+  const toontrack = toontrackPanelPrices(html);
+  if (toontrack) return toontrack;
 
   let currency = 'USD';
   const currMeta =

@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   SHOPIFY_SOURCES, LISTING_SOURCES, BLOCKED_BRAND_SOURCES, RENDER_VERIFIED_HOST_RX,
-  productsJsonUrl, shopifyCandidatesFromProducts, shopifyFreebiesFromProducts, listingCandidatesFromAnchors, hintMismatch
+  productsJsonUrl, shopifyCandidatesFromProducts, wooCandidatesFromProducts, WOO_SOURCES, STATIC_VERIFIED_HOST_RX, shopifyFreebiesFromProducts, listingCandidatesFromAnchors, hintMismatch
 } from './brand-sources.js';
 import { makeChecker } from './test-helpers.js';
 
@@ -116,6 +116,43 @@ eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.
     titles, ['Borough Chops (Maschine Expansion)', 'Songwriter Drums (Leap Expansion)', '140 Bass (Massive X Expansion)', 'Anima Ascent (Maschine Expansion)']);
   const cine = shopifyCandidatesFromProducts([...products, { ...products[0], tags: ['maschine-expansions', 'cinematic'] }], src('Native Instruments (Cinematic)'), { max: 10 }).map(c => c.title);
   eq('NI cinematic source leaves expansions to the expansions source', cine, ['Damage']);
+}
+
+// --- Toontrack Store API (trimmed from the real /wp-json/wc/store/v1/products feed, 2026-12-12)
+{
+  const wp = (slug, name, cats, sale, regular, extra = {}) => ({ name, permalink: `https://www.toontrack.com/product/${slug}/`, is_purchasable: true,
+    categories: cats.map(c => ({ slug: c })), prices: { currency_code: 'USD', currency_minor_unit: 2, sale_price: String(sale * 100), regular_price: String(regular * 100), price: String(sale * 100) }, ...extra });
+  const products = [
+    wp('la-sessions-sdx', 'LA Sessions SDX', ['sdx', 'superiorline'], 143, 179),
+    wp('drum-bass-ezx', 'Drum &#038; Bass EZX', ['ezdrummerline', 'ezx'], 71, 89),
+    wp('alchemy-of-pop-ezx', 'Alchemy of Pop EZX', ['ezdrummerline', 'ezx'], 53, 89),
+    wp('felt-piano-ekx', 'Felt Piano EKX', ['ekx', 'ezkeysline'], 71, 89),
+    wp('session-legend-ebx', 'Session Legend EBX', ['ebx', 'ezbassline'], 71, 89),
+    wp('breakbeats-midi', 'Breakbeats MIDI', ['midipacks'], 23, 29),
+    wp('lead-guitar-ezmix-pack', 'Lead Guitar EZmix Pack', ['ezmixline', 'ezmix-packs'], 23, 39),
+    wp('eur-ezx', 'Euro EZX', ['ezx'], 71, 89, { prices: { currency_code: 'EUR', currency_minor_unit: 2, sale_price: '7100', regular_price: '8900' } }),
+    wp('nemesis-ezx', 'Nemesis EZX', ['ezx'], 89, 89)
+  ];
+  const c = wooCandidatesFromProducts(products, WOO_SOURCES[0], { max: 10 });
+  eq('Toontrack: expansions only, lines take turns, deepest discount first, USD only, entities decoded',
+    c.map(x => `${x.title} ${x.hint.sale_price}/${x.hint.original_price}`),
+    ['LA Sessions SDX 143/179', 'Alchemy of Pop EZX 53/89', 'Felt Piano EKX 71/89', 'Session Legend EBX 71/89', 'Drum & Bass EZX 71/89']);
+  eq('Toontrack: candidates are priced from the page HTML', [c[0].staticPriced, STATIC_VERIFIED_HOST_RX.test(c[0].link), STATIC_VERIFIED_HOST_RX.test('https://www.native-instruments.com/products/x')], [true, true, false]);
+}
+
+// --- IK Multimedia store (trimmed from the real ikmultimedia.com feed, 2026-12-12)
+{
+  const ikp = (handle, title, type, price, compare) => ({ handle, title, vendor: 'IK Multimedia', product_type: type, tags: [], variants: [{ price: String(price), compare_at_price: String(compare), available: true }] });
+  const products = [
+    ikp('amplitube5', 'AmpliTube 5', 'Software', 29.99, 199.99),
+    ikp('tonex-signature-vol1', 'TONEX - Signature Collections Vol 1', 'Software', 129.99, 299.99),
+    ikp('tonex-pedal', 'TONEX Pedal', 'Hardware', 299.99, 429.99),
+    ikp('iloud-stand', 'iLoud Stand', 'Accessories', 49.99, 69.99),
+    ikp('resing-addon', 'Unlimited Model Generation Add-on for ReSing', 'Software', 99.99, 149.99),
+    ikp('total-studio-5-max', 'Total Studio 5 MAX', 'Software', 299.99, 599.99)
+  ];
+  eq('IK: software only, no add-ons or Total Studio', shopifyCandidatesFromProducts(products, src('IK Multimedia'), { max: 20 }).map(c => c.title).sort(),
+    ['AmpliTube 5', 'TONEX - Signature Collections Vol 1']);
 }
 
 // --- free products in store feeds (trimmed from the real 8dio.com and native-instruments.com feeds, 2026-12-09)

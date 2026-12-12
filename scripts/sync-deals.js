@@ -8,7 +8,7 @@ import {
   MIN_PAID_SALE_PRICE,
   MAX_REASONABLE_DISCOUNT_RATE
 } from './lib/price-extract.js';
-import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
+import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, STATIC_VERIFIED_HOST_RX, DEFAULT_MAX_PER_SOURCE } from './lib/brand-sources.js';
 import { classifyDeal, pickProductImage, isTrustedProductImage } from './lib/taxonomy.js';
 import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow, pickAutoFreebiesForRun, isCuratedFreebieUrl } from './lib/freebies.js';
 import { createDiversityGate } from './lib/order.js';
@@ -194,7 +194,7 @@ const NON_STORE_DOMAINS = [
   /mailto:/i
 ];
 
-const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys|plugin-alliance|acustica-audio|neuraldsp|valhalladsp|heavyocity|8dio)/i;
+const TRUSTED_STORE_RX = /(pluginboutique|adsrsounds|loopmasters|loopcloud|producerloops|blackoctopus-sound|ghosthack|echosoundworks|cymatics|productionmusiclive|audioplugindeals|jrrshop|audiodeluxe|sweetwater|thomann|waves\.com|native-instruments|arturia|izotope|soundtoys|fabfilter|eventideaudio|uaudio|oeksound|spitfireaudio|vsl|spectrasonics|gforce|amplesound|kilohearts|u-he|sonible|eventide|uvi|cableguys|plugin-alliance|acustica-audio|neuraldsp|valhalladsp|heavyocity|8dio|toontrack|ikmultimedia)/i;
 const SPAM_NON_DEAL_RX = /\b(?:free\s+(?:pdf|ebook|guide|cheat\s*sheet|tutorial|course)|youtube\s+(?:video|channel|livestream)|cracked?|warez|keygen|torrent|pirate)\b/i;
 
 function hasConditionalPriceContext(text) {
@@ -877,6 +877,27 @@ async function discoverStoreLinksWithPlaywright(browser) {
 }
 
 
+// Plain-HTML price check for STATIC_VERIFIED_HOST_RX stores (price-extract.js reads their price block).
+async function verifyProductPageStatic(productUrl) {
+  try {
+    const res = await fetchWithTimeout(productUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36" }
+    }, 25000);
+    if (!res || !res.ok) return null;
+    const html = await res.text();
+    const prices = extractPricesFromStaticHtml(html);
+    if (!prices) return null;
+    const meta = name => {
+      const m = html.match(new RegExp(`<meta[^>]+property=["']${name}["'][^>]+content=["']([^"']+)["']`, "i"))
+        || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${name}["']`, "i"));
+      return m ? m[1] : "";
+    };
+    return { ...prices, imageUrl: meta("og:image"), pageDescription: meta("og:description") };
+  } catch {
+    return null;
+  }
+}
+
 async function verifyProductPageWithPlaywright(browser, productUrl) {
   if (!browser) return null;
   let page = null;
@@ -1161,7 +1182,25 @@ async function syncDeals() {
       let pageBrand = '';
       let pageDescription = '';
 
-      if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
+      if (STATIC_VERIFIED_HOST_RX.test(targetUrl)) {
+        // Priced from the product page's own price block (plain HTML); on sale only.
+        const verified = await verifyProductPageStatic(targetUrl);
+        if (!verified || !(verified.original_price > verified.sale_price)) {
+          skipped++;
+          continue;
+        }
+        const mismatch = hintMismatch(cand.hint, verified);
+        if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
+        pricing = {
+          original_price: verified.original_price,
+          sale_price: verified.sale_price,
+          discount_rate: verified.discount_rate,
+          is_free: false
+        };
+        pricesVerified = true;
+        if (verified.imageUrl) finalImage = verified.imageUrl;
+        pageDescription = verified.pageDescription || '';
+      } else if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
         const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
         if (!verified) {
           skipped++;
