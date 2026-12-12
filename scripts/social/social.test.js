@@ -140,7 +140,9 @@ eq('not notable: cheap utility', isNotableDeal({ brand: 'Smalltown DSP', discoun
   eq('kst: 23:30 UTC is the next Korean day', kstDay(Date.parse('2026-12-10T15:30:00Z')), '2026-12-11');
   eq('posted today: earlier run this evening', postedToday([{ id: 1, posted_at: '2026-12-10T11:50:00Z' }], at), true);
   eq('posted today: yesterday does not count', postedToday([{ id: 1, posted_at: '2026-12-09T12:05:00Z' }], at), false);
-  eq('posted today: after midnight UTC but same KST day', postedToday([{ id: 1, posted_at: '2026-12-09T16:00:00Z' }], at), true);
+  eq('posted today: a 01:00 KST catch-up for last night does not count', postedToday([{ id: 1, posted_at: '2026-12-09T16:00:00Z' }], at), false);
+  eq('posted today: a 23:50 KST post counts at 23:55', postedToday([{ id: 1, posted_at: '2026-12-10T14:50:00Z' }], Date.parse('2026-12-10T14:55:00Z')), true);
+  eq('skip: catch-up at 01:00 KST, evening run still posts', scheduledSkipReason([{ posted_at: '2026-12-12T16:00:00Z' }], Date.parse('2026-12-13T12:07:00Z')), '');
   eq('posted today: empty history', postedToday([], at), false);
 }
 

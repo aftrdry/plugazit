@@ -109,13 +109,6 @@ export function kstDay(ms) {
   return new Date(Number(ms) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-// The schedule fires several times each evening so a delayed or dropped GitHub run never costs a day;
-// the first run that posts wins and the later ones see this and stop.
-export function postedToday(history, now = Date.now()) {
-  const today = kstDay(now);
-  return (history || []).some(h => Number.isFinite(Date.parse(h.posted_at)) && kstDay(Date.parse(h.posted_at)) === today);
-}
-
 // Scheduled posts go out only in the Korean evening peak. GitHub sometimes runs a scheduled job
 // hours late (12/11 one ran at 15:49 KST); such a run must not post in the afternoon.
 export const POST_WINDOW_KST = { from: 20 * 60, to: 24 * 60 }; // minutes after midnight KST: 20:00-24:00
@@ -123,6 +116,18 @@ export function inPostingWindow(now = Date.now()) {
   const d = new Date(Number(now) + 9 * 60 * 60 * 1000);
   const m = d.getUTCHours() * 60 + d.getUTCMinutes();
   return m >= POST_WINDOW_KST.from && m < POST_WINDOW_KST.to;
+}
+
+// The schedule fires several times each evening so a delayed or dropped GitHub run never costs a day;
+// the first run that posts wins and the later ones see this and stop. Only tonight's evening-window
+// posts count: a manual catch-up posted earlier the same KST day (e.g. 01:00 for a missed night)
+// does not take the evening post's place.
+export function postedToday(history, now = Date.now()) {
+  const today = kstDay(now);
+  return (history || []).some(h => {
+    const t = Date.parse(h.posted_at);
+    return Number.isFinite(t) && kstDay(t) === today && inPostingWindow(t);
+  });
 }
 
 // Why a scheduled run should not post now, or '' when it may.
