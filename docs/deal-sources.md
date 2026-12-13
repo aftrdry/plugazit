@@ -203,8 +203,8 @@ Stratus FREE, SSD 5.5 Free, MT Power Drum Kit 2, Surge XT, Dexed, TAL-NoiseMaker
   check (`checkFreebiePage`) still runs on every one before insert; a page that does not say free is skipped.
 - Ample Sound product pages differ only by `?id=`, so `normalizeFreebieUrl` keeps an `id` query parameter.
 - SSD 5.5 Free needs a free Slate account; Shreddage 3 Stratus FREE asks for an optional donation (MSRP $0).
-- No `image:` given: the image backfill uses the page's og:image when it is a trusted product image, otherwise the
-  card shows its placeholder.
+- No `image:` given: when a card has no image, the site asks the `fetch-og-image` function for the page's image and
+  saves it if it is a trusted product image; otherwise the card shows its placeholder.
 - Left out: Spitfire LABS (on Splice), Vital (subscription first), IK CS editions (bot check), Synth1 (old site).
 
 ## Freshness and variety (deal-order.js)
