@@ -655,6 +655,34 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   border: 1px solid var(--silver-hairline); background: var(--bg-color); padding: 0.8rem;
 }
 .inline-media-box audio { width: 100%; display: block; margin-top: 0.3rem; }
+.inline-video-box { padding: 0; }
+.inline-video-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
+.post-inline-image { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; display: block; }
+.post-inline-link { color: var(--sale-red); text-decoration: underline; font-weight: 600; word-break: break-all; }
+
+/* Community editor: attachment cards, upload progress and the drop target */
+.wysiwyg-editor a { color: var(--sale-red); text-decoration: underline; word-break: break-all; }
+.editor-embed {
+  position: relative; display: block; margin: 0.6rem 0; padding: 0.5rem; white-space: normal;
+  border: 1px solid var(--silver-hairline); border-radius: 3px; background: var(--card-bg); user-select: none;
+}
+.editor-embed img { display: block; max-width: 100%; max-height: 320px; border-radius: 4px; }
+.editor-embed .inline-media-box { margin: 0; }
+.editor-embed-remove {
+  position: absolute; top: 0.35rem; right: 0.35rem; z-index: 2; width: 1.7rem; height: 1.7rem; line-height: 1;
+  border-radius: 50%; border: 1px solid var(--silver-hairline); background: var(--bg-color); color: var(--text-primary);
+  font-size: 1.05rem; cursor: pointer;
+}
+.editor-embed-remove:hover { border-color: var(--silver-hairline-hover); }
+.editor-upload-row { display: flex; justify-content: space-between; gap: 0.6rem; padding-right: 2.2rem; font-size: 0.8rem; color: var(--text-secondary); }
+.editor-upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-upload-bar { height: 4px; margin-top: 0.45rem; margin-right: 2.2rem; border-radius: 2px; background: var(--silver-hairline); overflow: hidden; }
+.editor-upload-bar span { display: block; width: 0; height: 100%; background: var(--text-primary); transition: width 0.15s ease; }
+.editor-embed.is-error { border-color: var(--sale-red); }
+.editor-embed.is-error .editor-upload-name { color: var(--sale-red); }
+.editor-embed.is-error .editor-upload-bar { display: none; }
+.editor-textarea-wrapper.is-dragover .editor-textarea { border-style: dashed; border-color: var(--text-primary); background: var(--card-bg); }
+.editor-upload-notice { font-size: 0.78rem; color: var(--sale-red); margin-top: 0.45rem; }
 
 .editor-toolbar {
   display: flex; gap: 0.4rem; background: var(--bg-color); border: 1px solid var(--silver-hairline);
@@ -1320,3 +1348,4 @@ footer a:hover { text-decoration: underline; }
   .footer-affiliate-disclosure { font-size: 0.64rem; }
   .footer-links, .footer-links button { font-size: 0.72rem; }
 }
+.editor-embed .inline-video-box { max-width: 420px; padding: 0; border: 0; }

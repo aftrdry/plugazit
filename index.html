@@ -208,10 +208,10 @@
             <div class="editor-toolbar">
               <button type="button" class="editor-tool-btn" id="btnToolBold" onmousedown="event.preventDefault(); formatEditorText('bold')"><b>B</b> <span data-i18n="toolBold">굵게</span></button>
               <button type="button" class="editor-tool-btn" id="btnToolUnderline" onmousedown="event.preventDefault(); formatEditorText('underline')"><u>U</u> <span data-i18n="toolUnderline">밑줄</span></button>
-              <button type="button" class="editor-tool-btn" data-i18n="toolLink" onclick="insertEditorLink()">링크 삽입</button>
-              <button type="button" class="editor-tool-btn" data-i18n="toolImage" onclick="insertEditorMedia('image')">이미지 첨부</button>
-              <button type="button" class="editor-tool-btn" data-i18n="toolVideo" onclick="insertEditorMedia('video')">유튜브 첨부</button>
-              <button type="button" class="editor-tool-btn" data-i18n="toolAudio" onclick="insertEditorMedia('audio')">오디오/사운드클라우드</button>
+              <button type="button" class="editor-tool-btn" onmousedown="event.preventDefault()" onclick="openEditorFilePicker('image')"><span data-i18n="toolImage">이미지</span></button>
+              <button type="button" class="editor-tool-btn" onmousedown="event.preventDefault()" onclick="openEditorFilePicker('audio')"><span data-i18n="toolAudio">오디오</span></button>
+              <input type="file" id="editorImageInput" accept="image/jpeg,image/png,image/gif,image/webp,image/*" multiple hidden>
+              <input type="file" id="editorAudioInput" accept="audio/*" multiple hidden>
             </div>
             <div class="editor-textarea-wrapper">
               <div class="editor-guide-placeholder" id="editorGuideOverlay">
@@ -221,7 +221,8 @@
               <div id="writeContentEditor" class="editor-textarea wysiwyg-editor" contenteditable="true" role="textbox" aria-multiline="true" oninput="handleEditorTyping()" onkeyup="updateToolbarActiveState()" onmouseup="updateToolbarActiveState()"></div>
               <textarea id="writeContent" style="display:none;" aria-hidden="true"></textarea>
             </div>
-            <p data-i18n="editorMediaHint" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.45rem;">유튜브, SoundCloud 링크 또는 직접 오디오(.mp3, .wav) URL 첨부 시 본문에서 바로 재생됩니다.</p>
+            <p id="editorUploadNotice" class="editor-upload-notice" role="alert" style="display:none;"></p>
+            <p data-i18n="editorMediaHint" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.45rem;">링크·YouTube·SoundCloud 주소는 붙여넣으면 바로 연결돼요. 이미지·오디오는 끌어다 놓거나 붙여넣어도 올라가요.</p>
           </div>
 
           <div style="display:flex; gap:0.8rem; margin-top:1.5rem;">
@@ -749,6 +750,7 @@
   <script src="deal-pagination.js"></script>
   <script src="deal-order.js"></script>
   <script src="pwned-password.js"></script>
+  <script src="community-media.js"></script>
   <script src="app.js"></script>
   <script src="easter-egg-flower.js" defer></script>
 </body>
