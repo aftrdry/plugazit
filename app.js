@@ -2442,6 +2442,23 @@ function setSubCategory(sub, el) {
 
 function onDealFilterChange() { renderDeals(); }
 
+// Card thumbnails: Shopify-hosted product images (about half the deals) are served at full size, up to
+// 1.3MB each. Shopify's image CDN resizes on request, so cards ask for 640px wide (still sharp on 2x screens).
+// Only cards use this; the detail popup keeps the original image.
+const CARD_IMAGE_WIDTH = 640;
+function cardImageUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  try {
+    const u = new URL(url);
+    const isShopify = u.hostname === 'cdn.shopify.com' || u.pathname.startsWith('/cdn/shop/');
+    if (!isShopify || u.searchParams.has('width')) return url;
+    u.searchParams.set('width', String(CARD_IMAGE_WIDTH));
+    return u.toString();
+  } catch (e) {
+    return url;
+  }
+}
+
 function verifyImageNotDummy(imgEl, dealId) {
   // Tiny images are icons, flags or tracking pixels, not product shots (a language flag is 135x70).
   const w = imgEl.naturalWidth, h = imgEl.naturalHeight;
@@ -2631,7 +2648,7 @@ function renderDeals() {
         </button>
         <div class="plugin-img-wrapper">
           <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(d.imgUrl.trim())}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+          ${hasImg ? `<img data-deal-img-id="${escapeHtml(d.id)}" src="${escapeHtml(cardImageUrl(d.imgUrl))}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
         </div>
         <div class="deal-card-body">
           <div class="deal-info-col">
