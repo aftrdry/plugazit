@@ -51,7 +51,8 @@ export async function collect(env, now = Date.now()) {
   const until = Math.floor(now / 1000);
   const acct = await readMetrics(ms => graphGet(env, `${env.userId}/insights`, { metric: ms.join(','), period: 'day', metric_type: 'total_value', since, until }), ACCOUNT_METRICS);
   rows.push({
-    captured_on: today, scope: 'account', media_id: '',
+    // Same keys as the media rows: PostgREST refuses a bulk insert whose objects have different keys (PGRST102).
+    captured_on: today, scope: 'account', media_id: '', permalink: null, media_type: null, posted_at: null,
     metrics: { followers: profile.followers_count ?? null, media_count: profile.media_count ?? null, ...acct.values, ...(Object.keys(acct.errors).length ? { errors: acct.errors } : {}) }
   });
 

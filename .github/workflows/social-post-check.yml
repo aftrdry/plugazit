@@ -1,0 +1,32 @@
+name: Instagram Post Check
+
+# After the last posting try of the evening, checks that tonight's post went out. If it did not, the run
+# fails, so GitHub e-mails the owner and the run page says what to do. Supabase pg_cron starts this at
+# 23:37 KST (supabase/migrations/*_post_check_schedule.sql); the GitHub schedule below is a backup.
+on:
+  schedule:
+    - cron: '41 14 * * *' # 23:41 KST
+  workflow_dispatch:
+
+concurrency:
+  group: instagram-post-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: vars.SOCIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Check tonight's post
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/social/check-posted.js
