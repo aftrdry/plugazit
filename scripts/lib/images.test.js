@@ -20,6 +20,16 @@ eq('Xfer logo', why('https://xferrecords.com/assets/logo-c81de2e88246c65304c11f1
 eq('TONE3000 og logo', why('https://www.tone3000.com/og-logo-ham.jpg'), 'generic-banner');
 eq('default share image', why('https://example-store.com/img/default-share.png'), 'generic-banner');
 eq('Native Instruments site share image (404 page)', why('https://www.native-instruments.com/cdn/shop/files/Native-instruments-social-share.jpg?v=1787132158'), 'generic-banner');
+// --- rejected: language flags, icons, payment marks (2026-12-13: MT Power Drum Kit got its page's flag_en.png)
+eq('language-switch flag (MT Power Drum Kit page)', why('https://main.manda-audio.com/images/flag_en.png'), 'generic-banner');
+eq('flags sprite', why('https://example.com/img/flags.png'), 'generic-banner');
+eq('icon file', why('https://example.com/assets/dexedIcon.png'.replace('dexedIcon', 'dexed-icon')), 'generic-banner');
+eq('payment mark', why('https://projectsam.com/img/payment/paypal.svg'), 'generic-banner');
+eq('words that only contain those letters are kept (silicon, flagship, iconic)', [
+  isTrustedProductImage('https://x.com/img/silicon-valley-synth.png'),
+  isTrustedProductImage('https://x.com/img/flagship-reverb.png'),
+  isTrustedProductImage('https://x.com/img/iconic-comp.jpg')
+], [true, true, true]);
 eq('not a url', why('not a url'), 'invalid');
 eq('data uri', why('data:image/png;base64,AAAA'), 'invalid');
 
@@ -33,7 +43,10 @@ for (const u of [
   'https://www.spitfireaudio.com/cdn/shop/files/smc0870_square.png?v=1793900772',
   'https://heavyocity.com/cdn/shop/products/Psychosis_Packshot.png',
   'https://www.adsrsounds.com/wp-content/uploads/2026/11/NECTAR-5-COVER.webp',
-  'https://medias.arturia.net/images/products/pigments/catalog-image.png'
+  'https://medias.arturia.net/images/products/pigments/catalog-image.png',
+  'https://projectsam.com/img/products/the-free-orchestra-2/gui-1.jpg',
+  'https://www.powerdrumkit.com/images/drum_sampler.jpg',
+  'https://slateaudio.sfo2.cdn.digitaloceanspaces.com/drums-imgs/SSD%20Assets/SSD%20free%20v2.png',
 ]) eq(`product image kept: ${u.split('/').pop().slice(0, 40)}`, isTrustedProductImage(u), true);
 eq('product names that contain "logo" letters are kept (Logic, Catalogue)', [isTrustedProductImage('https://x.com/img/logic-pro-pack.png'), isTrustedProductImage('https://x.com/img/catalogue-2026.jpg')], [true, true]);
 

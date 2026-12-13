@@ -162,9 +162,10 @@
   // A product image must show the product. Video thumbnails (a store's og:image can be its YouTube
   // demo: https://i.ytimg.com/vi/<id>/hqdefault.jpg) and a site's generic share banner or logo
   // ("Soundtoys_PREVIEW-IMAGE.png", "/assets/logo-<hash>.png", "og-logo-ham.jpg") are not, so they
-  // are never stored or shown; the card falls back to its placeholder instead.
+  // are never stored or shown; the card falls back to its placeholder instead. Language-switch flags
+  // ("flag_en.png", picked up from the MT Power Drum Kit page), icons, sprites and payment marks too.
   var VIDEO_IMAGE_HOST_RX = /(^|\.)(ytimg\.com|youtube\.com|youtube-nocookie\.com|youtu\.be|ggpht\.com|vimeocdn\.com|vimeo\.com)$/i;
-  var GENERIC_IMAGE_FILE_RX = /(preview[-_]?image|homepage[-_]?hero|og[-_]?(?:logo|default)|default[-_]?(?:og|share|social)|share[-_]?image|social[-_]?share|site[-_]?(?:image|preview)|placeholder|no[-_]?image|(?:^|[-_.])logo(?:[-_.]|$)|favicon|apple-touch-icon)/i;
+  var GENERIC_IMAGE_FILE_RX = /(preview[-_]?image|homepage[-_]?hero|og[-_]?(?:logo|default)|default[-_]?(?:og|share|social)|share[-_]?image|social[-_]?share|site[-_]?(?:image|preview)|placeholder|no[-_]?image|(?:^|[-_.])logo(?:[-_.]|$)|favicon|apple-touch-icon|(?:^|[-_.])(?:flags?|icons?|sprites?|lang|language)(?:[-_.]|$)|^flag[-_]|(?:^|[-_.])(?:paypal|visa|mastercard|amex|apple-pay)(?:[-_.]|$))/i;
 
   // "&amp;" left over from HTML attributes breaks Shopify image parameters.
   function cleanImageUrl(url) {
