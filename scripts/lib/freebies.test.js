@@ -56,7 +56,10 @@ eq('new freebies to add', fresh.map(f => f.title), [
   'Foundations Staccato Strings (Free Cinematic Strings)', 'Foundations Staccato Brass (Free Cinematic Brass)',
   'Foundations Emotive Choir (Free Choir Library)', 'Foundations Piano (Free Scoring Piano)',
   'LUX Orchestral Strings Elements (Free Orchestral Strings)', 'The Free Orchestra (Free Cinematic Orchestra Library)',
-  'The Free Orchestra 2 (Free Cinematic Orchestra Library)', 'Lineage Percussion Free (Free Orchestral Percussion)'
+  'The Free Orchestra 2 (Free Cinematic Orchestra Library)', 'Lineage Percussion Free (Free Orchestral Percussion)',
+  'Ample Guitar M Lite (Free Acoustic Guitar)', 'Ample Bass P Lite (Free Electric Bass)', 'Shreddage 3 Stratus FREE (Free Electric Guitar)',
+  'SSD 5.5 Free (Free Drum Sampler)', 'MT Power Drum Kit 2 (Free Rock & Pop Drum Kit)', 'Surge XT (Open-Source Hybrid Synthesizer)',
+  'Dexed (DX7 FM Synthesizer)', 'TAL-NoiseMaker (Virtual Analog Synthesizer)', 'Odin 2 (Semi-Modular Synthesizer)'
 ]);
 eq('same product under another url is a duplicate', dedupeFreebies([{ ...good, title: 'TDR Nova', url: 'https://www.pluginboutique.com/product/x/tdr-nova' }], liveFree).dupes.length, 1);
 eq('a deactivated row still blocks re-adding', dedupeFreebies([good], [{ title: 'Valhalla Supermassive', source_url: good.url, is_free: true, is_active: false }]).fresh.length, 0);
@@ -140,6 +143,23 @@ eq('curated freebie URLs are known', [isCuratedFreebieUrl('https://xferrecords.c
   }
   eq('page: LUX Elements text passes', page(200, `$US 0.00 LUX ORCHESTRAL STRINGS ELEMENTS Free Orchestral Strings Instrument. Is this really free? Yes. Runs with the free Native Instruments Kontakt Player. Requires the free Native Instruments Kontakt Player 7.10.9 or higher.${filler}`).ok, true);
   eq('page: ProjectSAM text passes', page(200, `Tech specs Library size 1.8 GB Works with free Kontakt Player Yes. GET IT NOW The Free Orchestra 100% free. FREE Get now${filler}`).ok, true);
+}
+
+// 2026-12-13: band instruments (Ample Sound, Impact Soundworks, Slate, MT Power Drum Kit) and free synths.
+{
+  eq('url normalization keeps a product id in the query',
+    [normalizeFreebieUrl('https://www.amplesound.net/en/pro-pd.asp?id=7'), normalizeFreebieUrl('https://x.com/p?utm_source=a')],
+    ['amplesound.net/en/pro-pd.asp?id=7', 'x.com/p']);
+  const ample = CURATED_FREEBIES.filter(f => f.brand === 'Ample Sound');
+  eq('two Ample Sound pages are not duplicates of each other', dedupeFreebies(ample, []).fresh.length, 2);
+  for (const u of ['https://www.amplesound.net/en/pro-pd.asp?id=7', 'https://www.amplesound.net/en/pro-pd.asp?id=19',
+    'https://impactsoundworks.com/product/shreddage-3-stratus-free-kp/', 'https://stevenslatedrums.com/ssd5/free',
+    'https://www.powerdrumkit.com/download76187.php', 'https://surge-synth-team.org/surge-xt/', 'https://asb2m10.github.io/dexed/',
+    'https://tal-software.com/products/tal-noisemaker', 'https://thewavewarden.com/pages/odin-2']) {
+    const f = CURATED_FREEBIES.find(x => x.url === u);
+    eq(`curated and valid: ${u}`, !!f && validateFreebie(f).ok, true);
+  }
+  eq('page: Kontakt Player 6.7+ required is not a paid host', page(200, `Shreddage 3 Stratus FREE. MSRP $0. This library is now compatible with the free Kontakt Player. Kontakt Player 6.7+ required.${filler}`).ok, true);
 }
 
 done();

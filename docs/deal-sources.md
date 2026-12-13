@@ -196,6 +196,17 @@ Strings Elements, ProjectSAM The Free Orchestra / The Free Orchestra 2 / Lineage
 - ProjectSAM pages have no og:image and Sonuscore gives only twitter:image, so each entry gives `image:` (the
   product artwork from the same page).
 
+Band instruments and synths (2026-12-13): Ample Guitar M Lite, Ample Bass P Lite, Impact Soundworks Shreddage 3
+Stratus FREE, SSD 5.5 Free, MT Power Drum Kit 2, Surge XT, Dexed, TAL-NoiseMaker, Odin 2.
+
+- Checked from search snapshots of each maker page (the session browser was not available). The sync's own page
+  check (`checkFreebiePage`) still runs on every one before insert; a page that does not say free is skipped.
+- Ample Sound product pages differ only by `?id=`, so `normalizeFreebieUrl` keeps an `id` query parameter.
+- SSD 5.5 Free needs a free Slate account; Shreddage 3 Stratus FREE asks for an optional donation (MSRP $0).
+- No `image:` given: the image backfill uses the page's og:image when it is a trusted product image, otherwise the
+  card shows its placeholder.
+- Left out: Spitfire LABS (on Splice), Vital (subscription first), IK CS editions (bot check), Synth1 (old site).
+
 ## Freshness and variety (deal-order.js)
 
 **Sync schedule** (`.github/workflows/sync-deals.yml`, every 6 h): tests → sync → price audit.
