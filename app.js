@@ -3954,7 +3954,11 @@ async function handleStandalonePostSubmit(e) {
 
     if (editingPostId !== null) {
       const key = String(editingPostId);
-      sessionPostMeta.set(key, { ...(sessionPostMeta.get(key) || {}), editedCategory: category, editedTitle: title, editedContent: content, pluginTag, daw: currentUserDaw });
+      // The DAW badge belongs to the post's author: an admin editing someone else's post must not stamp their own DAW on it.
+      const prevMeta = sessionPostMeta.get(key) || {};
+      const editedPost = rawCommunityPosts.find(p => String(p.id) === key);
+      const daw = isPostAuthoredByCurrentUser(editedPost) ? currentUserDaw : prevMeta.daw;
+      sessionPostMeta.set(key, { ...prevMeta, editedCategory: category, editedTitle: title, editedContent: content, pluginTag, daw });
       if (supabaseClient) {
         try {
           const numId = !isNaN(Number(editingPostId)) ? Number(editingPostId) : editingPostId;
