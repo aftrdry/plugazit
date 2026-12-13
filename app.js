@@ -302,7 +302,8 @@ const I18N_DICT = {
     alertNotFound: '일치하는 정보가 없습니다.',
     alertNickAvailable: '사용 가능한 닉네임입니다.',
     alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
-    alertEmailExists: '이미 가입된 이메일입니다.'
+    alertEmailExists: '이미 가입된 이메일입니다.',
+    alertPwnedPassword: '이 비밀번호는 다른 사이트 해킹으로 유출된 적이 있어 사용할 수 없습니다. 다른 비밀번호를 입력해 주세요.'
   },
   en: {
     fabShort: 'EN',
@@ -507,7 +508,8 @@ const I18N_DICT = {
     alertNotFound: 'No matching record found.',
     alertNickAvailable: 'Nickname is available.',
     alertNickUnavailable: 'Nickname is already in use.',
-    alertEmailExists: 'Email is already registered.'
+    alertEmailExists: 'Email is already registered.',
+    alertPwnedPassword: 'This password has appeared in a known data breach and can\'t be used. Please choose a different password.'
   },
   ja: {
     fabShort: 'JA',
@@ -712,7 +714,8 @@ const I18N_DICT = {
     alertNotFound: '該当する情報が見つかりません。',
     alertNickAvailable: '使用可能なニックネームです。',
     alertNickUnavailable: '既に使用されているニックネームです。',
-    alertEmailExists: '既に登録されているメールアドレスです。'
+    alertEmailExists: '既に登録されているメールアドレスです。',
+    alertPwnedPassword: 'このパスワードは過去のデータ漏洩で流出しているため使用できません。別のパスワードを入力してください。'
   },
   zh: {
     fabShort: 'ZH',
@@ -917,7 +920,8 @@ const I18N_DICT = {
     alertNotFound: '查無相符資料。',
     alertNickAvailable: '此暱稱可以使用。',
     alertNickUnavailable: '此暱稱已被使用。',
-    alertEmailExists: '此信箱已註冊。'
+    alertEmailExists: '此信箱已註冊。',
+    alertPwnedPassword: '此密碼曾出現在已知的資料外洩事件中，無法使用。請改用其他密碼。'
   }
 };
 
@@ -3675,6 +3679,15 @@ async function handleProfileUpdateSubmit(e) {
   });
 }
 
+// Leaked-password check (pwned-password.js). Returns true when the password is known to be leaked
+// and the user was told; if the check cannot run (offline, blocked), it lets the user continue.
+async function isPasswordLeaked(password) {
+  if (!window.PlugAzitPwned) return false;
+  const result = await window.PlugAzitPwned.checkPassword(password);
+  if (result.status === 'pwned') { alert(t('alertPwnedPassword')); return true; }
+  return false;
+}
+
 async function handlePasswordChangeSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('btnChangePw');
@@ -3690,6 +3703,7 @@ async function handlePasswordChangeSubmit(e) {
       });
       if (reauthErr) { alert(reauthErr.message); return; }
     }
+    if (await isPasswordLeaked(newPassword)) return;
     const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
     if (error) alert(error.message);
     else { e.target.reset(); alert(t('alertSaved')); }
@@ -3830,6 +3844,8 @@ async function handleSignupSubmit(e) {
       const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
       if (existingNick) { alert(t('alertNickUnavailable')); return; }
     } catch (err) {}
+
+    if (await isPasswordLeaked(password)) return;
 
     const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
     if (error) { alert(error.message); return; }
