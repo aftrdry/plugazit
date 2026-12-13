@@ -44,6 +44,20 @@
   --font-typewriter: 'Special Elite', serif;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --scroll-progress: 0;
+  /* 커뮤니티 가독성 (A안): 회색 3단계 + 카드 표면 + 카테고리 색 */
+  --comm-text: #ededed;
+  --comm-sub: #b0b0b6;
+  --comm-meta: #8a8a92;
+  --comm-surface: #0d0d0f;
+  --comm-surface-hover: #131316;
+  --comm-line: rgba(255, 255, 255, 0.09);
+  --comm-line-hover: rgba(255, 255, 255, 0.28);
+  --comm-chip-bg: rgba(255, 255, 255, 0.07);
+  --comm-chip-ink: #c9c9cf;
+  --comm-cat-mixing-bg: rgba(96, 165, 250, 0.18);   --comm-cat-mixing-ink: #93c5fd;
+  --comm-cat-synth-bg: rgba(167, 139, 250, 0.2);    --comm-cat-synth-ink: #c4b5fd;
+  --comm-cat-free-bg: rgba(52, 211, 153, 0.16);     --comm-cat-free-ink: #86efac;
+  --comm-cat-feedback-bg: rgba(251, 191, 36, 0.16); --comm-cat-feedback-ink: #fcd34d;
 }
 
 [data-theme="light"] {
@@ -71,6 +85,19 @@
   --scrollbar-thumb-hover-mid: #000000;
   --scrollbar-glow: rgba(0, 0, 0, 0.12);
   --scrollbar-glow-hover: rgba(0, 0, 0, 0.28);
+  --comm-text: #111113;
+  --comm-sub: #4a4a52;
+  --comm-meta: #6b6b73;
+  --comm-surface: #fafafa;
+  --comm-surface-hover: #f3f3f4;
+  --comm-line: rgba(0, 0, 0, 0.1);
+  --comm-line-hover: rgba(0, 0, 0, 0.32);
+  --comm-chip-bg: rgba(0, 0, 0, 0.06);
+  --comm-chip-ink: #3f3f46;
+  --comm-cat-mixing-bg: rgba(37, 99, 235, 0.1);    --comm-cat-mixing-ink: #1d4ed8;
+  --comm-cat-synth-bg: rgba(124, 58, 237, 0.1);    --comm-cat-synth-ink: #6d28d9;
+  --comm-cat-free-bg: rgba(5, 150, 105, 0.1);      --comm-cat-free-ink: #047857;
+  --comm-cat-feedback-bg: rgba(217, 119, 6, 0.12); --comm-cat-feedback-ink: #b45309;
 }
 
 * {
@@ -568,35 +595,65 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 #communityView, #adminView, #myPageView, #postWriteView, #postDetailView { display: none; }
 
 .comm-card {
-  background: var(--card-bg); border: 1px solid var(--silver-hairline);
-  padding: 1.3rem 1.55rem; border-radius: 4px; margin-bottom: 0.85rem; cursor: pointer; transition: all 0.18s ease;
+  background: var(--comm-surface); border: 1px solid var(--comm-line);
+  padding: 1.3rem 1.5rem; border-radius: 10px; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.18s ease;
 }
 .comm-card:hover {
-  border-color: var(--silver-hairline-hover); background: var(--card-hover); transform: translateY(-1px);
+  border-color: var(--comm-line-hover); background: var(--comm-surface-hover); transform: translateY(-1px);
 }
-.comm-card.notice-card { border-color: var(--border-strong); }
-.comm-author { font-weight: 600; font-size: 0.86rem; color: var(--text-primary); margin-right: 0.45rem; }
+.comm-card.notice-card { border-left: 3px solid var(--comm-text); background: var(--comm-surface-hover); }
+.comm-card-title {
+  margin: 0.55rem 0 0.4rem 0; font-size: 1.12rem; font-weight: 700; line-height: 1.45;
+  letter-spacing: -0.022em; color: var(--comm-text);
+}
+.comm-card-preview {
+  font-size: 0.9rem; color: var(--comm-sub); font-weight: 400; line-height: 1.72; letter-spacing: -0.01em;
+  white-space: pre-wrap; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
+}
+.comm-card-date { font-size: 0.76rem; color: var(--comm-meta); font-variant-numeric: tabular-nums; }
+.comm-card-more { color: var(--comm-sub); }
+.comm-author { font-weight: 600; font-size: 0.86rem; color: var(--comm-text); margin-right: 0.45rem; }
 .comm-daw-badge {
-  font-size: 0.7rem; padding: 0.14rem 0.5rem; border-radius: 2px;
-  background: var(--bg-color); border: 1px solid var(--silver-hairline);
-  color: var(--text-secondary); font-weight: 500; margin-right: 0.45rem;
+  font-size: 0.7rem; padding: 0.16rem 0.55rem; border-radius: 999px;
+  background: transparent; border: 1px solid var(--comm-line-hover);
+  color: var(--comm-sub); font-weight: 500; margin-right: 0.45rem;
 }
 .comm-plugin-tag {
-  font-size: 0.72rem; padding: 0.14rem 0.52rem; border-radius: 2px;
-  background: var(--bg-color); border: 1px solid var(--silver-hairline); color: var(--text-primary); font-weight: 500;
+  font-size: 0.72rem; padding: 0.16rem 0.55rem; border-radius: 999px;
+  background: transparent; border: 1px solid var(--comm-line-hover); color: var(--comm-sub); font-weight: 500;
 }
 .comm-category-badge {
-  font-size: 0.73rem; padding: 0.18rem 0.58rem; border-radius: 2px;
-  background: var(--bg-color); border: 1px solid var(--silver-hairline);
-  color: var(--text-primary); margin-right: 0.55rem; font-weight: 600;
+  font-size: 0.72rem; padding: 0.2rem 0.65rem; border-radius: 999px;
+  background: var(--comm-chip-bg); border: none;
+  color: var(--comm-chip-ink); margin-right: 0.55rem; font-weight: 600;
 }
-.comm-category-badge.notice { background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover); }
+.comm-category-badge.cat-mixing { background: var(--comm-cat-mixing-bg); color: var(--comm-cat-mixing-ink); }
+.comm-category-badge.cat-synth { background: var(--comm-cat-synth-bg); color: var(--comm-cat-synth-ink); }
+.comm-category-badge.cat-free { background: var(--comm-cat-free-bg); color: var(--comm-cat-free-ink); }
+.comm-category-badge.cat-feedback { background: var(--comm-cat-feedback-bg); color: var(--comm-cat-feedback-ink); }
+.comm-category-badge.notice { background: var(--comm-text); color: var(--bg-color); }
 
 .comm-card-footer {
   display: flex; justify-content: space-between; align-items: center;
-  margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--silver-hairline);
-  font-size: 0.78rem; color: var(--text-secondary); font-weight: 500;
+  margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--comm-line);
+  font-size: 0.78rem; color: var(--comm-meta); font-weight: 500; font-variant-numeric: tabular-nums;
 }
+
+/* 상세 글: 제목·메타·본문 (본문은 한 줄 한글 약 40자로 제한해 눈 이동을 줄인다) */
+.post-detail-meta { font-size: 0.8rem; color: var(--comm-meta); font-variant-numeric: tabular-nums; }
+.post-detail-title {
+  font-size: 1.6rem; font-weight: 700; margin-bottom: 1.1rem; color: var(--comm-text);
+  line-height: 1.4; letter-spacing: -0.025em;
+}
+.post-detail-body {
+  font-size: 1rem; color: var(--comm-text); font-weight: 400; line-height: 1.8; letter-spacing: -0.01em;
+  white-space: pre-wrap; word-break: break-word; padding: 1.4rem 0; border-top: 1px solid var(--comm-line);
+}
+.post-detail-prose { max-width: 42em; }
+.post-detail-body img, .post-detail-body iframe, .post-detail-body video { max-width: 100%; }
+.post-detail-body a { color: var(--comm-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--comm-line-hover); }
+.post-detail-body a:hover { text-decoration-color: var(--comm-text); }
 .comm-stats-group { display: flex; gap: 0.95rem; align-items: center; }
 
 .post-upvote-bar {

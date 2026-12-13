@@ -3124,6 +3124,18 @@ function getCategoryDisplayLabel(cat) {
   return map[cat] ? t(map[cat]) : (cat || t('commCatFree'));
 }
 
+// 카테고리 배지 색상용 클래스 (style.css 의 .comm-category-badge.cat-*)
+function getCategoryBadgeClass(cat) {
+  const map = {
+    '공지사항': 'notice',
+    '믹싱/마스터링': 'cat-mixing',
+    'VST/신스': 'cat-synth',
+    '자유수다': 'cat-free',
+    '곡피드백': 'cat-feedback'
+  };
+  return map[cat] || 'cat-free';
+}
+
 function setCommunityCategory(cat, el) {
   document.querySelectorAll('#communityView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
@@ -3248,7 +3260,7 @@ function renderCommunityPosts() {
   listEl.innerHTML = enriched.map(p => {
     const isNotice = p.category === '공지사항';
     const cardClass = isNotice ? 'comm-card notice-card' : 'comm-card';
-    const badgeClass = isNotice ? 'comm-category-badge notice' : 'comm-category-badge';
+    const badgeClass = 'comm-category-badge ' + getCategoryBadgeClass(p.category);
     const dateStr = new Date(p.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const safeId = jsArg(p.id);
     const plainPreview = String(p.content || '').replace(/\[밑줄\]|\[\/밑줄\]|\[색상[^\]]*\]|\[\/색상\]|\[형광펜[^\]]*\]|\[\/형광펜\]|\*\*/g, '');
@@ -3262,10 +3274,10 @@ function renderCommunityPosts() {
             ${p._daw ? `<span class="comm-daw-badge">${escapeHtml(p._daw)}</span>` : ''}
             ${p._pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(p._pluginTag)}</span>` : ''}
           </div>
-          <span style="font-size:0.76rem; color:var(--text-secondary);">${escapeHtml(dateStr)}</span>
+          <span class="comm-card-date">${escapeHtml(dateStr)}</span>
         </div>
-        <h4 style="margin:0.4rem 0 0.35rem 0; font-size:1.06rem; color:var(--text-primary); font-weight:600;">${escapeHtml(p.title)}</h4>
-        <p style="font-size:0.86rem; color:var(--text-secondary); font-weight:400; line-height:1.55; white-space: pre-wrap; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(plainPreview)}</p>
+        <h4 class="comm-card-title">${escapeHtml(p.title)}</h4>
+        <p class="comm-card-preview">${escapeHtml(plainPreview)}</p>
         <div class="comm-card-footer">
           <div class="comm-stats-group">
             <span>${escapeHtml(t('commUpvoteLabel'))} ${p._likes}</span>
@@ -3273,7 +3285,7 @@ function renderCommunityPosts() {
             <span>${escapeHtml(t('commViewLabel'))} ${p._views}</span>
             ${isScrapped ? `<span style="color:var(--sale-red);">${escapeHtml(t('commScrappedBadge'))}</span>` : ''}
           </div>
-          <span style="color:var(--accent-gold);">${escapeHtml(t('commReadMore'))}</span>
+          <span class="comm-card-more">${escapeHtml(t('commReadMore'))}</span>
         </div>
       </div>
     `;
@@ -4016,17 +4028,17 @@ function openPostDetail(id, skipHistory = false) {
   container.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem;">
       <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem;">
-        <span class="comm-category-badge ${displayCategory === '공지사항' ? 'notice' : ''}">${escapeHtml(getCategoryDisplayLabel(displayCategory))}</span>
+        <span class="comm-category-badge ${getCategoryBadgeClass(displayCategory)}">${escapeHtml(getCategoryDisplayLabel(displayCategory))}</span>
         <span class="comm-author" style="font-size:0.95rem;">${escapeHtml(post.author_nickname)}</span>
         ${stats.daw ? `<span class="comm-daw-badge">${escapeHtml(stats.daw)}</span>` : ''}
         ${stats.pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(stats.pluginTag)}</span>` : ''}
       </div>
-      <div style="font-size:0.8rem; color:var(--text-secondary);">
+      <div class="post-detail-meta">
         <span>${escapeHtml(t('commViewLabel'))} ${stats.views}</span> · <span>${escapeHtml(dateStr)}</span>
       </div>
     </div>
-    <h2 style="font-size:1.6rem; font-weight:700; margin-bottom:1.1rem; color:var(--text-primary); line-height:1.4;">${escapeHtml(displayTitle)}</h2>
-    <div style="font-size:0.96rem; color:var(--text-primary); font-weight:400; line-height:1.85; white-space: pre-wrap; word-break: break-word; padding: 1.4rem 0; border-top:1px solid var(--border-color);">${renderSafeContent(displayContent)}</div>
+    <h2 class="post-detail-title">${escapeHtml(displayTitle)}</h2>
+    <div class="post-detail-body"><div class="post-detail-prose">${renderSafeContent(displayContent)}</div></div>
     <div class="post-upvote-bar">
       <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
         <button type="button" id="btnPostUpvote" class="upvote-action-btn ${stats.voted ? 'voted' : ''}" onclick="togglePostUpvote(${safeId})">
@@ -4389,7 +4401,7 @@ async function fetchMyActivityPosts() {
       : myPosts.map(p => {
           const safeId = jsArg(p.id);
           const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString(locTag))} · ${escapeHtml(t('commUpvoteLabel'))} ${stats.likes} · ${escapeHtml(t('commViewLabel'))} ${stats.views}</p></div>`;
+          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge ${getCategoryBadgeClass(stats.editedCategory || p.category)}">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4><p style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(new Date(p.created_at).toLocaleDateString(locTag))} · ${escapeHtml(t('commUpvoteLabel'))} ${stats.likes} · ${escapeHtml(t('commViewLabel'))} ${stats.views}</p></div>`;
         }).join('');
   }
 
@@ -4400,7 +4412,7 @@ async function fetchMyActivityPosts() {
       : myScrapped.map(p => {
           const safeId = jsArg(p.id);
           const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
+          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge ${getCategoryBadgeClass(stats.editedCategory || p.category)}">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
         }).join('');
   }
 }
