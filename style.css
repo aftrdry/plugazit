@@ -330,13 +330,7 @@ nav {
 .cat-chip.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
 }
-.cat-chip.notice-chip { border-color: var(--silver-hairline-hover); color: var(--text-primary); }
-.cat-chip.notice-chip:hover {
-  background: var(--card-hover); color: var(--text-primary); border-color: var(--text-primary); transform: translateY(-1px);
-}
-.cat-chip.notice-chip.active {
-  background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
-}
+/* 공지사항 칩은 다른 카테고리와 똑같이 보이고, 눌렀을 때만 .active 로 강조된다 */
 .cat-chip.affiliate { margin-left: auto; border-color: var(--silver-hairline-hover); color: var(--text-primary); }
 .cat-chip.affiliate:hover {
   background: var(--card-hover); color: var(--text-primary); border-color: var(--text-primary); transform: translateY(-1px);
