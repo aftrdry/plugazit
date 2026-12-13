@@ -215,12 +215,20 @@ const I18N_DICT = {
     toolAudio: '오디오',
     editorGuideTitle: '커뮤니티 안내',
     editorGuideBody: '불법 크랙 공유 및 스팸은 삭제됩니다.',
-    editorMediaHint: 'YouTube 링크는 영상으로, 다른 링크는 바로 연결돼요. 이미지·오디오는 버튼, 끌어다 놓기, 붙여넣기로 올릴 수 있어요.',
+    editorMediaHint: 'YouTube 링크는 영상으로, 다른 링크는 바로 연결돼요. 이미지·오디오·파일은 버튼, 끌어다 놓기, 붙여넣기로 올리고 첨부는 끌어서 옮길 수 있어요.',
     attachUploading: '업로드 중',
     attachFailed: '업로드 실패',
+    toolFile: '파일',
+    attachMoveUp: '위로 이동',
+    attachMoveDown: '아래로 이동',
+    attachDrag: '끌어서 위치 이동',
+    audioPlay: '재생',
+    audioSeek: '재생 위치',
+    fileOpen: '열기',
+    fileDownload: '다운로드',
     attachRemove: '첨부 삭제',
     attachTooLarge: '{mb}MB 이하만 올릴 수 있어요.',
-    attachBadType: '이미지(JPG·PNG·GIF·WEBP)나 오디오 파일만 올릴 수 있어요.',
+    attachBadType: '이미지, 오디오, PDF·zip·프리셋·MIDI 파일만 올릴 수 있어요.',
     attachEmpty: '빈 파일이에요.',
     attachTooMany: '한 번에 {n}개까지 올릴 수 있어요.',
     attachWait: '첨부 파일 업로드가 끝난 뒤 등록해 주세요.',
@@ -433,12 +441,20 @@ const I18N_DICT = {
     toolAudio: 'Audio',
     editorGuideTitle: 'Guidelines',
     editorGuideBody: 'No pirated software or spam.',
-    editorMediaHint: 'YouTube links become players and other links connect automatically. Add images or audio with the buttons, drag and drop, or paste.',
+    editorMediaHint: 'YouTube links become players and other links connect automatically. Add images, audio or files with the buttons, drag and drop, or paste, and drag attachments to move them.',
     attachUploading: 'Uploading',
     attachFailed: 'Upload failed',
+    toolFile: 'File',
+    attachMoveUp: 'Move up',
+    attachMoveDown: 'Move down',
+    attachDrag: 'Drag to move',
+    audioPlay: 'Play',
+    audioSeek: 'Playback position',
+    fileOpen: 'Open',
+    fileDownload: 'Download',
     attachRemove: 'Remove attachment',
     attachTooLarge: 'Files must be {mb}MB or smaller.',
-    attachBadType: 'Only images (JPG, PNG, GIF, WEBP) or audio files can be uploaded.',
+    attachBadType: 'Only images, audio, PDF, zip, preset and MIDI files can be uploaded.',
     attachEmpty: 'The file is empty.',
     attachTooMany: 'You can upload up to {n} files at once.',
     attachWait: 'Please wait for uploads to finish before posting.',
@@ -651,12 +667,20 @@ const I18N_DICT = {
     toolAudio: '音声',
     editorGuideTitle: 'ガイドライン',
     editorGuideBody: '不正コピーやスパムは禁止です。',
-    editorMediaHint: 'YouTubeリンクは動画に、その他のリンクは自動でリンクになります。画像・音声はボタン、ドラッグ＆ドロップ、貼り付けで追加できます。',
+    editorMediaHint: 'YouTubeリンクは動画に、その他のリンクは自動でリンクになります。画像・音声・ファイルはボタン、ドラッグ＆ドロップ、貼り付けで追加でき、添付はドラッグで移動できます。',
     attachUploading: 'アップロード中',
     attachFailed: 'アップロード失敗',
+    toolFile: 'ファイル',
+    attachMoveUp: '上へ移動',
+    attachMoveDown: '下へ移動',
+    attachDrag: 'ドラッグで移動',
+    audioPlay: '再生',
+    audioSeek: '再生位置',
+    fileOpen: '開く',
+    fileDownload: 'ダウンロード',
     attachRemove: '添付を削除',
     attachTooLarge: '{mb}MB以下のファイルのみアップロードできます。',
-    attachBadType: '画像(JPG・PNG・GIF・WEBP)または音声ファイルのみアップロードできます。',
+    attachBadType: '画像・音声・PDF・zip・プリセット・MIDIファイルのみアップロードできます。',
     attachEmpty: '空のファイルです。',
     attachTooMany: '一度に{n}件までアップロードできます。',
     attachWait: 'アップロード完了後に投稿してください。',
@@ -869,12 +893,20 @@ const I18N_DICT = {
     toolAudio: '音訊',
     editorGuideTitle: '發文規範',
     editorGuideBody: '禁止盜版軟體與垃圾廣告。',
-    editorMediaHint: 'YouTube 連結會顯示為影片，其他連結會自動變成超連結。圖片與音訊可用按鈕、拖放或貼上上傳。',
+    editorMediaHint: 'YouTube 連結會顯示為影片，其他連結會自動變成超連結。圖片、音訊與檔案可用按鈕、拖放或貼上上傳，附件可拖曳移動。',
     attachUploading: '上傳中',
     attachFailed: '上傳失敗',
+    toolFile: '檔案',
+    attachMoveUp: '上移',
+    attachMoveDown: '下移',
+    attachDrag: '拖曳移動',
+    audioPlay: '播放',
+    audioSeek: '播放位置',
+    fileOpen: '開啟',
+    fileDownload: '下載',
     attachRemove: '移除附件',
     attachTooLarge: '檔案需小於 {mb}MB。',
-    attachBadType: '僅能上傳圖片(JPG、PNG、GIF、WEBP)或音訊檔。',
+    attachBadType: '僅能上傳圖片、音訊、PDF、zip、預設檔與 MIDI 檔。',
     attachEmpty: '檔案是空的。',
     attachTooMany: '一次最多上傳 {n} 個檔案。',
     attachWait: '請等附件上傳完成後再發文。',
@@ -1427,7 +1459,9 @@ function isValidProductImageUrl(url, deal = null) {
 
 // Post and comment bodies: escaping, links and players live in community-media.js.
 function renderSafeContent(rawText) {
-  return window.PlugAzitMedia.renderContent(rawText);
+  return window.PlugAzitMedia.renderContent(rawText, {
+    play: t('audioPlay'), seek: t('audioSeek'), audio: t('toolAudio'), open: t('fileOpen'), download: t('fileDownload')
+  });
 }
 
 function serializeWysiwygEditor(rootEl) {
@@ -1458,8 +1492,9 @@ function serializeWysiwygEditor(rootEl) {
   }
 
   return walk(rootEl)
-    .replace(/\n?\u0001([^\u0001]*)\u0001\n?/g, '\n$1\n')
     .replace(/\u200B/g, '')
+    .replace(/\n?\u0001([^\u0001]*)\u0001\n?/g, '\u0003$1\u0003')
+    .replace(/\u0003+/g, '\n')
     .replace(/\u00A0/g, ' ')
     .replace(/\r\n/g, '\n')
     .replace(/\n{4,}/g, '\n\n\n')
@@ -1468,7 +1503,7 @@ function serializeWysiwygEditor(rootEl) {
 
 function storedTextToWysiwygHtml(rawText) {
   if (!rawText) return '';
-  return window.PlugAzitMedia.storedToEditorHtml(rawText, t('attachRemove'));
+  return window.PlugAzitMedia.storedToEditorHtml(rawText, editorLabels());
 }
 
 const activeLocks = new Set();
@@ -3267,6 +3302,7 @@ function setupEnhancedEditorAndEffects() {
     });
     setupEditorAttachments(editorEl);
   }
+  setupAudioPlayers();
 }
 
 function showPostWritePage(editPostObj = null) {
@@ -3376,15 +3412,23 @@ function insertNodeInEditor(node, range = null) {
   }
   r.deleteContents();
   const isBlock = node.nodeType === Node.ELEMENT_NODE && node.classList.contains('editor-embed');
-  const after = document.createTextNode(isBlock ? '​' : ' ');
-  const frag = document.createDocumentFragment();
-  frag.appendChild(node);
-  frag.appendChild(after);
-  r.insertNode(frag);
-  const caret = document.createRange();
-  caret.setStart(after, after.length);
-  caret.collapse(true);
   const sel = window.getSelection();
+  const caret = document.createRange();
+  if (isBlock) {
+    r.insertNode(node);
+    normalizeCaretStops();
+    const next = node.nextSibling;
+    if (next && next.nodeType === Node.TEXT_NODE) caret.setStart(next, /^\u200B/.test(next.nodeValue) ? 1 : 0);
+    else caret.setStartAfter(node);
+  } else {
+    const after = document.createTextNode(' ');
+    const frag = document.createDocumentFragment();
+    frag.appendChild(node);
+    frag.appendChild(after);
+    r.insertNode(frag);
+    caret.setStart(after, after.length);
+  }
+  caret.collapse(true);
   sel.removeAllRanges();
   sel.addRange(caret);
   lastEditorRange = caret.cloneRange();
@@ -3411,7 +3455,7 @@ function nodeForUrl(text) {
   const seg = window.PlugAzitMedia.urlSegment(text);
   if (!seg) return null;
   if (seg.type === 'link') return linkNodeForSegment(seg);
-  return htmlToNode(window.PlugAzitMedia.editorCardHtml(seg, t('attachRemove')));
+  return htmlToNode(window.PlugAzitMedia.editorCardHtml(seg, editorLabels()));
 }
 
 // Typing: when a URL is followed by a space or Enter, turn it into a link / player right away.
@@ -3424,7 +3468,7 @@ function linkifyUrlBeforeCaret() {
   if (textNode.nodeType !== Node.TEXT_NODE || !editorRangeInside(range)) return;
   if (textNode.parentElement && textNode.parentElement.closest('a, .editor-embed')) return;
   const before = textNode.nodeValue.slice(0, range.startOffset);
-  const m = before.match(/(https?:\/\/[^\s<>"'[\]*​]+)([  ]?)$/);
+  const m = before.match(/(https?:\/\/[^\s<>"'[\]*\u200B]+)([  ]?)$/);
   if (!m) return;
   const urlText = window.PlugAzitMedia.trimUrlTail(m[1]);
   const node = nodeForUrl(urlText);
@@ -3464,7 +3508,7 @@ function insertPastedText(text) {
     if (!node) continue;
     pushText(text.slice(last, m.index));
     frag.appendChild(node);
-    if (node.classList && node.classList.contains('editor-embed')) frag.appendChild(document.createTextNode('​'));
+    if (node.classList && node.classList.contains('editor-embed')) frag.appendChild(document.createTextNode('\u200B'));
     last = m.index + urlText.length;
     rx.lastIndex = last;
   }
@@ -3498,6 +3542,13 @@ function fileErrorMessage(check, fileName) {
   return `${fileName}: ${t('attachBadType')}`;
 }
 
+function editorLabels() {
+  return {
+    remove: t('attachRemove'), moveUp: t('attachMoveUp'), moveDown: t('attachMoveDown'), drag: t('attachDrag'),
+    play: t('audioPlay'), seek: t('audioSeek'), audio: t('toolAudio'), open: t('fileOpen'), download: t('fileDownload')
+  };
+}
+
 // Upload one file straight to Storage (XHR for a progress bar), then swap the card's preview in.
 async function uploadEditorFile(file, kindHint = null, range = null) {
   const M = window.PlugAzitMedia;
@@ -3508,11 +3559,14 @@ async function uploadEditorFile(file, kindHint = null, range = null) {
   if (!session) { openModal('loginModal'); return; }
 
   const card = document.createElement('div');
-  card.className = 'editor-embed is-uploading';
+  card.className = 'editor-embed editor-embed-uploading is-uploading';
   card.contentEditable = 'false';
-  card.innerHTML = `<div class="editor-upload-row"><span class="editor-upload-name"></span><span class="editor-upload-pct">0%</span></div><div class="editor-upload-bar"><span></span></div><button type="button" class="editor-embed-remove">&times;</button>`;
-  card.querySelector('.editor-upload-name').textContent = `${t('attachUploading')} · ${file.name || check.kind}`;
+  card.innerHTML = `<div class="editor-upload-row"><span class="editor-upload-name"></span><span class="editor-upload-pct">0%</span></div><div class="editor-upload-bar"><span></span></div><div class="editor-embed-tools"><button type="button" class="editor-embed-remove"></button></div>`;
+  const nameEl = card.querySelector('.editor-upload-name');
+  const sizeText = M.formatBytes(file.size);
+  nameEl.textContent = `${t('attachUploading')} · ${file.name || check.kind}${sizeText ? ` · ${sizeText}` : ''}`;
   const removeBtn = card.querySelector('.editor-embed-remove');
+  removeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   removeBtn.setAttribute('aria-label', t('attachRemove'));
   removeBtn.title = t('attachRemove');
   insertNodeInEditor(card, range);
@@ -3522,10 +3576,15 @@ async function uploadEditorFile(file, kindHint = null, range = null) {
   card._xhr = xhr;
   editorUploadsInFlight.add(xhr);
   const finish = () => { editorUploadsInFlight.delete(xhr); card._xhr = null; card.classList.remove('is-uploading'); };
+  const fail = (detail = '') => {
+    card.classList.add('is-error');
+    nameEl.textContent = `${t('attachFailed')} · ${file.name || ''}${detail ? ` (${detail})` : ''}`;
+    card.querySelector('.editor-upload-pct').textContent = '';
+  };
   xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${M.BUCKET}/${path}`);
   xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
   xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
-  xhr.setRequestHeader('Content-Type', file.type);
+  xhr.setRequestHeader('Content-Type', check.contentType);
   xhr.setRequestHeader('x-upsert', 'false');
   xhr.setRequestHeader('cache-control', 'max-age=31536000');
   xhr.upload.onprogress = (e) => {
@@ -3539,22 +3598,15 @@ async function uploadEditorFile(file, kindHint = null, range = null) {
     if (xhr.status < 200 || xhr.status >= 300) {
       let detail = '';
       try { detail = JSON.parse(xhr.responseText).message || ''; } catch (e) {}
-      card.classList.add('is-error');
-      card.querySelector('.editor-upload-name').textContent = `${t('attachFailed')} · ${file.name || ''}${detail ? ` (${detail})` : ''}`;
-      card.querySelector('.editor-upload-pct').textContent = '';
+      fail(detail);
       return;
     }
-    const seg = M.uploadedSegment(check.kind, M.publicUrl(SUPABASE_URL, path));
-    const ready = htmlToNode(M.editorCardHtml(seg, t('attachRemove')));
+    const seg = M.uploadedSegment(check.kind, M.publicUrl(SUPABASE_URL, path), file.name, file.size);
+    const ready = htmlToNode(M.editorCardHtml(seg, editorLabels()));
     if (card.isConnected) card.replaceWith(ready);
     handleEditorTyping();
   };
-  xhr.onerror = () => {
-    finish();
-    card.classList.add('is-error');
-    card.querySelector('.editor-upload-name').textContent = `${t('attachFailed')} · ${file.name || ''}`;
-    card.querySelector('.editor-upload-pct').textContent = '';
-  };
+  xhr.onerror = () => { finish(); fail(); };
   xhr.send(file);
 }
 
@@ -3566,22 +3618,147 @@ function uploadEditorFiles(fileList, kindHint = null, range = null) {
   files.slice(0, max).forEach(f => { uploadEditorFile(f, kindHint, range); range = null; });
 }
 
-// Toolbar 이미지 / 오디오: the device's own picker (files, photo library, camera, voice memo on phones).
+const EDITOR_FILE_INPUTS = { image: 'editorImageInput', audio: 'editorAudioInput', file: 'editorFileInput' };
+
+// Toolbar 이미지 / 오디오 / 파일: the device's own picker (files, photo library, camera, voice memo on phones).
 function openEditorFilePicker(kind) {
   rememberEditorSelection();
-  const input = document.getElementById(kind === 'audio' ? 'editorAudioInput' : 'editorImageInput');
+  const input = document.getElementById(EDITOR_FILE_INPUTS[kind] || EDITOR_FILE_INPUTS.image);
   if (!input) return;
   input.value = '';
   input.click();
 }
 
+/* Moving attachment cards: drag the grip (mouse) or use the up / down buttons (any device).
+   A card always travels with the zero-width space that follows it (the caret stop after a block). */
+function isCaretStop(node) {
+  return node && node.nodeType === Node.TEXT_NODE && /^\u200B*$/.test(node.nodeValue);
+}
+function isEditorCard(node) {
+  return node && node.nodeType === Node.ELEMENT_NODE && node.classList.contains('editor-embed');
+}
+function isLineBreak(node) {
+  return node && node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR';
+}
+function takeCard(card) {
+  if (isCaretStop(card.nextSibling)) card.nextSibling.remove();
+  return card;
+}
+// Zero-width caret stops only where the caret could not go otherwise: after a card that ends the
+// editor or a line. Between two cards they would show up as an empty line, so they are dropped there.
+function normalizeCaretStops() {
+  const editorEl = getEditorEl();
+  if (!editorEl) return;
+  Array.from(editorEl.childNodes).forEach(n => {
+    if (isCaretStop(n)) n.remove();
+    else if (n.nodeType === Node.TEXT_NODE && n.nodeValue.includes('\u200B')) n.nodeValue = n.nodeValue.replace(/\u200B/g, '');
+  });
+  Array.from(editorEl.children).forEach(card => {
+    if (!isEditorCard(card)) return;
+    const next = card.nextSibling;
+    if (!next || isLineBreak(next)) card.after(document.createTextNode('\u200B'));
+  });
+}
+function prevMeaningful(node) {
+  let n = node.previousSibling;
+  while (n && isCaretStop(n)) n = n.previousSibling;
+  return n;
+}
+function nextMeaningful(node) {
+  let n = node.nextSibling;
+  while (n && isCaretStop(n)) n = n.nextSibling;
+  return n;
+}
+function flashCard(card) {
+  card.classList.remove('is-moved');
+  void card.offsetWidth;
+  card.classList.add('is-moved');
+  card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// One step up: above the card or text line just before it.
+function moveEditorCard(card, dir) {
+  const parent = card.parentNode;
+  if (!parent) return;
+  if (dir === 'up') {
+    let n = prevMeaningful(card);
+    if (!n) return;
+    if (!isEditorCard(n)) {
+      if (isLineBreak(n)) n = n.previousSibling; // the break that ends the previous line
+      while (n && n.previousSibling && !isLineBreak(n.previousSibling) && !isEditorCard(n.previousSibling)) n = n.previousSibling;
+      if (!n) return;
+    }
+    parent.insertBefore(takeCard(card), n);
+  } else {
+    let n = nextMeaningful(card);
+    if (!n) return;
+    if (isEditorCard(n)) {
+      const after = isCaretStop(n.nextSibling) ? n.nextSibling.nextSibling : n.nextSibling;
+      parent.insertBefore(takeCard(card), after);
+    } else {
+      while (n && !isLineBreak(n) && !(n.nextSibling && isEditorCard(n.nextSibling))) n = n.nextSibling;
+      parent.insertBefore(takeCard(card), n ? n.nextSibling : null);
+    }
+  }
+  normalizeCaretStops();
+  flashCard(card);
+  handleEditorTyping();
+}
+
+// Caret position under the pointer, moved out of any card (before it on its top half, after it below).
+function editorRangeAtPoint(x, y) {
+  let range = null;
+  if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(x, y);
+  else if (document.caretPositionFromPoint) {
+    const pos = document.caretPositionFromPoint(x, y);
+    if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); range.collapse(true); }
+  }
+  const editorEl = getEditorEl();
+  const hit = document.elementFromPoint(x, y);
+  const hitCard = hit && hit.closest && hit.closest('.editor-embed');
+  if (hitCard && editorEl && editorEl.contains(hitCard)) {
+    const rect = hitCard.getBoundingClientRect();
+    range = document.createRange();
+    if (y < rect.top + rect.height / 2) range.setStartBefore(hitCard);
+    else range.setStartAfter(isCaretStop(hitCard.nextSibling) ? hitCard.nextSibling : hitCard);
+    range.collapse(true);
+    return range;
+  }
+  if (range && !editorRangeInside(range)) return null;
+  return range;
+}
+
+function showDropCaret(wrapper, range) {
+  let line = wrapper.querySelector('.editor-drop-caret');
+  if (!range) { if (line) line.style.display = 'none'; return; }
+  if (!line) {
+    line = document.createElement('div');
+    line.className = 'editor-drop-caret';
+    wrapper.appendChild(line);
+  }
+  let rect = range.getBoundingClientRect();
+  if (!rect || (!rect.width && !rect.height && !rect.top)) {
+    const probe = document.createElement('span');
+    probe.textContent = '\u200B';
+    range.insertNode(probe);
+    rect = probe.getBoundingClientRect();
+    probe.remove();
+  }
+  const wr = wrapper.getBoundingClientRect();
+  const editorRect = getEditorEl().getBoundingClientRect();
+  line.style.display = 'block';
+  line.style.top = `${rect.top - wr.top}px`;
+  line.style.left = `${editorRect.left - wr.left + 12}px`;
+  line.style.width = `${editorRect.width - 24}px`;
+}
+
 function setupEditorAttachments(editorEl) {
-  ['editorImageInput', 'editorAudioInput'].forEach(id => {
+  Object.entries(EDITOR_FILE_INPUTS).forEach(([kind, id]) => {
     const input = document.getElementById(id);
     if (!input || input.dataset.bound) return;
     input.dataset.bound = '1';
     input.addEventListener('change', () => {
-      uploadEditorFiles(input.files, id === 'editorAudioInput' ? 'audio' : 'image');
+      uploadEditorFiles(input.files, kind);
       input.value = '';
     });
   });
@@ -3591,19 +3768,30 @@ function setupEditorAttachments(editorEl) {
   editorEl.addEventListener('blur', rememberEditorSelection);
 
   editorEl.addEventListener('click', (e) => {
+    const move = e.target.closest('.editor-embed-move');
+    if (move) {
+      e.preventDefault();
+      const card = move.closest('.editor-embed');
+      if (card) moveEditorCard(card, move.dataset.dir);
+      return;
+    }
     const btn = e.target.closest('.editor-embed-remove');
     if (!btn) return;
     e.preventDefault();
     const card = btn.closest('.editor-embed');
     if (card && card._xhr) { try { card._xhr.abort(); } catch (err) {} editorUploadsInFlight.delete(card._xhr); }
-    if (card) card.remove();
+    if (card) {
+      if (isCaretStop(card.nextSibling)) card.nextSibling.remove();
+      card.remove();
+      normalizeCaretStops();
+    }
     handleEditorTyping();
   });
 
   editorEl.addEventListener('paste', (e) => {
     const cd = e.clipboardData;
     if (!cd) return;
-    const files = Array.from(cd.files || []).filter(f => window.PlugAzitMedia.checkFile(f).ok || /^(image|audio)\//.test(f.type));
+    const files = Array.from(cd.files || []);
     if (files.length) {
       e.preventDefault();
       uploadEditorFiles(files);
@@ -3617,23 +3805,124 @@ function setupEditorAttachments(editorEl) {
 
   const wrapper = editorEl.closest('.editor-textarea-wrapper') || editorEl;
   let dragDepth = 0;
+  let draggedCard = null;
   const hasFiles = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
-  wrapper.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; wrapper.classList.add('is-dragover'); });
-  wrapper.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+
+  editorEl.addEventListener('dragstart', (e) => {
+    const handle = e.target.closest && e.target.closest('.editor-embed-handle');
+    if (!handle) {
+      // Only the grip moves a card; stop the browser dragging card innards (images, links) as content.
+      if (e.target.closest && e.target.closest('.editor-embed')) e.preventDefault();
+      return;
+    }
+    draggedCard = handle.closest('.editor-embed');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+    try { e.dataTransfer.setDragImage(draggedCard, 24, 24); } catch (err) {}
+    requestAnimationFrame(() => draggedCard && draggedCard.classList.add('is-dragging'));
+  });
+  editorEl.addEventListener('dragend', () => {
+    if (draggedCard) draggedCard.classList.remove('is-dragging');
+    draggedCard = null;
+    showDropCaret(wrapper, null);
+  });
+
+  wrapper.addEventListener('dragenter', (e) => {
+    if (draggedCard) { e.preventDefault(); return; }
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth++; wrapper.classList.add('is-dragover');
+  });
+  wrapper.addEventListener('dragover', (e) => {
+    if (draggedCard) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      showDropCaret(wrapper, editorRangeAtPoint(e.clientX, e.clientY));
+      return;
+    }
+    if (!hasFiles(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  });
   wrapper.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) wrapper.classList.remove('is-dragover'); });
   wrapper.addEventListener('drop', (e) => {
+    if (draggedCard) {
+      e.preventDefault();
+      const card = draggedCard;
+      draggedCard = null;
+      card.classList.remove('is-dragging');
+      showDropCaret(wrapper, null);
+      const range = editorRangeAtPoint(e.clientX, e.clientY);
+      if (!range) return;
+      const stop = isCaretStop(card.nextSibling) ? card.nextSibling : null;
+      const c = range.startContainer;
+      if (c === card || card.contains(c) || (stop && c === stop)) return; // dropped onto itself
+      range.insertNode(takeCard(card));
+      normalizeCaretStops();
+      flashCard(card);
+      handleEditorTyping();
+      return;
+    }
     if (!hasFiles(e)) return;
     e.preventDefault();
     dragDepth = 0;
     wrapper.classList.remove('is-dragover');
-    let range = null;
-    if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(e.clientX, e.clientY);
-    else if (document.caretPositionFromPoint) {
-      const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
-      if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); range.collapse(true); }
+    uploadEditorFiles(e.dataTransfer.files, null, editorRangeAtPoint(e.clientX, e.clientY));
+  });
+}
+
+/* Dark audio player (community-media.js renders it; a hidden <audio> does the playing). */
+function formatAudioTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const s = Math.floor(sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function updateAudioPlayer(audio) {
+  const player = audio.closest('.pa-audio');
+  if (!player) return;
+  const dur = audio.duration;
+  const timeEl = player.querySelector('.pa-audio-time');
+  if (timeEl) timeEl.textContent = Number.isFinite(dur) ? `${formatAudioTime(audio.currentTime)} / ${formatAudioTime(dur)}` : formatAudioTime(audio.currentTime);
+  const seek = player.querySelector('.pa-audio-seek');
+  if (seek && !seek.matches(':active')) {
+    const v = Number.isFinite(dur) && dur > 0 ? Math.round((audio.currentTime / dur) * 1000) : 0;
+    seek.value = String(v);
+    seek.style.setProperty('--pa-progress', `${v / 10}%`);
+  }
+}
+function setupAudioPlayers() {
+  if (document.body.dataset.paAudioBound) return;
+  document.body.dataset.paAudioBound = '1';
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('.pa-audio-play');
+    if (!btn) return;
+    e.preventDefault();
+    const audio = btn.closest('.pa-audio')?.querySelector('audio');
+    if (!audio) return;
+    if (audio.paused) {
+      document.querySelectorAll('.pa-audio audio').forEach(a => { if (a !== audio && !a.paused) a.pause(); });
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
     }
-    if (range && (!editorRangeInside(range) || (range.startContainer.parentElement && range.startContainer.parentElement.closest('.editor-embed')))) range = null;
-    uploadEditorFiles(e.dataTransfer.files, null, range);
+  });
+  document.addEventListener('input', (e) => {
+    const seek = e.target.closest && e.target.closest('.pa-audio-seek');
+    if (!seek) return;
+    const audio = seek.closest('.pa-audio')?.querySelector('audio');
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+    seek.style.setProperty('--pa-progress', `${Number(seek.value) / 10}%`);
+  });
+  // Media events don't bubble, so listen in the capture phase.
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(type => {
+    document.addEventListener(type, (e) => { if (e.target.tagName === 'AUDIO') updateAudioPlayer(e.target); }, true);
+  });
+  ['play', 'pause', 'ended'].forEach(type => {
+    document.addEventListener(type, (e) => {
+      if (e.target.tagName !== 'AUDIO') return;
+      const player = e.target.closest('.pa-audio');
+      if (player) player.classList.toggle('is-playing', type === 'play');
+      updateAudioPlayer(e.target);
+    }, true);
   });
 }
 

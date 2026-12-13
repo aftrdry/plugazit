@@ -210,8 +210,10 @@
               <button type="button" class="editor-tool-btn" id="btnToolUnderline" onmousedown="event.preventDefault(); formatEditorText('underline')"><u>U</u> <span data-i18n="toolUnderline">밑줄</span></button>
               <button type="button" class="editor-tool-btn" onmousedown="event.preventDefault()" onclick="openEditorFilePicker('image')"><span data-i18n="toolImage">이미지</span></button>
               <button type="button" class="editor-tool-btn" onmousedown="event.preventDefault()" onclick="openEditorFilePicker('audio')"><span data-i18n="toolAudio">오디오</span></button>
+              <button type="button" class="editor-tool-btn" onmousedown="event.preventDefault()" onclick="openEditorFilePicker('file')"><span data-i18n="toolFile">파일</span></button>
               <input type="file" id="editorImageInput" accept="image/jpeg,image/png,image/gif,image/webp,image/*" multiple hidden>
               <input type="file" id="editorAudioInput" accept="audio/*" multiple hidden>
+              <input type="file" id="editorFileInput" accept=".pdf,.txt,.zip,.7z,.rar,.mid,.midi,.fxp,.fxb,.vstpreset,.aupreset,.nmsv,.h2p,.vital,.vitalbank,.adg,.adv,.als,.alp,.flp,.fst,.nki,.nkm,.ksd,.phaseplant,.sfz,.sf2" multiple hidden>
             </div>
             <div class="editor-textarea-wrapper">
               <div class="editor-guide-placeholder" id="editorGuideOverlay">
@@ -222,7 +224,7 @@
               <textarea id="writeContent" style="display:none;" aria-hidden="true"></textarea>
             </div>
             <p id="editorUploadNotice" class="editor-upload-notice" role="alert" style="display:none;"></p>
-            <p data-i18n="editorMediaHint" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.45rem;">링크·YouTube·SoundCloud 주소는 붙여넣으면 바로 연결돼요. 이미지·오디오는 끌어다 놓거나 붙여넣어도 올라가요.</p>
+            <p data-i18n="editorMediaHint" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.45rem;">YouTube 링크는 영상으로, 다른 링크는 바로 연결돼요. 이미지·오디오·파일은 버튼, 끌어다 놓기, 붙여넣기로 올리고 첨부는 끌어서 옮길 수 있어요.</p>
           </div>
 
           <div style="display:flex; gap:0.8rem; margin-top:1.5rem;">
