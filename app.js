@@ -303,7 +303,11 @@ const I18N_DICT = {
     alertNickAvailable: '사용 가능한 닉네임입니다.',
     alertNickUnavailable: '이미 사용 중인 닉네임입니다.',
     alertEmailExists: '이미 가입된 이메일입니다.',
-    alertPwnedPassword: '이 비밀번호는 다른 사이트 해킹으로 유출된 적이 있어 사용할 수 없습니다. 다른 비밀번호를 입력해 주세요.'
+    alertPwnedPassword: '이 비밀번호는 다른 사이트 해킹으로 유출된 적이 있어 사용할 수 없습니다. 다른 비밀번호를 입력해 주세요.',
+    recoveryHeading: '새 비밀번호 설정',
+    recoveryDesc: '재설정 링크로 들어오셨어요. 앞으로 사용할 새 비밀번호를 입력해 주세요.',
+    alertPwMismatch: '새 비밀번호가 서로 일치하지 않습니다.',
+    alertPwChanged: '비밀번호가 변경되었습니다.'
   },
   en: {
     fabShort: 'EN',
@@ -509,7 +513,11 @@ const I18N_DICT = {
     alertNickAvailable: 'Nickname is available.',
     alertNickUnavailable: 'Nickname is already in use.',
     alertEmailExists: 'Email is already registered.',
-    alertPwnedPassword: 'This password has appeared in a known data breach and can\'t be used. Please choose a different password.'
+    alertPwnedPassword: 'This password has appeared in a known data breach and can\'t be used. Please choose a different password.',
+    recoveryHeading: 'Set a New Password',
+    recoveryDesc: 'You opened a password reset link. Enter the new password you want to use.',
+    alertPwMismatch: 'The new passwords do not match.',
+    alertPwChanged: 'Your password has been changed.'
   },
   ja: {
     fabShort: 'JA',
@@ -715,7 +723,11 @@ const I18N_DICT = {
     alertNickAvailable: '使用可能なニックネームです。',
     alertNickUnavailable: '既に使用されているニックネームです。',
     alertEmailExists: '既に登録されているメールアドレスです。',
-    alertPwnedPassword: 'このパスワードは過去のデータ漏洩で流出しているため使用できません。別のパスワードを入力してください。'
+    alertPwnedPassword: 'このパスワードは過去のデータ漏洩で流出しているため使用できません。別のパスワードを入力してください。',
+    recoveryHeading: '新しいパスワードの設定',
+    recoveryDesc: '再設定リンクから開きました。今後使用する新しいパスワードを入力してください。',
+    alertPwMismatch: '新しいパスワードが一致しません。',
+    alertPwChanged: 'パスワードを変更しました。'
   },
   zh: {
     fabShort: 'ZH',
@@ -921,7 +933,11 @@ const I18N_DICT = {
     alertNickAvailable: '此暱稱可以使用。',
     alertNickUnavailable: '此暱稱已被使用。',
     alertEmailExists: '此信箱已註冊。',
-    alertPwnedPassword: '此密碼曾出現在已知的資料外洩事件中，無法使用。請改用其他密碼。'
+    alertPwnedPassword: '此密碼曾出現在已知的資料外洩事件中，無法使用。請改用其他密碼。',
+    recoveryHeading: '設定新密碼',
+    recoveryDesc: '您是透過密碼重設連結開啟的，請輸入要使用的新密碼。',
+    alertPwMismatch: '兩次輸入的新密碼不一致。',
+    alertPwChanged: '密碼已變更。'
   }
 };
 
@@ -1206,6 +1222,26 @@ function setLocaleCurrency(locale, currency, el) {
 
 if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// Password reset links land here as #access_token=…&type=recovery. Remember that before the URL is
+// cleaned up on load, and open the "set a new password" form once the recovery session is in.
+let passwordRecoveryPending = /(^#|&)type=recovery(&|$)/.test(window.location.hash || '');
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event !== 'PASSWORD_RECOVERY') return;
+    passwordRecoveryPending = true;
+    // Run outside the auth callback: auth calls made inside it can wait on the callback itself.
+    setTimeout(openPasswordRecoveryModal, 0);
+  });
+}
+
+function openPasswordRecoveryModal() {
+  if (!passwordRecoveryPending) return;
+  const modal = document.getElementById('recoveryPwModal');
+  if (!modal || modal.classList.contains('active')) return;
+  ['recoveryNewPassword', 'recoveryConfirmPassword'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  openModal('recoveryPwModal', true);
 }
 
 /* ============================================================================
@@ -3867,6 +3903,25 @@ async function handleResetPasswordSubmit(e) {
   else { closeModal('resetPwModal'); alert(t('alertSubmitted')); }
 }
 
+async function handleRecoveryPasswordSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnRecoveryPwSubmit');
+  await withSubmitLock('pwRecovery', btn, async () => {
+    const newPassword = document.getElementById('recoveryNewPassword').value;
+    const confirmPw = document.getElementById('recoveryConfirmPassword').value;
+    if (!supabaseClient || newPassword.length < 6) return;
+    if (newPassword !== confirmPw) { alert(t('alertPwMismatch')); return; }
+    if (await isPasswordLeaked(newPassword)) return;
+    const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+    if (error) { alert(error.message); return; }
+    passwordRecoveryPending = false;
+    e.target.reset();
+    closeModal('recoveryPwModal');
+    alert(t('alertPwChanged'));
+    await checkUserSession();
+  });
+}
+
 async function handleFindEmailSubmit(e) {
   e.preventDefault();
   const nickname = document.getElementById('findNickname').value.trim();
@@ -4444,6 +4499,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDeals();
   scheduleScrollSpreadUpdate();
   await checkUserSession();
+  openPasswordRecoveryModal();
   await fetchDealsFromSupabase();
   scheduleScrollSpreadUpdate();
   // A shared deal link (/?deal=123) opens that deal's popup once the deals are loaded.
