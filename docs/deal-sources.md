@@ -187,6 +187,15 @@ Zebralette / Protoverb, TDR VOS SlickEQ, Voxengo OldSkoolVerb / MSED.
   - Surge XT, Spitfire LABS (now on Splice), Baby Audio, Klanghelm DC1A, Venn Free Clip, Tritik Krush (not
     checked yet)
 
+Orchestral freebies (2026-12-13, owner's ask: "LUX strings" and "SAM orchestra"): Sonuscore LUX Orchestral
+Strings Elements, ProjectSAM The Free Orchestra / The Free Orchestra 2 / Lineage Percussion Free.
+
+- Each page says free ("$US 0.00", "100% free", "FREE") and each runs in the free Kontakt Player.
+- Each needs a free account on the maker's site (a 0-price checkout); the Kontakt Player serial is issued free
+  and activated in Native Access. No purchase.
+- ProjectSAM pages have no og:image and Sonuscore gives only twitter:image, so each entry gives `image:` (the
+  product artwork from the same page).
+
 ## Freshness and variety (deal-order.js)
 
 **Sync schedule** (`.github/workflows/sync-deals.yml`, every 6 h): tests → sync → price audit.

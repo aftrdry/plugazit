@@ -58,7 +58,16 @@ export const CURATED_FREEBIES = [
   { brand: 'Heavyocity', title: 'Foundations Staccato Strings (Free Cinematic Strings)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-staccato-strings', kind: 'permanent' },
   { brand: 'Heavyocity', title: 'Foundations Staccato Brass (Free Cinematic Brass)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-staccato-brass', kind: 'permanent' },
   { brand: 'Heavyocity', title: 'Foundations Emotive Choir (Free Choir Library)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/emotive-choir', kind: 'permanent' },
-  { brand: 'Heavyocity', title: 'Foundations Piano (Free Scoring Piano)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-piano', kind: 'permanent' }
+  { brand: 'Heavyocity', title: 'Foundations Piano (Free Scoring Piano)', category: 'Synths & Instruments', url: 'https://heavyocity.com/products/foundations-piano', kind: 'permanent' },
+
+  // Added 2026-12-13 (owner asked for LUX strings and ProjectSAM). Checked on each maker page: "Free" / "$US 0.00",
+  // runs in the free Kontakt Player. Each needs a free account on the maker's site (0-price checkout); the Kontakt
+  // Player serial is issued free and activated in Native Access. ProjectSAM pages have no og:image and Sonuscore
+  // gives only twitter:image, so the product artwork from the same page is given.
+  { brand: 'Sonuscore', title: 'LUX Orchestral Strings Elements (Free Orchestral Strings)', category: 'Synths & Instruments', url: 'https://www.sonuscore.com/shop/lux-orchestral-strings-elements/', kind: 'permanent', image: 'https://www.sonuscore.com/wp-content/uploads/2026/04/SONU_LuxOrchestralStringsElements_Artwork.jpg' },
+  { brand: 'ProjectSAM', title: 'The Free Orchestra (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra/product-badge.png' },
+  { brand: 'ProjectSAM', title: 'The Free Orchestra 2 (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra-2', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra-2/product-badge.png' },
+  { brand: 'ProjectSAM', title: 'Lineage Percussion Free (Free Orchestral Percussion)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/lineage-percussion-free', kind: 'permanent', image: 'https://projectsam.com/img/lineage-percussion/free-badge.png' }
 ];
 
 export const FREEBIE_DOMAINS = [
@@ -66,7 +75,7 @@ export const FREEBIE_DOMAINS = [
   'youlean.co', 'polyversemusic.com', 'valhalladsp.com', 'neuralampmodeler.com', 'tone3000.com',
   'meldaproduction.com', 'softube.com', 'decentsamples.com', 'izotope.com',
   'acustica-audio.com', 'pluginboutique.com', 'spitfireaudio.com', 'arturia.com', 'vital.audio',
-  'orchestraltools.com', 'heavyocity.com', '8dio.com'
+  'orchestraltools.com', 'heavyocity.com', '8dio.com', 'sonuscore.com', 'projectsam.com'
 ];
 
 // Never listed, whatever the page says (removed on 2026-12-09 at the owner's request).
