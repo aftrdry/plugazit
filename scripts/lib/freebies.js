@@ -77,7 +77,7 @@ export const CURATED_FREEBIES = [
   { brand: 'Steven Slate Drums', title: 'SSD 5.5 Free (Free Drum Sampler)', category: 'Synths & Instruments', url: 'https://stevenslatedrums.com/ssd5/free', kind: 'permanent', image: 'https://slateaudio.sfo2.cdn.digitaloceanspaces.com/drums-imgs/SSD%20Assets/SSD%20free%20v2.png' },
   { brand: 'MT Power Drum Kit', title: 'MT Power Drum Kit 2 (Free Rock & Pop Drum Kit)', category: 'Synths & Instruments', url: 'https://www.powerdrumkit.com/download76187.php', kind: 'permanent', image: 'https://www.powerdrumkit.com/images/drum_sampler.jpg' },
   { brand: 'Surge Synth Team', title: 'Surge XT (Open-Source Hybrid Synthesizer)', category: 'Synths & Instruments', url: 'https://surge-synth-team.org/surge-xt/', kind: 'permanent' },
-  { brand: 'Dexed', title: 'Dexed (DX7 FM Synthesizer)', category: 'Synths & Instruments', url: 'https://asb2m10.github.io/dexed/', kind: 'permanent' },
+  { brand: 'Dexed', title: 'Dexed (DX7 FM Synthesizer)', category: 'Synths & Instruments', url: 'https://asb2m10.github.io/dexed/', kind: 'permanent', image: 'https://raw.githubusercontent.com/asb2m10/dexed/master/assets/ui/GlobalEditor_1728x288.png' },
   { brand: 'TAL Software', title: 'TAL-NoiseMaker (Virtual Analog Synthesizer)', category: 'Synths & Instruments', url: 'https://tal-software.com/products/tal-noisemaker', kind: 'permanent' },
   { brand: 'TheWaveWarden', title: 'Odin 2 (Semi-Modular Synthesizer)', category: 'Synths & Instruments', url: 'https://thewavewarden.com/pages/odin-2', kind: 'permanent' }
 ];

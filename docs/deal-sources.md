@@ -217,8 +217,9 @@ Stratus FREE, SSD 5.5 Free, MT Power Drum Kit 2, Surge XT, Dexed, TAL-NoiseMaker
   instead of the site's `_next/image` proxy, which did not load on plugazit.com), MT Power Drum Kit 2
   (`drum_sampler.jpg`, the plugin window from the page; auto-fill had picked a flag). The Free Orchestra 1/2
   now use the page's `gui-1.jpg` (plugin window, 1280x791) instead of the 208 px badge. Lineage Percussion
-  Free keeps its badge (the page shows no free-edition GUI). Dexed has no image on its page or repo, so it
-  keeps the placeholder.
+  Free keeps its badge (the page shows no free-edition GUI). Dexed has no screenshot on its page, README, wiki,
+  releases or any tag, so it uses the top panel of its own GUI from the repo
+  (`assets/ui/GlobalEditor_1728x288.png`, owner's pick over the logo or a text card).
 - No `image:` given: when a card has no image, the site asks the `fetch-og-image` function for the page's image and
   saves it if it is a trusted product image; otherwise the card shows its placeholder.
 - Left out: Spitfire LABS (on Splice), Vital (subscription first), IK CS editions (bot check), Synth1 (old site).
