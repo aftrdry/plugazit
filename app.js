@@ -3673,11 +3673,15 @@ async function handleAccountDeleteRequest() {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
-        await supabaseClient.from('posts').delete().eq('user_id', session.user.id);
-        await supabaseClient.from('profiles').delete().eq('id', session.user.id);
+        // Deletes the login account; posts, comments, likes, reports and the profile go with it (cascade).
+        const { error } = await supabaseClient.rpc('delete_my_account');
+        if (error) { alert(error.message); return; }
         await supabaseClient.auth.signOut();
       }
-    } catch (err) {}
+    } catch (err) {
+      alert(err?.message || String(err));
+      return;
+    }
   }
   location.reload();
 }
