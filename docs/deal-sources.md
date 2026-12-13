@@ -141,7 +141,17 @@ and on the site alike:
 - the page's og:image first, then twitter:image (Soundtoys: generic og:image, product twitter:image);
 - `&amp;` decoded and `http://` upgraded to `https://`.
 
+- never a language flag, icon, sprite or payment mark (`flag_en.png`, `…-icon.png`, `paypal.svg`);
+- on the site, an image that loads at 160 px wide or less, or 60 px tall or less, counts as an icon and
+  the card shows its placeholder.
+
 With no trusted image the card shows its placeholder.
+
+`supabase/functions/fetch-og-image` (source added 2026-12-13) fills a card that has no image: an `<img>`
+whose file name or alt text names the product (a word of the page path) wins, then og:image /
+twitter:image. Keywords are matched on whole words of the file name and alt text, never the host:
+version 2 read `main.manda-audio.com/images/flag_en.png` as a "main" UI shot and showed a US/UK flag
+on MT Power Drum Kit 2.
 
 ## Freebies
 
@@ -203,6 +213,12 @@ Stratus FREE, SSD 5.5 Free, MT Power Drum Kit 2, Surge XT, Dexed, TAL-NoiseMaker
   check (`checkFreebiePage`) still runs on every one before insert; a page that does not say free is skipped.
 - Ample Sound product pages differ only by `?id=`, so `normalizeFreebieUrl` keeps an `id` query parameter.
 - SSD 5.5 Free needs a free Slate account; Shreddage 3 Stratus FREE asks for an optional donation (MSRP $0).
+- Images set by hand on 2026-12-13 after the first sync: SSD 5.5 Free (the packshot on the page, direct CDN file
+  instead of the site's `_next/image` proxy, which did not load on plugazit.com), MT Power Drum Kit 2
+  (`drum_sampler.jpg`, the plugin window from the page; auto-fill had picked a flag). The Free Orchestra 1/2
+  now use the page's `gui-1.jpg` (plugin window, 1280x791) instead of the 208 px badge. Lineage Percussion
+  Free keeps its badge (the page shows no free-edition GUI). Dexed has no image on its page or repo, so it
+  keeps the placeholder.
 - No `image:` given: when a card has no image, the site asks the `fetch-og-image` function for the page's image and
   saves it if it is a trusted product image; otherwise the card shows its placeholder.
 - Left out: Spitfire LABS (on Splice), Vital (subscription first), IK CS editions (bot check), Synth1 (old site).

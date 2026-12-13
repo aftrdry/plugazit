@@ -65,8 +65,8 @@ export const CURATED_FREEBIES = [
   // Player serial is issued free and activated in Native Access. ProjectSAM pages have no og:image and Sonuscore
   // gives only twitter:image, so the product artwork from the same page is given.
   { brand: 'Sonuscore', title: 'LUX Orchestral Strings Elements (Free Orchestral Strings)', category: 'Synths & Instruments', url: 'https://www.sonuscore.com/shop/lux-orchestral-strings-elements/', kind: 'permanent', image: 'https://www.sonuscore.com/wp-content/uploads/2026/04/SONU_LuxOrchestralStringsElements_Artwork.jpg' },
-  { brand: 'ProjectSAM', title: 'The Free Orchestra (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra/product-badge.png' },
-  { brand: 'ProjectSAM', title: 'The Free Orchestra 2 (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra-2', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra-2/product-badge.png' },
+  { brand: 'ProjectSAM', title: 'The Free Orchestra (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra/gui-1.jpg' },
+  { brand: 'ProjectSAM', title: 'The Free Orchestra 2 (Free Cinematic Orchestra Library)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/the-free-orchestra-2', kind: 'permanent', image: 'https://projectsam.com/img/products/the-free-orchestra-2/gui-1.jpg' },
   { brand: 'ProjectSAM', title: 'Lineage Percussion Free (Free Orchestral Percussion)', category: 'Synths & Instruments', url: 'https://projectsam.com/libraries/lineage-percussion-free', kind: 'permanent', image: 'https://projectsam.com/img/lineage-percussion/free-badge.png' },
 
   // Band instruments and synths (2026-12-13, owner's ask: "free instruments like Ample Lite, band and synth, trusted
@@ -74,8 +74,8 @@ export const CURATED_FREEBIES = [
   { brand: 'Ample Sound', title: 'Ample Guitar M Lite (Free Acoustic Guitar)', category: 'Synths & Instruments', url: 'https://www.amplesound.net/en/pro-pd.asp?id=7', kind: 'permanent' },
   { brand: 'Ample Sound', title: 'Ample Bass P Lite (Free Electric Bass)', category: 'Synths & Instruments', url: 'https://www.amplesound.net/en/pro-pd.asp?id=19', kind: 'permanent' },
   { brand: 'Impact Soundworks', title: 'Shreddage 3 Stratus FREE (Free Electric Guitar)', category: 'Synths & Instruments', url: 'https://impactsoundworks.com/product/shreddage-3-stratus-free-kp/', kind: 'permanent' },
-  { brand: 'Steven Slate Drums', title: 'SSD 5.5 Free (Free Drum Sampler)', category: 'Synths & Instruments', url: 'https://stevenslatedrums.com/ssd5/free', kind: 'permanent' },
-  { brand: 'MT Power Drum Kit', title: 'MT Power Drum Kit 2 (Free Rock & Pop Drum Kit)', category: 'Synths & Instruments', url: 'https://www.powerdrumkit.com/download76187.php', kind: 'permanent' },
+  { brand: 'Steven Slate Drums', title: 'SSD 5.5 Free (Free Drum Sampler)', category: 'Synths & Instruments', url: 'https://stevenslatedrums.com/ssd5/free', kind: 'permanent', image: 'https://slateaudio.sfo2.cdn.digitaloceanspaces.com/drums-imgs/SSD%20Assets/SSD%20free%20v2.png' },
+  { brand: 'MT Power Drum Kit', title: 'MT Power Drum Kit 2 (Free Rock & Pop Drum Kit)', category: 'Synths & Instruments', url: 'https://www.powerdrumkit.com/download76187.php', kind: 'permanent', image: 'https://www.powerdrumkit.com/images/drum_sampler.jpg' },
   { brand: 'Surge Synth Team', title: 'Surge XT (Open-Source Hybrid Synthesizer)', category: 'Synths & Instruments', url: 'https://surge-synth-team.org/surge-xt/', kind: 'permanent' },
   { brand: 'Dexed', title: 'Dexed (DX7 FM Synthesizer)', category: 'Synths & Instruments', url: 'https://asb2m10.github.io/dexed/', kind: 'permanent' },
   { brand: 'TAL Software', title: 'TAL-NoiseMaker (Virtual Analog Synthesizer)', category: 'Synths & Instruments', url: 'https://tal-software.com/products/tal-noisemaker', kind: 'permanent' },

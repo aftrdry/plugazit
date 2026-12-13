@@ -2443,7 +2443,9 @@ function setSubCategory(sub, el) {
 function onDealFilterChange() { renderDeals(); }
 
 function verifyImageNotDummy(imgEl, dealId) {
-  if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120) handleImgError(imgEl, dealId);
+  // Tiny images are icons, flags or tracking pixels, not product shots (a language flag is 135x70).
+  const w = imgEl.naturalWidth, h = imgEl.naturalHeight;
+  if (w > 0 && (w <= 160 || h <= 60)) handleImgError(imgEl, dealId);
 }
 
 function handleImgError(imgEl, dealId) {
