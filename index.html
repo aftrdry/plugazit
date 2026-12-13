@@ -571,6 +571,34 @@
     </div>
   </div>
 
+  <!-- 5-1. 새 비밀번호 설정 모달 (재설정 메일 링크로 들어왔을 때) -->
+  <div class="modal-overlay" id="recoveryPwModal" role="dialog" aria-modal="true" onclick="checkModalBackdropClose(event, 'recoveryPwModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('recoveryPwModal')">×</button>
+      <h3 data-i18n="recoveryHeading" style="margin-bottom:1rem; font-weight:700;">새 비밀번호 설정</h3>
+      <p data-i18n="recoveryDesc" style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1.2rem;">
+        재설정 링크로 들어오셨어요. 앞으로 사용할 새 비밀번호를 입력해 주세요.
+      </p>
+      <form onsubmit="handleRecoveryPasswordSubmit(event)">
+        <div class="form-group">
+          <label for="recoveryNewPassword" data-i18n="labelNewPw">새 비밀번호 (6자리 이상)</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="recoveryNewPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="toggle-password-btn" data-i18n="btnShowPw" onclick="togglePasswordVisibility('recoveryNewPassword', this)">보기</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="recoveryConfirmPassword" data-i18n="labelConfirmPw">새 비밀번호 확인</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="recoveryConfirmPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="toggle-password-btn" data-i18n="btnShowPw" onclick="togglePasswordVisibility('recoveryConfirmPassword', this)">보기</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-buy" id="btnRecoveryPwSubmit" data-i18n="btnChangePw" style="margin-top:1rem;">비밀번호 변경</button>
+      </form>
+    </div>
+  </div>
+
   <!-- 6. 아이디 힌트 찾기 모달 -->
   <div class="modal-overlay" id="findEmailModal" role="dialog" aria-modal="true" onclick="checkModalBackdropClose(event, 'findEmailModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
