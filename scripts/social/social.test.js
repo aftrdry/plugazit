@@ -5,6 +5,7 @@ import { coverSlide, itemSlide, outroSlide } from './slides.js';
 import { daysLeft } from './instagram.js';
 import { cleanToken, pickGraphHost } from './instagram.js';
 import { metricValues, kstDate } from './insights.js';
+import { eveningPostOf } from './check-posted.js';
 import { resolveMediaUrl, parseDealIds, pickNamedDeals } from './manual-reel.js';
 import { makeChecker } from '../lib/test-helpers.js';
 
@@ -191,5 +192,13 @@ eq('reel: an id that is not an active deal stops the post', missingRefused, 'not
 eq('token: 0 means never expires', daysLeft(0), null);
 eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.parse('2026-12-13T00:00:00Z')), 57);
 
-done();
+// --- late-evening check (check-posted.js)
+{
+  const hist = [{ id: 1, posted_at: '2026-12-12T16:07:00Z' }]; // 01:07 KST 12/13, a catch-up post
+  eq('check: a 01:07 catch-up post is not tonight\'s post', eveningPostOf(hist, Date.parse('2026-12-13T14:37:00Z')), null);
+  const evening = { id: 2, posted_at: '2026-12-13T11:38:00Z' }; // 20:38 KST
+  eq('check: the 20:38 post counts at 23:37', eveningPostOf([...hist, evening], Date.parse('2026-12-13T14:37:00Z')), evening);
+  eq('check: a run GitHub starts at 01:30 checks the evening before', eveningPostOf([evening], Date.parse('2026-12-13T16:30:00Z')), evening);
+}
 
+done();
