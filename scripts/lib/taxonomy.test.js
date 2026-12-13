@@ -97,4 +97,8 @@ for (const [title, brand, category, isFree, url] of rows) {
 }
 eq(`live snapshot: ${rows.length} deals all classified into listed categories`, bad, []);
 
+// --- MT Power Drum Kit is a drum sampler plugin, not a sample pack (2026-12-13)
+eq('instrument: MT Power Drum Kit 2', c('MT Power Drum Kit 2 (Free Rock & Pop Drum Kit)', 'MT Power Drum Kit', 'Synths & Instruments'), ['synth', 'Drum/Percussion', 'Synths & Instruments']);
+eq('still a sample pack: "Trap Drum Kit"', c('Trap Drum Kit Vol. 2', 'Cymatics', 'Sample Packs & Presets'), ['samples', 'Drum Kits / Loops', 'Sample Packs & Presets']);
+
 done();
