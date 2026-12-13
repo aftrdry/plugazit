@@ -655,28 +655,89 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   border: 1px solid var(--silver-hairline); background: var(--bg-color); padding: 0.8rem;
 }
 .inline-media-box audio { width: 100%; display: block; margin-top: 0.3rem; }
-.inline-video-box { padding: 0; }
+.inline-video-box, .inline-sc-box { padding: 0; border-radius: 6px; }
 .inline-video-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
-.post-inline-image { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; display: block; }
+.inline-sc-box iframe { display: block; }
+.post-inline-image { max-width: 100%; border-radius: 6px; margin: 0.8rem 0; display: block; border: 1px solid var(--silver-hairline); }
 .post-inline-link { color: var(--sale-red); text-decoration: underline; font-weight: 600; word-break: break-all; }
 
-/* Community editor: attachment cards, upload progress and the drop target */
-.wysiwyg-editor a { color: var(--sale-red); text-decoration: underline; word-break: break-all; }
+/* Attachments (post view and editor): audio player and file card */
+.pa-audio, .pa-file {
+  display: flex; align-items: center; gap: 0.8rem; margin: 0.8rem 0; padding: 0.7rem 0.85rem;
+  border: 1px solid var(--silver-hairline); border-radius: 6px; background: var(--card-bg);
+  white-space: normal; line-height: 1.4; font-size: 0.86rem; color: var(--text-primary);
+}
+.pa-audio audio { display: none; }
+.pa-audio-play {
+  flex: 0 0 auto; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--silver-hairline-hover); background: var(--text-primary); color: var(--bg-color); cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.pa-audio-play:hover { transform: scale(1.05); }
+.pa-audio-play .pa-ico-pause, .pa-audio.is-playing .pa-audio-play .pa-ico-play { display: none; }
+.pa-audio.is-playing .pa-audio-play .pa-ico-pause { display: block; }
+.pa-audio-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.pa-audio-meta { display: flex; justify-content: space-between; gap: 0.6rem; }
+.pa-audio-name, .pa-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pa-audio-time, .pa-audio-size, .pa-file-meta { color: var(--text-secondary); font-size: 0.76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-audio-seek {
+  --pa-progress: 0%;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 0; border-radius: 2px; cursor: pointer;
+  background: linear-gradient(to right, var(--text-primary) var(--pa-progress), var(--silver-hairline) var(--pa-progress));
+}
+.form-group .pa-audio-seek, .pa-audio .pa-audio-seek {
+  border: 0; padding: 0; min-height: 0; height: 4px; border-radius: 2px; box-shadow: none; outline-offset: 4px;
+  background: linear-gradient(to right, var(--text-primary) var(--pa-progress), var(--silver-hairline) var(--pa-progress));
+}
+.pa-audio-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--text-primary); border: 0; }
+.pa-audio-seek::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--text-primary); border: 0; }
+.pa-file-icon { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--silver-hairline); color: var(--text-secondary); }
+.pa-file-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.pa-file-actions { display: flex; gap: 0.4rem; flex: 0 0 auto; }
+.pa-file-btn {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.38rem 0.7rem; border-radius: 3px;
+  border: 1px solid var(--silver-hairline); color: var(--text-primary); text-decoration: none; font-size: 0.78rem; font-weight: 500;
+}
+.pa-file-btn:hover { border-color: var(--silver-hairline-hover); background: var(--card-hover); }
+@media (max-width: 560px) { .pa-file-btn span { display: none; } }
+
+/* Community editor: attachment cards, upload progress, moving and the drop target */
+.wysiwyg-editor a:not(.pa-file-btn) { color: var(--sale-red); text-decoration: underline; word-break: break-all; }
 .editor-embed {
-  position: relative; display: block; margin: 0.6rem 0; padding: 0.5rem; white-space: normal;
-  border: 1px solid var(--silver-hairline); border-radius: 3px; background: var(--card-bg); user-select: none;
+  position: relative; display: block; margin: 0.35rem 0; white-space: normal; user-select: none;
+  border-radius: 6px; transition: box-shadow 0.2s ease, opacity 0.15s ease;
 }
-.editor-embed img { display: block; max-width: 100%; max-height: 320px; border-radius: 4px; }
-.editor-embed .inline-media-box { margin: 0; }
-.editor-embed-remove {
-  position: absolute; top: 0.35rem; right: 0.35rem; z-index: 2; width: 1.7rem; height: 1.7rem; line-height: 1;
-  border-radius: 50%; border: 1px solid var(--silver-hairline); background: var(--bg-color); color: var(--text-primary);
-  font-size: 1.05rem; cursor: pointer;
+.editor-embed > .pa-audio, .editor-embed > .pa-file, .editor-embed > .inline-media-box { margin: 0; padding-right: 8.6rem; }
+.editor-embed > .inline-media-box { padding-right: 0; }
+.editor-embed-image > img {
+  display: block; max-width: 100%; max-height: 340px; border-radius: 6px; border: 1px solid var(--silver-hairline);
 }
-.editor-embed-remove:hover { border-color: var(--silver-hairline-hover); }
-.editor-upload-row { display: flex; justify-content: space-between; gap: 0.6rem; padding-right: 2.2rem; font-size: 0.8rem; color: var(--text-secondary); }
+.editor-embed-youtube > .inline-video-box { max-width: 480px; }
+.editor-embed-tools {
+  position: absolute; top: 0.45rem; right: 0.45rem; z-index: 3; display: flex; gap: 2px; padding: 2px;
+  border-radius: 6px; background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.editor-embed-image .editor-embed-tools { right: auto; left: 0.45rem; }
+.editor-embed-tools button, .editor-embed-handle {
+  width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border: 0; border-radius: 4px;
+  background: transparent; color: #fff; cursor: pointer; padding: 0;
+}
+.editor-embed-handle { cursor: grab; }
+.editor-embed-handle:active { cursor: grabbing; }
+.editor-embed-tools button:hover, .editor-embed-handle:hover { background: rgba(255, 255, 255, 0.14); }
+.editor-embed-remove:hover { color: var(--sale-red); }
+.editor-embed.is-dragging { opacity: 0.35; }
+.editor-embed.is-moved { animation: editorCardMoved 0.7s ease; }
+@keyframes editorCardMoved { 0% { box-shadow: 0 0 0 2px var(--text-primary); } 100% { box-shadow: 0 0 0 2px transparent; } }
+.editor-drop-caret { position: absolute; height: 2px; margin-top: -1px; background: var(--text-primary); border-radius: 1px; pointer-events: none; z-index: 6; display: none; }
+.editor-embed-uploading {
+  padding: 0.7rem 0.85rem; border: 1px solid var(--silver-hairline); background: var(--card-bg);
+}
+.editor-embed-uploading .editor-embed-tools { top: 50%; transform: translateY(-50%); }
+.editor-upload-row { display: flex; justify-content: space-between; gap: 0.6rem; padding-right: 2.6rem; font-size: 0.8rem; color: var(--text-secondary); }
 .editor-upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editor-upload-bar { height: 4px; margin-top: 0.45rem; margin-right: 2.2rem; border-radius: 2px; background: var(--silver-hairline); overflow: hidden; }
+.editor-upload-bar { height: 4px; margin-top: 0.45rem; margin-right: 2.6rem; border-radius: 2px; background: var(--silver-hairline); overflow: hidden; }
 .editor-upload-bar span { display: block; width: 0; height: 100%; background: var(--text-primary); transition: width 0.15s ease; }
 .editor-embed.is-error { border-color: var(--sale-red); }
 .editor-embed.is-error .editor-upload-name { color: var(--sale-red); }
@@ -1348,4 +1409,4 @@ footer a:hover { text-decoration: underline; }
   .footer-affiliate-disclosure { font-size: 0.64rem; }
   .footer-links, .footer-links button { font-size: 0.72rem; }
 }
-.editor-embed .inline-video-box { max-width: 420px; padding: 0; border: 0; }
+.editor-embed-audio .editor-embed-tools, .editor-embed-file .editor-embed-tools { top: 50%; transform: translateY(-50%); }
