@@ -3639,7 +3639,8 @@ async function handleProfileUpdateSubmit(e) {
     if (!isNicknameVerified || !supabaseClient) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
-    const { error } = await supabaseClient.from('profiles').upsert({ id: session.user.id, email: session.user.email, nickname, main_daw, updated_at: new Date() });
+    // The profile row is created at sign-up (handle_new_user); email is not readable or written from the browser.
+    const { error } = await supabaseClient.from('profiles').update({ nickname, main_daw, updated_at: new Date() }).eq('id', session.user.id);
     if (error) alert(error.message);
     else { originalNickname = nickname; alert(t('alertSaved')); }
   });
@@ -3791,9 +3792,8 @@ async function handleSignupSubmit(e) {
     const password = document.getElementById('signupPassword').value;
     if (!supabaseClient) return;
 
+    // A taken email is caught by signUp below (no identities returned); emails are not readable from the browser.
     try {
-      const { data: existingEmail } = await supabaseClient.from('profiles').select('id').ilike('email', email).maybeSingle();
-      if (existingEmail) { alert(t('alertEmailExists')); return; }
       const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
       if (existingNick) { alert(t('alertNickUnavailable')); return; }
     } catch (err) {}
@@ -3822,11 +3822,10 @@ async function handleFindEmailSubmit(e) {
   e.preventDefault();
   const nickname = document.getElementById('findNickname').value.trim();
   if (!supabaseClient) return;
-  const { data } = await supabaseClient.from('profiles').select('email, nickname').eq('nickname', nickname).maybeSingle();
-  if (!data) alert(t('alertNotFound'));
+  // The database returns only the masked address (find_email_hint); the full email never reaches the browser.
+  const { data: masked, error } = await supabaseClient.rpc('find_email_hint', { p_nickname: nickname });
+  if (error || !masked) alert(t('alertNotFound'));
   else {
-    const parts = data.email.split('@');
-    const masked = parts[0].substring(0, 2) + '*'.repeat(Math.max(2, parts[0].length - 2)) + '@' + parts[1];
     alert(masked);
     closeModal('findEmailModal');
   }
