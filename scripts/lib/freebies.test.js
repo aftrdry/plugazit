@@ -54,7 +54,9 @@ eq('new freebies to add', fresh.map(f => f.title), [
   'MSED (Mid-Side Encoder/Decoder)',
   'BBC Symphony Orchestra Discover (Free Orchestra Library)', 'Berlin Free Orchestra (Free Orchestral Library for SINE)',
   'Foundations Staccato Strings (Free Cinematic Strings)', 'Foundations Staccato Brass (Free Cinematic Brass)',
-  'Foundations Emotive Choir (Free Choir Library)', 'Foundations Piano (Free Scoring Piano)'
+  'Foundations Emotive Choir (Free Choir Library)', 'Foundations Piano (Free Scoring Piano)',
+  'LUX Orchestral Strings Elements (Free Orchestral Strings)', 'The Free Orchestra (Free Cinematic Orchestra Library)',
+  'The Free Orchestra 2 (Free Cinematic Orchestra Library)', 'Lineage Percussion Free (Free Orchestral Percussion)'
 ]);
 eq('same product under another url is a duplicate', dedupeFreebies([{ ...good, title: 'TDR Nova', url: 'https://www.pluginboutique.com/product/x/tdr-nova' }], liveFree).dupes.length, 1);
 eq('a deactivated row still blocks re-adding', dedupeFreebies([good], [{ title: 'Valhalla Supermassive', source_url: good.url, is_free: true, is_active: false }]).fresh.length, 0);
@@ -125,6 +127,19 @@ eq('curated freebie URLs are known', [isCuratedFreebieUrl('https://xferrecords.c
   for (const f of CURATED_FREEBIES) perBrand[f.brand] = (perBrand[f.brand] || 0) + 1;
   eq('no brand has more than 4 curated freebies', Object.entries(perBrand).filter(([, n]) => n > 4), []);
   eq('no PA or airwindows entries', CURATED_FREEBIES.filter(f => /plugin-alliance|airwindows/.test(f.url)), []);
+}
+
+// 2026-12-13: Sonuscore LUX Orchestral Strings Elements and ProjectSAM free libraries (free Kontakt Player).
+{
+  const urls = ['https://www.sonuscore.com/shop/lux-orchestral-strings-elements/', 'https://projectsam.com/libraries/the-free-orchestra',
+    'https://projectsam.com/libraries/the-free-orchestra-2', 'https://projectsam.com/libraries/lineage-percussion-free'];
+  for (const u of urls) {
+    const f = CURATED_FREEBIES.find(x => x.url === u);
+    eq(`curated and valid: ${u}`, !!f && validateFreebie(f).ok, true);
+    eq(`row carries its trusted product image: ${u}`, freebieToDealRow(f, 'x', 'y').image_url, f.image);
+  }
+  eq('page: LUX Elements text passes', page(200, `$US 0.00 LUX ORCHESTRAL STRINGS ELEMENTS Free Orchestral Strings Instrument. Is this really free? Yes. Runs with the free Native Instruments Kontakt Player. Requires the free Native Instruments Kontakt Player 7.10.9 or higher.${filler}`).ok, true);
+  eq('page: ProjectSAM text passes', page(200, `Tech specs Library size 1.8 GB Works with free Kontakt Player Yes. GET IT NOW The Free Orchestra 100% free. FREE Get now${filler}`).ok, true);
 }
 
 done();
