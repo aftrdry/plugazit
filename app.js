@@ -3987,6 +3987,19 @@ async function handleStandalonePostSubmit(e) {
   });
 }
 
+// The signed-in user wrote this post (My Page > 작성글). Unlike isUserOwnerOfPost, admins don't count as
+// authors of everyone's posts. Posts carry user_id; the nickname match is only for old rows without one.
+function isPostAuthoredByCurrentUser(post) {
+  if (!currentUser || !post) return false;
+  if (post.user_id) return String(currentUser.id) === String(post.user_id);
+  if (!post.author_nickname) return false;
+  const emailPrefix = currentUser.email ? currentUser.email.split('@')[0] : '';
+  const userNick = originalNickname || currentUser.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
+  const cleanAuthor = post.author_nickname.replace(/^@/, '');
+  return cleanAuthor === userNick.replace(/^@/, '') || (emailPrefix && cleanAuthor === emailPrefix);
+}
+
+// May edit / delete this post: its author, or an admin.
 function isUserOwnerOfPost(post) {
   if (!currentUser || !post) return false;
   const emailPrefix = currentUser.email ? currentUser.email.split('@')[0] : '';
@@ -4394,7 +4407,7 @@ async function fetchMyActivityPosts() {
 
   if (rawCommunityPosts.length === 0) await fetchCommunityPosts();
 
-  const myPosts = rawCommunityPosts.filter(p => isUserOwnerOfPost(p) && !sessionDeletedPosts.has(String(p.id)));
+  const myPosts = rawCommunityPosts.filter(p => isPostAuthoredByCurrentUser(p) && !sessionDeletedPosts.has(String(p.id)));
   if (listEl) {
     listEl.innerHTML = myPosts.length === 0
       ? `<p style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">${escapeHtml(t('mpNoPosts'))}</p>`
