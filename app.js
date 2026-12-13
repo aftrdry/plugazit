@@ -1758,9 +1758,14 @@ function isUserAdmin(user) {
   return Boolean(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
 }
 
+let sharedDealIdFromUrl = null;
+
 function pushAppHistoryState(stateObj) {
   if (isHandlingPopState) return;
-  try { window.history.pushState(stateObj, '', window.location.pathname); } catch (e) {}
+  // An open deal popup gets its own address (/?deal=123), so it can be copied, shared and reopened.
+  const dealQuery = stateObj && stateObj.modalId === 'dealDetailModal' && stateObj.dealId != null
+    ? `?deal=${encodeURIComponent(String(stateObj.dealId).replace(/^db_/, ''))}` : '';
+  try { window.history.pushState(stateObj, '', window.location.pathname + dealQuery); } catch (e) {}
 }
 
 function showPage(page, skipHistory = false) {
@@ -1806,7 +1811,14 @@ function closeModal(id) {
   const modal = document.getElementById(id);
   if (!modal) return;
   modal.classList.remove('active');
-  if (id === 'dealDetailModal') currentOpenDealId = null;
+  if (id === 'dealDetailModal') {
+    currentOpenDealId = null;
+    // Closed by ×, backdrop or Esc: drop ?deal= from the address, so a reload or a copied link shows the list.
+    if (!isHandlingPopState && /[?&]deal=/.test(window.location.search)) {
+      const st = window.history.state || {};
+      try { window.history.replaceState({ ...st, modalId: null, dealId: null }, '', window.location.pathname); } catch (e) {}
+    }
+  }
 }
 
 function checkModalBackdropClose(event, modalId) {
@@ -4381,6 +4393,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
     logSiteEvent('page_view');
+    sharedDealIdFromUrl = new URLSearchParams(window.location.search).get('deal');
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
 
@@ -4397,6 +4410,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   await checkUserSession();
   await fetchDealsFromSupabase();
   scheduleScrollSpreadUpdate();
+  // A shared deal link (/?deal=123) opens that deal's popup once the deals are loaded.
+  const sharedDeal = sharedDealIdFromUrl
+    ? dealsData.find(d => String(d.dbRowId ?? '') === sharedDealIdFromUrl || String(d.id) === sharedDealIdFromUrl)
+    : null;
+  if (sharedDeal) openDealDetailModal(sharedDeal.id);
+  sharedDealIdFromUrl = null;
 });
 
 document.addEventListener("DOMContentLoaded", () => {
