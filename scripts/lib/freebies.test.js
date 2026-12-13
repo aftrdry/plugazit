@@ -49,6 +49,9 @@ eq('new freebies to add', fresh.map(f => f.title), [
   'Neural Amp Modeler (NAM Amp Sim Plugin)', 'TONE3000 NAM Profiles & IR Library', 'MFreeFXBundle (37 Free Effects)',
   'Saturation Knob (Saturation Plugin)', 'Decent Sampler (Sample Player Plugin)',
   'Vinyl (Lo-Fi Plugin)', 'Ozone Imager (Stereo Imaging Plugin)', 'VISTA (Audio & Plugin Analyzer)',
+  'Analog Lab Play (Free Synth & Keys Sound Library)', 'Podolski (Virtual Analog Synthesizer)', 'Zebralette (Spectral Synthesizer)',
+  'Protoverb (Experimental Reverb)', 'TDR VOS SlickEQ (Mixing & Mastering EQ)', 'OldSkoolVerb (Vintage Algorithmic Reverb)',
+  'MSED (Mid-Side Encoder/Decoder)',
   'BBC Symphony Orchestra Discover (Free Orchestra Library)', 'Berlin Free Orchestra (Free Orchestral Library for SINE)',
   'Foundations Staccato Strings (Free Cinematic Strings)', 'Foundations Staccato Brass (Free Cinematic Brass)',
   'Foundations Emotive Choir (Free Choir Library)', 'Foundations Piano (Free Scoring Piano)'
@@ -106,5 +109,22 @@ for (const [name, req] of [
 }
 eq('page: works in the free Kontakt Player is fine', page(200, `Yangqin Free download. Works in the free Kontakt Player 7.${filler}`).ok, true);
 eq('curated freebie URLs are known', [isCuratedFreebieUrl('https://xferrecords.com/freeware'), isCuratedFreebieUrl('https://8dio.com/products/smiley-drum')], [true, false]);
+
+// 2026-12-13 additions: Arturia's free edition is Analog Lab Play (Analog Lab V is paid).
+{
+  const byUrl = u => CURATED_FREEBIES.find(f => f.url === u);
+  const alp = byUrl('https://www.arturia.com/products/software-instruments/analoglab/free');
+  eq('Analog Lab Play is curated and valid', !!alp && validateFreebie(alp).ok, true);
+  eq('Analog Lab Play row carries its trusted product image', freebieToDealRow(alp, '2026-12-13T00:00:00Z', '2026-12-13').image_url, alp.image);
+  eq('a YouTube thumbnail given as image is dropped',
+    'image_url' in freebieToDealRow({ ...alp, image: 'https://i.ytimg.com/vi/abc/hqdefault.jpg' }, '2026-12-13T00:00:00Z', '2026-12-13'), false);
+  eq('entries without image get no image_url (sync fills og:image)', 'image_url' in freebieToDealRow(byUrl('https://u-he.com/products/podolski/'), 'x', 'y'), false);
+  for (const u of ['https://u-he.com/products/zebralette/', 'https://u-he.com/products/protoverb/', 'https://www.tokyodawn.net/tdr-vos-slickeq/',
+    'https://www.voxengo.com/product/oldskoolverb/', 'https://www.voxengo.com/product/msed/']) eq(`curated and valid: ${u}`, !!byUrl(u) && validateFreebie(byUrl(u)).ok, true);
+  const perBrand = {};
+  for (const f of CURATED_FREEBIES) perBrand[f.brand] = (perBrand[f.brand] || 0) + 1;
+  eq('no brand has more than 4 curated freebies', Object.entries(perBrand).filter(([, n]) => n > 4), []);
+  eq('no PA or airwindows entries', CURATED_FREEBIES.filter(f => /plugin-alliance|airwindows/.test(f.url)), []);
+}
 
 done();
