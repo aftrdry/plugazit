@@ -172,6 +172,21 @@ out: 8Dio free libraries (need full Kontakt), NI Irish Harp / Ethereal Earth (on
 Start, already listed), Spitfire LABS (no per-instrument product page the pipeline can read),
 Pianobook (community uploads of uneven quality).
 
+More freebies (2026-12-13), each checked on the maker's page: Arturia Analog Lab Play, u-he Podolski /
+Zebralette / Protoverb, TDR VOS SlickEQ, Voxengo OldSkoolVerb / MSED.
+
+- Arturia: Analog Lab V itself is paid ($99+). Its free edition is Analog Lab Play (100 sounds).
+- The Arturia page has no og:image, so its entry gives `image:` (the product shot on that page). A curated
+  `image` is used only when `isTrustedProductImage` passes; other entries keep the og:image path.
+- Left out:
+  - Plugin Alliance bx_solo and bx_cleansweep V2 (paid now)
+  - iZotope Vocal Doubler (already listed from the store feed; iZotope is at the 4-per-brand cap)
+  - IK AmpliTube 5 CS / SampleTank 4 CS (the IK site answers bots with a verification page, so the page
+    check cannot pass)
+  - Vital (the page leads with the subscription)
+  - Surge XT, Spitfire LABS (now on Splice), Baby Audio, Klanghelm DC1A, Venn Free Clip, Tritik Krush (not
+    checked yet)
+
 ## Freshness and variety (deal-order.js)
 
 **Sync schedule** (`.github/workflows/sync-deals.yml`, every 6 h): tests → sync → price audit.

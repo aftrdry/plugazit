@@ -9,6 +9,8 @@
 // 4. its page answers (no 404/410, not an empty page);
 // 5. it is not already listed: same URL, or the same product name, as any existing free deal.
 
+import { isTrustedProductImage } from './taxonomy.js';
+
 export const FREEBIE_KINDS = ['permanent', 'limited'];
 
 // Checked on 2026-12-09 from a browser: every page answered 200 and says the product is free.
@@ -36,6 +38,17 @@ export const CURATED_FREEBIES = [
   { brand: 'iZotope', title: 'Vinyl (Lo-Fi Plugin)', category: 'Effects & FX', url: 'https://izotope.com/products/vinyl', kind: 'permanent' },
   { brand: 'iZotope', title: 'Ozone Imager (Stereo Imaging Plugin)', category: 'Mixing & Mastering', url: 'https://izotope.com/products/ozone-imager', kind: 'permanent' },
   { brand: 'Acustica Audio', title: 'VISTA (Audio & Plugin Analyzer)', category: 'Mixing & Mastering', url: 'https://www.acustica-audio.com/shop/products/VISTA', kind: 'permanent' },
+
+  // Added 2026-12-13, each checked on the maker's own page (says "free" / "free download", no serial or purchase).
+  // Arturia: Analog Lab V itself is paid; its free edition is Analog Lab Play. The page has no og:image, so the
+  // product shot from the same page is given here.
+  { brand: 'Arturia', title: 'Analog Lab Play (Free Synth & Keys Sound Library)', category: 'Synths & Instruments', url: 'https://www.arturia.com/products/software-instruments/analoglab/free', kind: 'permanent', image: 'https://medias.arturia.net/cdn-cgi/image/format=auto,quality=80,width=548/images/products/analoglab/analog-lab-play.png' },
+  { brand: 'u-he', title: 'Podolski (Virtual Analog Synthesizer)', category: 'Synths & Instruments', url: 'https://u-he.com/products/podolski/', kind: 'permanent' },
+  { brand: 'u-he', title: 'Zebralette (Spectral Synthesizer)', category: 'Synths & Instruments', url: 'https://u-he.com/products/zebralette/', kind: 'permanent' },
+  { brand: 'u-he', title: 'Protoverb (Experimental Reverb)', category: 'Effects & FX', url: 'https://u-he.com/products/protoverb/', kind: 'permanent' },
+  { brand: 'Tokyo Dawn Labs', title: 'TDR VOS SlickEQ (Mixing & Mastering EQ)', category: 'Mixing & Mastering', url: 'https://www.tokyodawn.net/tdr-vos-slickeq/', kind: 'permanent' },
+  { brand: 'Voxengo', title: 'OldSkoolVerb (Vintage Algorithmic Reverb)', category: 'Effects & FX', url: 'https://www.voxengo.com/product/oldskoolverb/', kind: 'permanent' },
+  { brand: 'Voxengo', title: 'MSED (Mid-Side Encoder/Decoder)', category: 'Mixing & Mastering', url: 'https://www.voxengo.com/product/msed/', kind: 'permanent' },
 
   // Film score / cinematic. Each runs in a free player (Spitfire Audio app, SINE Player, free Kontakt Player):
   // 8Dio's free libraries were left out because they need the paid full version of Kontakt, and NI's free
@@ -191,7 +204,9 @@ export function freebieToDealRow(item, nowIso, todayIsoDate) {
     affiliate_url: item.url,
     expires_at: item.kind === 'limited' ? new Date(item.expires_at).toISOString() : null,
     price_history: [{ date: todayIsoDate, price: 0 }],
-    updated_at: nowIso
+    updated_at: nowIso,
+    // Only for a maker page without og:image, and only a trusted product image (never a YouTube thumbnail).
+    ...(item.image && isTrustedProductImage(item.image) ? { image_url: item.image } : {})
   };
 }
 
