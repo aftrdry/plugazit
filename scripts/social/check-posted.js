@@ -1,6 +1,8 @@
 // Late-evening check: fails (so GitHub e-mails the owner) when no evening post went out today.
-// Runs after the last posting try (23:19 KST). A run that GitHub starts after midnight checks the
-// evening that just ended (KST day of now - 6 h).
+// Runs after the last posting try (23:19 KST). It checks the last evening whose posting tries are over:
+// from 23:30 KST that is tonight, before 23:30 it is the evening before. So a run GitHub starts hours late
+// (01:30, or 14:18 the next afternoon as on 12/14) checks the evening that already ended, instead of
+// failing on today's evening that has not started yet.
 //
 //   node scripts/social/check-posted.js
 import fs from 'fs';
@@ -8,8 +10,11 @@ import { fileURLToPath } from 'url';
 import { readHistory } from './storage.js';
 import { kstDay, inPostingWindow } from './select.js';
 
+// 23:30 KST: after the last posting try (23:19 KST).
+const LAST_TRY_DONE_MS = 23.5 * 60 * 60 * 1000;
+
 export function eveningPostOf(history, now = Date.now()) {
-  const day = kstDay(Number(now) - 6 * 60 * 60 * 1000);
+  const day = kstDay(Number(now) - LAST_TRY_DONE_MS);
   return (history || []).find(h => {
     const t = Date.parse(h.posted_at);
     return Number.isFinite(t) && kstDay(t) === day && inPostingWindow(t);
