@@ -99,6 +99,10 @@ Supabase now starts both through GitHub's `workflow_dispatch` API
 | `plugazit-social-post-check` | 23:37 daily | `social-post-check.yml`: fails, so GitHub e-mails you, when no post went out tonight |
 | `plugazit-instagram-insights` | 10:21 daily | `instagram-insights.yml` (`20261217000000_post_check_schedule.sql`) |
 
+The post check looks at the last evening whose posting tries are over: from 23:30 KST that is tonight,
+before 23:30 the evening before. A check GitHub starts late (14:18 on 12/14) no longer fails on an
+evening that has not started yet.
+
 The GitHub schedules stay as a backup. `once_per_day=true` applies the same rules as a scheduled run:
 post only between 20:00 and 24:00 KST and only once per KST day, so a second start does not post twice.
 The sync workflow has a concurrency group, so two syncs never overlap.

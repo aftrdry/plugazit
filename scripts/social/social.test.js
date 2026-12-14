@@ -199,6 +199,9 @@ eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.
   const evening = { id: 2, posted_at: '2026-12-13T11:38:00Z' }; // 20:38 KST
   eq('check: the 20:38 post counts at 23:37', eveningPostOf([...hist, evening], Date.parse('2026-12-13T14:37:00Z')), evening);
   eq('check: a run GitHub starts at 01:30 checks the evening before', eveningPostOf([evening], Date.parse('2026-12-13T16:30:00Z')), evening);
+  eq('check: a run GitHub starts at 14:18 the next day checks the evening before (12/14 false alarm)', eveningPostOf([evening], Date.parse('2026-12-14T05:18:00Z')), evening);
+  eq('check: at 19:59 the evening before is still the one checked', eveningPostOf([evening], Date.parse('2026-12-14T10:59:00Z')), evening);
+  eq('check: from 23:30 tonight is checked (no post tonight fails)', eveningPostOf([evening], Date.parse('2026-12-14T14:31:00Z')), null);
 }
 
 done();
