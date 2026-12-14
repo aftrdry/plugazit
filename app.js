@@ -3276,10 +3276,10 @@ function pickWeeklyBest(posts, nowMs = Date.now()) {
     .map(x => x.p);
 }
 
-function renderWeeklyBest(enrichedAll, keyword) {
+function renderWeeklyBest(enrichedAll, suppressed) {
   const box = document.getElementById('communityWeeklyBest');
   if (!box) return;
-  const picks = currentCommCat === 'all' && !keyword ? pickWeeklyBest(enrichedAll) : [];
+  const picks = currentCommCat === 'all' && !suppressed ? pickWeeklyBest(enrichedAll) : [];
   if (picks.length === 0) { box.innerHTML = ''; box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `
@@ -3378,11 +3378,11 @@ function renderCommunityPosts() {
     };
   });
 
+  const weeklyBestSource = enriched;
   if (currentCommCat !== 'all') {
     if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
     else enriched = enriched.filter(p => p.category === currentCommCat);
   }
-  renderWeeklyBest(enriched, keyword);
   if (dawFilter) enriched = enriched.filter(p => p._daw === dawFilter);
   if (keyword !== '') {
     enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
@@ -3397,12 +3397,14 @@ function renderCommunityPosts() {
     return new Date(b.created_at) - new Date(a.created_at);
   });
 
-  const filterSignature = JSON.stringify([currentCommCat, keyword, sortBy]);
+  const filterSignature = JSON.stringify([currentCommCat, keyword, sortBy, dawFilter]);
   if (filterSignature !== lastCommFilterSignature) { lastCommFilterSignature = filterSignature; currentCommPage = 1; }
   const pg = paginateCommunityPosts(enriched.length, currentCommPage);
   currentCommPage = pg.page;
   renderCommunityPagination(pg);
   enriched = enriched.slice(pg.start, pg.end);
+  // Weekly best sits above the first page of 전체 only, with no search or DAW filter.
+  renderWeeklyBest(weeklyBestSource, Boolean(keyword || dawFilter || pg.page > 1));
 
   if (enriched.length === 0) {
     const emptyMsg = currentCommCat === 'scrapped' ? t('commEmptyScrap') : t('commEmpty');
