@@ -253,6 +253,16 @@ const I18N_DICT = {
     fbFocus_sound: '사운드 디자인',
     fbFocus_arrange: '편곡',
     fbFocus_master: '마스터링·음압',
+    replyBtn: '답글',
+    replyPlaceholder: '답글을 입력하세요.',
+    replyCancel: '취소',
+    replySubmit: '답글 등록',
+    replyFailed: '답글을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    navNotif: '알림',
+    notifHeading: '알림',
+    notifEmpty: '새 알림이 없습니다.',
+    notifComment: "{name}님이 내 글 '{title}'에 댓글을 남겼어요",
+    notifReply: '{name}님이 내 댓글에 답글을 남겼어요',
     commDawAll: '모든 DAW',
     btnEdit: '수정',
     btnDelete: '삭제',
@@ -495,6 +505,16 @@ const I18N_DICT = {
     fbFocus_sound: 'Sound design',
     fbFocus_arrange: 'Arrangement',
     fbFocus_master: 'Mastering & loudness',
+    replyBtn: 'Reply',
+    replyPlaceholder: 'Write a reply.',
+    replyCancel: 'Cancel',
+    replySubmit: 'Post reply',
+    replyFailed: 'Could not save the reply. Please try again shortly.',
+    navNotif: 'Alerts',
+    notifHeading: 'Notifications',
+    notifEmpty: 'No notifications yet.',
+    notifComment: "{name} commented on your post '{title}'",
+    notifReply: '{name} replied to your comment',
     commDawAll: 'All DAWs',
     btnEdit: 'Edit',
     btnDelete: 'Delete',
@@ -737,6 +757,16 @@ const I18N_DICT = {
     fbFocus_sound: 'サウンドデザイン',
     fbFocus_arrange: 'アレンジ',
     fbFocus_master: 'マスタリング・音圧',
+    replyBtn: '返信',
+    replyPlaceholder: '返信を入力してください。',
+    replyCancel: 'キャンセル',
+    replySubmit: '返信する',
+    replyFailed: '返信を保存できませんでした。しばらくしてから再度お試しください。',
+    navNotif: '通知',
+    notifHeading: '通知',
+    notifEmpty: '新しい通知はありません。',
+    notifComment: '{name}さんがあなたの投稿「{title}」にコメントしました',
+    notifReply: '{name}さんがあなたのコメントに返信しました',
     commDawAll: 'すべてのDAW',
     btnEdit: '編集',
     btnDelete: '削除',
@@ -979,6 +1009,16 @@ const I18N_DICT = {
     fbFocus_sound: '音色設計',
     fbFocus_arrange: '編曲',
     fbFocus_master: '母帶與響度',
+    replyBtn: '回覆',
+    replyPlaceholder: '請輸入回覆。',
+    replyCancel: '取消',
+    replySubmit: '送出回覆',
+    replyFailed: '無法儲存回覆，請稍後再試。',
+    navNotif: '通知',
+    notifHeading: '通知',
+    notifEmpty: '目前沒有新通知。',
+    notifComment: '{name} 在你的文章「{title}」留言了',
+    notifReply: '{name} 回覆了你的留言',
     commDawAll: '所有 DAW',
     btnEdit: '編輯',
     btnDelete: '刪除',
@@ -1941,7 +1981,7 @@ function showPage(page, skipHistory = false) {
   }
 
   pullLatestCloudPreferences();
-  if (page === 'community') fetchCommunityPosts();
+  if (page === 'community') { fetchCommunityPosts(); loadCommentNotifications(); }
   else if (page === 'mypage') initMyPageData();
   else if (page === 'admin') renderAdminDashboard();
 }
@@ -3512,6 +3552,96 @@ function isMissingFeedbackColumnError(err) {
 }
 
 /* ----------------------------------------------------------------------------
+   Comment notifications: new comments on my posts and replies to my comments.
+   Read from the comments table; "seen" is remembered per account in this browser.
+   ---------------------------------------------------------------------------- */
+let commentNotifications = [];
+function getNotifSeenKey() { return currentUser ? `plugazit_notif_seen_${currentUser.id}` : ''; }
+function getNotifSeenAt() {
+  const key = getNotifSeenKey();
+  if (!key) return 0;
+  try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; }
+}
+
+async function loadCommentNotifications() {
+  const badge = document.getElementById('notifCountBadge');
+  if (!supabaseClient || !currentUser) { commentNotifications = []; if (badge) badge.hidden = true; return; }
+  const me = currentUser.id;
+  const items = new Map();
+  try {
+    const { data: myPosts } = await supabaseClient.from('posts').select('id, title').eq('user_id', me).order('created_at', { ascending: false }).limit(200);
+    const postTitles = new Map((myPosts || []).map(p => [String(p.id), p.title]));
+    if (postTitles.size) {
+      const { data } = await supabaseClient.from('comments')
+        .select('id, post_id, author_nickname, content, created_at')
+        .in('post_id', [...postTitles.keys()].map(Number)).neq('user_id', me)
+        .order('created_at', { ascending: false }).limit(30);
+      (data || []).forEach(c => items.set(String(c.id), { ...c, kind: 'post', postTitle: postTitles.get(String(c.post_id)) || '' }));
+    }
+    const { data: myComments } = await supabaseClient.from('comments').select('id').eq('user_id', me).order('created_at', { ascending: false }).limit(200);
+    const myCommentIds = (myComments || []).map(c => c.id);
+    if (myCommentIds.length) {
+      const { data, error } = await supabaseClient.from('comments')
+        .select('id, post_id, author_nickname, content, created_at')
+        .in('parent_id', myCommentIds).neq('user_id', me)
+        .order('created_at', { ascending: false }).limit(30);
+      if (!error) (data || []).forEach(c => items.set(String(c.id), { ...c, kind: 'reply', postTitle: '' }));
+    }
+  } catch (e) { return; }
+  commentNotifications = [...items.values()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 30);
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const badge = document.getElementById('notifCountBadge');
+  if (!badge) return;
+  const seenAt = getNotifSeenAt();
+  const unread = commentNotifications.filter(n => new Date(n.created_at).getTime() > seenAt).length;
+  badge.textContent = unread > 9 ? '9+' : String(unread);
+  badge.hidden = unread === 0;
+}
+
+function openNotificationsModal() {
+  const listEl = document.getElementById('notifList');
+  if (listEl) {
+    const seenAt = getNotifSeenAt();
+    const locTag = getLocaleTag();
+    listEl.innerHTML = commentNotifications.length === 0
+      ? `<div class="notif-empty">${escapeHtml(t('notifEmpty'))}</div>`
+      : commentNotifications.map(n => {
+          const unread = new Date(n.created_at).getTime() > seenAt;
+          const headline = n.kind === 'reply'
+            ? t('notifReply').replace('{name}', n.author_nickname || '')
+            : t('notifComment').replace('{name}', n.author_nickname || '').replace('{title}', n.postTitle || '');
+          const snippet = String(n.content || '').replace(/\s+/g, ' ').slice(0, 80);
+          const dateStr = new Date(n.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          return `<button type="button" class="notif-item${unread ? ' unread' : ''}" onclick="openNotificationTarget(${jsArg(n.post_id)}, ${jsArg(n.id)})">
+            <span class="notif-headline">${escapeHtml(headline)}</span>
+            <span class="notif-snippet">${escapeHtml(snippet)}</span>
+            <span class="notif-date">${escapeHtml(dateStr)}</span>
+          </button>`;
+        }).join('');
+  }
+  openModal('notifModal');
+  const key = getNotifSeenKey();
+  if (key) { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} }
+  updateNotifBadge();
+}
+
+async function openNotificationTarget(postId, commentId) {
+  closeModal('notifModal');
+  if (!rawCommunityPosts.some(p => String(p.id) === String(postId))) await fetchCommunityPosts();
+  if (!rawCommunityPosts.some(p => String(p.id) === String(postId))) return;
+  openPostDetail(postId);
+  // Comments load after the page opens: scroll to the one the notification is about once it is there.
+  for (let i = 0; i < 20; i++) {
+    const el = document.getElementById('comment_' + String(commentId));
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('comm-comment-highlight'); break; }
+    await new Promise(r => setTimeout(r, 150));
+  }
+}
+
+/* ----------------------------------------------------------------------------
    Plugin tag <-> deal link. A post's plugin tag links to a deal only on an exact
    name match (spacing, case and punctuation aside), so a post never points at the wrong product.
    ---------------------------------------------------------------------------- */
@@ -4462,15 +4592,45 @@ async function renderPostComments(postId) {
     return;
   }
   const locTag = getLocaleTag();
-  listEl.innerHTML = merged.map(c => {
-    const cDate = new Date(c.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
-    const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
-    const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
-    const safeCommentId = jsArg(c.id);
-    const shortSnippet = String(c.content || '').substring(0, 30);
+  // One level of replies: a reply sits under its parent; a reply whose parent is gone is shown as a comment.
+  const byId = new Set(merged.map(c => String(c.id)));
+  const repliesByParent = new Map();
+  const topLevel = [];
+  merged.forEach(c => {
+    const pid = c.parent_id != null ? String(c.parent_id) : '';
+    if (pid && byId.has(pid)) {
+      if (!repliesByParent.has(pid)) repliesByParent.set(pid, []);
+      repliesByParent.get(pid).push(c);
+    } else topLevel.push(c);
+  });
+  listEl.innerHTML = topLevel.map(c => {
+    const replies = repliesByParent.get(String(c.id)) || [];
+    const canReply = /^\d+$/.test(String(c.id));
     return `
-      <div class="comm-comment-item">
+      <div class="comm-comment-thread">
+        ${renderCommentItemHtml(c, strPostId, locTag, false, canReply)}
+        ${replies.length ? `<div class="comm-reply-list">${replies.map(r => renderCommentItemHtml(r, strPostId, locTag, true, false)).join('')}</div>` : ''}
+        ${canReply ? `<form class="comm-reply-form" id="replyForm_${escapeHtml(String(c.id))}" hidden onsubmit="handleReplySubmit(event, ${jsArg(c.id)})">
+          <textarea rows="2" required maxlength="2000" placeholder="${escapeHtml(t('replyPlaceholder'))}"></textarea>
+          <div class="comm-reply-form-actions">
+            <button type="button" class="nav-btn" onclick="toggleReplyForm(${jsArg(c.id)}, false)">${escapeHtml(t('replyCancel'))}</button>
+            <button type="submit" class="btn-buy">${escapeHtml(t('replySubmit'))}</button>
+          </div>
+        </form>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCommentItemHtml(c, strPostId, locTag, isReply, canReply) {
+  const cDate = new Date(c.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
+  const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
+  const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
+  const safeCommentId = jsArg(c.id);
+  const shortSnippet = String(c.content || '').substring(0, 30);
+  return `
+      <div class="comm-comment-item${isReply ? ' comm-reply' : ''}" id="comment_${escapeHtml(String(c.id))}">
         <div class="comm-comment-top">
           <div>
             <span class="comm-author" style="font-size:0.86rem;">${escapeHtml(c.author_nickname)}</span>
@@ -4478,6 +4638,7 @@ async function renderPostComments(postId) {
             <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
           </div>
           <div style="display:flex; gap:0.35rem;">
+            ${canReply ? `<button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="toggleReplyForm(${safeCommentId}, true)">${escapeHtml(t('replyBtn'))}</button>` : ''}
             <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, ${jsArg(shortSnippet)})">${escapeHtml(t('btnReportShort'))}</button>
             ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem(${jsArg(strPostId)}, ${safeCommentId})">${escapeHtml(t('btnDeleteShort'))}</button>` : ''}
           </div>
@@ -4485,7 +4646,53 @@ async function renderPostComments(postId) {
         <div class="comm-comment-body">${renderSafeContent(c.content)}</div>
       </div>
     `;
-  }).join('');
+}
+
+function toggleReplyForm(commentId, show) {
+  if (show && !currentUser && supabaseClient) { openModal('loginModal'); return; }
+  const form = document.getElementById('replyForm_' + String(commentId));
+  if (!form) return;
+  form.hidden = !show;
+  if (show) form.querySelector('textarea')?.focus();
+}
+
+async function handleReplySubmit(e, parentId) {
+  e.preventDefault();
+  const form = e.currentTarget || e.target;
+  const textarea = form.querySelector('textarea');
+  const btn = form.querySelector('button[type="submit"]');
+  await withSubmitLock('replySubmit', btn, async () => {
+    const content = (textarea?.value || '').trim();
+    if (!content) return;
+    const ok = await insertCommentForOpenPost(content, parentId);
+    if (ok) await renderPostComments(currentOpenPostId);
+  });
+}
+
+// Saves a comment (or a reply, with parentId) on the open post. Returns false when it could not be saved.
+async function insertCommentForOpenPost(content, parentId = null) {
+  if (!currentUser && supabaseClient) { openModal('loginModal'); return false; }
+  if (currentOpenPostId === null) return false;
+  const strPostId = String(currentOpenPostId);
+  const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : 'producer';
+  const nickname = originalNickname || currentUser?.user_metadata?.nickname || '@' + emailPrefix;
+  const row = { user_id: currentUser?.id, author_nickname: nickname, author_daw: currentUserDaw, content };
+  if (parentId != null) row.parent_id = Number(parentId);
+  if (supabaseClient && currentUser) {
+    try {
+      const numPostId = !isNaN(Number(currentOpenPostId)) ? Number(currentOpenPostId) : currentOpenPostId;
+      const { data, error } = await supabaseClient.from('comments').insert([{ post_id: numPostId, ...row }]).select().maybeSingle();
+      if (!error && data) return true;
+      // A reply that the database refuses is not kept locally: it would look posted but vanish on reload.
+      if (parentId != null) { alert(t('replyFailed')); return false; }
+    } catch (err) {
+      if (parentId != null) { alert(t('replyFailed')); return false; }
+    }
+  }
+  const existing = sessionLocalComments.get(strPostId) || [];
+  existing.push({ id: 'local_' + Date.now(), post_id: currentOpenPostId, ...row, user_id: currentUser?.id || 'local', created_at: new Date().toISOString() });
+  sessionLocalComments.set(strPostId, existing);
+  return true;
 }
 
 async function handleCommentSubmit(e) {
@@ -4497,22 +4704,7 @@ async function handleCommentSubmit(e) {
     const inputEl = document.getElementById('commentInputText');
     const content = inputEl.value.trim();
     if (!content) return;
-    const strPostId = String(currentOpenPostId);
-    const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : 'producer';
-    const nickname = originalNickname || currentUser?.user_metadata?.nickname || '@' + emailPrefix;
-    let savedDbComment = null;
-    if (supabaseClient && currentUser) {
-      try {
-        const numPostId = !isNaN(Number(currentOpenPostId)) ? Number(currentOpenPostId) : currentOpenPostId;
-        const { data, error } = await supabaseClient.from('comments').insert([{ post_id: numPostId, user_id: currentUser.id, author_nickname: nickname, author_daw: currentUserDaw, content }]).select().maybeSingle();
-        if (!error && data) savedDbComment = data;
-      } catch (err) {}
-    }
-    if (!savedDbComment) {
-      const existing = sessionLocalComments.get(strPostId) || [];
-      existing.push({ id: 'local_' + Date.now(), post_id: currentOpenPostId, user_id: currentUser?.id || 'local', author_nickname: nickname, author_daw: currentUserDaw, content, created_at: new Date().toISOString() });
-      sessionLocalComments.set(strPostId, existing);
-    }
+    await insertCommentForOpenPost(content, null);
     inputEl.value = '';
     await renderPostComments(currentOpenPostId);
   });
@@ -4786,6 +4978,7 @@ function updateUIAuthStatus(user) {
   if (adminBtn) adminBtn.style.display = isAdmin ? 'block' : 'none';
   if (!isAdmin && currentActivePage === 'admin') showPage('deals', true);
   updateCartCountBadge();
+  loadCommentNotifications();
 }
 
 async function handleLoginSubmit(e) {
