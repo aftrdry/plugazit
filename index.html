@@ -184,7 +184,7 @@
           <div class="admin-grid-2">
             <div class="form-group">
               <label for="writeCategorySelect" data-i18n="writeCatLabel">게시판 카테고리</label>
-              <select id="writeCategorySelect">
+              <select id="writeCategorySelect" onchange="updateFeedbackFieldsVisibility()">
                 <option value="믹싱/마스터링" data-i18n="commCatMixing">믹싱/마스터링</option>
                 <option value="VST/신스" data-i18n="commCatSynth">VST/신스</option>
                 <option value="자유수다" selected data-i18n="commCatFree">자유수다</option>
@@ -195,6 +195,30 @@
             <div class="form-group">
               <label for="writePluginTag" data-i18n="writeTagLabel">관련 플러그인 / 장비 태그 (선택)</label>
               <input type="text" id="writePluginTag" maxlength="50" data-i18n-placeholder="writeTagPlaceholder" placeholder="예: Pro-Q 4, Serum, 보컬믹싱">
+            </div>
+          </div>
+
+          <div id="feedbackFields" class="feedback-fields" hidden>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="writeFbGenre" data-i18n="fbGenreLabel">장르</label>
+                <input type="text" id="writeFbGenre" maxlength="30" data-i18n-placeholder="fbGenrePlaceholder" placeholder="예: Lo-fi, 트랩, 발라드">
+              </div>
+              <div class="form-group">
+                <label for="writeFbBpm" data-i18n="fbBpmLabel">BPM</label>
+                <input type="number" id="writeFbBpm" min="40" max="300" step="1" inputmode="numeric" placeholder="120">
+              </div>
+            </div>
+            <div class="form-group">
+              <span class="fb-form-label" data-i18n="fbFocusLabel">듣고 싶은 피드백</span>
+              <div class="fb-focus-options">
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="mix"><span data-i18n="fbFocus_mix">믹스 밸런스</span></label>
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="low"><span data-i18n="fbFocus_low">로우엔드</span></label>
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="vocal"><span data-i18n="fbFocus_vocal">보컬</span></label>
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="sound"><span data-i18n="fbFocus_sound">사운드 디자인</span></label>
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="arrange"><span data-i18n="fbFocus_arrange">편곡</span></label>
+                <label class="fb-focus-option"><input type="checkbox" name="fbFocus" value="master"><span data-i18n="fbFocus_master">마스터링·음압</span></label>
+              </div>
             </div>
           </div>
 
