@@ -158,6 +158,18 @@
         </div>
         <div class="sort-and-view-controls">
           <div class="sort-select-box">
+            <select id="commDawFilter" onchange="renderCommunityPosts()" aria-label="DAW">
+              <option value="" data-i18n="commDawAll">모든 DAW</option>
+              <option value="Logic Pro">Logic Pro</option>
+              <option value="Cubase">Cubase</option>
+              <option value="Ableton Live">Ableton Live</option>
+              <option value="FL Studio">FL Studio</option>
+              <option value="Studio One">Studio One</option>
+              <option value="Pro Tools">Pro Tools</option>
+              <option value="Reaper">Reaper</option>
+            </select>
+          </div>
+          <div class="sort-select-box">
             <select id="commSortOption" onchange="renderCommunityPosts()">
               <option value="latest" data-i18n="commSortLatest">최신 등록순</option>
               <option value="popular" data-i18n="commSortPopular">추천 인기순</option>
@@ -171,6 +183,7 @@
       <div id="communityList">
         <p data-i18n="commLoading" style="color:var(--text-secondary); text-align:center; padding: 2rem;">게시글을 불러오는 중입니다...</p>
       </div>
+      <nav class="deals-pagination" id="communityPagination" aria-label="Community pages" hidden></nav>
     </section>
 
     <!-- [VIEW 03] POST WRITE / EDIT VIEW (게시글 작성 및 수정) -->
