@@ -253,6 +253,7 @@ const I18N_DICT = {
     fbFocus_sound: '사운드 디자인',
     fbFocus_arrange: '편곡',
     fbFocus_master: '마스터링·음압',
+    commDawAll: '모든 DAW',
     btnEdit: '수정',
     btnDelete: '삭제',
     btnDeleteShort: '삭제',
@@ -494,6 +495,7 @@ const I18N_DICT = {
     fbFocus_sound: 'Sound design',
     fbFocus_arrange: 'Arrangement',
     fbFocus_master: 'Mastering & loudness',
+    commDawAll: 'All DAWs',
     btnEdit: 'Edit',
     btnDelete: 'Delete',
     btnDeleteShort: 'Delete',
@@ -735,6 +737,7 @@ const I18N_DICT = {
     fbFocus_sound: 'サウンドデザイン',
     fbFocus_arrange: 'アレンジ',
     fbFocus_master: 'マスタリング・音圧',
+    commDawAll: 'すべてのDAW',
     btnEdit: '編集',
     btnDelete: '削除',
     btnDeleteShort: '削除',
@@ -976,6 +979,7 @@ const I18N_DICT = {
     fbFocus_sound: '音色設計',
     fbFocus_arrange: '編曲',
     fbFocus_master: '母帶與響度',
+    commDawAll: '所有 DAW',
     btnEdit: '編輯',
     btnDelete: '刪除',
     btnDeleteShort: '刪除',
@@ -3208,6 +3212,12 @@ function setCommunityCategory(cat, el) {
 
 function getCommentCountForPost(postId) {
   const strId = String(postId);
+  // The list only needs counts: use the full comment list when this post's comments were loaded,
+  // otherwise the per-post count from fetchCommentCounts (plus comments kept locally this session).
+  if (!postCommentsCache[strId]) {
+    const localCount = (sessionLocalComments.get(strId) || []).length;
+    return (commentCountsByPost[strId] || 0) + localCount;
+  }
   const dbComments = postCommentsCache[strId] || [];
   const localComments = sessionLocalComments.get(strId) || [];
   const combinedIds = new Set();
@@ -3219,6 +3229,23 @@ function getCommentCountForPost(postId) {
   return count;
 }
 
+let commentCountsByPost = {};
+// Community list: fetch only each comment's post id (not its content) and count them per post.
+async function fetchCommentCounts() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient.from('comments').select('post_id');
+    if (!error && Array.isArray(data)) {
+      const counts = {};
+      data.forEach(c => { const pid = String(c.post_id); counts[pid] = (counts[pid] || 0) + 1; });
+      commentCountsByPost = counts;
+      // Drop stale full lists so the fresh counts win; an opened post reloads its own comments.
+      postCommentsCache = {};
+    }
+  } catch (e) {}
+}
+
+// Admin dashboard: every comment with its content.
 async function fetchAllCommentsSummary() {
   if (!supabaseClient) return;
   try {
@@ -3237,7 +3264,7 @@ async function fetchAllCommentsSummary() {
 
 async function fetchCommunityPosts() {
   const listEl = document.getElementById('communityList');
-  await fetchAllCommentsSummary();
+  await fetchCommentCounts();
   if (!supabaseClient) {
     rawCommunityPosts = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id)));
     updateScrappedPostCountBadge();
@@ -3276,11 +3303,75 @@ function recordPostView(post) {
   }
 }
 
+const COMM_PAGE_SIZE = 15;
+let currentCommPage = 1;
+let lastCommFilterSignature = '';
+let lastCommPagination = null;
+
+function paginateCommunityPosts(total, page) {
+  const pager = typeof window !== 'undefined' ? window.PlugAzitPagination : null;
+  if (pager) return pager.paginate(total, page, COMM_PAGE_SIZE);
+  return { page: 1, totalPages: 1, start: 0, end: total, pageSize: total, total };
+}
+
+if (typeof window !== 'undefined') {
+  let commPaginationResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(commPaginationResizeTimer);
+    commPaginationResizeTimer = setTimeout(() => { if (lastCommPagination) renderCommunityPagination(lastCommPagination); }, 150);
+  }, { passive: true });
+}
+
+// Same page row as the deal list (deal-pagination.js), in its own nav under the post list.
+function renderCommunityPagination(pg) {
+  const nav = document.getElementById('communityPagination');
+  if (!nav) return;
+  lastCommPagination = pg;
+  if (!pg || pg.totalPages <= 1) {
+    nav.innerHTML = '';
+    nav.hidden = true;
+    return;
+  }
+  nav.hidden = false;
+  nav.setAttribute('aria-label', t('pageNavLabel'));
+  const pager = window.PlugAzitPagination;
+  const isNarrow = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches;
+  const isTiny = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 380px)').matches;
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const layout = pager && typeof pager.choosePageLayout === 'function'
+    ? pager.choosePageLayout(pg.totalPages, nav.clientWidth || (nav.parentElement && nav.parentElement.clientWidth) || 0,
+        (isTiny ? 2.05 : isNarrow ? 2.4 : 2.75) * remPx, { allowHideArrows: isNarrow, maxSiblings: 1 })
+    : { siblings: isNarrow ? 0 : 1, arrows: true };
+  const pages = pager ? pager.buildPageList(pg.page, pg.totalPages, layout.siblings) : [pg.page];
+  const status = t('pageStatus')
+    .replace('{start}', String(pg.start + 1))
+    .replace('{end}', String(pg.end))
+    .replace('{total}', String(pg.total));
+  const btn = (label, target, opts = {}) => `<button type="button" class="page-btn${opts.active ? ' active' : ''}${opts.nav ? ' page-nav' : ''}"${opts.disabled ? ' disabled' : ''}${opts.active ? ' aria-current="page"' : ''}${opts.aria ? ` aria-label="${escapeHtml(opts.aria)}"` : ''} onclick="goToCommunityPage(${jsArg(target)})">${escapeHtml(label)}</button>`;
+  nav.innerHTML = `
+    <div class="page-btns">
+      ${layout.arrows ? btn('‹', pg.page - 1, { nav: true, disabled: pg.page <= 1, aria: t('pagePrev') }) : ''}
+      ${pages.map(p => (p === '…' ? '<span class="page-gap" aria-hidden="true">…</span>' : btn(String(p), p, { active: p === pg.page }))).join('')}
+      ${layout.arrows ? btn('›', pg.page + 1, { nav: true, disabled: pg.page >= pg.totalPages, aria: t('pageNext') }) : ''}
+    </div>
+    <div class="page-status">${escapeHtml(status)}</div>`;
+}
+
+function goToCommunityPage(page) {
+  const next = Number(page);
+  if (!Number.isFinite(next)) return;
+  currentCommPage = next;
+  renderCommunityPosts();
+  const anchor = document.querySelector('#communityView .main-cat-bar') || document.getElementById('communityList');
+  if (anchor && typeof anchor.scrollIntoView === 'function') anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function renderCommunityPosts() {
   const listEl = document.getElementById('communityList');
   if (!listEl) return;
   const keyword = (document.getElementById('commSearchKeyword')?.value || '').trim().toLowerCase();
   const sortBy = document.getElementById('commSortOption')?.value || 'latest';
+  const dawFilter = document.getElementById('commDawFilter')?.value || '';
   const scrappedIds = getScrappedPostIds();
 
   let enriched = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id))).map(p => {
@@ -3299,6 +3390,7 @@ function renderCommunityPosts() {
     if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
     else enriched = enriched.filter(p => p.category === currentCommCat);
   }
+  if (dawFilter) enriched = enriched.filter(p => p._daw === dawFilter);
   if (keyword !== '') {
     enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
   }
@@ -3311,6 +3403,13 @@ function renderCommunityPosts() {
     if (sortBy === 'views') return b._views - a._views;
     return new Date(b.created_at) - new Date(a.created_at);
   });
+
+  const filterSignature = JSON.stringify([currentCommCat, keyword, sortBy]);
+  if (filterSignature !== lastCommFilterSignature) { lastCommFilterSignature = filterSignature; currentCommPage = 1; }
+  const pg = paginateCommunityPosts(enriched.length, currentCommPage);
+  currentCommPage = pg.page;
+  renderCommunityPagination(pg);
+  enriched = enriched.slice(pg.start, pg.end);
 
   if (enriched.length === 0) {
     const emptyMsg = currentCommCat === 'scrapped' ? t('commEmptyScrap') : t('commEmpty');
@@ -4982,6 +5081,7 @@ async function handleInquirySubmit(e) {
 async function renderAdminDashboard() {
   if (!isUserAdmin(currentUser)) return;
   await fetchCommunityPosts();
+  await fetchAllCommentsSummary();
 
   const reportsEl = document.getElementById('adminReportsList');
   const inquiriesEl = document.getElementById('adminInquiriesList');
