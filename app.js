@@ -238,6 +238,9 @@ const I18N_DICT = {
     btnConfirm: '확인',
     btnReport: '신고',
     btnReportShort: '신고',
+    hiddenBadge: '신고 누적 숨김',
+    hiddenNotice: '신고가 누적되어 다른 사용자에게는 보이지 않는 글입니다. 관리자가 확인하면 다시 공개될 수 있습니다.',
+    hiddenRestore: '복구',
     btnEdit: '수정',
     btnDelete: '삭제',
     btnDeleteShort: '삭제',
@@ -464,6 +467,9 @@ const I18N_DICT = {
     btnConfirm: 'Confirm',
     btnReport: 'Report',
     btnReportShort: 'Report',
+    hiddenBadge: 'Hidden after reports',
+    hiddenNotice: 'This was hidden from other users after several reports. An admin may restore it after review.',
+    hiddenRestore: 'Restore',
     btnEdit: 'Edit',
     btnDelete: 'Delete',
     btnDeleteShort: 'Delete',
@@ -690,6 +696,9 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '通報',
     btnReportShort: '通報',
+    hiddenBadge: '通報により非表示',
+    hiddenNotice: '複数の通報により他のユーザーには表示されていません。管理者の確認後に再公開されることがあります。',
+    hiddenRestore: '復元',
     btnEdit: '編集',
     btnDelete: '削除',
     btnDeleteShort: '削除',
@@ -916,6 +925,9 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '檢舉',
     btnReportShort: '檢舉',
+    hiddenBadge: '因檢舉隱藏',
+    hiddenNotice: '因多次檢舉，其他使用者看不到這篇內容。管理員確認後可能會重新公開。',
+    hiddenRestore: '復原',
     btnEdit: '編輯',
     btnDelete: '刪除',
     btnDeleteShort: '刪除',
@@ -3274,6 +3286,7 @@ function renderCommunityPosts() {
             <span class="comm-author">${escapeHtml(p.author_nickname)}</span>
             ${p._daw ? `<span class="comm-daw-badge">${escapeHtml(p._daw)}</span>` : ''}
             ${p._pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(p._pluginTag)}</span>` : ''}
+            ${p.hidden_at ? `<span class="comm-hidden-badge">${escapeHtml(t('hiddenBadge'))}</span>` : ''}
           </div>
           <span class="comm-card-date">${escapeHtml(dateStr)}</span>
         </div>
@@ -3291,6 +3304,32 @@ function renderCommunityPosts() {
       </div>
     `;
   }).join('');
+}
+
+/* ----------------------------------------------------------------------------
+   Report auto-hide: after 3 different users report a post or comment, the database hides it
+   from everyone but its author and admins (hidden_at). Admins can restore it.
+   ---------------------------------------------------------------------------- */
+function buildHiddenNoticeHtml(type, id) {
+  const canRestore = isUserAdmin(currentUser);
+  return `<div class="comm-hidden-notice">
+    <span>${escapeHtml(t('hiddenNotice'))}</span>
+    ${canRestore ? `<button type="button" class="nav-btn" onclick="restoreReportedTarget(${jsArg(type)}, ${jsArg(id)})">${escapeHtml(t('hiddenRestore'))}</button>` : ''}
+  </div>`;
+}
+
+async function restoreReportedTarget(type, id) {
+  if (!supabaseClient || !isUserAdmin(currentUser) || !/^\d+$/.test(String(id))) return;
+  const { error } = await supabaseClient.rpc('restore_reported_target', { p_type: type, p_id: Number(id) });
+  if (error) { alert(t('alertSubmitFailed')); return; }
+  if (type === 'post') {
+    const post = rawCommunityPosts.find(p => String(p.id) === String(id));
+    if (post) post.hidden_at = null;
+    if (currentActivePage === 'postDetail' && String(currentOpenPostId) === String(id)) openPostDetail(id, true);
+    else renderCommunityPosts();
+  } else if (currentOpenPostId !== null) {
+    await renderPostComments(currentOpenPostId);
+  }
 }
 
 /* ============================================================================
@@ -4055,6 +4094,7 @@ function openPostDetail(id, skipHistory = false) {
         <span>${escapeHtml(t('commViewLabel'))} ${stats.views}</span> · <span>${escapeHtml(dateStr)}</span>
       </div>
     </div>
+    ${post.hidden_at ? buildHiddenNoticeHtml('post', post.id) : ''}
     <h2 class="post-detail-title">${escapeHtml(displayTitle)}</h2>
     <div class="post-detail-body"><div class="post-detail-prose">${renderSafeContent(displayContent)}</div></div>
     <div class="post-upvote-bar">
@@ -4155,8 +4195,10 @@ async function renderPostComments(postId) {
             <span class="comm-author" style="font-size:0.86rem;">${escapeHtml(c.author_nickname)}</span>
             ${c.author_daw ? `<span class="comm-daw-badge">${escapeHtml(c.author_daw)}</span>` : ''}
             <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
+            ${c.hidden_at ? `<span class="comm-hidden-badge">${escapeHtml(t('hiddenBadge'))}</span>` : ''}
           </div>
           <div style="display:flex; gap:0.35rem;">
+            ${c.hidden_at && isUserAdmin(currentUser) ? `<button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="restoreReportedTarget('comment', ${safeCommentId})">${escapeHtml(t('hiddenRestore'))}</button>` : ''}
             <button type="button" class="nav-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="openReportModal('comment', ${safeCommentId}, ${jsArg(shortSnippet)})">${escapeHtml(t('btnReportShort'))}</button>
             ${canDelete ? `<button type="button" class="nav-btn danger-outline-btn" style="padding:0.2rem 0.58rem; font-size:0.73rem;" onclick="deleteCommentItem(${jsArg(strPostId)}, ${safeCommentId})">${escapeHtml(t('btnDeleteShort'))}</button>` : ''}
           </div>
