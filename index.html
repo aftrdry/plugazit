@@ -61,6 +61,7 @@
       </div>
       <div id="userNav" style="display:none;">
         <button type="button" class="nav-btn" id="navAdminBtn" style="display:none;" onclick="showPage('admin')">Admin Center</button>
+        <button type="button" class="nav-btn notif-nav-btn" id="navNotifBtn" onclick="openNotificationsModal()"><span data-i18n="navNotif">알림</span><span id="notifCountBadge" class="notif-count-badge" hidden>0</span></button>
         <button type="button" class="nav-btn" data-i18n="navMyPage" onclick="showPage('mypage')">마이페이지</button>
         <button type="button" class="nav-btn" data-i18n="navLogout" onclick="handleLogout()">로그아웃</button>
       </div>
@@ -470,6 +471,14 @@
   </div>
 
   <!-- 2. 게시물/댓글 신고 모달 -->
+  <div class="modal-overlay" id="notifModal" role="dialog" aria-modal="true" onclick="checkModalBackdropClose(event, 'notifModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('notifModal')">×</button>
+      <h3 data-i18n="notifHeading" style="margin-bottom:1rem; font-weight:700;">알림</h3>
+      <div id="notifList" class="notif-list"></div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" onclick="checkModalBackdropClose(event, 'reportModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('reportModal')">×</button>
