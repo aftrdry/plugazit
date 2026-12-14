@@ -242,6 +242,18 @@ const I18N_DICT = {
     btnReport: '신고',
     btnReportShort: '신고',
     weeklyBestTitle: '이번 주 인기글',
+    fbGenreLabel: '장르',
+    fbGenrePlaceholder: '예: Lo-fi, 트랩, 발라드',
+    fbBpmLabel: 'BPM',
+    fbFocusLabel: '듣고 싶은 피드백',
+    fbGenreShort: '장르',
+    fbFocusShort: '피드백 요청',
+    fbFocus_mix: '믹스 밸런스',
+    fbFocus_low: '로우엔드',
+    fbFocus_vocal: '보컬',
+    fbFocus_sound: '사운드 디자인',
+    fbFocus_arrange: '편곡',
+    fbFocus_master: '마스터링·음압',
     replyBtn: '답글',
     replyPlaceholder: '답글을 입력하세요.',
     replyCancel: '취소',
@@ -483,6 +495,18 @@ const I18N_DICT = {
     btnReport: 'Report',
     btnReportShort: 'Report',
     weeklyBestTitle: 'Popular this week',
+    fbGenreLabel: 'Genre',
+    fbGenrePlaceholder: 'e.g. Lo-fi, Trap, Ballad',
+    fbBpmLabel: 'BPM',
+    fbFocusLabel: 'Feedback wanted on',
+    fbGenreShort: 'Genre',
+    fbFocusShort: 'Wants feedback on',
+    fbFocus_mix: 'Mix balance',
+    fbFocus_low: 'Low end',
+    fbFocus_vocal: 'Vocals',
+    fbFocus_sound: 'Sound design',
+    fbFocus_arrange: 'Arrangement',
+    fbFocus_master: 'Mastering & loudness',
     replyBtn: 'Reply',
     replyPlaceholder: 'Write a reply.',
     replyCancel: 'Cancel',
@@ -724,6 +748,18 @@ const I18N_DICT = {
     btnReport: '通報',
     btnReportShort: '通報',
     weeklyBestTitle: '今週の人気投稿',
+    fbGenreLabel: 'ジャンル',
+    fbGenrePlaceholder: '例: Lo-fi、トラップ、バラード',
+    fbBpmLabel: 'BPM',
+    fbFocusLabel: '聞きたいフィードバック',
+    fbGenreShort: 'ジャンル',
+    fbFocusShort: 'フィードバック希望',
+    fbFocus_mix: 'ミックスバランス',
+    fbFocus_low: 'ローエンド',
+    fbFocus_vocal: 'ボーカル',
+    fbFocus_sound: 'サウンドデザイン',
+    fbFocus_arrange: 'アレンジ',
+    fbFocus_master: 'マスタリング・音圧',
     replyBtn: '返信',
     replyPlaceholder: '返信を入力してください。',
     replyCancel: 'キャンセル',
@@ -965,6 +1001,18 @@ const I18N_DICT = {
     btnReport: '檢舉',
     btnReportShort: '檢舉',
     weeklyBestTitle: '本週熱門',
+    fbGenreLabel: '曲風',
+    fbGenrePlaceholder: '例: Lo-fi、Trap、抒情',
+    fbBpmLabel: 'BPM',
+    fbFocusLabel: '想聽的回饋',
+    fbGenreShort: '曲風',
+    fbFocusShort: '想要回饋',
+    fbFocus_mix: '混音平衡',
+    fbFocus_low: '低頻',
+    fbFocus_vocal: '人聲',
+    fbFocus_sound: '音色設計',
+    fbFocus_arrange: '編曲',
+    fbFocus_master: '母帶與響度',
     replyBtn: '回覆',
     replyPlaceholder: '請輸入回覆。',
     replyCancel: '取消',
@@ -3474,6 +3522,7 @@ function renderCommunityPosts() {
           <span class="comm-card-date">${escapeHtml(dateStr)}</span>
         </div>
         <h4 class="comm-card-title">${escapeHtml(p.title)}</h4>
+        ${p.category === '곡피드백' ? buildFeedbackInfoHtml(p.feedback_info) : ''}
         <p class="comm-card-preview">${escapeHtml(plainPreview)}</p>
         <div class="comm-card-footer">
           <div class="comm-stats-group">
@@ -3487,6 +3536,62 @@ function renderCommunityPosts() {
       </div>
     `;
   }).join('');
+}
+
+/* ----------------------------------------------------------------------------
+   곡 피드백 posts: genre, BPM and what the writer wants feedback on (posts.feedback_info).
+   ---------------------------------------------------------------------------- */
+const FEEDBACK_FOCUS_KEYS = ['mix', 'low', 'vocal', 'sound', 'arrange', 'master'];
+
+function normalizeFeedbackInfo(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const genre = String(raw.genre || '').trim().slice(0, 30);
+  const bpmNum = Math.round(Number(raw.bpm));
+  const bpm = Number.isFinite(bpmNum) && bpmNum >= 40 && bpmNum <= 300 ? bpmNum : null;
+  const focus = Array.isArray(raw.focus) ? FEEDBACK_FOCUS_KEYS.filter(k => raw.focus.includes(k)) : [];
+  if (!genre && bpm === null && focus.length === 0) return null;
+  return { genre, bpm, focus };
+}
+
+function updateFeedbackFieldsVisibility() {
+  const box = document.getElementById('feedbackFields');
+  if (!box) return;
+  box.hidden = document.getElementById('writeCategorySelect')?.value !== '곡피드백';
+}
+
+function readFeedbackInfoFromForm(category) {
+  if (category !== '곡피드백') return null;
+  return normalizeFeedbackInfo({
+    genre: document.getElementById('writeFbGenre')?.value,
+    bpm: document.getElementById('writeFbBpm')?.value,
+    focus: [...document.querySelectorAll('#feedbackFields input[name="fbFocus"]:checked')].map(el => el.value)
+  });
+}
+
+function fillFeedbackForm(info) {
+  const fb = normalizeFeedbackInfo(info) || { genre: '', bpm: null, focus: [] };
+  const genreEl = document.getElementById('writeFbGenre');
+  const bpmEl = document.getElementById('writeFbBpm');
+  if (genreEl) genreEl.value = fb.genre;
+  if (bpmEl) bpmEl.value = fb.bpm === null ? '' : String(fb.bpm);
+  document.querySelectorAll('#feedbackFields input[name="fbFocus"]').forEach(el => { el.checked = fb.focus.includes(el.value); });
+  updateFeedbackFieldsVisibility();
+}
+
+function buildFeedbackInfoHtml(info) {
+  const fb = normalizeFeedbackInfo(info);
+  if (!fb) return '';
+  const chips = [];
+  if (fb.genre) chips.push(`<span class="fb-chip">${escapeHtml(t('fbGenreShort'))} ${escapeHtml(fb.genre)}</span>`);
+  if (fb.bpm !== null) chips.push(`<span class="fb-chip">BPM ${fb.bpm}</span>`);
+  const focusHtml = fb.focus.length
+    ? `<span class="fb-focus-label">${escapeHtml(t('fbFocusShort'))}</span>${fb.focus.map(k => `<span class="fb-chip fb-chip-focus">${escapeHtml(t('fbFocus_' + k))}</span>`).join('')}`
+    : '';
+  return `<div class="fb-info-row">${chips.join('')}${focusHtml}</div>`;
+}
+
+function isMissingFeedbackColumnError(err) {
+  return err?.code === 'PGRST204' || err?.code === '42703' || /feedback_info/.test(String(err?.message || ''));
 }
 
 /* ----------------------------------------------------------------------------
@@ -3697,6 +3802,7 @@ function showPostWritePage(editPostObj = null) {
   }
   const form = document.getElementById('standalonePostForm');
   form.reset();
+  fillFeedbackForm(editPostObj ? editPostObj.feedback_info : null);
   refreshPluginTagSuggestions();
   document.getElementById('writeOptNotice').style.display = isUserAdmin(currentUser) ? 'block' : 'none';
   const headingEl = document.getElementById('postWriteHeading');
@@ -3709,6 +3815,7 @@ function showPostWritePage(editPostObj = null) {
     if (headingEl) headingEl.innerText = t('editHeading');
     if (submitBtn) submitBtn.innerText = t('editSubmitBtn');
     document.getElementById('writeCategorySelect').value = stats.editedCategory || editPostObj.category || '자유수다';
+    updateFeedbackFieldsVisibility();
     if (document.getElementById('writePluginTag')) document.getElementById('writePluginTag').value = stats.pluginTag || '';
     document.getElementById('writeTitle').value = stats.editedTitle || editPostObj.title || '';
     const rawBody = stats.editedContent || editPostObj.content || '';
@@ -4323,6 +4430,7 @@ async function handleStandalonePostSubmit(e) {
   await withSubmitLock('postSubmit', btn, async () => {
     const category = document.getElementById('writeCategorySelect').value;
     const pluginTag = document.getElementById('writePluginTag')?.value.trim() || '';
+    const feedbackInfo = readFeedbackInfoFromForm(category);
     const title = document.getElementById('writeTitle').value.trim();
     const editorEl = document.getElementById('writeContentEditor');
     const content = serializeWysiwygEditor(editorEl);
@@ -4341,12 +4449,12 @@ async function handleStandalonePostSubmit(e) {
       if (supabaseClient) {
         try {
           const numId = !isNaN(Number(editingPostId)) ? Number(editingPostId) : editingPostId;
-          const { error: updErr } = await supabaseClient.from('posts').update({ category, title, content, plugin_tag: pluginTag || null }).eq('id', numId);
-          if (updErr && isMissingPostColumnError(updErr)) await supabaseClient.from('posts').update({ category, title, content }).eq('id', numId);
+          const { error: updErr } = await supabaseClient.from('posts').update({ category, title, content, plugin_tag: pluginTag || null, feedback_info: feedbackInfo }).eq('id', numId);
+          if (updErr && isMissingFeedbackColumnError(updErr)) await supabaseClient.from('posts').update({ category, title, content, plugin_tag: pluginTag || null }).eq('id', numId);
         } catch (err) {}
       }
       const target = rawCommunityPosts.find(p => String(p.id) === String(editingPostId));
-      if (target) { target.category = category; target.title = title; target.content = content; target.plugin_tag = pluginTag || null; }
+      if (target) { target.category = category; target.title = title; target.content = content; target.plugin_tag = pluginTag || null; target.feedback_info = feedbackInfo; }
       const finishedId = editingPostId;
       editingPostId = null;
       openPostDetail(finishedId);
@@ -4358,10 +4466,10 @@ async function handleStandalonePostSubmit(e) {
     if (!session) { openModal('loginModal'); return; }
     const user = session.user;
     const nickname = originalNickname || user.user_metadata?.nickname || '@' + user.email.split('@')[0];
-    const baseRow = { user_id: user.id, author_nickname: nickname, category, title, content };
-    let { data: insertedData, error } = await supabaseClient.from('posts').insert([{ ...baseRow, plugin_tag: pluginTag || null, author_daw: currentUserDaw || null }]).select().maybeSingle();
-    // Until the plugin_tag/author_daw columns exist, save the post without them.
-    if (error && isMissingPostColumnError(error)) {
+    const baseRow = { user_id: user.id, author_nickname: nickname, category, title, content, plugin_tag: pluginTag || null, author_daw: currentUserDaw || null };
+    let { data: insertedData, error } = await supabaseClient.from('posts').insert([feedbackInfo ? { ...baseRow, feedback_info: feedbackInfo } : baseRow]).select().maybeSingle();
+    // Until the feedback_info column exists, save the post without it.
+    if (error && feedbackInfo && isMissingFeedbackColumnError(error)) {
       ({ data: insertedData, error } = await supabaseClient.from('posts').insert([baseRow]).select().maybeSingle());
     }
     if (error) {
@@ -4440,6 +4548,7 @@ function openPostDetail(id, skipHistory = false) {
       </div>
     </div>
     <h2 class="post-detail-title">${escapeHtml(displayTitle)}</h2>
+    ${displayCategory === '곡피드백' ? buildFeedbackInfoHtml(post.feedback_info) : ''}
     <div class="post-detail-body"><div class="post-detail-prose">${renderSafeContent(displayContent)}</div></div>
     ${stats.pluginTag ? buildPostRelatedDealHtml(stats.pluginTag) : ''}
     <div class="post-upvote-bar">
