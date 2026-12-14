@@ -238,6 +238,7 @@ const I18N_DICT = {
     btnConfirm: '확인',
     btnReport: '신고',
     btnReportShort: '신고',
+    weeklyBestTitle: '이번 주 인기글',
     btnEdit: '수정',
     btnDelete: '삭제',
     btnDeleteShort: '삭제',
@@ -464,6 +465,7 @@ const I18N_DICT = {
     btnConfirm: 'Confirm',
     btnReport: 'Report',
     btnReportShort: 'Report',
+    weeklyBestTitle: 'Popular this week',
     btnEdit: 'Edit',
     btnDelete: 'Delete',
     btnDeleteShort: 'Delete',
@@ -690,6 +692,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '通報',
     btnReportShort: '通報',
+    weeklyBestTitle: '今週の人気投稿',
     btnEdit: '編集',
     btnDelete: '削除',
     btnDeleteShort: '削除',
@@ -916,6 +919,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '檢舉',
     btnReportShort: '檢舉',
+    weeklyBestTitle: '本週熱門',
     btnEdit: '編輯',
     btnDelete: '刪除',
     btnDeleteShort: '刪除',
@@ -3214,6 +3218,42 @@ function recordPostView(post) {
   }
 }
 
+/* ----------------------------------------------------------------------------
+   Weekly best: up to 3 posts from the last 7 days with the most upvotes and comments.
+   Shown above the list on 전체 with no search; a post needs at least one upvote or comment.
+   ---------------------------------------------------------------------------- */
+const WEEKLY_BEST_DAYS = 7;
+const WEEKLY_BEST_COUNT = 3;
+
+function pickWeeklyBest(posts, nowMs = Date.now()) {
+  const since = nowMs - WEEKLY_BEST_DAYS * 24 * 60 * 60 * 1000;
+  return posts
+    .filter(p => p.category !== '공지사항' && new Date(p.created_at).getTime() >= since && (p._likes > 0 || p._comments > 0))
+    .map(p => ({ p, score: p._likes * 3 + p._comments * 2 + Math.min(p._views, 500) * 0.02 }))
+    .sort((a, b) => b.score - a.score || new Date(b.p.created_at) - new Date(a.p.created_at))
+    .slice(0, WEEKLY_BEST_COUNT)
+    .map(x => x.p);
+}
+
+function renderWeeklyBest(enrichedAll, keyword) {
+  const box = document.getElementById('communityWeeklyBest');
+  if (!box) return;
+  const picks = currentCommCat === 'all' && !keyword ? pickWeeklyBest(enrichedAll) : [];
+  if (picks.length === 0) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="weekly-best-head">${escapeHtml(t('weeklyBestTitle'))}</div>
+    ${picks.map((p, i) => `
+      <button type="button" class="weekly-best-item" onclick="openPostDetail(${jsArg(p.id)})">
+        <span class="weekly-best-rank">${i + 1}</span>
+        <span class="comm-category-badge ${getCategoryBadgeClass(p.category)}">${escapeHtml(getCategoryDisplayLabel(p.category))}</span>
+        <span class="weekly-best-title">${escapeHtml(p.title)}</span>
+        <span class="weekly-best-stats">${escapeHtml(t('commUpvoteLabel'))} ${p._likes} · ${escapeHtml(t('commCommentLabel'))} ${p._comments}</span>
+      </button>
+    `).join('')}
+  `;
+}
+
 function renderCommunityPosts() {
   const listEl = document.getElementById('communityList');
   if (!listEl) return;
@@ -3237,6 +3277,7 @@ function renderCommunityPosts() {
     if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
     else enriched = enriched.filter(p => p.category === currentCommCat);
   }
+  renderWeeklyBest(enriched, keyword);
   if (keyword !== '') {
     enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
   }
