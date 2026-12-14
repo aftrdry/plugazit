@@ -721,6 +721,36 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 .comm-comment-body {
   font-size: 0.9rem; color: var(--text-primary); line-height: 1.65; font-weight: 400; white-space: pre-wrap; word-break: break-word;
 }
+.comm-comment-thread { display: flex; flex-direction: column; gap: 0.5rem; }
+.comm-reply-list { display: flex; flex-direction: column; gap: 0.5rem; margin-left: 1.6rem; padding-left: 0.9rem; border-left: 2px solid var(--silver-hairline); }
+.comm-comment-item.comm-reply { padding: 0.75rem 1rem; }
+.comm-comment-highlight { border-color: var(--comm-line-hover, var(--silver-hairline-hover)); box-shadow: 0 0 0 1px var(--comm-line-hover, var(--silver-hairline-hover)); }
+.comm-reply-form { margin-left: 1.6rem; }
+.comm-reply-form textarea {
+  width: 100%; background: var(--bg-color); border: 1px solid var(--silver-hairline);
+  border-radius: 3px; padding: 0.7rem 0.9rem; color: var(--text-primary);
+  font-size: 0.88rem; font-family: var(--font-sans); outline: none; resize: vertical;
+}
+.comm-reply-form-actions { display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: 0.45rem; }
+.comm-reply-form-actions .btn-buy { width: auto; padding: 0.45rem 1rem; font-size: 0.82rem; }
+.notif-nav-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
+.notif-count-badge {
+  min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+  background: var(--sale-red); color: #fff; font-size: 0.68rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.notif-count-badge[hidden] { display: none; }
+.notif-list { display: flex; flex-direction: column; gap: 0.45rem; max-height: 60vh; overflow-y: auto; }
+.notif-empty { padding: 1.4rem; text-align: center; color: var(--text-secondary); font-size: 0.86rem; }
+.notif-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; width: 100%; text-align: left;
+  padding: 0.7rem 0.85rem; background: var(--bg-color); border: 1px solid var(--silver-hairline); border-radius: 6px;
+  color: var(--text-primary); cursor: pointer; font: inherit;
+}
+.notif-item.unread { border-color: var(--sale-red); }
+.notif-headline { font-size: 0.86rem; font-weight: 600; }
+.notif-snippet { font-size: 0.8rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.notif-date { font-size: 0.72rem; color: var(--text-secondary); }
 .comm-comment-form textarea {
   width: 100%; background: var(--bg-color); border: 1px solid var(--silver-hairline);
   border-radius: 3px; padding: 0.85rem 1rem; color: var(--text-primary);
