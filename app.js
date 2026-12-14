@@ -241,6 +241,7 @@ const I18N_DICT = {
     btnConfirm: '확인',
     btnReport: '신고',
     btnReportShort: '신고',
+    weeklyBestTitle: '이번 주 인기글',
     hiddenBadge: '신고 누적 숨김',
     hiddenNotice: '신고가 누적되어 다른 사용자에게는 보이지 않는 글입니다. 관리자가 확인하면 다시 공개될 수 있습니다.',
     hiddenRestore: '복구',
@@ -496,6 +497,7 @@ const I18N_DICT = {
     btnConfirm: 'Confirm',
     btnReport: 'Report',
     btnReportShort: 'Report',
+    weeklyBestTitle: 'Popular this week',
     hiddenBadge: 'Hidden after reports',
     hiddenNotice: 'This was hidden from other users after several reports. An admin may restore it after review.',
     hiddenRestore: 'Restore',
@@ -751,6 +753,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '通報',
     btnReportShort: '通報',
+    weeklyBestTitle: '今週の人気投稿',
     hiddenBadge: '通報により非表示',
     hiddenNotice: '複数の通報により他のユーザーには表示されていません。管理者の確認後に再公開されることがあります。',
     hiddenRestore: '復元',
@@ -1006,6 +1009,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '檢舉',
     btnReportShort: '檢舉',
+    weeklyBestTitle: '本週熱門',
     hiddenBadge: '因檢舉隱藏',
     hiddenNotice: '因多次檢舉，其他使用者看不到這篇內容。管理員確認後可能會重新公開。',
     hiddenRestore: '復原',
@@ -3355,6 +3359,42 @@ function recordPostView(post) {
   }
 }
 
+/* ----------------------------------------------------------------------------
+   Weekly best: up to 3 posts from the last 7 days with the most upvotes and comments.
+   Shown above the list on 전체 with no search; a post needs at least one upvote or comment.
+   ---------------------------------------------------------------------------- */
+const WEEKLY_BEST_DAYS = 7;
+const WEEKLY_BEST_COUNT = 3;
+
+function pickWeeklyBest(posts, nowMs = Date.now()) {
+  const since = nowMs - WEEKLY_BEST_DAYS * 24 * 60 * 60 * 1000;
+  return posts
+    .filter(p => p.category !== '공지사항' && new Date(p.created_at).getTime() >= since && (p._likes > 0 || p._comments > 0))
+    .map(p => ({ p, score: p._likes * 3 + p._comments * 2 + Math.min(p._views, 500) * 0.02 }))
+    .sort((a, b) => b.score - a.score || new Date(b.p.created_at) - new Date(a.p.created_at))
+    .slice(0, WEEKLY_BEST_COUNT)
+    .map(x => x.p);
+}
+
+function renderWeeklyBest(enrichedAll, suppressed) {
+  const box = document.getElementById('communityWeeklyBest');
+  if (!box) return;
+  const picks = currentCommCat === 'all' && !suppressed ? pickWeeklyBest(enrichedAll) : [];
+  if (picks.length === 0) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="weekly-best-head">${escapeHtml(t('weeklyBestTitle'))}</div>
+    ${picks.map((p, i) => `
+      <button type="button" class="weekly-best-item" onclick="openPostDetail(${jsArg(p.id)})">
+        <span class="weekly-best-rank">${i + 1}</span>
+        <span class="comm-category-badge ${getCategoryBadgeClass(p.category)}">${escapeHtml(getCategoryDisplayLabel(p.category))}</span>
+        <span class="weekly-best-title">${escapeHtml(p.title)}</span>
+        <span class="weekly-best-stats">${escapeHtml(t('commUpvoteLabel'))} ${p._likes} · ${escapeHtml(t('commCommentLabel'))} ${p._comments}</span>
+      </button>
+    `).join('')}
+  `;
+}
+
 const COMM_PAGE_SIZE = 15;
 let currentCommPage = 1;
 let lastCommFilterSignature = '';
@@ -3438,6 +3478,7 @@ function renderCommunityPosts() {
     };
   });
 
+  const weeklyBestSource = enriched;
   if (currentCommCat !== 'all') {
     if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
     else enriched = enriched.filter(p => p.category === currentCommCat);
@@ -3456,12 +3497,14 @@ function renderCommunityPosts() {
     return new Date(b.created_at) - new Date(a.created_at);
   });
 
-  const filterSignature = JSON.stringify([currentCommCat, keyword, sortBy]);
+  const filterSignature = JSON.stringify([currentCommCat, keyword, sortBy, dawFilter]);
   if (filterSignature !== lastCommFilterSignature) { lastCommFilterSignature = filterSignature; currentCommPage = 1; }
   const pg = paginateCommunityPosts(enriched.length, currentCommPage);
   currentCommPage = pg.page;
   renderCommunityPagination(pg);
   enriched = enriched.slice(pg.start, pg.end);
+  // Weekly best sits above the first page of 전체 only, with no search or DAW filter.
+  renderWeeklyBest(weeklyBestSource, Boolean(keyword || dawFilter || pg.page > 1));
 
   if (enriched.length === 0) {
     const emptyMsg = currentCommCat === 'scrapped' ? t('commEmptyScrap') : t('commEmpty');

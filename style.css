@@ -623,6 +623,22 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   font-size: 0.72rem; padding: 0.16rem 0.55rem; border-radius: 999px;
   background: transparent; border: 1px solid var(--comm-line-hover); color: var(--comm-sub); font-weight: 500;
 }
+.weekly-best {
+  margin-bottom: 1rem; padding: 0.85rem 1rem; border: 1px solid var(--comm-line-hover); border-radius: 10px; background: var(--card-bg);
+}
+.weekly-best[hidden] { display: none; }
+.weekly-best-head { font-size: 0.82rem; font-weight: 700; color: var(--comm-text); margin-bottom: 0.4rem; }
+.weekly-best-item {
+  display: flex; align-items: center; gap: 0.4rem; width: 100%; text-align: left; padding: 0.45rem 0.1rem;
+  background: none; border: none; border-top: 1px solid var(--border-color); color: var(--comm-text); cursor: pointer; font: inherit;
+}
+.weekly-best-item:first-of-type { border-top: none; }
+.weekly-best-item .comm-category-badge { margin-right: 0.15rem; flex: none; }
+.weekly-best-rank { flex: none; width: 1.1rem; font-weight: 700; color: var(--sale-red); font-size: 0.86rem; }
+.weekly-best-title { flex: 1; min-width: 0; font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weekly-best-item:hover .weekly-best-title { text-decoration: underline; }
+.weekly-best-stats { flex: none; font-size: 0.74rem; color: var(--comm-sub); }
+@media (max-width: 480px) { .weekly-best-stats { display: none; } }
 .comm-hidden-badge {
   font-size: 0.7rem; padding: 0.16rem 0.55rem; border-radius: 999px; margin-left: 0.3rem;
   border: 1px solid var(--sale-red); color: var(--sale-red); font-weight: 600;
