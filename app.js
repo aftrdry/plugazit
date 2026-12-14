@@ -2578,13 +2578,14 @@ const DEALS_PAGE_SIZE = 24;
 let currentDealPage = 1;
 let lastDealFilterSignature = '';
 
-// Anything that changes which deals are listed, or how they are ordered or priced, starts again at page 1.
+// Anything that changes which deals are listed, or how they are ordered, starts again at page 1.
+// Currency and language are left out on purpose: switching them only re-labels prices and text
+// (price sorts compare the stored USD amounts), so the visitor stays on the page they were reading.
 function getDealFilterSignature() {
   return JSON.stringify([
     currentMainCat, currentSubCat,
     (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase(),
-    document.getElementById('dealSortOption')?.value || 'recommended',
-    currentCurrency, currentLocale
+    document.getElementById('dealSortOption')?.value || 'recommended'
   ]);
 }
 
