@@ -639,6 +639,15 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 .weekly-best-item:hover .weekly-best-title { text-decoration: underline; }
 .weekly-best-stats { flex: none; font-size: 0.74rem; color: var(--comm-sub); }
 @media (max-width: 480px) { .weekly-best-stats { display: none; } }
+.comm-hidden-badge {
+  font-size: 0.7rem; padding: 0.16rem 0.55rem; border-radius: 999px; margin-left: 0.3rem;
+  border: 1px solid var(--sale-red); color: var(--sale-red); font-weight: 600;
+}
+.comm-hidden-notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  margin-bottom: 1rem; padding: 0.75rem 0.95rem; border: 1px solid var(--sale-red); border-radius: 8px;
+  font-size: 0.84rem; color: var(--comm-text);
+}
 .fb-info-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.25rem 0 0.55rem; }
 .fb-chip {
   font-size: 0.72rem; padding: 0.16rem 0.55rem; border-radius: 999px;
