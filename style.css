@@ -632,6 +632,23 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   margin-bottom: 1rem; padding: 0.75rem 0.95rem; border: 1px solid var(--sale-red); border-radius: 8px;
   font-size: 0.84rem; color: var(--comm-text);
 }
+.fb-info-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.25rem 0 0.55rem; }
+.fb-chip {
+  font-size: 0.72rem; padding: 0.16rem 0.55rem; border-radius: 999px;
+  background: var(--comm-cat-feedback-bg); color: var(--comm-cat-feedback-ink); font-weight: 600;
+}
+.fb-chip-focus { background: transparent; border: 1px solid var(--comm-line-hover); color: var(--comm-sub); font-weight: 500; }
+.fb-focus-label { font-size: 0.72rem; color: var(--comm-sub); margin: 0 0.1rem 0 0.35rem; }
+.feedback-fields { margin-bottom: 0.4rem; }
+.feedback-fields[hidden] { display: none; }
+.fb-form-label { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.38rem; font-weight: 500; }
+.fb-focus-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.form-group .fb-focus-options .fb-focus-option {
+  display: inline-flex; margin: 0; white-space: nowrap; width: auto; align-items: center; gap: 0.35rem; cursor: pointer;
+  padding: 0.35rem 0.7rem; border: 1px solid var(--silver-hairline); border-radius: 999px; font-size: 0.8rem; color: var(--text-primary);
+}
+.form-group .fb-focus-options .fb-focus-option input[type="checkbox"] { width: auto; height: auto; margin: 0; padding: 0; flex: none; accent-color: var(--sale-red); }
+.form-group .fb-focus-options .fb-focus-option:has(input:checked) { border-color: var(--sale-red); }
 .post-related-deal {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
   margin: 1.1rem 0 0.4rem; padding: 0.85rem 1rem;
