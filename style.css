@@ -1405,6 +1405,7 @@ footer a:hover { text-decoration: underline; }
   padding: 0 0.25rem;
 }
 .deals-pagination[hidden] { display: none; }
+#communityPagination { margin-top: 1.25rem; }
 .deals-pagination .page-btns {
   display: flex;
   flex-wrap: wrap;
