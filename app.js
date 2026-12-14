@@ -238,6 +238,7 @@ const I18N_DICT = {
     btnConfirm: '확인',
     btnReport: '신고',
     btnReportShort: '신고',
+    commDawAll: '모든 DAW',
     btnEdit: '수정',
     btnDelete: '삭제',
     btnDeleteShort: '삭제',
@@ -464,6 +465,7 @@ const I18N_DICT = {
     btnConfirm: 'Confirm',
     btnReport: 'Report',
     btnReportShort: 'Report',
+    commDawAll: 'All DAWs',
     btnEdit: 'Edit',
     btnDelete: 'Delete',
     btnDeleteShort: 'Delete',
@@ -690,6 +692,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '通報',
     btnReportShort: '通報',
+    commDawAll: 'すべてのDAW',
     btnEdit: '編集',
     btnDelete: '削除',
     btnDeleteShort: '削除',
@@ -916,6 +919,7 @@ const I18N_DICT = {
     btnConfirm: '確認',
     btnReport: '檢舉',
     btnReportShort: '檢舉',
+    commDawAll: '所有 DAW',
     btnEdit: '編輯',
     btnDelete: '刪除',
     btnDeleteShort: '刪除',
@@ -3219,6 +3223,7 @@ function renderCommunityPosts() {
   if (!listEl) return;
   const keyword = (document.getElementById('commSearchKeyword')?.value || '').trim().toLowerCase();
   const sortBy = document.getElementById('commSortOption')?.value || 'latest';
+  const dawFilter = document.getElementById('commDawFilter')?.value || '';
   const scrappedIds = getScrappedPostIds();
 
   let enriched = rawCommunityPosts.filter(p => !sessionDeletedPosts.has(String(p.id))).map(p => {
@@ -3237,6 +3242,7 @@ function renderCommunityPosts() {
     if (currentCommCat === 'scrapped') enriched = enriched.filter(p => scrappedIds.includes(String(p.id)));
     else enriched = enriched.filter(p => p.category === currentCommCat);
   }
+  if (dawFilter) enriched = enriched.filter(p => p._daw === dawFilter);
   if (keyword !== '') {
     enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
   }

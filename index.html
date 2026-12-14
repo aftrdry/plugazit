@@ -157,6 +157,18 @@
         </div>
         <div class="sort-and-view-controls">
           <div class="sort-select-box">
+            <select id="commDawFilter" onchange="renderCommunityPosts()" aria-label="DAW">
+              <option value="" data-i18n="commDawAll">모든 DAW</option>
+              <option value="Logic Pro">Logic Pro</option>
+              <option value="Cubase">Cubase</option>
+              <option value="Ableton Live">Ableton Live</option>
+              <option value="FL Studio">FL Studio</option>
+              <option value="Studio One">Studio One</option>
+              <option value="Pro Tools">Pro Tools</option>
+              <option value="Reaper">Reaper</option>
+            </select>
+          </div>
+          <div class="sort-select-box">
             <select id="commSortOption" onchange="renderCommunityPosts()">
               <option value="latest" data-i18n="commSortLatest">최신 등록순</option>
               <option value="popular" data-i18n="commSortPopular">추천 인기순</option>
