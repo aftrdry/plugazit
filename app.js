@@ -141,6 +141,9 @@ const I18N_DICT = {
     ytTitle: 'YouTube 데모 · 리뷰',
     ytQueryPrefix: '',
     ytBtn: '검색 →',
+    relatedDealTitle: '관련 딜',
+    relatedDealBtn: '딜 보기',
+    relatedPostsTitle: '이 플러그인 관련 커뮤니티 글',
     phTitle: '가격 추이',
     phDesc: '',
     phAllRange: '전체',
@@ -370,6 +373,9 @@ const I18N_DICT = {
     ytTitle: 'YouTube Demos & Reviews',
     ytQueryPrefix: '',
     ytBtn: 'Search →',
+    relatedDealTitle: 'Related deal',
+    relatedDealBtn: 'View deal',
+    relatedPostsTitle: 'Community posts about this plugin',
     phTitle: 'Price History',
     phDesc: '',
     phAllRange: 'All',
@@ -599,6 +605,9 @@ const I18N_DICT = {
     ytTitle: 'YouTube デモ・レビュー',
     ytQueryPrefix: '',
     ytBtn: '検索 →',
+    relatedDealTitle: '関連ディール',
+    relatedDealBtn: 'ディールを見る',
+    relatedPostsTitle: 'このプラグインのコミュニティ投稿',
     phTitle: '価格推移',
     phDesc: '',
     phAllRange: '全期間',
@@ -828,6 +837,9 @@ const I18N_DICT = {
     ytTitle: 'YouTube 音色與評測',
     ytQueryPrefix: '',
     ytBtn: '搜尋 →',
+    relatedDealTitle: '相關優惠',
+    relatedDealBtn: '查看優惠',
+    relatedPostsTitle: '此外掛的社群文章',
     phTitle: '價格走勢',
     phDesc: '',
     phAllRange: '全部',
@@ -3037,8 +3049,10 @@ function openDealDetailModal(id, skipHistory = false) {
 
     ${crossStoreCompareHtml}
     ${youtubeLinkCardHtml}
+    <div id="dealRelatedPostsSlot"></div>
   `;
   openModal('dealDetailModal', skipHistory);
+  renderDealRelatedPosts(deal);
 }
 
 
@@ -3332,6 +3346,92 @@ async function restoreReportedTarget(type, id) {
   }
 }
 
+/* ----------------------------------------------------------------------------
+   Plugin tag <-> deal link. A post's plugin tag links to a deal only on an exact
+   name match (spacing, case and punctuation aside), so a post never points at the wrong product.
+   ---------------------------------------------------------------------------- */
+function normalizePluginTagKey(text) {
+  return String(text || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+function findDealForPluginTag(tag) {
+  const key = normalizePluginTagKey(tag);
+  if (key.length < 2) return null;
+  return dealsData.find(d => !isDealExpired(d) && (
+    normalizePluginTagKey(d.title) === key || normalizePluginTagKey(`${d.brand} ${d.title}`) === key
+  )) || null;
+}
+
+function refreshPluginTagSuggestions() {
+  const listEl = document.getElementById('pluginTagSuggestions');
+  if (!listEl) return;
+  const seen = new Set();
+  const names = [];
+  dealsData.forEach(d => {
+    if (isDealExpired(d) || !d.title) return;
+    const key = normalizePluginTagKey(d.title);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    names.push(String(d.title).slice(0, 50));
+  });
+  names.sort((a, b) => a.localeCompare(b));
+  listEl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+}
+
+function buildPostRelatedDealHtml(pluginTag) {
+  const deal = findDealForPluginTag(pluginTag);
+  if (!deal) return '';
+  const isFree = isFreeDealItem(deal);
+  const priceText = isFree ? '' : formatPrimaryPriceText(deal.discountPrice, currentCurrency, deal);
+  return `
+    <div class="post-related-deal">
+      <div class="post-related-deal-info">
+        <div class="post-related-deal-label">${escapeHtml(t('relatedDealTitle'))}</div>
+        <div class="post-related-deal-name">${escapeHtml(deal.brand)} ${escapeHtml(deal.title)}</div>
+        <div class="post-related-deal-price">${priceText ? `${escapeHtml(priceText)} · ` : ''}${escapeHtml(getDealBadgeLabel(deal))}</div>
+      </div>
+      <button type="button" class="nav-btn" onclick="openDealDetailModal(${jsArg(deal.id)})">${escapeHtml(t('relatedDealBtn'))}</button>
+    </div>
+  `;
+}
+
+// Deal popup: posts tagged with this deal, added below the existing popup content once they load.
+async function renderDealRelatedPosts(deal) {
+  const slot = document.getElementById('dealRelatedPostsSlot');
+  if (!slot || !supabaseClient) return;
+  const dealId = String(deal.id);
+  const names = [...new Set([deal.title, `${deal.brand} ${deal.title}`].map(n => String(n || '').trim()).filter(Boolean))];
+  let rows = [];
+  try {
+    const { data, error } = await supabaseClient.from('posts')
+      .select('id, title, category, created_at, plugin_tag')
+      .in('plugin_tag', names)
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error || !Array.isArray(data)) return;
+    rows = data;
+  } catch (e) { return; }
+  // The popup may have moved on to another deal while the query ran.
+  if (String(currentOpenDealId) !== dealId || !slot.isConnected || rows.length === 0) return;
+  slot.innerHTML = `
+    <div class="deal-related-posts">
+      <h4>${escapeHtml(t('relatedPostsTitle'))}</h4>
+      ${rows.map(r => `
+        <button type="button" class="deal-related-post" onclick="openRelatedPostFromDeal(${jsArg(r.id)})">
+          <span class="comm-category-badge ${getCategoryBadgeClass(r.category)}">${escapeHtml(getCategoryDisplayLabel(r.category))}</span>
+          <span class="deal-related-post-title">${escapeHtml(r.title)}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function openRelatedPostFromDeal(postId) {
+  closeModal('dealDetailModal');
+  if (!rawCommunityPosts.some(p => String(p.id) === String(postId))) await fetchCommunityPosts();
+  openPostDetail(postId);
+}
+
 /* ============================================================================
    [SECTION 07] 키보드 연속 입력 & 에디터 줄바꿈 엔진 (Editor & Keyboard UX)
    ============================================================================ */
@@ -3364,6 +3464,7 @@ function showPostWritePage(editPostObj = null) {
   }
   const form = document.getElementById('standalonePostForm');
   form.reset();
+  refreshPluginTagSuggestions();
   document.getElementById('writeOptNotice').style.display = isUserAdmin(currentUser) ? 'block' : 'none';
   const headingEl = document.getElementById('postWriteHeading');
   const submitBtn = document.getElementById('btnSubmitPost');
@@ -3978,6 +4079,11 @@ function setupAudioPlayers() {
   });
 }
 
+function isMissingPostColumnError(err) {
+  const msg = String(err?.message || '');
+  return err?.code === 'PGRST204' || err?.code === '42703' || /plugin_tag|author_daw/.test(msg);
+}
+
 async function handleStandalonePostSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('btnSubmitPost');
@@ -4002,11 +4108,12 @@ async function handleStandalonePostSubmit(e) {
       if (supabaseClient) {
         try {
           const numId = !isNaN(Number(editingPostId)) ? Number(editingPostId) : editingPostId;
-          await supabaseClient.from('posts').update({ category, title, content }).eq('id', numId);
+          const { error: updErr } = await supabaseClient.from('posts').update({ category, title, content, plugin_tag: pluginTag || null }).eq('id', numId);
+          if (updErr && isMissingPostColumnError(updErr)) await supabaseClient.from('posts').update({ category, title, content }).eq('id', numId);
         } catch (err) {}
       }
       const target = rawCommunityPosts.find(p => String(p.id) === String(editingPostId));
-      if (target) { target.category = category; target.title = title; target.content = content; }
+      if (target) { target.category = category; target.title = title; target.content = content; target.plugin_tag = pluginTag || null; }
       const finishedId = editingPostId;
       editingPostId = null;
       openPostDetail(finishedId);
@@ -4018,7 +4125,12 @@ async function handleStandalonePostSubmit(e) {
     if (!session) { openModal('loginModal'); return; }
     const user = session.user;
     const nickname = originalNickname || user.user_metadata?.nickname || '@' + user.email.split('@')[0];
-    const { data: insertedData, error } = await supabaseClient.from('posts').insert([{ user_id: user.id, author_nickname: nickname, category, title, content }]).select().maybeSingle();
+    const baseRow = { user_id: user.id, author_nickname: nickname, category, title, content };
+    let { data: insertedData, error } = await supabaseClient.from('posts').insert([{ ...baseRow, plugin_tag: pluginTag || null, author_daw: currentUserDaw || null }]).select().maybeSingle();
+    // Until the plugin_tag/author_daw columns exist, save the post without them.
+    if (error && isMissingPostColumnError(error)) {
+      ({ data: insertedData, error } = await supabaseClient.from('posts').insert([baseRow]).select().maybeSingle());
+    }
     if (error) {
       alert(error.message);
     } else {
@@ -4097,6 +4209,7 @@ function openPostDetail(id, skipHistory = false) {
     ${post.hidden_at ? buildHiddenNoticeHtml('post', post.id) : ''}
     <h2 class="post-detail-title">${escapeHtml(displayTitle)}</h2>
     <div class="post-detail-body"><div class="post-detail-prose">${renderSafeContent(displayContent)}</div></div>
+    ${stats.pluginTag ? buildPostRelatedDealHtml(stats.pluginTag) : ''}
     <div class="post-upvote-bar">
       <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
         <button type="button" id="btnPostUpvote" class="upvote-action-btn ${stats.voted ? 'voted' : ''}" onclick="togglePostUpvote(${safeId})">
