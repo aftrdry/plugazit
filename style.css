@@ -623,6 +623,28 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   font-size: 0.72rem; padding: 0.16rem 0.55rem; border-radius: 999px;
   background: transparent; border: 1px solid var(--comm-line-hover); color: var(--comm-sub); font-weight: 500;
 }
+.post-related-deal {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  margin: 1.1rem 0 0.4rem; padding: 0.85rem 1rem;
+  background: var(--card-bg); border: 1px solid var(--comm-line-hover); border-radius: 10px;
+}
+.post-related-deal-info { min-width: 0; }
+.post-related-deal-label { font-size: 0.72rem; color: var(--comm-sub); font-weight: 600; margin-bottom: 0.15rem; }
+.post-related-deal-name { font-size: 0.92rem; font-weight: 700; color: var(--comm-text); }
+.post-related-deal-price { font-size: 0.8rem; color: var(--sale-red); font-weight: 600; margin-top: 0.15rem; }
+.deal-related-posts {
+  margin-top: 1.25rem; padding: 1rem 1.1rem;
+  background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 4px;
+}
+.deal-related-posts h4 { margin: 0 0 0.6rem; font-size: 0.92rem; font-weight: 700; color: var(--text-primary); }
+.deal-related-post {
+  display: flex; align-items: center; gap: 0.3rem; width: 100%; text-align: left;
+  padding: 0.5rem 0.2rem; background: none; border: none; border-top: 1px solid var(--border-color);
+  color: var(--text-primary); cursor: pointer; font: inherit;
+}
+.deal-related-post:first-of-type { border-top: none; }
+.deal-related-post:hover .deal-related-post-title { text-decoration: underline; }
+.deal-related-post-title { font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .comm-category-badge {
   font-size: 0.72rem; padding: 0.2rem 0.65rem; border-radius: 999px;
   background: var(--comm-chip-bg); border: none;
