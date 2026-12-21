@@ -2742,6 +2742,75 @@ let freeOnly = false;
 let brandListExpanded = false;
 // Brand view stays short: the brands with the most deals, then 더보기 for the rest (A to Z).
 const BRAND_CHIPS_COLLAPSED = 8;
+// Brand logos: each brand's own logo from its official website (sources in images/brands/SOURCES.md),
+// redrawn as a single-colour mark so the bar reads as one calm row. [file, width / height, 1 = mark has no name in it]
+const BRAND_LOGOS = {
+  "8Dio": ["8dio", 6.31],
+  "AIR Music Technology": ["air-music-technology", 3.73],
+  "Acustica Audio": ["acustica-audio", 4.0],
+  "Ample Sound": ["ample-sound", 3.34],
+  "Arturia": ["arturia", 1.0, 1],
+  "BFD": ["bfd", 3.31],
+  "Bettermaker": ["bettermaker", 4.66],
+  "Brainworx": ["brainworx", 5.47],
+  "Celemony": ["celemony", 6.03],
+  "Decent Samples": ["decent-samples", 5.66],
+  "Excite Audio": ["excite-audio", 2.83],
+  "Heavyocity": ["heavyocity", 4.39],
+  "IK Multimedia": ["ik-multimedia", 3.59],
+  "Impact Soundworks": ["impact-soundworks", 2.95],
+  "Kilohearts": ["kilohearts", 2.19],
+  "Knif Audio": ["knif-audio", 3.5],
+  "Lindell Audio": ["lindell-audio", 4.56],
+  "MT Power Drum Kit": ["mt-power-drum-kit", 7.08],
+  "Maor Appelbaum Mastering & Hendyamps": ["maor-appelbaum-mastering-hendyamps", 6.81],
+  "MeldaProduction": ["meldaproduction", 4.88],
+  "Native Instruments": ["native-instruments", 8.98],
+  "Neural Amp Modeler": ["neural-amp-modeler", 3.67],
+  "Orchestral Tools": ["orchestral-tools", 5.44],
+  "Output": ["output", 6.53],
+  "Polyverse Music": ["polyverse-music", 5.34],
+  "ProjectSAM": ["projectsam", 7.95],
+  "Softube": ["softube", 3.3],
+  "Solid State Logic": ["solid-state-logic", 4.8],
+  "Soniccouture": ["soniccouture", 7.36],
+  "Sonuscore": ["sonuscore", 3.08],
+  "Soundiron": ["soundiron", 6.02],
+  "Soundtoys": ["soundtoys", 4.97],
+  "Spitfire Audio": ["spitfire-audio", 13.06],
+  "Steven Slate Drums": ["steven-slate-drums", 6.09],
+  "Strezov Sampling": ["strezov-sampling", 8.73],
+  "Surge Synth Team": ["surge-synth-team", 6.53],
+  "TAL Software": ["tal-software", 4.03],
+  "TONE3000": ["tone3000", 6.62],
+  "TheWaveWarden": ["thewavewarden", 0.84, 1],
+  "Tokyo Dawn Labs": ["tokyo-dawn-labs", 1.58, 1],
+  "Toontrack": ["toontrack", 5.78],
+  "UJAM": ["ujam", 2.06],
+  "Universal Audio": ["universal-audio", 1.36, 1],
+  "Valhalla DSP": ["valhalla-dsp", 8.55],
+  "Vengeance Sound": ["vengeance-sound", 1.08, 1],
+  "Voxengo": ["voxengo", 4.31],
+  "W. A. Production": ["w-a-production", 1.33],
+  "XLN Audio": ["xln-audio", 4.31],
+  "Youlean": ["youlean", 1.0, 1],
+  "iZotope": ["izotope", 2.66],
+  "u-he": ["u-he", 2.19],
+};
+// Optical sizing: wide wordmarks get shorter, compact marks taller, so every logo carries the same visual weight.
+function brandLogoSize(ratio) {
+  let h = Math.max(10, Math.min(22, Math.sqrt(1050 / ratio)));
+  let w = h * ratio;
+  if (w > 116) { w = 116; h = w / ratio; }
+  return [Math.round(w), Math.round(h * 10) / 10];
+}
+function brandLabelHtml(brand) {
+  const logo = BRAND_LOGOS[brand];
+  if (!logo) return `<span class="brand-chip-name">${escapeHtml(brand)}</span>`;
+  const [w, h] = brandLogoSize(logo[1]);
+  const img = `<img class="brand-mark" src="/images/brands/${logo[0]}.png" alt="" width="${w}" height="${h}" style="--w:${w}px;--h:${h}px" loading="lazy" decoding="async">`;
+  return img + (logo[2] ? `<span class="brand-chip-name">${escapeHtml(brand)}</span>` : '');
+}
 const FEATURED_MAX = 4;
 
 function catalogTree() {
@@ -2928,14 +2997,14 @@ function renderCategoryBars() {
         const chosen = brands.find(([b]) => b === currentBrand);
         if (chosen) top.push(chosen);
       }
-      const chip = (b) => `<button type="button" class="cat-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}</button>`;
+      const chip = (b) => `<button type="button" class="cat-chip brand-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})" title="${escapeHtml(b)}" aria-label="${escapeHtml(b)}">${brandLabelHtml(b)}</button>`;
       // unfolded: every other brand as a plain A to Z text list, not another wall of boxes
       const rest = brandListExpanded
         ? brands.filter(([b]) => !top.some(([x]) => x === b)).sort((x, y) => x[0].localeCompare(y[0], 'en', { sensitivity: 'base' }))
         : [];
       brandBar.innerHTML = `<button type="button" class="cat-chip ${!currentBrand ? 'active' : ''}" onclick="setBrand('')">${escapeHtml(t('allBrands'))}</button>`
         + top.map(([b]) => chip(b)).join('')
-        + (rest.length ? `<div class="brand-index">${rest.map(([b]) => `<button type="button" class="brand-index-item ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}</button>`).join('')}</div>` : '')
+        + (rest.length ? `<div class="brand-index">${rest.map(([b]) => `<button type="button" class="brand-index-item ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})" title="${escapeHtml(b)}" aria-label="${escapeHtml(b)}">${brandLabelHtml(b)}</button>`).join('')}</div>` : '')
         + (brands.length > BRAND_CHIPS_COLLAPSED ? `<button type="button" class="sub-chip brand-more-btn" onclick="toggleBrandList()">${escapeHtml(brandListExpanded ? t('fewerBrands') : t('moreBrands'))}</button>` : '');
     }
   }
