@@ -103,6 +103,10 @@ const I18N_DICT = {
     fabShort: 'KO',
     navLogin: '로그인',
     navSignup: '회원가입',
+    navMore: '더보기',
+    navAccount: '내 계정',
+    navTheme: '화면 모드',
+    loginNoAccount: '아직 계정이 없으신가요?',
     navMyPage: '마이페이지',
     navLogout: '로그아웃',
     heroSub: 'VST Plugin Deals & Producer Community',
@@ -118,7 +122,7 @@ const I18N_DICT = {
     moreBrands: '브랜드 더보기',
     fewerBrands: '접기',
     freeOnly: '무료만 보기',
-    featuredTitle: '대표 상품',
+    flagshipMark: '대표',
     catAffiliate: '브랜드 제휴 문의',
     searchPlaceholder: '플러그인명, 브랜드 검색...',
     sortRecommended: '추천순',
@@ -366,6 +370,10 @@ const I18N_DICT = {
     fabShort: 'EN',
     navLogin: 'Log In',
     navSignup: 'Sign Up',
+    navMore: 'More',
+    navAccount: 'Account',
+    navTheme: 'Theme',
+    loginNoAccount: "Don't have an account?",
     navMyPage: 'My Page',
     navLogout: 'Log Out',
     heroSub: 'VST Plugin Deals & Producer Community',
@@ -381,7 +389,7 @@ const I18N_DICT = {
     moreBrands: 'More brands',
     fewerBrands: 'Show less',
     freeOnly: 'Free only',
-    featuredTitle: 'Featured',
+    flagshipMark: 'Flagship',
     catAffiliate: 'Partner & Deals',
     searchPlaceholder: 'Search plugins, brands...',
     sortRecommended: 'Featured',
@@ -629,6 +637,10 @@ const I18N_DICT = {
     fabShort: 'JA',
     navLogin: 'ログイン',
     navSignup: '新規登録',
+    navMore: 'その他',
+    navAccount: 'アカウント',
+    navTheme: '表示モード',
+    loginNoAccount: 'アカウントをお持ちでない方',
     navMyPage: 'マイページ',
     navLogout: 'ログアウト',
     heroSub: 'VST Plugin Deals & Producer Community',
@@ -644,7 +656,7 @@ const I18N_DICT = {
     moreBrands: 'ブランドをもっと見る',
     fewerBrands: '閉じる',
     freeOnly: '無料のみ',
-    featuredTitle: '注目の製品',
+    flagshipMark: '定番',
     catAffiliate: '提携・セール掲載',
     searchPlaceholder: 'プラグイン名・ブランド検索...',
     sortRecommended: 'おすすめ',
@@ -892,6 +904,10 @@ const I18N_DICT = {
     fabShort: 'ZH',
     navLogin: '登入',
     navSignup: '註冊',
+    navMore: '更多',
+    navAccount: '我的帳號',
+    navTheme: '顯示模式',
+    loginNoAccount: '還沒有帳號嗎？',
     navMyPage: '個人中心',
     navLogout: '登出',
     heroSub: 'VST Plugin Deals & Producer Community',
@@ -907,7 +923,7 @@ const I18N_DICT = {
     moreBrands: '更多品牌',
     fewerBrands: '收合',
     freeOnly: '只看免費',
-    featuredTitle: '代表產品',
+    flagshipMark: '代表',
     catAffiliate: '品牌合作洽談',
     searchPlaceholder: '搜尋外掛、品牌...',
     sortRecommended: '精選',
@@ -2012,6 +2028,7 @@ function showPage(page, skipHistory = false) {
   document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
   document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
   document.getElementById('navAboutBtn').classList.toggle('active', page === 'about');
+  closeNavMenus();
   const adminBtn = document.getElementById('navAdminBtn');
   if (adminBtn) {
     adminBtn.style.display = isUserAdmin(currentUser) ? 'block' : 'none';
@@ -2084,6 +2101,38 @@ document.addEventListener('keydown', (e) => {
     document.querySelectorAll('.modal-overlay.active').forEach(modal => closeModal(modal.id));
   }
 });
+
+// Header dropdowns (더보기, 내 계정): one open at a time; a click outside or Escape closes them.
+function closeNavMenus(exceptId) {
+  document.querySelectorAll('.nav-menu').forEach(menu => {
+    if (menu.id === exceptId) return;
+    const panel = menu.querySelector('.nav-menu-panel');
+    const toggle = menu.querySelector('.nav-menu-toggle');
+    if (panel) panel.hidden = true;
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    menu.classList.remove('open');
+  });
+}
+
+function toggleNavMenu(id, event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById(id);
+  if (!menu) return;
+  const panel = menu.querySelector('.nav-menu-panel');
+  const toggle = menu.querySelector('.nav-menu-toggle');
+  const willOpen = !!(panel && panel.hidden);
+  closeNavMenus(id);
+  if (panel) panel.hidden = !willOpen;
+  if (toggle) toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  menu.classList.toggle('open', willOpen);
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('.nav-menu')) closeNavMenus();
+  // links and page items inside a menu close it once used (the theme item stays open to show the switch)
+  else if (e.target.closest('a.nav-menu-item')) closeNavMenus();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNavMenus(); });
 function openLegalModal(tabType) { switchLegalTab(tabType || 'terms'); openModal('termsModal'); }
 function switchLegalTab(tabType) {
   const isTerms = tabType === 'terms';
@@ -2918,75 +2967,19 @@ function getDealTreeOrder(deal) {
   return (fi + 1) * 10000 + (ai + 1) * 100 + (si + 1);
 }
 
-// 대표상품: the corner's flagship products on sale (deal-featured.js), then its biggest discounts.
-function pickFeaturedDeals(list) {
+// 대표 제품 (flagships): the products a corner is known for, listed in deal-featured.js. Inside a
+// category, with the recommended sort, those on sale come first, marked "대표"; nothing else changes.
+// (Replaced the separate featured row on 2026-12-21: its pick rule was unclear and it scrolled sideways on phones.)
+function getFlagshipNames() {
   const feat = window.PlugAzitFeatured;
-  const rankOf = (names, d) => (feat && typeof feat.featuredRank === 'function') ? feat.featuredRank(names, d.title, d.brand) : -1;
-  const better = (names) => (a, b) => {
-    // flagship products first, deals on sale before free ones, then the flagship order, then the discount
-    const ra = rankOf(names, a), rb = rankOf(names, b);
-    if ((ra < 0) !== (rb < 0)) return ra < 0 ? 1 : -1;
-    if (isFreeDealItem(a) !== isFreeDealItem(b)) return isFreeDealItem(a) ? 1 : -1;
-    if (ra !== rb) return ra - rb;
-    return (Number(b.discountRateNum) || 0) - (Number(a.discountRateNum) || 0);
-  };
-  const namesFor = path => (feat && typeof feat.featuredNamesFor === 'function') ? feat.featuredNamesFor(path) : [];
-  if (currentMainCat === 'all') {
-    // the front door: the best product of each floor
-    return catalogTree().map(f => {
-      const names = namesFor(f.id);
-      const inFloor = list.filter(d => getDealPlace(d).floor === f.id).sort(better(names));
-      return inFloor[0] || null;
-    }).filter(Boolean).slice(0, FEATURED_MAX + 2);
-  }
-  const path = [currentMainCat, currentAisle, currentShelf].filter(Boolean).join('/');
-  return list.slice().sort(better(namesFor(path))).slice(0, FEATURED_MAX);
+  if (!feat || typeof feat.featuredNamesFor !== 'function') return [];
+  if (currentBrowseMode !== 'category' || currentMainCat === 'all' || currentMainCat === 'saved') return [];
+  return feat.featuredNamesFor([currentMainCat, currentAisle, currentShelf].filter(Boolean).join('/'));
 }
 
-function getFeaturedTitle() {
-  if (currentMainCat === 'all') return t('featuredTitle');
-  const labels = [];
-  const floor = findTreeNode(currentMainCat);
-  if (floor) labels.push(treeLabel(floor));
-  const aisle = currentAisle ? findTreeNode(currentMainCat, currentAisle) : null;
-  if (aisle) labels.push(treeLabel(aisle));
-  const shelf = currentShelf ? findTreeNode(currentMainCat, currentAisle, currentShelf) : null;
-  if (shelf) labels.push(treeLabel(shelf));
-  return `${t('featuredTitle')} · ${labels.join(' › ')}`;
-}
-
-function renderFeaturedStrip(featured) {
-  const strip = document.getElementById('featuredStrip');
-  const row = document.getElementById('featuredStripRow');
-  const title = document.getElementById('featuredStripTitle');
-  if (!strip || !row) return;
-  if (!featured.length) {
-    strip.hidden = true;
-    row.innerHTML = '';
-    return;
-  }
-  strip.hidden = false;
-  if (title) title.textContent = getFeaturedTitle();
-  row.innerHTML = featured.map(d => {
-    const isFree = isFreeDealItem(d);
-    const price = formatPrimaryPriceText(isFree ? 0 : d.discountPrice, currentCurrency, d);
-    const hasImg = isValidProductImageUrl(d.imgUrl, d);
-    const safeDealId = jsArg(d.id);
-    const where = getDealPlaceLabels(d);
-    return `
-      <button type="button" class="featured-card" onclick="openDealDetailModal(${safeDealId})">
-        <div class="featured-card-img plugin-img-wrapper">
-          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
-          ${hasImg ? `<img src="${escapeHtml(cardImageUrl(d.imgUrl))}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
-        </div>
-        <div class="featured-card-body">
-          ${currentMainCat === 'all' ? `<div class="featured-card-where">${escapeHtml(where.slice(1).join(' › ') || where[0] || '')}</div>` : ''}
-          <div class="featured-card-brand">${escapeHtml(d.brand)}</div>
-          <div class="featured-card-title">${escapeHtml(d.title)}</div>
-          <div class="featured-card-price"><span class="tag-badge ${isFree ? 'tag-free' : 'tag-discount'}">${escapeHtml(getDealBadgeLabel(d))}</span>${isFree ? '' : `<span>${escapeHtml(price)}</span>`}</div>
-        </div>
-      </button>`;
-  }).join('');
+function flagshipRank(names, deal) {
+  const feat = window.PlugAzitFeatured;
+  return (names.length && feat && typeof feat.featuredRank === 'function') ? feat.featuredRank(names, deal.title, deal.brand) : -1;
 }
 
 function onDealFilterChange() { renderDeals(); }
@@ -3153,15 +3146,13 @@ function renderDeals() {
     filtered.sort((a, b) => getDealTreeOrder(a) - getDealTreeOrder(b) || pos.get(a) - pos.get(b));
   }
 
-  // 대표 상품 (front of the corner): category view, no search, and enough items that a row of picks
-  // is not the whole list. They are shown once, in the row, not again in the grid.
-  let featured = [];
-  if (!isBrandMode && currentMainCat !== 'saved' && searchKeyword === '' && filtered.length >= 8) {
-    featured = pickFeaturedDeals(filtered);
-    const featuredIds = new Set(featured.map(d => String(d.id)));
-    filtered = filtered.filter(d => !featuredIds.has(String(d.id)));
+  const flagshipNames = (sortOption === 'recommended' && searchKeyword === '') ? getFlagshipNames() : [];
+  if (flagshipNames.length) {
+    const ranked = filtered.map(d => [d, flagshipRank(flagshipNames, d)]);
+    const flagships = ranked.filter(([, r]) => r >= 0).sort((a, b) => a[1] - b[1]).map(([d]) => d);
+    if (flagships.length) filtered = flagships.concat(ranked.filter(([, r]) => r < 0).map(([d]) => d));
   }
-  renderFeaturedStrip(featured);
+  const flagshipIds = new Set(flagshipNames.length ? filtered.filter(d => flagshipRank(flagshipNames, d) >= 0).map(d => String(d.id)) : []);
 
   const filterSignature = getDealFilterSignature();
   if (filterSignature !== lastDealFilterSignature) {
@@ -3218,6 +3209,7 @@ function renderDeals() {
             <div class="card-header">
               <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
                 <span class="brand-name">${escapeHtml(d.brand)}</span>
+                ${flagshipIds.has(String(d.id)) ? `<span class="flagship-mark">${escapeHtml(t('flagshipMark'))}</span>` : ''}
                 ${isFree && periodInfo.badge === t('badgePerpetual') ? '' : `<span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>`}
               </div>
               <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>

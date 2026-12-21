@@ -47,24 +47,35 @@
       <button type="button" class="nav-tab-link" id="navCommBtn" onclick="showPage('community')">Community</button>
       <button type="button" class="nav-tab-link" id="navAboutBtn" onclick="showPage('about')">About</button>
 
-      <a href="https://www.instagram.com/plugazit/" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Instagram">Instagram</a>
-      <a href="https://x.com/plugazit" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Twitter">Twitter</a>
-
-      <button type="button" class="toggle-switch" onclick="toggleTheme()" title="Theme" aria-label="Toggle Theme">
-        <span class="toggle-knob"></span>
-      </button>
+      <div class="nav-menu" id="navMoreMenu">
+        <button type="button" class="nav-tab-link nav-menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="navMorePanel" onclick="toggleNavMenu('navMoreMenu', event)"><span data-i18n="navMore">더보기</span><span class="nav-caret" aria-hidden="true"></span></button>
+        <div class="nav-menu-panel" id="navMorePanel" role="menu" hidden>
+          <a href="https://www.instagram.com/plugazit/" target="_blank" rel="noopener noreferrer" class="nav-menu-item" role="menuitem">Instagram</a>
+          <a href="https://x.com/plugazit" target="_blank" rel="noopener noreferrer" class="nav-menu-item" role="menuitem">X (Twitter)</a>
+          <div class="nav-menu-sep" role="separator"></div>
+          <button type="button" class="nav-menu-item nav-theme-item" role="menuitem" onclick="toggleTheme()">
+            <span data-i18n="navTheme">화면 모드</span>
+            <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <div class="header-top-right">
       <div id="authNav">
         <button type="button" class="nav-btn" data-i18n="navLogin" onclick="openModal('loginModal')">로그인</button>
-        <button type="button" class="nav-btn" data-i18n="navSignup" onclick="openModal('signupModal')">회원가입</button>
       </div>
       <div id="userNav" style="display:none;">
-        <button type="button" class="nav-btn" id="navAdminBtn" style="display:none;" onclick="showPage('admin')">Admin Center</button>
         <button type="button" class="nav-btn notif-nav-btn" id="navNotifBtn" onclick="openNotificationsModal()"><span data-i18n="navNotif">알림</span><span id="notifCountBadge" class="notif-count-badge" hidden>0</span></button>
-        <button type="button" class="nav-btn" data-i18n="navMyPage" onclick="showPage('mypage')">마이페이지</button>
-        <button type="button" class="nav-btn" data-i18n="navLogout" onclick="handleLogout()">로그아웃</button>
+        <div class="nav-menu" id="navAccountMenu">
+          <button type="button" class="nav-btn nav-menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="navAccountPanel" onclick="toggleNavMenu('navAccountMenu', event)"><span data-i18n="navAccount">내 계정</span><span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu-panel" id="navAccountPanel" role="menu" hidden>
+            <button type="button" class="nav-menu-item" role="menuitem" data-i18n="navMyPage" onclick="closeNavMenus(); showPage('mypage')">마이페이지</button>
+            <button type="button" class="nav-menu-item" id="navAdminBtn" role="menuitem" style="display:none;" onclick="closeNavMenus(); showPage('admin')">Admin Center</button>
+            <div class="nav-menu-sep" role="separator"></div>
+            <button type="button" class="nav-menu-item" role="menuitem" data-i18n="navLogout" onclick="closeNavMenus(); handleLogout()">로그아웃</button>
+          </div>
+        </div>
       </div>
       <button type="button" class="nav-btn cart-header-btn" id="headerCartBtn" onclick="openCartModal()" aria-label="Deal Bag" title="Deal Bag">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -130,10 +141,6 @@
           </div>
         </div>
       </div>
-      <section class="featured-strip" id="featuredStrip" hidden aria-labelledby="featuredStripTitle">
-        <div class="featured-strip-head"><h3 id="featuredStripTitle"></h3></div>
-        <div class="featured-strip-row" id="featuredStripRow"></div>
-      </section>
       <div class="deals-grid" id="dealsContainer"></div>
       <nav class="deals-pagination" id="dealsPagination" aria-label="Deal list pages" hidden></nav>
     </section>
@@ -684,6 +691,7 @@
         </div>
         <button type="submit" class="btn-buy" id="btnLoginSubmit" data-i18n="navLogin" style="margin-top:1.2rem;">로그인</button>
       </form>
+      <p class="auth-switch-line"><span data-i18n="loginNoAccount">아직 계정이 없으신가요?</span> <a href="#" data-i18n="navSignup" onclick="closeModal('loginModal'); openModal('signupModal'); return false;">회원가입</a></p>
     </div>
   </div>
 
