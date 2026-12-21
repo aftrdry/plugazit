@@ -2740,22 +2740,8 @@ let currentBrowseMode = 'category'; // 'category' | 'brand'
 let currentBrand = '';
 let freeOnly = false;
 let brandListExpanded = false;
-const BRAND_CHIPS_COLLAPSED = 16;
-// Brand marks shown on brand chips: each is the brand's own site icon, taken from its official
-// website (sources in images/brands/SOURCES.md). A brand without a verified mark shows its name only.
-const BRAND_LOGOS = new Set([
-  'Acustica Audio', 'Arturia', 'Decent Samples', 'IK Multimedia', 'iZotope', 'Kilohearts',
-  'Native Instruments', 'Neural Amp Modeler', 'Orchestral Tools', 'Output', 'Polyverse Music',
-  'Softube', 'Soundtoys', 'Spitfire Audio', 'Tokyo Dawn Labs', 'TONE3000', 'Toontrack',
-  'Universal Audio', 'Valhalla DSP', 'Voxengo', 'Youlean',
-]);
-function brandLogoSlug(brand) {
-  return String(brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-function brandLogoHtml(brand) {
-  if (!BRAND_LOGOS.has(brand)) return '';
-  return `<span class="brand-logo-tile" aria-hidden="true"><img src="/images/brands/${brandLogoSlug(brand)}.png" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>`;
-}
+// Brand view stays short: the brands with the most deals, then 더보기 for the rest (A to Z).
+const BRAND_CHIPS_COLLAPSED = 8;
 const FEATURED_MAX = 4;
 
 function catalogTree() {
@@ -2936,14 +2922,21 @@ function renderCategoryBars() {
     if (isBrandMode) {
       const brandPool = getListableDeals().filter(d => (!freeOnly || isFreeDealItem(d)) && (currentMainCat !== 'saved' || getSavedDealIds().includes(String(d.id))));
       const brands = Array.from(countBy(brandPool, d => d.brand)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const shown = brandListExpanded ? brands : brands.slice(0, BRAND_CHIPS_COLLAPSED);
-      if (currentBrand && !shown.some(([b]) => b === currentBrand)) {
+      const top = brands.slice(0, BRAND_CHIPS_COLLAPSED);
+      // a chosen brand outside the top stays visible as a chip while the list is folded
+      if (!brandListExpanded && currentBrand && !top.some(([b]) => b === currentBrand)) {
         const chosen = brands.find(([b]) => b === currentBrand);
-        if (chosen) shown.push(chosen);
+        if (chosen) top.push(chosen);
       }
+      const chip = (b) => `<button type="button" class="cat-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}</button>`;
+      // unfolded: every other brand as a plain A to Z text list, not another wall of boxes
+      const rest = brandListExpanded
+        ? brands.filter(([b]) => !top.some(([x]) => x === b)).sort((x, y) => x[0].localeCompare(y[0], 'en', { sensitivity: 'base' }))
+        : [];
       brandBar.innerHTML = `<button type="button" class="cat-chip ${!currentBrand ? 'active' : ''}" onclick="setBrand('')">${escapeHtml(t('allBrands'))}</button>`
-        + shown.map(([b, n]) => `<button type="button" class="cat-chip brand-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${brandLogoHtml(b)}<span class="brand-chip-name">${escapeHtml(b)}</span>${chipCountHtml(n)}</button>`).join('')
-        + (brands.length > BRAND_CHIPS_COLLAPSED ? `<button type="button" class="sub-chip brand-more-btn" onclick="toggleBrandList()">${escapeHtml(brandListExpanded ? t('fewerBrands') : `${t('moreBrands')} (${brands.length - BRAND_CHIPS_COLLAPSED})`)}</button>` : '');
+        + top.map(([b]) => chip(b)).join('')
+        + (rest.length ? `<div class="brand-index">${rest.map(([b]) => `<button type="button" class="brand-index-item ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}</button>`).join('')}</div>` : '')
+        + (brands.length > BRAND_CHIPS_COLLAPSED ? `<button type="button" class="sub-chip brand-more-btn" onclick="toggleBrandList()">${escapeHtml(brandListExpanded ? t('fewerBrands') : t('moreBrands'))}</button>` : '');
     }
   }
 
