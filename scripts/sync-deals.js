@@ -253,6 +253,32 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = RSS_TIMEOUT_MS) {
   }
 }
 
+// Supabase REST calls. One slow answer (a 10 s timeout) used to abort the whole sync, so reads and
+// idempotent writes (GET / PATCH / DELETE) are tried up to 3 times on a timeout, network error, 429 or 5xx.
+// A POST (insert) is sent once: if it timed out after the row was written, a retry would list it twice.
+const SUPABASE_TIMEOUT_MS = 20000;
+const SUPABASE_RETRY_DELAYS_MS = [2000, 5000];
+
+async function supabaseFetch(url, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const attempts = method === 'POST' ? 1 : SUPABASE_RETRY_DELAYS_MS.length + 1;
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, SUPABASE_RETRY_DELAYS_MS[i - 1]));
+    try {
+      const res = await fetchWithTimeout(url, options, SUPABASE_TIMEOUT_MS);
+      if ((res.status === 429 || res.status >= 500) && i < attempts - 1) {
+        lastErr = new Error(`Supabase ${method} ${res.status}`);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error(`Supabase ${method} failed after ${attempts} tries: ${lastErr && lastErr.message ? lastErr.message : lastErr}`);
+}
+
 async function parseRssWithTimeout(feedUrl, timeoutMs = RSS_TIMEOUT_MS) {
   const res = await fetchWithTimeout(feedUrl, {
     method: 'GET',
@@ -615,7 +641,7 @@ async function fetchLiveProductPageData(productUrl) {
 // only loosens the caps for this run.
 async function fetchActiveRowsForGate() {
   try {
-    const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=brand,title,is_free,category&is_active=eq.true&limit=2000`, {
+    const res = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?select=brand,title,is_free,category&is_active=eq.true&limit=2000`, {
       headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
     });
     if (!res.ok) return [];
@@ -632,7 +658,7 @@ async function expireStaleDealsInDb(nowIso) {
     is_active: 'eq.true',
     expires_at: `lt.${nowIso}`
   });
-  await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
+  await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
     method: 'PATCH',
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -650,7 +676,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
     is_active: 'eq.true',
     limit: '500'
   });
-  const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
+  const res = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
@@ -664,7 +690,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
     const targetUrl = String(row.affiliate_url || row.source_url || '').trim();
     const badTitle = /\b(tutorial|power\s+tips?|how\s+to|top\s+\d+|\d+\s+essential|stuck\s+in\s+a|arrangement|complete\s+overview|guide)\b/i.test(String(row.title || ''));
     if (badTitle || !isDirectSingleProductUrl(targetUrl)) {
-      await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+      await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
         method: 'DELETE',
         headers: {
           apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -693,7 +719,7 @@ async function cleanupAndRevalidateExistingDeals(nowIso, todayIsoDate) {
         };
         if (!row.image_url && liveData.imageUrl) patchBody.image_url = liveData.imageUrl;
 
-        await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+        await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
           method: 'PATCH',
           headers: {
             apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -714,13 +740,14 @@ async function getExistingDealBySourceUrl(sourceUrl) {
     source_url: `eq.${sourceUrl}`,
     limit: '1'
   });
-  const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
+  const res = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?${query.toString()}`, {
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
     }
   });
-  if (!res.ok) return null;
+  // An error answer is not "not listed yet": treating it so could insert the same deal twice.
+  if (!res.ok) throw new Error(`deal lookup failed (${res.status})`);
   const rows = await res.json();
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
@@ -779,7 +806,7 @@ async function saveDealRow(existingId, payload, { pricesVerified = false } = {})
     : `${SUPABASE_URL}/rest/v1/deals`;
   const method = existingId ? 'PATCH' : 'POST';
 
-  const res = await fetchWithTimeout(endpoint, {
+  const res = await supabaseFetch(endpoint, {
     method,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1008,7 +1035,7 @@ function extractPricesFromHtmlAndText(html, plainText) {
 // and page check as the curated list, a few per run (rotating), and the diversity gate's free cap.
 async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies = [], gate = null) {
   if (!browser) return;
-  const res = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?select=id,title,source_url,affiliate_url,is_free,is_active&limit=2000`, {
+  const res = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?select=id,title,source_url,affiliate_url,is_free,is_active&limit=2000`, {
     headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
   });
   if (!res.ok) return;
@@ -1062,7 +1089,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
       console.log(`[FREEBIE SKIPPED] "${it.title}": ${check.reason} (${it.url})`);
       continue;
     }
-    const post = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals`, {
+    const post = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1091,7 +1118,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
     const pageCheck = loaded ? checkFreebiePage(loaded) : null;
     const needsPaidHost = !!(pageCheck && /paid host/.test(pageCheck.reason) && !isCuratedFreebieUrl(url));
     if (pageCheck && pageCheck.ok) {
-      const touch = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+      const touch = await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
         method: 'PATCH',
         headers: {
           apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1105,7 +1132,7 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
       continue;
     }
     if (!loaded || (!needsPaidHost && loaded.status !== 404 && loaded.status !== 410)) continue;
-    await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
+    await supabaseFetch(`${SUPABASE_URL}/rest/v1/deals?id=eq.${encodeURIComponent(row.id)}`, {
       method: 'PATCH',
       headers: {
         apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1126,7 +1153,13 @@ async function syncDeals() {
   const todayIsoDate = nowIso.slice(0, 10);
   const expiresAt = new Date(now.getTime() + DEFAULT_DEAL_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
-  await expireStaleDealsInDb(nowIso);
+  let errors = 0;
+  try {
+    await expireStaleDealsInDb(nowIso);
+  } catch (err) {
+    errors++;
+    console.warn('[ERROR] expiring stale deals skipped this run:', err && err.message ? err.message : err);
+  }
 
   const candidates = [];
   for (const feed of RSS_FEEDS) {
@@ -1151,6 +1184,7 @@ async function syncDeals() {
   const browser = await launchSyncBrowser();
   let added = 0;
   let skipped = 0;
+  let lookupsOk = 0;
   const gate = createDiversityGate(await fetchActiveRowsForGate());
   const autoFreebies = [];
 
@@ -1162,152 +1196,190 @@ async function syncDeals() {
     candidates.push(...await discoverBrandStoreCandidates(browser, { max: brandMax, freebies: autoFreebies }));
 
     for (const cand of candidates) {
-      const targetUrl = String(cand.link || "").trim();
-      if (!targetUrl || isBlockedDomain(targetUrl) || !isDirectSingleProductUrl(targetUrl)) {
-        skipped++;
-        continue;
-      }
+      try {
+        const targetUrl = String(cand.link || "").trim();
+        if (!targetUrl || isBlockedDomain(targetUrl) || !isDirectSingleProductUrl(targetUrl)) {
+          skipped++;
+          continue;
+        }
 
-      const existing = await getExistingDealBySourceUrl(targetUrl);
-      if (existing) {
-        skipped++;
-        continue;
-      }
+        const existing = await getExistingDealBySourceUrl(targetUrl);
+        lookupsOk++;
+        if (existing) {
+          skipped++;
+          continue;
+        }
 
-      let pricing = null;
-      let pricesVerified = false;
-      let pageEndsAt = null;
-      let finalTitle = cand.title;
-      let finalImage = null;
-      let pageBrand = '';
-      let pageDescription = '';
-
-      if (STATIC_VERIFIED_HOST_RX.test(targetUrl)) {
-        // Priced from the product page's own price block (plain HTML); on sale only.
-        const verified = await verifyProductPageStatic(targetUrl);
-        if (!verified || !(verified.original_price > verified.sale_price)) {
-          skipped++;
-          continue;
-        }
-        const mismatch = hintMismatch(cand.hint, verified);
-        if (mismatch && cand.requireHintMatch) {
-          console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
-          skipped++;
-          continue;
-        }
-        if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
-        pricing = {
-          original_price: verified.original_price,
-          sale_price: verified.sale_price,
-          discount_rate: verified.discount_rate,
-          is_free: false
-        };
-        pricesVerified = true;
-        if (verified.imageUrl) finalImage = verified.imageUrl;
-        pageDescription = verified.pageDescription || '';
-      } else if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
-        const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
-        if (!verified) {
-          skipped++;
-          continue;
-        }
-        const mismatch = hintMismatch(cand.hint, verified);
-        if (mismatch && cand.requireHintMatch) {
-          console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
-          skipped++;
-          continue;
-        }
-        if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
-        pricing = {
-          original_price: verified.original_price,
-          sale_price: verified.sale_price,
-          discount_rate: verified.discount_rate,
-          is_free: false
-        };
-        pricesVerified = true;
-        if (verified.ends_at) {
-          if (verified.ends_at <= nowIso) {
-            // The page still shows the sale, but its own end date has passed.
+        // Store candidates carry their brand, which is kept as the deal's brand. When that brand is already
+        // at its paid cap for this kind of product, skip before loading the page: the gate below would refuse
+        // it anyway, and each refused 8Dio page cost ~24 s (~8 minutes a run). The kind (plugin or sample /
+        // preset content) is judged from the store's title and summary, without the page's description.
+        if (cand.brand && (STATIC_VERIFIED_HOST_RX.test(targetUrl) || RENDER_VERIFIED_HOST_RX.test(targetUrl))) {
+          const guessCategory = classifyDeal({
+            title: cand.title,
+            brand: cand.brand,
+            category: inferCategory(`${cand.title} ${cand.summary || ''} ${cand.brand}`),
+            summary: cand.summary || '',
+            url: targetUrl,
+            isFree: false
+          }).dbCategory;
+          const early = gate.check({ brand: cand.brand, title: '', is_free: false, category: guessCategory });
+          if (/^(?:brand|content) cap /.test(early)) {
+            console.log(`[CAP] "${cand.title}" (${cand.brand}): ${early} (before page check)`);
             skipped++;
             continue;
           }
-          pageEndsAt = verified.ends_at;
         }
-        if (verified.pageTitle && verified.pageTitle.length >= 3 && !cand.titleFromFeed) {
-          finalTitle = verified.pageTitle;
+
+        let pricing = null;
+        let pricesVerified = false;
+        let pageEndsAt = null;
+        let finalTitle = cand.title;
+        let finalImage = null;
+        let pageBrand = '';
+        let pageDescription = '';
+
+        if (STATIC_VERIFIED_HOST_RX.test(targetUrl)) {
+          // Priced from the product page's own price block (plain HTML); on sale only.
+          const verified = await verifyProductPageStatic(targetUrl);
+          if (!verified || !(verified.original_price > verified.sale_price)) {
+            skipped++;
+            continue;
+          }
+          const mismatch = hintMismatch(cand.hint, verified);
+          if (mismatch && cand.requireHintMatch) {
+            console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
+            skipped++;
+            continue;
+          }
+          if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
+          pricing = {
+            original_price: verified.original_price,
+            sale_price: verified.sale_price,
+            discount_rate: verified.discount_rate,
+            is_free: false
+          };
+          pricesVerified = true;
+          if (verified.imageUrl) finalImage = verified.imageUrl;
+          pageDescription = verified.pageDescription || '';
+        } else if (RENDER_VERIFIED_HOST_RX.test(targetUrl)) {
+          const verified = await verifyProductPageWithPlaywright(browser, targetUrl);
+          if (!verified) {
+            skipped++;
+            continue;
+          }
+          const mismatch = hintMismatch(cand.hint, verified);
+          if (mismatch && cand.requireHintMatch) {
+            console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> skipped (this store needs both to agree)`);
+            skipped++;
+            continue;
+          }
+          if (mismatch) console.log(`[PRICE HINT] "${cand.title}": ${mismatch} -> using the page`);
+          pricing = {
+            original_price: verified.original_price,
+            sale_price: verified.sale_price,
+            discount_rate: verified.discount_rate,
+            is_free: false
+          };
+          pricesVerified = true;
+          if (verified.ends_at) {
+            if (verified.ends_at <= nowIso) {
+              // The page still shows the sale, but its own end date has passed.
+              skipped++;
+              continue;
+            }
+            pageEndsAt = verified.ends_at;
+          }
+          if (verified.pageTitle && verified.pageTitle.length >= 3 && !cand.titleFromFeed) {
+            finalTitle = verified.pageTitle;
+          }
+          if (verified.imageUrl) {
+            finalImage = verified.imageUrl;
+          }
+          pageDescription = verified.pageDescription || '';
+          if (verified.brandName && !/plugin\s*boutique|exclusive\s*bundles/i.test(verified.brandName)) {
+            pageBrand = verified.brandName;
+          }
+        } else {
+          pricing = parsePricing(cand.title, cand.summary);
+          if (!pricing || (!pricing.is_free && pricing.original_price <= pricing.sale_price)) {
+            skipped++;
+            continue;
+          }
         }
-        if (verified.imageUrl) {
-          finalImage = verified.imageUrl;
-        }
-        pageDescription = verified.pageDescription || '';
-        if (verified.brandName && !/plugin\s*boutique|exclusive\s*bundles/i.test(verified.brandName)) {
-          pageBrand = verified.brandName;
-        }
-      } else {
-        pricing = parsePricing(cand.title, cand.summary);
-        if (!pricing || (!pricing.is_free && pricing.original_price <= pricing.sale_price)) {
+
+        const brand = cand.brand || pageBrand || inferBrand(finalTitle, targetUrl, cand.feedName);
+        const category = classifyDeal({
+          title: finalTitle,
+          brand,
+          category: inferCategory(`${finalTitle} ${cand.summary} ${brand}`),
+          summary: `${cand.summary || ''} ${pageDescription}`,
+          url: targetUrl,
+          isFree: !!pricing.is_free
+        }).dbCategory;
+        const payload = {
+          brand,
+          title: finalTitle,
+          category,
+          original_price: pricing.original_price,
+          sale_price: pricing.sale_price,
+          discount_rate: pricing.discount_rate,
+          is_free: pricing.is_free,
+          is_active: true,
+          source_url: targetUrl,
+          affiliate_url: targetUrl,
+          expires_at: pageEndsAt || expiresAt,
+          price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
+          updated_at: nowIso,
+          ...(finalImage ? { image_url: finalImage } : {})
+        };
+
+        if (!isStrictNewDealCandidate(payload)) {
           skipped++;
           continue;
         }
-      }
+        // Diversity (deal-order.js): per-brand and per-product-line caps, one listing per product.
+        const capReason = gate.check(payload);
+        if (capReason) {
+          console.log(`[CAP] "${payload.title}" (${payload.brand}): ${capReason}`);
+          skipped++;
+          continue;
+        }
 
-      const brand = cand.brand || pageBrand || inferBrand(finalTitle, targetUrl, cand.feedName);
-      const category = classifyDeal({
-        title: finalTitle,
-        brand,
-        category: inferCategory(`${finalTitle} ${cand.summary} ${brand}`),
-        summary: `${cand.summary || ''} ${pageDescription}`,
-        url: targetUrl,
-        isFree: !!pricing.is_free
-      }).dbCategory;
-      const payload = {
-        brand,
-        title: finalTitle,
-        category,
-        original_price: pricing.original_price,
-        sale_price: pricing.sale_price,
-        discount_rate: pricing.discount_rate,
-        is_free: pricing.is_free,
-        is_active: true,
-        source_url: targetUrl,
-        affiliate_url: targetUrl,
-        expires_at: pageEndsAt || expiresAt,
-        price_history: buildOrAppendPriceHistory([], pricing, todayIsoDate),
-        updated_at: nowIso,
-        ...(finalImage ? { image_url: finalImage } : {})
-      };
-
-      if (!isStrictNewDealCandidate(payload)) {
-        skipped++;
-        continue;
-      }
-      // Diversity (deal-order.js): per-brand and per-product-line caps, one listing per product.
-      const capReason = gate.check(payload);
-      if (capReason) {
-        console.log(`[CAP] "${payload.title}" (${payload.brand}): ${capReason}`);
-        skipped++;
-        continue;
-      }
-
-      try {
-        const saved = await saveDealRow(null, payload, { pricesVerified });
-        if (saved) {
-          added++;
-          gate.add(payload);
-          console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
-        } else {
+        try {
+          const saved = await saveDealRow(null, payload, { pricesVerified });
+          if (saved) {
+            added++;
+            gate.add(payload);
+            console.log(`[ADDED] "${payload.title}" (${payload.brand}) | $${payload.sale_price} / $${payload.original_price} (-${payload.discount_rate}%)`);
+          } else {
+            skipped++;
+          }
+        } catch {
           skipped++;
         }
-      } catch {
+      } catch (err) {
+        // One candidate's failure (store page, Supabase timeout) skips that candidate, not the whole sync.
+        errors++;
         skipped++;
+        console.warn(`[ERROR] "${cand.title}": ${err && err.message ? err.message : err}`);
       }
     }
-    await syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies, gate);
+    try {
+      await syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies, gate);
+    } catch (err) {
+      errors++;
+      console.warn('[ERROR] freebie sync skipped this run:', err && err.message ? err.message : err);
+    }
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
 
-  console.log(`Sync complete. Added: ${added}, Skipped: ${skipped}`);
+  console.log(`Sync complete. Added: ${added}, Skipped: ${skipped}, Errors: ${errors}`);
+  // Fail the run (and the GitHub alert) only when Supabase could not be reached at all.
+  if (errors > 0 && lookupsOk === 0) {
+    throw new Error(`no deal lookup reached Supabase (${errors} errors)`);
+  }
 }
 
 syncDeals()
