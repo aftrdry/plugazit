@@ -52,13 +52,12 @@
         <div class="nav-menu-panel" id="navMorePanel" role="menu" hidden>
           <a href="https://www.instagram.com/plugazit/" target="_blank" rel="noopener noreferrer" class="nav-menu-item" role="menuitem">Instagram</a>
           <a href="https://x.com/plugazit" target="_blank" rel="noopener noreferrer" class="nav-menu-item" role="menuitem">X (Twitter)</a>
-          <div class="nav-menu-sep" role="separator"></div>
-          <button type="button" class="nav-menu-item nav-theme-item" role="menuitem" onclick="toggleTheme()">
-            <span data-i18n="navTheme">화면 모드</span>
-            <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
-          </button>
         </div>
       </div>
+
+      <button type="button" class="toggle-switch" onclick="toggleTheme()" title="Theme" aria-label="Toggle Theme">
+        <span class="toggle-knob"></span>
+      </button>
     </nav>
 
     <div class="header-top-right">
@@ -66,7 +65,15 @@
         <button type="button" class="nav-btn" data-i18n="navLogin" onclick="openModal('loginModal')">로그인</button>
       </div>
       <div id="userNav" style="display:none;">
-        <button type="button" class="nav-btn notif-nav-btn" id="navNotifBtn" onclick="openNotificationsModal()"><span data-i18n="navNotif">알림</span><span id="notifCountBadge" class="notif-count-badge" hidden>0</span></button>
+        <button type="button" class="nav-btn notif-nav-btn" id="navNotifBtn" onclick="openNotificationsModal()" aria-label="알림" title="알림">
+          <span class="notif-bell-wrap">
+          <svg class="notif-bell" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifCountBadge" class="notif-count-badge" hidden>0</span>
+          </span>
+        </button>
         <div class="nav-menu" id="navAccountMenu">
           <button type="button" class="nav-btn nav-menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="navAccountPanel" onclick="toggleNavMenu('navAccountMenu', event)"><span data-i18n="navAccount">내 계정</span><span class="nav-caret" aria-hidden="true"></span></button>
           <div class="nav-menu-panel" id="navAccountPanel" role="menu" hidden>
