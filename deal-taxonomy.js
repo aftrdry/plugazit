@@ -408,101 +408,85 @@
   function L(ko, en, ja, zh) { return { ko: ko, en: en, ja: ja, zh: zh }; }
   function node(id, label, children) { return { id: id, label: label, children: children || [] }; }
 
+  // Kept short on purpose (owner review 2026-12-21: "simpler and more intuitive"): five floors with
+  // short names; a third level only where shoppers really choose by it (orchestra sections, piano vs organ).
   var CATALOG_TREE = [
     node('instruments', L('가상악기', 'Instruments', '音源', '虛擬樂器'), [
       node('orchestra', L('오케스트라', 'Orchestra', 'オーケストラ', '管弦樂'), [
-        node('full', L('풀 오케스트라·앙상블', 'Full Orchestra & Ensembles', 'フルオーケストラ', '完整管弦樂'), []),
+        node('full', L('앙상블', 'Ensemble', 'アンサンブル', '合奏'), []),
         node('strings', L('현악', 'Strings', '弦楽器', '弦樂'), []),
         node('brass', L('금관', 'Brass', '金管', '銅管'), []),
         node('woodwinds', L('목관', 'Woodwinds', '木管', '木管'), []),
-        node('percussion', L('오케스트라 타악기', 'Orchestral Percussion', 'オーケストラ打楽器', '管弦打擊樂'), []),
+        node('percussion', L('타악기', 'Percussion', '打楽器', '打擊樂'), []),
         node('choir', L('합창', 'Choir', '合唱', '合唱'), [])
       ]),
       node('keys', L('건반', 'Keys', '鍵盤', '鍵盤'), [
-        node('piano', L('어쿠스틱 피아노', 'Acoustic Piano', 'アコースティックピアノ', '原聲鋼琴'), []),
-        node('epiano', L('일렉트릭 피아노', 'Electric Piano', 'エレクトリックピアノ', '電鋼琴'), []),
-        node('organ-tonewheel', L('톤휠 오르간 (B3)', 'Tonewheel Organ (B3)', 'トーンホイールオルガン', '音輪風琴 (B3)'), []),
-        node('organ-pipe', L('파이프 오르간', 'Pipe Organ', 'パイプオルガン', '管風琴'), []),
-        node('organ-combo', L('콤보 오르간', 'Combo Organ', 'コンボオルガン', '電晶體風琴'), []),
-        node('other-keys', L('기타 건반', 'Other Keys', 'その他の鍵盤', '其他鍵盤'), [])
+        node('piano', L('피아노', 'Piano', 'ピアノ', '鋼琴'), []),
+        node('epiano', L('일렉 피아노', 'Electric Piano', 'エレピ', '電鋼琴'), []),
+        node('organ', L('오르간', 'Organ', 'オルガン', '風琴'), []),
+        node('other-keys', L('기타 건반', 'Other Keys', 'その他', '其他鍵盤'), [])
       ]),
-      node('synth', L('신디사이저', 'Synthesizers', 'シンセサイザー', '合成器'), [
-        node('analog', L('아날로그·VA', 'Analog & VA', 'アナログ/VA', '類比/VA'), []),
-        node('wavetable', L('웨이브테이블·하이브리드', 'Wavetable & Hybrid', 'ウェーブテーブル/ハイブリッド', '波表/混合'), []),
-        node('fm', L('FM', 'FM', 'FM', 'FM'), []),
-        node('experimental', L('실험·스펙트럴', 'Experimental & Spectral', '実験的/スペクトラル', '實驗/頻譜'), [])
-      ]),
-      node('drums', L('드럼·타악기', 'Drums & Percussion', 'ドラム/打楽器', '鼓組/打擊樂'), [
-        node('acoustic', L('어쿠스틱 드럼', 'Acoustic Drums', 'アコースティックドラム', '原聲鼓'), []),
-        node('electronic', L('일렉트로닉·드럼머신', 'Electronic & Drum Machines', 'エレクトロニック/ドラムマシン', '電子鼓/鼓機'), []),
-        node('cinematic', L('시네마틱 타악기', 'Cinematic Percussion', 'シネマティック打楽器', '電影打擊樂'), []),
-        node('world', L('월드 타악기', 'World Percussion', 'ワールド打楽器', '世界打擊樂'), [])
-      ]),
-      node('guitar', L('기타·베이스', 'Guitar & Bass', 'ギター/ベース', '吉他/貝斯'), [
-        node('acoustic', L('어쿠스틱 기타', 'Acoustic Guitar', 'アコースティックギター', '木吉他'), []),
-        node('electric', L('일렉 기타', 'Electric Guitar', 'エレキギター', '電吉他'), []),
-        node('bass', L('베이스', 'Bass', 'ベース', '貝斯'), [])
-      ]),
-      node('cinematic', L('시네마틱·하이브리드', 'Cinematic & Hybrid', 'シネマティック/ハイブリッド', '電影/混合'), []),
-      node('vocal-world', L('보컬·월드 악기', 'Vocal & World', 'ボーカル/ワールド', '人聲/世界樂器'), [
-        node('vocal', L('보컬', 'Vocal', 'ボーカル', '人聲'), []),
-        node('world', L('월드·민속 악기', 'World & Folk', 'ワールド/民族楽器', '世界/民族樂器'), [])
-      ]),
-      node('workstation', L('워크스테이션·샘플러', 'Workstations & Samplers', 'ワークステーション/サンプラー', '工作站/取樣器'), [])
+      node('synth', L('신스', 'Synths', 'シンセ', '合成器'), []),
+      node('drums', L('드럼', 'Drums', 'ドラム', '鼓組'), []),
+      node('guitar', L('기타·베이스', 'Guitar & Bass', 'ギター/ベース', '吉他/貝斯'), []),
+      node('cinematic', L('시네마틱', 'Cinematic', 'シネマティック', '電影配樂'), []),
+      node('world', L('월드·보컬', 'World & Vocal', 'ワールド/ボーカル', '世界/人聲'), []),
+      node('workstation', L('샘플러', 'Samplers', 'サンプラー', '取樣器'), [])
     ]),
-    node('mixing', L('믹싱·마스터링', 'Mixing & Mastering', 'ミックス/マスタリング', '混音/母帶'), [
-      node('eq', L('EQ', 'EQ', 'EQ', 'EQ'), [
-        node('analog', L('아날로그 복각 EQ', 'Analog-modeled EQ', 'アナログモデルEQ', '類比模擬 EQ'), []),
-        node('digital', L('디지털·서지컬 EQ', 'Digital & Surgical EQ', 'デジタルEQ', '數位/精細 EQ'), []),
-        node('dynamic', L('다이내믹 EQ·디에서', 'Dynamic EQ & De-esser', 'ダイナミックEQ/ディエッサー', '動態 EQ/齒音消除'), [])
-      ]),
-      node('dynamics', L('다이내믹스', 'Dynamics', 'ダイナミクス', '動態處理'), [
-        node('compressor', L('컴프레서', 'Compressor', 'コンプレッサー', '壓縮器'), []),
-        node('limiter', L('리미터', 'Limiter', 'リミッター', '限幅器'), []),
-        node('transient', L('트랜지언트', 'Transient', 'トランジェント', '瞬態'), [])
-      ]),
-      node('channel', L('채널스트립·콘솔·프리앰프', 'Channel Strip, Console & Preamp', 'チャンネルストリップ/コンソール', '通道條/混音台/前級'), []),
-      node('saturation', L('새츄레이션·테이프', 'Saturation & Tape', 'サチュレーション/テープ', '飽和/磁帶'), []),
-      node('mastering', L('마스터링', 'Mastering', 'マスタリング', '母帶處理'), [
-        node('suite', L('올인원 마스터링', 'Mastering Suites', 'マスタリングスイート', '母帶套件'), []),
-        node('stereo', L('스테레오·M/S', 'Stereo & M/S', 'ステレオ/MS', '立體聲/MS'), [])
-      ])
+    node('mixing', L('믹싱', 'Mixing', 'ミックス', '混音'), [
+      node('eq', L('EQ', 'EQ', 'EQ', 'EQ'), []),
+      node('dynamics', L('컴프·리미터', 'Comp & Limiter', 'コンプ/リミッター', '壓縮/限幅'), []),
+      node('channel', L('채널스트립', 'Channel Strip', 'チャンネルストリップ', '通道條'), []),
+      node('saturation', L('새츄레이션', 'Saturation', 'サチュレーション', '飽和'), []),
+      node('mastering', L('마스터링', 'Mastering', 'マスタリング', '母帶'), []),
+      node('utility', L('분석·유틸', 'Meters & Tools', 'メーター/ツール', '分析/工具'), [])
     ]),
     node('fx', L('이펙터', 'Effects', 'エフェクト', '效果器'), [
-      node('space', L('공간계', 'Reverb & Delay', '空間系', '空間效果'), [
-        node('reverb', L('리버브', 'Reverb', 'リバーブ', '殘響'), []),
-        node('delay', L('딜레이·에코', 'Delay & Echo', 'ディレイ/エコー', '延遲/回音'), [])
-      ]),
-      node('modulation', L('모듈레이션·필터', 'Modulation & Filter', 'モジュレーション/フィルター', '調變/濾波'), [
-        node('chorus', L('코러스·플랜저·페이저', 'Chorus, Flanger & Phaser', 'コーラス/フランジャー/フェイザー', '合唱/鑲邊/移相'), []),
-        node('tremolo', L('트레몰로·패닝', 'Tremolo & Panning', 'トレモロ/パン', '顫音/聲像'), []),
-        node('filter', L('필터', 'Filter', 'フィルター', '濾波器'), [])
-      ]),
-      node('creative', L('크리에이티브·멀티 FX', 'Creative & Multi-FX', 'クリエイティブ/マルチFX', '創意/多重效果'), [
-        node('glitch', L('글리치·그래뉼러', 'Glitch & Granular', 'グリッチ/グラニュラー', '故障/顆粒'), []),
-        node('lofi', L('로파이', 'Lo-fi', 'ローファイ', 'Lo-fi'), []),
-        node('multi', L('멀티이펙트·디스토션', 'Multi-FX & Distortion', 'マルチエフェクト/歪み', '多重效果/失真'), [])
-      ]),
-      node('vocal', L('보컬·피치', 'Vocal & Pitch', 'ボーカル/ピッチ', '人聲/音高'), [
-        node('pitch', L('피치 보정', 'Pitch Correction', 'ピッチ補正', '音準修正'), []),
-        node('voice', L('보컬 변환·더블링', 'Voice Effects & Doubling', 'ボイス変換/ダブリング', '人聲變換/疊加'), [])
-      ]),
-      node('amp', L('기타 앰프·페달', 'Guitar Amps & Pedals', 'ギターアンプ/ペダル', '吉他音箱/效果器'), [])
+      node('reverb', L('리버브', 'Reverb', 'リバーブ', '殘響'), []),
+      node('delay', L('딜레이', 'Delay', 'ディレイ', '延遲'), []),
+      node('modulation', L('모듈레이션', 'Modulation', 'モジュレーション', '調變'), []),
+      node('creative', L('크리에이티브', 'Creative', 'クリエイティブ', '創意效果'), []),
+      node('vocal', L('보컬', 'Vocal', 'ボーカル', '人聲'), []),
+      node('amp', L('기타 앰프', 'Guitar Amps', 'ギターアンプ', '吉他音箱'), [])
     ]),
-    node('utility', L('유틸리티·작곡 도구', 'Utility & Composing', 'ユーティリティ/作曲ツール', '工具/作曲輔助'), [
-      node('meter', L('미터·분석기', 'Meters & Analyzers', 'メーター/アナライザー', '表頭/分析器'), []),
-      node('composer', L('작곡 도우미·MIDI', 'Composing & MIDI Tools', '作曲支援/MIDI', '作曲輔助/MIDI'), []),
-      node('repair', L('노이즈 제거·리페어', 'Noise Removal & Repair', 'ノイズ除去/リペア', '降噪/修復'), [])
-    ]),
-    node('content', L('확장팩·샘플·프리셋', 'Expansions, Samples & Presets', '拡張パック/サンプル/プリセット', '擴充包/取樣/預設'), [
-      node('drum-exp', L('드럼 확장팩', 'Drum Expansions', 'ドラム拡張', '鼓組擴充包'), []),
-      node('keys-exp', L('건반·베이스 확장팩', 'Keys & Bass Expansions', '鍵盤/ベース拡張', '鍵盤/貝斯擴充包'), []),
+    node('content', L('샘플·프리셋', 'Samples & Presets', 'サンプル/プリセット', '取樣/預設'), [
+      node('drum-exp', L('드럼', 'Drums', 'ドラム', '鼓組'), []),
+      node('keys-exp', L('건반·베이스', 'Keys & Bass', '鍵盤/ベース', '鍵盤/貝斯'), []),
       node('synth-presets', L('신스 프리셋', 'Synth Presets', 'シンセプリセット', '合成器預設'), []),
-      node('loops', L('루프·샘플팩', 'Loops & Sample Packs', 'ループ/サンプルパック', '循環/取樣包'), []),
-      node('ir', L('IR·앰프 프로필', 'IRs & Amp Profiles', 'IR/アンププロファイル', 'IR/音箱設定檔'), [])
+      node('loops', L('루프', 'Loops', 'ループ', '循環'), []),
+      node('ir', L('IR·앰프', 'IR & Amp', 'IR/アンプ', 'IR/音箱'), [])
     ]),
     node('bundles', L('번들', 'Bundles', 'バンドル', '套裝'), [])
   ];
+
+  // The placement rules below are finer than the tree (they tell a pipe organ from a B3, a reverb from
+  // a delay); SIMPLE_SHELF folds their result onto the tree above. Keys: 'floor/aisle/shelf' or 'floor/aisle'.
+  var SIMPLE_SHELF = {
+    'instruments/keys/organ-tonewheel': 'instruments/keys/organ',
+    'instruments/keys/organ-pipe': 'instruments/keys/organ',
+    'instruments/keys/organ-combo': 'instruments/keys/organ',
+    'instruments/synth': 'instruments/synth',
+    'instruments/drums': 'instruments/drums',
+    'instruments/guitar': 'instruments/guitar',
+    'instruments/vocal-world': 'instruments/world',
+    'mixing/eq': 'mixing/eq',
+    'mixing/dynamics': 'mixing/dynamics',
+    'mixing/mastering': 'mixing/mastering',
+    'fx/space/reverb': 'fx/reverb',
+    'fx/space/delay': 'fx/delay',
+    'fx/modulation': 'fx/modulation',
+    'fx/creative': 'fx/creative',
+    'fx/vocal': 'fx/vocal',
+    'utility': 'mixing/utility'
+  };
+
+  function simplifyPlace(p) {
+    var full = p.filter(Boolean).join('/');
+    var two = p.slice(0, 2).filter(Boolean).join('/');
+    var mapped = SIMPLE_SHELF[full] || SIMPLE_SHELF[two] || SIMPLE_SHELF[p[0]] || full;
+    var parts = mapped.split('/');
+    return [parts[0], parts[1] || '', parts[2] || ''];
+  }
 
   // Shelf rules for one aisle: [regex on "title brand", shelf id]; the first match wins, else the default.
   function pick(text, rules, fallback) {
@@ -517,7 +501,7 @@
   // Instrument rules that win over the older sub-category (it filed BFD 3.5 and Yangqin under synths).
   var INSTRUMENT_RULES = [
     [/\b(expansions?)\b/i, 'content', 'synth-presets', ''],
-    [/\b(kora|yangqin|ondes|erhu|koto|sitar|duduk|shakuhachi|guzheng|oud|bouzouki|fables|lores|folk|ethnic\s+(?:instruments?|strings|winds))\b/i, 'instruments', 'vocal-world', 'world'],
+    [/\b(kora|yangqin|cimbalom|dulcimer|santoor|ondes|erhu|koto|sitar|duduk|shakuhachi|guzheng|oud|bouzouki|fables|lores|folk|ethnic\s+(?:instruments?|strings|winds))\b/i, 'instruments', 'vocal-world', 'world'],
     [/\b(ondioline|clavinet|clav\b|harpsichord|celesta|mellotron|theremin)\b/i, 'instruments', 'keys', 'other-keys'],
     [/\b(ethnic\s+drum|batucada|taiko|djembe|tabla|world\s+percussion)\b/i, 'instruments', 'drums', 'world'],
     [/\b(dm-?\d{2,3}|drum\s*machine|beat\s*machine|beatmaker|dandy|808|909|electronic\s+drums?)\b/i, 'instruments', 'drums', 'electronic'],
@@ -665,6 +649,7 @@
       }
     }
     if (!p) p = placeFromSub(cat, sub, title, head, c.tag);
+    p = simplifyPlace(p);
     return { floor: p[0], aisle: p[1] || '', shelf: p[2] || '' };
   }
 
