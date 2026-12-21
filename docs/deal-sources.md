@@ -21,6 +21,7 @@ audit uses:
 |---|---|---|---|
 | Universal Audio (UAD), incl. Neve | `uaudio.com/collections/plug-ins-on-sale/products.json` | Shopify JSON picks candidates (Neve kept as priority), rendered page prices them | ✅ automatic |
 | Plugin Alliance (Brainworx, SPL, Lindell, Manley, …) | `plugin-alliance.com/collections/all-products/products.json` | same; brand = the product's vendor | ✅ automatic |
+| Plugin Alliance — Brainworx pass | same feed | vendor Brainworx only, up to 30 per run (added 2026-12-21: Brainworx is 54 of the store's 212 products but shared its 20 places with 30+ makers); duplicates of the pass above are dropped | ✅ automatic |
 | iZotope | `izotope.com/collections/all/products.json` | same | ✅ automatic (no sale on 2026-12-09: 0 candidates) |
 | Soundtoys | `soundtoys.com/products/` listing | rendered listing → product pages; extractor rule for `span.full-price.saledisplay` (regular price shown without a line-through) | ✅ automatic |
 | Acustica Audio | `acustica-audio.com/store` listing | rendered listing → `/shop/products/<ID>`; no `<h1>` (title from `<title>`), EUR, end date "until Dec, 25" | ✅ automatic, **EUR → USD estimate** |
@@ -69,14 +70,15 @@ software. Third-party pack shops (ADSR, Loopmasters, Cymatics, ...) and titles s
 
 | Source | Where | Rule | Status (2026-12-12) |
 |---|---|---|---|
-| Native Instruments expansions | `native-instruments.com/collections/all/products.json` | tags `maschine-expansions` / `massive-x-expansions` / `leap-expansions`, vendor Native Instruments only (no third-party Leap packs, no Akai MPC editions, no bundles); the title gets the product line, e.g. "Borough Chops (Maschine Expansion)"; up to 8 per run, the lines take turns, newest first | ✅ automatic. 279 expansions at −50% in the holiday sale; 4 pages checked by hand, price and image read correctly |
-| Toontrack sound expansions | `toontrack.com/wp-json/wc/store/v1/products?on_sale=true` (WooCommerce Store API) | Toontrack's own categories `sdx` / `ezx` / `ekx` / `ebx` only (no MIDI packs, no EZmix presets, no bundles); USD prices only; up to 8 per run, the four lines take turns, deepest discount first | ✅ automatic. Priced from the product page's plain HTML price block ("Regular USD 89 · Sale USD 71", `STATIC_VERIFIED_HOST_RX`), because its JSON-LD carries the same numbers under wrong currencies (143 "EUR"). 8/8 dry-run candidates matched the page |
-| IK Multimedia | `ikmultimedia.com/collections/all/products.json` (official Shopify store) | vendor "IK Multimedia", product type Software only (no hardware/accessories); no add-ons, no Total Studio bundles; up to 20 per run | ✅ automatic. Includes IK's own plugins (AmpliTube, SampleTank, MODO, T-RackS, TONEX…) as well as TONEX tone packs; tone packs → Sample Packs & Presets / IR / Amp Profiles. Pages are checked in USD (`?currency=USD`, `withStoreCurrencyHint`) because the store otherwise shows EUR. Edition pages such as AmpliTube 5 MAX v2 open the family page with the base edition's price, so an IK item is added only when the page price matches the feed (`requireHintMatch`) |
+| Native Instruments instruments & effects | `native-instruments.com/collections/all/products.json` | vendor Native Instruments, tags `instruments` / `synthesizers` / `samplers` / `effects`; no cinematic/orchestral items (left to the cinematic source, which also handles other makers' libraries listed under NI's name), no expansions, bundles, collections or hardware; up to 30 per run | ✅ automatic (added 2026-12-21; ~290 NI instruments were on sale but only the cinematic ones were read) |
+| Native Instruments expansions | `native-instruments.com/collections/all/products.json` | tags `maschine-expansions` / `massive-x-expansions` / `leap-expansions`, vendor Native Instruments only (no third-party Leap packs, no Akai MPC editions, no bundles); the title gets the product line, e.g. "Borough Chops (Maschine Expansion)"; up to 16 per run, the lines take turns, newest first | ✅ automatic. 279 expansions at −50% in the holiday sale; 4 pages checked by hand, price and image read correctly |
+| Toontrack sound expansions | `toontrack.com/wp-json/wc/store/v1/products?on_sale=true` (WooCommerce Store API) | Toontrack's own categories `sdx` / `ezx` / `ekx` / `ebx` only (no MIDI packs, no EZmix presets, no bundles); USD prices only; up to 16 per run, the four lines take turns, deepest discount first | ✅ automatic. Priced from the product page's plain HTML price block ("Regular USD 89 · Sale USD 71", `STATIC_VERIFIED_HOST_RX`), because its JSON-LD carries the same numbers under wrong currencies (143 "EUR"). 8/8 dry-run candidates matched the page |
+| IK Multimedia | `ikmultimedia.com/collections/all/products.json` (official Shopify store) | vendor "IK Multimedia", product type Software only (no hardware/accessories); no add-ons, no Total Studio bundles; up to 30 per run | ✅ automatic. Includes IK's own plugins (AmpliTube, SampleTank, MODO, T-RackS, TONEX…) as well as TONEX tone packs; tone packs → Sample Packs & Presets / IR / Amp Profiles. Pages are checked in USD (`?currency=USD`, `withStoreCurrencyHint`) because the store otherwise shows EUR. Edition pages such as AmpliTube 5 MAX v2 open the family page with the base edition's price, so an IK item is added only when the page price matches the feed (`requireHintMatch`) |
 | Arturia sound banks | `arturia.com` | — | ⏳ not added yet: Arturia's sound-bank store has not been located |
 
 Classification: "Massive X Expansion" → Presets, "Leap Expansion" → Drum Kits / Loops,
 "Maschine Expansion" → Sample Packs; Toontrack SDX / EZX → Drum Kits / Loops, EKX / EBX → Sample Packs. A brand's sample/preset items have their own cap
-(`contentBrandMax`: 8), so they do not take the places of its plugins (`brandMax`: 15).
+(`contentBrandMax`: 12), so they do not take the places of its plugins (`brandMax`: 25).
 
 On the site, the 샘플팩 / 프리셋 tab is shown only while it has at least one paid item (free ones are
 listed under FREE); when it empties, a visitor on that tab is moved to 전체.
@@ -244,7 +246,8 @@ Stratus FREE, SSD 5.5 Free, MT Power Drum Kit 2, Surge XT, Dexed, TAL-NoiseMaker
 
 | Rule | Limit |
 | --- | --- |
-| Active paid deals per brand | 15 |
+| Active paid deals per brand | 25 (15 until 2026-12-21; UAD, Spitfire, Heavyocity and 8Dio read up to 40 a run so a run reaches past the ones already listed) |
+| Active paid sample packs / presets / expansions per brand | 12 |
 | Active freebies per brand | 4 |
 | Active paid deals per product line (first word of the title: "Mosaic Keys" → mosaic; short maker prefixes take two words: "bx_console") | 3 (UAD Neve: 5) |
 | The same product from a second store | refused (the row already listed stays) |

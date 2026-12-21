@@ -24,13 +24,25 @@ export const SHOPIFY_SOURCES = [
     brand: 'Universal Audio',
     // Neve emulations are sold here (UAD); keep a few of them even when other deals are deeper.
     priority: /\b(?:ams\s+)?neve\b/i,
-    priorityMax: 5
+    priorityMax: 5,
+    max: 40 // brand cap 25 (deal-order.js): each run walks past the ones already listed
   },
   {
     name: 'Plugin Alliance',
     origin: 'https://www.plugin-alliance.com',
     collection: 'all-products',
     brand: null // the product's vendor (Brainworx, SPL, Lindell Audio, ...)
+  },
+  {
+    // Brainworx is a quarter of the Plugin Alliance catalogue (54 of 212 on 2026-12-21) but shared the
+    // store's 20 places with 30+ makers, so only a few were listed. Its own pass, same store and feed;
+    // the duplicate products from the pass above are dropped by dedupeCandidatesByProduct.
+    name: 'Plugin Alliance (Brainworx)',
+    origin: 'https://www.plugin-alliance.com',
+    collection: 'all-products',
+    brand: null,
+    vendors: /^brainworx$/i,
+    max: 30
   },
   {
     name: 'iZotope',
@@ -46,7 +58,8 @@ export const SHOPIFY_SOURCES = [
     collection: 'all',
     brand: 'Spitfire Audio',
     tagSummary: true,
-    titleFromFeed: true // the page <h1> can be a tagline or a shortened name // page prices follow ?currency=USD (withStoreCurrencyHint); the JSON is in another currency
+    titleFromFeed: true, // the page <h1> can be a tagline or a shortened name // page prices follow ?currency=USD (withStoreCurrencyHint); the JSON is in another currency
+    max: 40 // brand cap 25 (deal-order.js): each run walks past the ones already listed
   },
   {
     name: 'Heavyocity',
@@ -54,7 +67,8 @@ export const SHOPIFY_SOURCES = [
     collection: 'all',
     brand: 'Heavyocity',
     tagSummary: true,
-    titleFromFeed: true // the page <h1> can be a tagline or a shortened name
+    titleFromFeed: true, // the page <h1> can be a tagline or a shortened name
+    max: 40 // brand cap 25 (deal-order.js): each run walks past the ones already listed
   },
   {
     name: '8Dio',
@@ -62,7 +76,8 @@ export const SHOPIFY_SOURCES = [
     collection: 'all',
     brand: '8Dio',
     tagSummary: true,
-    titleFromFeed: true // the page <h1> can be a tagline or a shortened name
+    titleFromFeed: true, // the page <h1> can be a tagline or a shortened name
+    max: 40 // brand cap 25 (deal-order.js): each run walks past the ones already listed
   },
   {
     // The NI store also sells libraries by other makers (Sonokinetic, Cinesamples, ProjectSAM, Orchestral
@@ -82,6 +97,26 @@ export const SHOPIFY_SOURCES = [
     max: 30
   },
 
+  // Native Instruments' own instruments and effects (KOMPLETE range). The cinematic source above only
+  // reads NI's orchestral/cinematic tags, so its synths, keys, drums and effects (290+ on sale on
+  // 2026-12-21) were left out. Cinematic products stay with that source, which also drops other makers'
+  // libraries the NI store lists under its own name (Heavyocity "Damage"). Expansions, bundles and
+  // hardware have their own rules or are left out.
+  {
+    name: 'Native Instruments (Instruments & Effects)',
+    origin: 'https://www.native-instruments.com',
+    collection: 'all',
+    brand: 'Native Instruments',
+    vendors: /^native instruments$/i,
+    include: { tags: /^(?:instruments|synthesizers|samplers|effects)$/i },
+    exclude: { tags: /^(?:.*expansions|bundles|komplete-bundles|other-bundles|hardware|cinematic|genre-cinematic|genre-orchestral|orchestral)$/i },
+    excludeTitle: /\b(?:bundle|collection)\b/i,
+    titleFromFeed: true, // product <h1> is a tagline
+    freebies: false, // NI's free products are already read by the cinematic source
+    pages: 6,
+    max: 30
+  },
+
   // IK Multimedia's own store (checked 2026-12-12): software only (EXCLUDE_TYPE_RX drops its Hardware and
   // Accessories types). Prices follow the visitor's region; ?currency=USD (withStoreCurrencyHint) shows USD.
   // Add-ons for another product and the Total Studio mega-bundle are left out.
@@ -98,7 +133,7 @@ export const SHOPIFY_SOURCES = [
     // is only added when the page and the feed agree.
     requireHintMatch: true,
     pages: 2,
-    max: 20
+    max: 30
   },
 
   // Sample packs / presets: Native Instruments' own expansions (checked 2026-12-12). Only NI-made ones
@@ -121,7 +156,7 @@ export const SHOPIFY_SOURCES = [
     titleFromFeed: true,
     freebies: false, // NI's free products are already read by the source above
     pages: 6,
-    max: 8
+    max: 16 // content cap 12 (deal-order.js)
   }
 ];
 
@@ -142,7 +177,7 @@ export const WOO_SOURCES = [
       ['ebx', 'EBX']
     ],
     pages: 6,
-    max: 8
+    max: 16 // content cap 12 (deal-order.js)
   }
 ];
 
