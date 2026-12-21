@@ -220,6 +220,34 @@ nav {
 }
 [data-theme="light"] .toggle-knob { transform: translateX(20px); }
 
+/* Header dropdowns: 더보기 (SNS, theme) and 내 계정 (my page, admin, log out) */
+.nav-menu { position: relative; flex-shrink: 0; }
+.nav-menu-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nav-caret {
+  width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform 0.18s ease; opacity: 0.7;
+}
+.nav-menu.open .nav-caret { transform: translateY(1px) rotate(-135deg); }
+.nav-menu-panel {
+  position: absolute; top: calc(100% + 0.45rem); right: 0; min-width: 11rem; z-index: 1100;
+  background: var(--card-bg); border: 1px solid var(--silver-hairline-hover); border-radius: 4px;
+  padding: 0.35rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  display: flex; flex-direction: column;
+}
+.nav-menu-panel[hidden] { display: none; }
+.nav-menu-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+  background: transparent; border: none; border-radius: 3px; text-align: left; text-decoration: none; cursor: pointer;
+  color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.86rem; font-weight: 500;
+  padding: 0.55rem 0.7rem; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-menu-item:hover, .nav-menu-item:focus-visible { background: var(--card-hover); color: var(--text-primary); }
+.nav-menu-sep { height: 1px; background: var(--silver-hairline); margin: 0.3rem 0.2rem; }
+.nav-menu-panel #navAdminBtn { font-weight: 600; color: var(--text-primary); }
+.nav-menu-panel .toggle-switch { margin: 0 !important; width: 38px !important; height: 22px !important; pointer-events: none; }
+.auth-switch-line { margin-top: 1.1rem; text-align: center; font-size: 0.84rem; color: var(--text-secondary); }
+.auth-switch-line a { color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
 #authNav, #userNav { display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0; }
 #authNav[style*="none"], #userNav[style*="none"] { display: none !important; }
 
@@ -244,36 +272,6 @@ nav {
   font-variant-numeric: tabular-nums;
 }
 
-#navAdminBtn {
-  background: var(--bg-color) !important;
-  border: 1px solid var(--silver-hairline-hover) !important;
-  color: var(--text-primary) !important;
-  font-weight: 600 !important;
-  transition: all 0.18s ease !important;
-}
-#navAdminBtn:hover {
-  background: var(--card-hover) !important;
-  border-color: var(--text-primary) !important;
-  transform: translateY(-1px);
-}
-[data-theme="light"] #navAdminBtn {
-  color: #000000 !important;
-}
-[data-theme="light"] #navAdminBtn:hover,
-[data-theme="light"] #navAdminBtn.active {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border-color: #000000 !important;
-}
-[data-theme="dark"] #navAdminBtn {
-  color: #ffffff !important;
-}
-[data-theme="dark"] #navAdminBtn:hover,
-[data-theme="dark"] #navAdminBtn.active {
-  background: #ffffff !important;
-  color: #000000 !important;
-  border-color: #ffffff !important;
-}
 
 /* =========================================================
    [SECTION 03] Hero Slogan, Category Chips & Filter Controls
@@ -405,27 +403,12 @@ nav {
   padding: 0.6rem 0 0.2rem; border-bottom: 1px solid var(--silver-hairline); letter-spacing: -0.01em;
 }
 
-/* 대표 상품 row: the front of a corner */
-.featured-strip { margin-bottom: 1.4rem; }
-.featured-strip[hidden] { display: none; }
-.featured-strip-head h3 { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.7rem; color: var(--text-primary); }
-.featured-strip-row {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 0.8rem;
-  overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+/* 대표 mark: a corner's flagship product (deal-featured.js) */
+.flagship-mark {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; color: var(--text-primary);
+  border: 1px solid var(--silver-hairline-hover); border-radius: 2px; padding: 0.08rem 0.38rem;
 }
-.featured-card {
-  display: flex; flex-direction: column; text-align: left; background: var(--card-bg); color: inherit;
-  border: 1px solid var(--silver-hairline-hover); border-radius: 4px; overflow: hidden; cursor: pointer; padding: 0;
-  font-family: var(--font-sans); transition: transform 0.18s ease, border-color 0.18s ease;
-}
-.featured-card:hover { transform: translateY(-2px); border-color: var(--text-secondary); }
-.featured-card-body { padding: 0.65rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.18rem; }
-.featured-card-where { font-size: 0.68rem; color: var(--text-secondary); }
-.featured-card-brand { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; }
-.featured-card-title { font-size: 0.92rem; font-weight: 700; line-height: 1.3; color: var(--text-primary); }
-.featured-card-price { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.3rem; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
 @media (max-width: 768px) {
-  .featured-strip-row { grid-auto-columns: 72%; }
   .brand-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; }
 }
 
