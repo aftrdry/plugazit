@@ -563,12 +563,16 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   min-width: 215px; flex-shrink: 0; gap: 0.65rem; padding-top: 0.8rem;
 }
 
+/* Every card reads the same way, however long the brand name is:
+   brand on its own line, then one badge row with the time left on the left and the discount on the right. */
 .card-header {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; flex-wrap: wrap;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem; margin-bottom: 0.55rem;
 }
-.deals-grid.list-mode .card-header {
-  justify-content: flex-start; gap: 0.6rem; margin-bottom: 0.35rem;
-}
+.card-brand-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; min-width: 0; }
+.card-badge-row { display: flex; align-items: center; gap: 0.45rem; }
+.card-badge-row .tag-badge { margin-left: auto; white-space: nowrap; }
+.deals-grid.list-mode .card-header { gap: 0.35rem; margin-bottom: 0.35rem; }
+.deals-grid.list-mode .card-badge-row .tag-badge { margin-left: 0; }
 .brand-name {
   font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.07em;

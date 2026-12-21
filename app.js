@@ -3312,12 +3312,14 @@ function renderDeals() {
         <div class="deal-card-body">
           <div class="deal-info-col">
             <div class="card-header">
-              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <div class="card-brand-row">
                 <span class="brand-name">${escapeHtml(d.brand)}</span>
                 ${flagshipIds.has(String(d.id)) ? `<span class="flagship-mark">${escapeHtml(t('flagshipMark'))}</span>` : ''}
-                ${isFree && periodInfo.badge === t('badgePerpetual') ? '' : `<span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>`}
               </div>
-              <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>
+              <div class="card-badge-row">
+                ${isFree && periodInfo.badge === t('badgePerpetual') ? '' : `<span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>`}
+                <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>
+              </div>
             </div>
             <div class="deal-title">${escapeHtml(d.title)}</div>
             <div class="sub-cat-tag"># ${escapeHtml(getDealPlaceLabels(d).join(' › ') || getDealSubLabel(d))}</div>
