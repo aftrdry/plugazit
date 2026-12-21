@@ -1980,12 +1980,14 @@ function showPage(page, skipHistory = false) {
   currentActivePage = page;
   document.getElementById('dealsView').style.display = page === 'deals' ? 'block' : 'none';
   document.getElementById('communityView').style.display = page === 'community' ? 'block' : 'none';
+  document.getElementById('aboutView').style.display = page === 'about' ? 'block' : 'none';
   document.getElementById('adminView').style.display = page === 'admin' ? 'block' : 'none';
   document.getElementById('myPageView').style.display = page === 'mypage' ? 'block' : 'none';
   document.getElementById('postWriteView').style.display = page === 'postWrite' ? 'block' : 'none';
   document.getElementById('postDetailView').style.display = page === 'postDetail' ? 'block' : 'none';
   document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
   document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
+  document.getElementById('navAboutBtn').classList.toggle('active', page === 'about');
   const adminBtn = document.getElementById('navAdminBtn');
   if (adminBtn) {
     adminBtn.style.display = isUserAdmin(currentUser) ? 'block' : 'none';

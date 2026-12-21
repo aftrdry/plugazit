@@ -45,6 +45,7 @@
     <nav role="navigation" aria-label="Primary Menu">
       <button type="button" class="nav-tab-link active" id="navDealsBtn" onclick="showPage('deals')">VST Vault</button>
       <button type="button" class="nav-tab-link" id="navCommBtn" onclick="showPage('community')">Community</button>
+      <button type="button" class="nav-tab-link" id="navAboutBtn" onclick="showPage('about')">About</button>
 
       <a href="https://www.instagram.com/plugazit/" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Instagram">Instagram</a>
       <a href="https://x.com/plugazit" target="_blank" rel="noopener noreferrer" class="social-link-btn" title="Twitter">Twitter</a>
@@ -185,6 +186,60 @@
         <p data-i18n="commLoading" style="color:var(--text-secondary); text-align:center; padding: 2rem;">게시글을 불러오는 중입니다...</p>
       </div>
       <nav class="deals-pagination" id="communityPagination" aria-label="Community pages" hidden></nav>
+    </section>
+
+    <!-- [VIEW 02-1] ABOUT VIEW (사이트 안내: 처음 온 사람을 위한 설명) -->
+    <section id="aboutView" aria-label="About PlugAzit">
+      <div class="about-wrap">
+        <div class="about-intro">
+          <p class="about-eyebrow">About us</p>
+          <h2 class="about-title">PlugAzit는 어떤 곳인가요?</h2>
+          <p class="about-lead">음악을 직접 만드는 사람들이 쓰는 프로그램, <strong>플러그인</strong>의 할인 정보를 한곳에 모아 보여주는 사이트입니다. 어디서 얼마에 파는지, 지금 사도 괜찮은 가격인지 확인하고, 다른 프로듀서들과 작업 이야기도 나눌 수 있습니다.</p>
+        </div>
+
+        <div class="about-callout">
+          <h3>AI 작곡 사이트가 아닙니다</h3>
+          <p>가사나 분위기를 입력하면 곡을 대신 만들어 주는 서비스가 아닙니다. 작곡가와 프로듀서가 컴퓨터로 곡을 만들 때 쓰는 <strong>도구(악기·효과 프로그램)</strong>를 더 싸게, 더 잘 고를 수 있도록 돕는 정보 사이트입니다.</p>
+        </div>
+
+        <h3 class="about-heading">처음이라면 이 단어부터</h3>
+        <dl class="about-glossary">
+          <div><dt>DAW</dt><dd>컴퓨터로 음악을 만드는 기본 프로그램입니다. 문서를 쓸 때의 한글·워드 같은 역할로, Logic Pro, Cubase, FL Studio, Ableton Live 등이 있습니다.</dd></div>
+          <div><dt>플러그인 (VST)</dt><dd>DAW 안에 끼워 쓰는 추가 프로그램입니다. 스마트폰에 앱을 설치하듯 필요한 악기나 효과를 더해 씁니다. VST는 가장 널리 쓰이는 플러그인 규격의 이름입니다.</dd></div>
+          <div><dt>가상악기</dt><dd>피아노, 오케스트라, 드럼, 신디사이저 같은 실제 악기 소리를 컴퓨터에서 연주할 수 있게 만든 플러그인입니다.</dd></div>
+          <div><dt>이펙터</dt><dd>소리에 울림(리버브), 메아리(딜레이), 찌그러짐 같은 효과를 입히는 플러그인입니다.</dd></div>
+          <div><dt>믹싱 / 마스터링</dt><dd>여러 악기 소리의 크기와 음색을 다듬어 하나의 완성된 곡으로 만드는 마무리 작업입니다. 이때 쓰는 도구를 따로 모아 두었습니다.</dd></div>
+        </dl>
+
+        <h3 class="about-heading">이렇게 이용하세요</h3>
+        <ol class="about-steps">
+          <li><span class="about-step-num">1</span><div><strong>VST Vault에서 고르기</strong><p>상단의 VST Vault 탭에서 믹싱 / 마스터링, 가상악기, 이펙터, FREE(무료) 중 원하는 종류를 고르거나, 검색창에 제품명이나 브랜드를 입력하세요.</p></div></li>
+          <li><span class="about-step-num">2</span><div><strong>카드를 눌러 자세히 보기</strong><p>제품 카드를 누르면 정가와 할인가, 그동안의 가격 추이, 다른 스토어의 가격, 유튜브 데모·리뷰 검색 링크를 한 화면에서 볼 수 있습니다.</p></div></li>
+          <li><span class="about-step-num">3</span><div><strong>공식 스토어에서 구매하기</strong><p>마음에 들면 스토어 이동 버튼으로 판매처에 가서 구매합니다. PlugAzit에서 직접 결제하지는 않습니다.</p></div></li>
+        </ol>
+
+        <h3 class="about-heading">화면 둘러보기</h3>
+        <ul class="about-menu-grid">
+          <li><strong>VST Vault</strong><p>지금 할인 중이거나 무료로 받을 수 있는 플러그인 목록입니다.</p></li>
+          <li><strong>Community</strong><p>믹싱 팁, 플러그인 사용기, 작업곡 피드백을 나누는 게시판입니다. 글과 댓글은 로그인 후 쓸 수 있습니다.</p></li>
+          <li><strong>하트 (저장)</strong><p>관심 있는 딜을 저장해 두고 나중에 모아 볼 수 있습니다.</p></li>
+          <li><strong>Deal Bag</strong><p>살까 고민 중인 제품을 담아 합계 금액을 미리 계산해 볼 수 있습니다.</p></li>
+          <li><strong>언어 · 통화 버튼</strong><p>화면 오른쪽 아래 버튼으로 언어와 가격 표시 통화(원, 달러, 엔, 대만 달러)를 바꿉니다.</p></li>
+        </ul>
+
+        <h3 class="about-heading">자주 묻는 질문</h3>
+        <div class="about-faq">
+          <details><summary>여기서 바로 살 수 있나요?</summary><p>아니요. PlugAzit는 가격과 정보를 안내하고, 실제 구매는 각 브랜드나 판매처의 스토어에서 합니다.</p></details>
+          <details><summary>원화 가격은 정확한가요?</summary><p>대부분의 스토어는 달러로 판매합니다. 원화 가격은 오늘 환율로 계산한 추정치이고, 실제 결제 금액은 카드사 환율과 수수료에 따라 조금 달라질 수 있습니다.</p></details>
+          <details><summary>회원가입을 해야 하나요?</summary><p>딜을 보고 스토어로 이동하는 데에는 가입이 필요 없습니다. 커뮤니티에 글이나 댓글을 쓰거나, 저장한 딜을 다른 기기에서도 보려면 가입해 주세요.</p></details>
+          <details><summary>PlugAzit는 어떻게 운영되나요?</summary><p>일부 스토어 링크는 제휴 링크라서, 그 링크로 구매하면 PlugAzit가 수수료를 받을 수 있습니다. 구매하시는 가격은 똑같습니다.</p></details>
+        </div>
+
+        <div class="about-cta">
+          <button type="button" class="btn-buy" onclick="showPage('deals'); window.scrollTo({top: 0});">딜 둘러보기</button>
+          <button type="button" class="nav-btn" onclick="showPage('community'); window.scrollTo({top: 0});">커뮤니티 가기</button>
+        </div>
+      </div>
     </section>
 
     <!-- [VIEW 03] POST WRITE / EDIT VIEW (게시글 작성 및 수정) -->
