@@ -2735,6 +2735,7 @@ function countBy(list, keyOf) {
   return m;
 }
 
+// Item counts are shown on brand chips only; category chips stay plain (owner review 2026-12-21).
 function chipCountHtml(n) {
   return `<span class="chip-count">${escapeHtml(String(n))}</span>`;
 }
@@ -2826,7 +2827,7 @@ function renderCategoryBars() {
   if (floorSlot) {
     const floorCounts = countBy(pool, d => getDealPlace(d).floor);
     floorSlot.innerHTML = isBrandMode ? '' : tree.filter(f => floorCounts.get(f.id) || f.id === currentMainCat).map(f =>
-      `<button type="button" class="cat-chip ${currentMainCat === f.id ? 'active' : ''}" onclick="setMainCategory(${jsArg(f.id)}, this)">${escapeHtml(treeLabel(f))}${chipCountHtml(floorCounts.get(f.id) || 0)}</button>`
+      `<button type="button" class="cat-chip ${currentMainCat === f.id ? 'active' : ''}" onclick="setMainCategory(${jsArg(f.id)}, this)">${escapeHtml(treeLabel(f))}</button>`
     ).join('');
   }
   const allBtn = document.getElementById('btnMainCatAll');
@@ -2869,8 +2870,8 @@ function renderCategoryBars() {
           html = `<button type="button" class="sub-chip ${currentMainCat === 'all' || currentMainCat === 'saved' ? 'active' : ''}" onclick="setBrandAisle('all', '')">${escapeHtml(t('catAll'))}</button>`
             + paths.map(([f, a, n]) => {
               const active = currentMainCat === f.id && currentAisle === (a ? a.id : '');
-              const label = a ? `${treeLabel(f)} › ${treeLabel(a)}` : treeLabel(f);
-              return `<button type="button" class="sub-chip ${active ? 'active' : ''}" onclick="setBrandAisle(${jsArg(f.id)}, ${jsArg(a ? a.id : '')})">${escapeHtml(label)}${chipCountHtml(n)}</button>`;
+              const label = a ? treeLabel(a) : treeLabel(f);
+              return `<button type="button" class="sub-chip ${active ? 'active' : ''}" onclick="setBrandAisle(${jsArg(f.id)}, ${jsArg(a ? a.id : '')})">${escapeHtml(label)}</button>`;
             }).join('');
         }
       }
@@ -2881,7 +2882,7 @@ function renderCategoryBars() {
         const counts = countBy(inFloor, d => getDealPlace(d).aisle);
         html = `<button type="button" class="sub-chip ${!currentAisle ? 'active' : ''}" onclick="setAisle('')">${escapeHtml(t('catAll'))}</button>`
           + floor.children.filter(a => counts.get(a.id) || a.id === currentAisle).map(a =>
-            `<button type="button" class="sub-chip ${currentAisle === a.id ? 'active' : ''}" onclick="setAisle(${jsArg(a.id)})">${escapeHtml(treeLabel(a))}${chipCountHtml(counts.get(a.id) || 0)}</button>`
+            `<button type="button" class="sub-chip ${currentAisle === a.id ? 'active' : ''}" onclick="setAisle(${jsArg(a.id)})">${escapeHtml(treeLabel(a))}</button>`
           ).join('');
       }
     }
@@ -2898,7 +2899,7 @@ function renderCategoryBars() {
       const shelves = aisle.children.filter(s => counts.get(s.id) || s.id === currentShelf);
       if (shelves.length > 1 || currentShelf) {
         html = `<button type="button" class="shelf-chip ${!currentShelf ? 'active' : ''}" onclick="setShelf('')">${escapeHtml(t('catAll'))}</button>`
-          + shelves.map(s => `<button type="button" class="shelf-chip ${currentShelf === s.id ? 'active' : ''}" onclick="setShelf(${jsArg(s.id)})">${escapeHtml(treeLabel(s))}${chipCountHtml(counts.get(s.id) || 0)}</button>`).join('');
+          + shelves.map(s => `<button type="button" class="shelf-chip ${currentShelf === s.id ? 'active' : ''}" onclick="setShelf(${jsArg(s.id)})">${escapeHtml(treeLabel(s))}</button>`).join('');
       }
     }
     shelfBar.innerHTML = html;

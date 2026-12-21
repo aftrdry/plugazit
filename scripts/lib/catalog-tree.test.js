@@ -1,6 +1,7 @@
 // Catalog tree (deal-taxonomy.js CATALOG_TREE / placeDeal): floor > aisle > shelf, as the site's
 // category bars show it. Cases from the 2026-12-21 review (composition teacher's feedback):
 // Berlin series under Orchestra (not Percussion first), organs on their own shelves, bundles together.
+// Simplified the same day ("simpler and more intuitive"): five floors, a third level only for orchestra and keys.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -27,7 +28,7 @@ const walk = (nodes, trail) => {
 };
 walk(CATALOG_TREE, '');
 eq('tree: unique ids, labelled in ko/en/ja/zh', problems, []);
-eq('tree: six floors in store order', CATALOG_TREE.map(f => f.id), ['instruments', 'mixing', 'fx', 'utility', 'content', 'bundles']);
+eq('tree: five floors in store order', CATALOG_TREE.map(f => f.id), ['instruments', 'mixing', 'fx', 'content', 'bundles']);
 
 // --- orchestra: the Berlin series is orchestra first, its percussion an orchestra shelf
 eq('Berlin Strings -> orchestra strings', at('Berlin Strings', 'Orchestral Tools', 'Synths & Instruments'), 'instruments/orchestra/strings');
@@ -35,34 +36,34 @@ eq('Berlin Brass -> orchestra brass', at('Berlin Brass', 'Orchestral Tools', 'Sy
 eq('Berlin Percussion -> orchestra percussion', at('Berlin Percussion', 'Orchestral Tools', 'Synths & Instruments'), 'instruments/orchestra/percussion');
 eq('Metropolis Ark 2 -> full orchestra', at('Metropolis Ark 2', 'Orchestral Tools', 'Synths & Instruments'), 'instruments/orchestra/full');
 eq('Choir: Omnia -> choir', at('Choir: Omnia', 'Native Instruments', 'Synths & Instruments'), 'instruments/orchestra/choir');
-eq('Damage -> cinematic percussion (drums, not orchestra)', at('Damage', 'Heavyocity', 'Synths & Instruments'), 'instruments/drums/cinematic');
+eq('Damage -> cinematic percussion (drums, not orchestra)', at('Damage', 'Heavyocity', 'Synths & Instruments'), 'instruments/drums');
 
 // --- keys: organs have their own shelves, apart from pianos
-eq('Hammond B-3X -> tonewheel organ', at('Hammond B-3X', 'IK Multimedia', 'Synths & Instruments'), 'instruments/keys/organ-tonewheel');
-eq('Waterfall B3 Organ -> tonewheel organ', at('Waterfall B3 Organ', 'Universal Audio', 'Synths & Instruments'), 'instruments/keys/organ-tonewheel');
-eq('pipe organ shelf', at('Cathedral Pipe Organ', 'Soniccouture', 'Synths & Instruments', { url: 'https://www.pluginboutique.com/product/1-Instruments/x' }), 'instruments/keys/organ-pipe');
+eq('Hammond B-3X -> tonewheel organ', at('Hammond B-3X', 'IK Multimedia', 'Synths & Instruments'), 'instruments/keys/organ');
+eq('Waterfall B3 Organ -> tonewheel organ', at('Waterfall B3 Organ', 'Universal Audio', 'Synths & Instruments'), 'instruments/keys/organ');
+eq('pipe organ -> organ shelf', at('Cathedral Pipe Organ', 'Soniccouture', 'Synths & Instruments', { url: 'https://www.pluginboutique.com/product/1-Instruments/x' }), 'instruments/keys/organ');
 eq('Pianoverse MAX -> acoustic piano', at('Pianoverse MAX', 'IK Multimedia', 'Synths & Instruments'), 'instruments/keys/piano');
 eq('Electra 88 -> electric piano', at('Electra 88 Vintage Keyboard Studio', 'Universal Audio', 'Synths & Instruments'), 'instruments/keys/epiano');
 
 // --- items the old sub-categories misfiled
-eq('BFD 3.5 is a drum instrument, not a synth', at('BFD 3.5', 'BFD', 'Synths & Instruments'), 'instruments/drums/acoustic');
-eq('Yangqin is a world instrument, not a synth', at('Yangqin', 'Native Instruments', 'Synths & Instruments'), 'instruments/vocal-world/world');
-eq('TDR Nova is a dynamic EQ, not a compressor', at('TDR Nova (Parallel Dynamic Equalizer)', 'Tokyo Dawn Labs', 'Mixing & Mastering'), 'mixing/eq/dynamic');
-eq('InstaComposer is a composing tool, not modulation', at('InstaComposer 4', 'W. A. Production', 'Effects & FX'), 'utility/composer');
+eq('BFD 3.5 is a drum instrument, not a synth', at('BFD 3.5', 'BFD', 'Synths & Instruments'), 'instruments/drums');
+eq('Yangqin is a world instrument, not a synth', at('Yangqin', 'Native Instruments', 'Synths & Instruments'), 'instruments/world');
+eq('TDR Nova is a dynamic EQ, not a compressor', at('TDR Nova (Parallel Dynamic Equalizer)', 'Tokyo Dawn Labs', 'Mixing & Mastering'), 'mixing/eq');
+eq('InstaComposer is a composing tool, not modulation', at('InstaComposer 4', 'W. A. Production', 'Effects & FX'), 'mixing/utility');
 eq('Soundtoys 5 -> bundles', at('Soundtoys 5', 'Soundtoys', 'Effects & FX'), 'bundles');
 eq('SSL Greatest Hits Bundle -> bundles', at('SSL Greatest Hits Bundle', 'Solid State Logic', 'Effects & FX'), 'bundles');
 eq('an instrument bundle stays with its instrument', at('Epic Symphony Bundle', '8Dio', 'Synths & Instruments'), 'instruments/orchestra/full');
-eq('EchoBoy -> effects, delay', at('EchoBoy', 'Soundtoys', 'Mixing & Mastering'), 'fx/space/delay');
-eq('SuperPlate -> effects, reverb', at('SuperPlate', 'Soundtoys', 'Mixing & Mastering'), 'fx/space/reverb');
-eq('Melodyne -> pitch correction', at('Melodyne 5 Studio', 'Celemony', 'Effects & FX'), 'fx/vocal/pitch');
-eq('bx_crispytuner -> pitch correction', at('bx_crispytuner', 'Brainworx', 'Effects & FX'), 'fx/vocal/pitch');
+eq('EchoBoy -> effects, delay', at('EchoBoy', 'Soundtoys', 'Mixing & Mastering'), 'fx/delay');
+eq('SuperPlate -> effects, reverb', at('SuperPlate', 'Soundtoys', 'Mixing & Mastering'), 'fx/reverb');
+eq('Melodyne -> pitch correction', at('Melodyne 5 Studio', 'Celemony', 'Effects & FX'), 'fx/vocal');
+eq('bx_crispytuner -> pitch correction', at('bx_crispytuner', 'Brainworx', 'Effects & FX'), 'fx/vocal');
 eq('Hitmaker SDX -> drum expansions', at('Hitmaker SDX', 'Toontrack', 'Sample Packs & Presets'), 'content/drum-exp');
 
 // --- free items sit on the same shelf as paid ones
 eq('free orchestra on the orchestra shelf', placeDeal({ title: 'BBC Symphony Orchestra Discover (Free Orchestra Library)', brand: 'Spitfire Audio', category: 'Synths & Instruments', isFree: true }).aisle, 'orchestra');
 
 // --- labels
-eq('labels ko', placeLabels({ floor: 'instruments', aisle: 'keys', shelf: 'organ-tonewheel' }, 'ko'), ['가상악기', '건반', '톤휠 오르간 (B3)']);
+eq('labels ko', placeLabels({ floor: 'instruments', aisle: 'keys', shelf: 'organ' }, 'ko'), ['가상악기', '건반', '오르간']);
 eq('labels en, no shelf', placeLabels({ floor: 'bundles', aisle: '', shelf: '' }, 'en'), ['Bundles']);
 
 // --- snapshot of the live deals (2026-12-21): each lands on its reviewed shelf, which exists in the tree
