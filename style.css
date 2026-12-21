@@ -389,7 +389,19 @@ nav {
 .chip-count { margin-left: 0.4rem; font-size: 0.72em; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .brand-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
 .brand-bar[hidden] { display: none; }
-.brand-bar .cat-chip { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+.brand-bar .cat-chip, .brand-bar .sub-chip {
+  height: 34px; box-sizing: border-box; display: inline-flex; align-items: center;
+  padding: 0 0.9rem; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0;
+}
+.brand-chip { display: inline-flex; align-items: center; gap: 0.45rem; line-height: 1.2; }
+.brand-bar .brand-chip:has(.brand-logo-tile) { padding-left: 0.4rem; }
+/* each brand's own mark on a small white tile, so dark marks read in both themes */
+.brand-logo-tile {
+  width: 20px; height: 20px; flex-shrink: 0; border-radius: 4px; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.brand-logo-tile img { width: 16px; height: 16px; object-fit: contain; display: block; }
 .brand-more-btn { border-style: dashed; }
 .shelf-cat-bar { margin-top: 0.5rem; padding-left: 0.6rem; border-left: 2px solid var(--silver-hairline); }
 .shelf-chip {
@@ -410,7 +422,11 @@ nav {
   border: 1px solid var(--silver-hairline-hover); border-radius: 2px; padding: 0.08rem 0.38rem;
 }
 @media (max-width: 768px) {
-  .brand-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; }
+  .brand-bar { gap: 0.4rem; }
+  .brand-bar .cat-chip, .brand-bar .sub-chip { height: 31px; padding: 0 0.7rem; font-size: 0.76rem; }
+  .brand-logo-tile { width: 19px; height: 19px; }
+  .brand-logo-tile img { width: 15px; height: 15px; }
+  .brand-bar .brand-chip:has(.brand-logo-tile) { padding-left: 0.34rem; }
 }
 
 .filter-control-bar {
@@ -1685,3 +1701,21 @@ footer a:hover { text-decoration: underline; }
   .footer-links, .footer-links button { font-size: 0.72rem; }
 }
 .editor-embed-audio .editor-embed-tools, .editor-embed-file .editor-embed-tools { top: 50%; transform: translateY(-50%); }
+
+/* Header buttons on the right (bell, 내 계정, Deal Bag, 로그인) share one height; the bell is a square */
+.header-top-right .nav-menu { display: flex; align-items: center; }
+.header-top-right .nav-btn {
+  height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  padding-top: 0; padding-bottom: 0; line-height: 1;
+}
+.header-top-right .notif-nav-btn { width: 36px; padding: 0 !important; }
+@media (max-width: 1080px) and (min-width: 769px) {
+  .header-top-right .nav-btn { height: 32px; }
+  .header-top-right .notif-nav-btn { width: 32px; }
+}
+@media (max-width: 768px) {
+  .header-top-right .nav-btn { height: 28px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+  .header-top-right .notif-nav-btn { width: 28px !important; padding: 0 !important; }
+  .header-top-right .notif-bell { width: 15px; height: 15px; }
+  .header-top-right .notif-count-badge { top: -6px; right: -7px; min-width: 13px; height: 13px; font-size: 9px; padding: 0 3px; }
+}

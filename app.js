@@ -2121,8 +2121,9 @@ function toggleNavMenu(id, event) {
   if (!menu) return;
   const panel = menu.querySelector('.nav-menu-panel');
   const toggle = menu.querySelector('.nav-menu-toggle');
-  // opened by hovering: a click on the button keeps it open rather than closing it under the pointer
-  if (panel && !panel.hidden && menu.matches && menu.matches(':hover')) return;
+  // opened by hovering with a mouse: a click on the button keeps it open rather than closing it under the pointer.
+  // Touch screens keep a "sticky" :hover after a tap, so there a second tap always closes the menu.
+  if (panel && !panel.hidden && canHoverMenus() && menu.matches && menu.matches(':hover')) return;
   const willOpen = !!(panel && panel.hidden);
   closeNavMenus(id);
   if (panel) panel.hidden = !willOpen;
@@ -2130,9 +2131,13 @@ function toggleNavMenu(id, event) {
   menu.classList.toggle('open', willOpen);
 }
 
+function canHoverMenus() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
 // With a mouse, the menus open on hover too (a short delay on leaving lets the pointer reach the panel).
 function setupNavMenuHover() {
-  if (typeof window.matchMedia !== 'function' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (!canHoverMenus()) return;
   document.querySelectorAll('.nav-menu').forEach(menu => {
     let closeTimer = null;
     const setOpen = (open) => {
@@ -2736,6 +2741,21 @@ let currentBrand = '';
 let freeOnly = false;
 let brandListExpanded = false;
 const BRAND_CHIPS_COLLAPSED = 16;
+// Brand marks shown on brand chips: each is the brand's own site icon, taken from its official
+// website (sources in images/brands/SOURCES.md). A brand without a verified mark shows its name only.
+const BRAND_LOGOS = new Set([
+  'Acustica Audio', 'Arturia', 'Decent Samples', 'IK Multimedia', 'iZotope', 'Kilohearts',
+  'Native Instruments', 'Neural Amp Modeler', 'Orchestral Tools', 'Output', 'Polyverse Music',
+  'Softube', 'Soundtoys', 'Spitfire Audio', 'Tokyo Dawn Labs', 'TONE3000', 'Toontrack',
+  'Universal Audio', 'Valhalla DSP', 'Voxengo', 'Youlean',
+]);
+function brandLogoSlug(brand) {
+  return String(brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function brandLogoHtml(brand) {
+  if (!BRAND_LOGOS.has(brand)) return '';
+  return `<span class="brand-logo-tile" aria-hidden="true"><img src="/images/brands/${brandLogoSlug(brand)}.png" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>`;
+}
 const FEATURED_MAX = 4;
 
 function catalogTree() {
@@ -2922,7 +2942,7 @@ function renderCategoryBars() {
         if (chosen) shown.push(chosen);
       }
       brandBar.innerHTML = `<button type="button" class="cat-chip ${!currentBrand ? 'active' : ''}" onclick="setBrand('')">${escapeHtml(t('allBrands'))}</button>`
-        + shown.map(([b, n]) => `<button type="button" class="cat-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}${chipCountHtml(n)}</button>`).join('')
+        + shown.map(([b, n]) => `<button type="button" class="cat-chip brand-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${brandLogoHtml(b)}<span class="brand-chip-name">${escapeHtml(b)}</span>${chipCountHtml(n)}</button>`).join('')
         + (brands.length > BRAND_CHIPS_COLLAPSED ? `<button type="button" class="sub-chip brand-more-btn" onclick="toggleBrandList()">${escapeHtml(brandListExpanded ? t('fewerBrands') : `${t('moreBrands')} (${brands.length - BRAND_CHIPS_COLLAPSED})`)}</button>` : '');
     }
   }
