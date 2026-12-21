@@ -28,3 +28,10 @@ export const isTrustedProductImage = api.isTrustedProductImage;
 export const pickProductImage = api.pickProductImage;
 export const cleanImageUrl = api.cleanImageUrl;
 export const FILM_TAGS = JSON.parse(JSON.stringify(api.FILM_TAGS));
+export const CATALOG_TREE = JSON.parse(JSON.stringify(api.CATALOG_TREE));
+export function placeDeal(input) {
+  return { ...api.placeDeal(input) };
+}
+export function placeLabels(place, locale) {
+  return Array.from(api.placeLabels(place, locale));
+}

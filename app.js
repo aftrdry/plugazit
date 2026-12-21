@@ -112,6 +112,13 @@ const I18N_DICT = {
     catFx: '이펙터',
     catSamples: '샘플팩 / 프리셋',
     catFree: 'FREE',
+    browseByCategory: '종류별 보기',
+    browseByBrand: '브랜드별 보기',
+    allBrands: '전체 브랜드',
+    moreBrands: '브랜드 더보기',
+    fewerBrands: '접기',
+    freeOnly: '무료만 보기',
+    featuredTitle: '대표 상품',
     catAffiliate: '브랜드 제휴 문의',
     searchPlaceholder: '플러그인명, 브랜드 검색...',
     sortRecommended: '추천순',
@@ -368,6 +375,13 @@ const I18N_DICT = {
     catFx: 'Effects & FX',
     catSamples: 'Samples & Presets',
     catFree: 'FREE',
+    browseByCategory: 'By category',
+    browseByBrand: 'By brand',
+    allBrands: 'All brands',
+    moreBrands: 'More brands',
+    fewerBrands: 'Show less',
+    freeOnly: 'Free only',
+    featuredTitle: 'Featured',
     catAffiliate: 'Partner & Deals',
     searchPlaceholder: 'Search plugins, brands...',
     sortRecommended: 'Featured',
@@ -624,6 +638,13 @@ const I18N_DICT = {
     catFx: 'エフェクト',
     catSamples: 'サンプル・プリセット',
     catFree: '無料配布',
+    browseByCategory: 'カテゴリ別',
+    browseByBrand: 'ブランド別',
+    allBrands: 'すべてのブランド',
+    moreBrands: 'ブランドをもっと見る',
+    fewerBrands: '閉じる',
+    freeOnly: '無料のみ',
+    featuredTitle: '注目の製品',
     catAffiliate: '提携・セール掲載',
     searchPlaceholder: 'プラグイン名・ブランド検索...',
     sortRecommended: 'おすすめ',
@@ -880,6 +901,13 @@ const I18N_DICT = {
     catFx: '效果器',
     catSamples: '取樣包與預設',
     catFree: '免費下載',
+    browseByCategory: '依類別',
+    browseByBrand: '依品牌',
+    allBrands: '所有品牌',
+    moreBrands: '更多品牌',
+    fewerBrands: '收合',
+    freeOnly: '只看免費',
+    featuredTitle: '代表產品',
     catAffiliate: '品牌合作洽談',
     searchPlaceholder: '搜尋外掛、品牌...',
     sortRecommended: '精選',
@@ -1295,13 +1323,12 @@ function applyLocaleStaticUI() {
   const heroSub = document.getElementById('heroSubDescText');
   if (heroSub) heroSub.textContent = t('heroSub');
 
-  const dealChips = document.querySelectorAll('#dealsView .main-cat-bar .cat-chip');
-  if (dealChips[0]) dealChips[0].textContent = t('catAll');
-  if (dealChips[1]) dealChips[1].textContent = t('catMixing');
-  if (dealChips[2]) dealChips[2].textContent = t('catSynth');
-  if (dealChips[3]) dealChips[3].textContent = t('catFx');
-  if (dealChips[4]) dealChips[4].textContent = t('catSamples');
-  if (dealChips[5]) dealChips[5].textContent = t('catFree');
+  const allDealsChip = document.getElementById('btnMainCatAll');
+  if (allDealsChip) allDealsChip.textContent = t('catAll');
+  const freeDealsChip = document.getElementById('btnMainCatFree');
+  if (freeDealsChip) freeDealsChip.textContent = t('catFree');
+  // floor / aisle / shelf chips carry their own labels per language
+  if (typeof renderCategoryBars === 'function' && document.getElementById('floorChipSlot')) renderCategoryBars();
   const affChip = document.querySelector('#dealsView .main-cat-bar .cat-chip.affiliate');
   if (affChip) affChip.textContent = t('catAffiliate');
 
@@ -1385,7 +1412,6 @@ function setLocaleCurrency(locale, currency, el) {
   if (cluster) cluster.classList.remove('open');
 
   applyLocaleStaticUI();
-  renderSubCategories();
   renderDeals();
   if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
     openDealDetailModal(currentOpenDealId, true);
@@ -1940,16 +1966,14 @@ function toggleTheme() {
   try { localStorage.setItem('plugazit_theme', next); } catch (e) {}
 }
 function resetToHome() {
+  currentBrowseMode = 'category';
+  currentBrand = '';
   currentMainCat = 'all';
-  currentSubCat = '';
+  currentAisle = '';
+  currentShelf = '';
+  freeOnly = false;
   document.getElementById('dealSearchKeyword').value = '';
   document.getElementById('dealSortOption').value = 'recommended';
-  const allBtn = document.getElementById('btnMainCatAll');
-  if (allBtn) {
-    document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
-    allBtn.classList.add('active');
-  }
-  renderSubCategories();
   // The logo always lands on the first page of all deals, at the very top, whatever page was open.
   currentDealPage = 1;
   renderDeals();
@@ -2589,6 +2613,7 @@ async function fetchDealsFromSupabase() {
           sub,
           filmTag: filmTag || '',
           paidCat: paidCat || '',
+          dbCategory: row.category || '',
           freeType: isFreeDeal ? (expRaw ? 'limited' : 'permanent') : '',
           desc: "",
           original: orig,
@@ -2627,35 +2652,340 @@ async function fetchDealsFromSupabase() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Catalog browsing: floor > aisle > shelf (deal-taxonomy.js CATALOG_TREE), or by brand.
+// currentMainCat is 'all', 'saved' or a floor id; FREE is the "free only" filter, not a floor.
+// ---------------------------------------------------------------------------
 let currentMainCat = 'all';
-let currentSubCat = '';
+let currentAisle = '';
+let currentShelf = '';
+let currentBrowseMode = 'category'; // 'category' | 'brand'
+let currentBrand = '';
+let freeOnly = false;
+let brandListExpanded = false;
+const BRAND_CHIPS_COLLAPSED = 16;
+const FEATURED_MAX = 4;
+
+function catalogTree() {
+  const tax = typeof window !== 'undefined' ? window.PlugAzitTaxonomy : null;
+  return (tax && Array.isArray(tax.CATALOG_TREE)) ? tax.CATALOG_TREE : [];
+}
+
+function treeLabel(nodeItem) {
+  if (!nodeItem || !nodeItem.label) return '';
+  return nodeItem.label[currentLocale] || nodeItem.label.en || nodeItem.label.ko || nodeItem.id;
+}
+
+function findTreeNode(floorId, aisleId, shelfId) {
+  const floor = catalogTree().find(f => f.id === floorId);
+  if (!floor || !aisleId) return floor || null;
+  const aisle = floor.children.find(a => a.id === aisleId);
+  if (!aisle || !shelfId) return aisle || null;
+  return aisle.children.find(s => s.id === shelfId) || null;
+}
+
+// Where a deal sits in the tree; worked out once per deal.
+function getDealPlace(deal) {
+  if (!deal) return { floor: '', aisle: '', shelf: '' };
+  // cached per title/brand/category, so an admin edit of those moves the deal
+  const cacheKey = `${deal.title}|${deal.brand}|${deal.paidCat || deal.cat}|${isFreeDealItem(deal) ? 1 : 0}`;
+  if (deal.place && deal.place.floor && deal.placeKey === cacheKey) return deal.place;
+  const tax = window.PlugAzitTaxonomy;
+  let place = { floor: '', aisle: '', shelf: '' };
+  if (tax && typeof tax.placeDeal === 'function') {
+    const dbCat = deal.dbCategory || (tax.DB_CATEGORIES && tax.DB_CATEGORIES[deal.paidCat || deal.cat]) || '';
+    place = tax.placeDeal({ title: deal.title, brand: deal.brand, category: dbCat, url: deal.storeUrl || '', isFree: isFreeDealItem(deal) });
+  }
+  deal.place = place;
+  deal.placeKey = cacheKey;
+  return place;
+}
+
+function getDealPlaceLabels(deal) {
+  const p = getDealPlace(deal);
+  const floor = findTreeNode(p.floor);
+  const out = floor ? [treeLabel(floor)] : [];
+  const aisle = p.aisle ? findTreeNode(p.floor, p.aisle) : null;
+  if (aisle) out.push(treeLabel(aisle));
+  const shelf = p.shelf ? findTreeNode(p.floor, p.aisle, p.shelf) : null;
+  if (shelf) out.push(treeLabel(shelf));
+  return out;
+}
+
+// Deals a visitor can see at all (not expired, not removed, not from a dropped store).
+function getListableDeals() {
+  return dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
+}
+
+// The pool the chips count: the free-only filter and the chosen brand apply, the tree position does not.
+function getChipPool() {
+  let pool = getListableDeals();
+  if (currentMainCat === 'saved') {
+    const saved = getSavedDealIds();
+    pool = pool.filter(d => saved.includes(String(d.id)));
+  }
+  if (freeOnly) pool = pool.filter(d => isFreeDealItem(d));
+  if (currentBrowseMode === 'brand' && currentBrand) pool = pool.filter(d => d.brand === currentBrand);
+  return pool;
+}
+
+function countBy(list, keyOf) {
+  const m = new Map();
+  list.forEach(d => { const k = keyOf(d); if (k) m.set(k, (m.get(k) || 0) + 1); });
+  return m;
+}
+
+function chipCountHtml(n) {
+  return `<span class="chip-count">${escapeHtml(String(n))}</span>`;
+}
+
+function setBrowseMode(mode) {
+  currentBrowseMode = mode === 'brand' ? 'brand' : 'category';
+  currentBrand = '';
+  currentAisle = '';
+  currentShelf = '';
+  if (currentMainCat !== 'saved') currentMainCat = 'all';
+  logSiteEvent('category_view', { category: `mode:${currentBrowseMode}` });
+  renderDeals();
+}
 
 function setMainCategory(cat, el) {
-  document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  currentMainCat = cat;
+  if (cat === 'free') {
+    // The FREE chip: every free item, each on its own shelf.
+    freeOnly = true;
+    currentMainCat = 'all';
+  } else {
+    if (cat === 'all') freeOnly = false;
+    currentMainCat = cat;
+  }
+  currentAisle = '';
+  currentShelf = '';
   logSiteEvent('category_view', { category: cat });
-  const subs = subCategories[cat] || [];
-  currentSubCat = subs.length > 0 ? subs[0] : '';
-  renderSubCategories();
   renderDeals();
 }
 
-function renderSubCategories() {
-  const subBar = document.getElementById('subCatBar');
-  if (!subBar) return;
-  const subs = subCategories[currentMainCat] || [];
-  subBar.innerHTML = subs.map(s => {
-    const label = s === '전체' ? t('catAll') : s;
-    return `<button type="button" class="sub-chip ${s === currentSubCat ? 'active' : ''}" onclick="setSubCategory(${jsArg(s)}, this)">${escapeHtml(label)}</button>`;
+function setAisle(aisle) {
+  currentAisle = aisle || '';
+  currentShelf = '';
+  if (currentAisle) logSiteEvent('category_view', { category: `${currentMainCat}/${currentAisle}` });
+  renderDeals();
+}
+
+function setShelf(shelf) {
+  currentShelf = shelf || '';
+  if (currentShelf) logSiteEvent('category_view', { category: `${currentMainCat}/${currentAisle}/${currentShelf}` });
+  renderDeals();
+}
+
+// Brand view: a brand, then optionally one "floor › aisle" of it.
+function setBrand(brand) {
+  currentBrand = brand || '';
+  currentMainCat = currentMainCat === 'saved' ? 'saved' : 'all';
+  currentAisle = '';
+  currentShelf = '';
+  if (currentBrand) logSiteEvent('category_view', { category: `brand:${currentBrand}` });
+  renderDeals();
+}
+
+function setBrandAisle(floor, aisle) {
+  currentMainCat = floor || 'all';
+  currentAisle = aisle || '';
+  currentShelf = '';
+  renderDeals();
+}
+
+function toggleBrandList() {
+  brandListExpanded = !brandListExpanded;
+  renderCategoryBars();
+}
+
+function toggleFreeOnly() {
+  freeOnly = !freeOnly;
+  renderDeals();
+}
+
+function renderCategoryBars() {
+  const isBrandMode = currentBrowseMode === 'brand';
+  const tree = catalogTree();
+  const pool = getChipPool();
+  const mainBar = document.getElementById('mainCatBar');
+  const brandBar = document.getElementById('brandBar');
+  const aisleBar = document.getElementById('subCatBar');
+  const shelfBar = document.getElementById('shelfCatBar');
+
+  document.getElementById('btnBrowseCategory')?.classList.toggle('active', !isBrandMode);
+  document.getElementById('btnBrowseBrand')?.classList.toggle('active', isBrandMode);
+  const freeBtn = document.getElementById('btnFreeOnly');
+  if (freeBtn) {
+    freeBtn.classList.toggle('active', freeOnly);
+    freeBtn.setAttribute('aria-pressed', freeOnly ? 'true' : 'false');
+  }
+
+  // Floors (category mode) or brands (brand mode)
+  const floorSlot = document.getElementById('floorChipSlot');
+  if (floorSlot) {
+    const floorCounts = countBy(pool, d => getDealPlace(d).floor);
+    floorSlot.innerHTML = isBrandMode ? '' : tree.filter(f => floorCounts.get(f.id) || f.id === currentMainCat).map(f =>
+      `<button type="button" class="cat-chip ${currentMainCat === f.id ? 'active' : ''}" onclick="setMainCategory(${jsArg(f.id)}, this)">${escapeHtml(treeLabel(f))}${chipCountHtml(floorCounts.get(f.id) || 0)}</button>`
+    ).join('');
+  }
+  const allBtn = document.getElementById('btnMainCatAll');
+  if (allBtn) allBtn.classList.toggle('active', currentMainCat === 'all' && !freeOnly);
+  const freeChip = document.getElementById('btnMainCatFree');
+  if (freeChip) freeChip.classList.toggle('active', currentMainCat === 'all' && freeOnly);
+  document.getElementById('btnMainCatSaved')?.classList.toggle('active', currentMainCat === 'saved');
+  if (mainBar) {
+    mainBar.querySelectorAll('#btnMainCatAll, #btnMainCatFree').forEach(b => { b.hidden = isBrandMode; });
+  }
+
+  if (brandBar) {
+    brandBar.hidden = !isBrandMode;
+    if (isBrandMode) {
+      const brandPool = getListableDeals().filter(d => (!freeOnly || isFreeDealItem(d)) && (currentMainCat !== 'saved' || getSavedDealIds().includes(String(d.id))));
+      const brands = Array.from(countBy(brandPool, d => d.brand)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const shown = brandListExpanded ? brands : brands.slice(0, BRAND_CHIPS_COLLAPSED);
+      if (currentBrand && !shown.some(([b]) => b === currentBrand)) {
+        const chosen = brands.find(([b]) => b === currentBrand);
+        if (chosen) shown.push(chosen);
+      }
+      brandBar.innerHTML = `<button type="button" class="cat-chip ${!currentBrand ? 'active' : ''}" onclick="setBrand('')">${escapeHtml(t('allBrands'))}</button>`
+        + shown.map(([b, n]) => `<button type="button" class="cat-chip ${b === currentBrand ? 'active' : ''}" onclick="setBrand(${jsArg(b)})">${escapeHtml(b)}${chipCountHtml(n)}</button>`).join('')
+        + (brands.length > BRAND_CHIPS_COLLAPSED ? `<button type="button" class="sub-chip brand-more-btn" onclick="toggleBrandList()">${escapeHtml(brandListExpanded ? t('fewerBrands') : `${t('moreBrands')} (${brands.length - BRAND_CHIPS_COLLAPSED})`)}</button>` : '');
+    }
+  }
+
+  // Aisles: of the chosen floor, or "floor › aisle" of the chosen brand
+  if (aisleBar) {
+    let html = '';
+    if (isBrandMode) {
+      if (currentBrand) {
+        const counts = countBy(pool, d => { const p = getDealPlace(d); return `${p.floor}/${p.aisle}`; });
+        const paths = [];
+        tree.forEach(f => {
+          if (!f.children.length) { if (counts.get(`${f.id}/`)) paths.push([f, null, counts.get(`${f.id}/`)]); return; }
+          f.children.forEach(a => { const n = counts.get(`${f.id}/${a.id}`); if (n) paths.push([f, a, n]); });
+        });
+        if (paths.length > 1) {
+          html = `<button type="button" class="sub-chip ${currentMainCat === 'all' || currentMainCat === 'saved' ? 'active' : ''}" onclick="setBrandAisle('all', '')">${escapeHtml(t('catAll'))}</button>`
+            + paths.map(([f, a, n]) => {
+              const active = currentMainCat === f.id && currentAisle === (a ? a.id : '');
+              const label = a ? `${treeLabel(f)} › ${treeLabel(a)}` : treeLabel(f);
+              return `<button type="button" class="sub-chip ${active ? 'active' : ''}" onclick="setBrandAisle(${jsArg(f.id)}, ${jsArg(a ? a.id : '')})">${escapeHtml(label)}${chipCountHtml(n)}</button>`;
+            }).join('');
+        }
+      }
+    } else {
+      const floor = tree.find(f => f.id === currentMainCat);
+      if (floor && floor.children.length) {
+        const inFloor = pool.filter(d => getDealPlace(d).floor === floor.id);
+        const counts = countBy(inFloor, d => getDealPlace(d).aisle);
+        html = `<button type="button" class="sub-chip ${!currentAisle ? 'active' : ''}" onclick="setAisle('')">${escapeHtml(t('catAll'))}</button>`
+          + floor.children.filter(a => counts.get(a.id) || a.id === currentAisle).map(a =>
+            `<button type="button" class="sub-chip ${currentAisle === a.id ? 'active' : ''}" onclick="setAisle(${jsArg(a.id)})">${escapeHtml(treeLabel(a))}${chipCountHtml(counts.get(a.id) || 0)}</button>`
+          ).join('');
+      }
+    }
+    aisleBar.innerHTML = html;
+  }
+
+  // Shelves of the chosen aisle (category mode only)
+  if (shelfBar) {
+    let html = '';
+    const aisle = !isBrandMode && currentAisle ? findTreeNode(currentMainCat, currentAisle) : null;
+    if (aisle && aisle.children.length) {
+      const inAisle = pool.filter(d => { const p = getDealPlace(d); return p.floor === currentMainCat && p.aisle === currentAisle; });
+      const counts = countBy(inAisle, d => getDealPlace(d).shelf);
+      const shelves = aisle.children.filter(s => counts.get(s.id) || s.id === currentShelf);
+      if (shelves.length > 1 || currentShelf) {
+        html = `<button type="button" class="shelf-chip ${!currentShelf ? 'active' : ''}" onclick="setShelf('')">${escapeHtml(t('catAll'))}</button>`
+          + shelves.map(s => `<button type="button" class="shelf-chip ${currentShelf === s.id ? 'active' : ''}" onclick="setShelf(${jsArg(s.id)})">${escapeHtml(treeLabel(s))}${chipCountHtml(counts.get(s.id) || 0)}</button>`).join('');
+      }
+    }
+    shelfBar.innerHTML = html;
+  }
+}
+
+// Tree order of a deal (floor, aisle, shelf as listed in CATALOG_TREE), for grouping a brand's items.
+function getDealTreeOrder(deal) {
+  const p = getDealPlace(deal);
+  const tree = catalogTree();
+  const fi = tree.findIndex(f => f.id === p.floor);
+  const floor = tree[fi];
+  const ai = floor ? floor.children.findIndex(a => a.id === p.aisle) : -1;
+  const aisle = floor && ai >= 0 ? floor.children[ai] : null;
+  const si = aisle ? aisle.children.findIndex(s => s.id === p.shelf) : -1;
+  return (fi + 1) * 10000 + (ai + 1) * 100 + (si + 1);
+}
+
+// 대표상품: the corner's flagship products on sale (deal-featured.js), then its biggest discounts.
+function pickFeaturedDeals(list) {
+  const feat = window.PlugAzitFeatured;
+  const rankOf = (names, d) => (feat && typeof feat.featuredRank === 'function') ? feat.featuredRank(names, d.title, d.brand) : -1;
+  const better = (names) => (a, b) => {
+    // flagship products first, deals on sale before free ones, then the flagship order, then the discount
+    const ra = rankOf(names, a), rb = rankOf(names, b);
+    if ((ra < 0) !== (rb < 0)) return ra < 0 ? 1 : -1;
+    if (isFreeDealItem(a) !== isFreeDealItem(b)) return isFreeDealItem(a) ? 1 : -1;
+    if (ra !== rb) return ra - rb;
+    return (Number(b.discountRateNum) || 0) - (Number(a.discountRateNum) || 0);
+  };
+  const namesFor = path => (feat && typeof feat.featuredNamesFor === 'function') ? feat.featuredNamesFor(path) : [];
+  if (currentMainCat === 'all') {
+    // the front door: the best product of each floor
+    return catalogTree().map(f => {
+      const names = namesFor(f.id);
+      const inFloor = list.filter(d => getDealPlace(d).floor === f.id).sort(better(names));
+      return inFloor[0] || null;
+    }).filter(Boolean).slice(0, FEATURED_MAX + 2);
+  }
+  const path = [currentMainCat, currentAisle, currentShelf].filter(Boolean).join('/');
+  return list.slice().sort(better(namesFor(path))).slice(0, FEATURED_MAX);
+}
+
+function getFeaturedTitle() {
+  if (currentMainCat === 'all') return t('featuredTitle');
+  const labels = [];
+  const floor = findTreeNode(currentMainCat);
+  if (floor) labels.push(treeLabel(floor));
+  const aisle = currentAisle ? findTreeNode(currentMainCat, currentAisle) : null;
+  if (aisle) labels.push(treeLabel(aisle));
+  const shelf = currentShelf ? findTreeNode(currentMainCat, currentAisle, currentShelf) : null;
+  if (shelf) labels.push(treeLabel(shelf));
+  return `${t('featuredTitle')} · ${labels.join(' › ')}`;
+}
+
+function renderFeaturedStrip(featured) {
+  const strip = document.getElementById('featuredStrip');
+  const row = document.getElementById('featuredStripRow');
+  const title = document.getElementById('featuredStripTitle');
+  if (!strip || !row) return;
+  if (!featured.length) {
+    strip.hidden = true;
+    row.innerHTML = '';
+    return;
+  }
+  strip.hidden = false;
+  if (title) title.textContent = getFeaturedTitle();
+  row.innerHTML = featured.map(d => {
+    const isFree = isFreeDealItem(d);
+    const price = formatPrimaryPriceText(isFree ? 0 : d.discountPrice, currentCurrency, d);
+    const hasImg = isValidProductImageUrl(d.imgUrl, d);
+    const safeDealId = jsArg(d.id);
+    const where = getDealPlaceLabels(d);
+    return `
+      <button type="button" class="featured-card" onclick="openDealDetailModal(${safeDealId})">
+        <div class="featured-card-img plugin-img-wrapper">
+          <div class="plugin-ui-fallback" style="display:${hasImg ? 'none' : 'flex'};">${escapeHtml(d.brand)}<span>${escapeHtml(d.title)}</span></div>
+          ${hasImg ? `<img src="${escapeHtml(cardImageUrl(d.imgUrl))}" alt="${escapeHtml(d.brand)} ${escapeHtml(d.title)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="verifyImageNotDummy(this, ${safeDealId})" onerror="handleImgError(this, ${safeDealId})">` : ''}
+        </div>
+        <div class="featured-card-body">
+          ${currentMainCat === 'all' ? `<div class="featured-card-where">${escapeHtml(where.slice(1).join(' › ') || where[0] || '')}</div>` : ''}
+          <div class="featured-card-brand">${escapeHtml(d.brand)}</div>
+          <div class="featured-card-title">${escapeHtml(d.title)}</div>
+          <div class="featured-card-price"><span class="tag-badge ${isFree ? 'tag-free' : 'tag-discount'}">${escapeHtml(getDealBadgeLabel(d))}</span>${isFree ? '' : `<span>${escapeHtml(price)}</span>`}</div>
+        </div>
+      </button>`;
   }).join('');
-}
-
-function setSubCategory(sub, el) {
-  document.querySelectorAll('.sub-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  currentSubCat = sub;
-  renderDeals();
 }
 
 function onDealFilterChange() { renderDeals(); }
@@ -2705,7 +3035,7 @@ let lastDealFilterSignature = '';
 // (price sorts compare the stored USD amounts), so the visitor stays on the page they were reading.
 function getDealFilterSignature() {
   return JSON.stringify([
-    currentMainCat, currentSubCat,
+    currentBrowseMode, currentBrand, currentMainCat, currentAisle, currentShelf, freeOnly,
     (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase(),
     document.getElementById('dealSortOption')?.value || 'recommended'
   ]);
@@ -2774,41 +3104,26 @@ function goToDealPage(page) {
   }
 }
 
-// The Samples & Presets tab shows only while it has paid items (free ones are listed under FREE).
-function updateSamplesChipVisibility() {
-  const chip = document.getElementById('btnMainCatSamples');
-  if (!chip) return;
-  const has = dealsData.some(d => d.cat === 'samples');
-  chip.hidden = !has;
-  if (!has && currentMainCat === 'samples') {
-    document.querySelectorAll('#dealsView .main-cat-bar .cat-chip').forEach(c => c.classList.remove('active'));
-    document.getElementById('btnMainCatAll')?.classList.add('active');
-    currentMainCat = 'all';
-    currentSubCat = (subCategories.all || [])[0] || '';
-    renderSubCategories();
-  }
-}
-
 function renderDeals() {
   const container = document.getElementById('dealsContainer');
   if (!container) return;
-  updateSamplesChipVisibility();
+  renderCategoryBars();
   const searchKeyword = (document.getElementById('dealSearchKeyword')?.value || '').trim().toLowerCase();
   const sortOption = document.getElementById('dealSortOption')?.value || 'recommended';
   const savedDealIds = getSavedDealIds();
   const cartDealIds = getCartDealIds();
 
-  let filtered = dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
-  if (currentMainCat !== 'all') {
-    if (currentMainCat === 'free') filtered = filtered.filter(d => isFreeDealItem(d));
-    else if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
-    else filtered = filtered.filter(d => d.cat === currentMainCat);
-  }
-  if (currentSubCat && currentSubCat !== '전체' && currentSubCat !== 'All') {
-    filtered = filtered.filter(d => d.sub === currentSubCat);
-  }
+  const isBrandMode = currentBrowseMode === 'brand';
+  let filtered = getListableDeals();
+  if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
+  if (freeOnly) filtered = filtered.filter(d => isFreeDealItem(d));
+  if (isBrandMode && currentBrand) filtered = filtered.filter(d => d.brand === currentBrand);
+  if (currentMainCat !== 'all' && currentMainCat !== 'saved') filtered = filtered.filter(d => getDealPlace(d).floor === currentMainCat);
+  if (currentAisle) filtered = filtered.filter(d => getDealPlace(d).aisle === currentAisle);
+  if (currentShelf) filtered = filtered.filter(d => getDealPlace(d).shelf === currentShelf);
   if (searchKeyword !== '') {
-    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword) || String(d.filmTag || '').toLowerCase().includes(searchKeyword));
+    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword) || String(d.filmTag || '').toLowerCase().includes(searchKeyword)
+      || getDealPlaceLabels(d).join(' ').toLowerCase().includes(searchKeyword));
   }
 
   filtered.sort((a, b) => {
@@ -2829,6 +3144,24 @@ function renderDeals() {
     });
   }
 
+  // A brand's own page lists its products in tree order (floor, aisle, shelf), best-first within a shelf,
+  // under one heading per floor.
+  const groupByShelf = isBrandMode && !!currentBrand && sortOption === 'recommended';
+  if (groupByShelf) {
+    const pos = new Map(filtered.map((d, i) => [d, i]));
+    filtered.sort((a, b) => getDealTreeOrder(a) - getDealTreeOrder(b) || pos.get(a) - pos.get(b));
+  }
+
+  // 대표 상품 (front of the corner): category view, no search, and enough items that a row of picks
+  // is not the whole list. They are shown once, in the row, not again in the grid.
+  let featured = [];
+  if (!isBrandMode && currentMainCat !== 'saved' && searchKeyword === '' && filtered.length >= 8) {
+    featured = pickFeaturedDeals(filtered);
+    const featuredIds = new Set(featured.map(d => String(d.id)));
+    filtered = filtered.filter(d => !featuredIds.has(String(d.id)));
+  }
+  renderFeaturedStrip(featured);
+
   const filterSignature = getDealFilterSignature();
   if (filterSignature !== lastDealFilterSignature) {
     currentDealPage = 1;
@@ -2844,7 +3177,17 @@ function renderDeals() {
     return;
   }
 
+  let lastGroupKey = '';
   container.innerHTML = filtered.slice(pg.start, pg.end).map(d => {
+    let groupHead = '';
+    if (groupByShelf) {
+      // one heading per floor; the aisle chips above narrow it further
+      const key = getDealPlaceLabels(d)[0] || '';
+      if (key !== lastGroupKey) {
+        lastGroupKey = key;
+        groupHead = `<div class="deal-group-head">${escapeHtml(key)}</div>`;
+      }
+    }
     const isFree = isFreeDealItem(d);
     const effectivePrice = isFree ? 0 : d.discountPrice;
     const primaryPrice = formatPrimaryPriceText(effectivePrice, currentCurrency, d);
@@ -2860,7 +3203,7 @@ function renderDeals() {
     const periodInfo = getDealPeriodInfo(d);
     const hasImg = isValidProductImageUrl(d.imgUrl, d);
 
-    return `
+    return `${groupHead}
       <div class="deal-card" onclick="openDealDetailModal(${safeDealId})">
         <button type="button" class="bookmark-toggle-btn ${isSaved ? 'saved' : ''}" aria-label="Save" onclick="toggleSaveDeal(${safeDealId}, event)">
           ${getHeartIconSvg(isSaved)}
@@ -2879,7 +3222,7 @@ function renderDeals() {
               <span class="tag-badge ${tagClass}">${escapeHtml(badgeText)}</span>
             </div>
             <div class="deal-title">${escapeHtml(d.title)}</div>
-            <div class="sub-cat-tag"># ${escapeHtml(getDealSubLabel(d))}${d.filmTag ? ` · ${escapeHtml(d.filmTag)}` : ''}</div>
+            <div class="sub-cat-tag"># ${escapeHtml(getDealPlaceLabels(d).join(' › ') || getDealSubLabel(d))}</div>
           </div>
           <div class="deal-action-col">
             <div class="price-box">
@@ -3198,7 +3541,6 @@ function startEditDealItem(dealId) {
   setVal('dealBrand', deal.brand || '');
   setVal('dealTitle', deal.title || '');
   setVal('dealMainCat', deal.cat || 'fx');
-  if (typeof renderSubCategories === 'function') renderSubCategories();
   setVal('dealSubCat', deal.sub || '전체');
   setVal('dealOrigPrice', deal.baseOriginal ?? deal.original ?? 0);
   setVal('dealDiscPrice', isFreeDealItem(deal) ? 0 : (deal.baseDiscountPrice ?? deal.discountPrice ?? 0));
@@ -5708,7 +6050,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   await syncFxRatesWithCache();
   applyLocaleStaticUI();
   setupEnhancedEditorAndEffects();
-  renderSubCategories();
   updateSavedDealCountBadge();
   updateScrappedPostCountBadge();
   updateCartCountBadge();
