@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   SHOPIFY_SOURCES, LISTING_SOURCES, BLOCKED_BRAND_SOURCES, RENDER_VERIFIED_HOST_RX,
-  productsJsonUrl, shopifyCandidatesFromProducts, wooCandidatesFromProducts, WOO_SOURCES, STATIC_VERIFIED_HOST_RX, shopifyFreebiesFromProducts, listingCandidatesFromAnchors, hintMismatch
+  productsJsonUrl, shopifyCandidatesFromProducts, wooCandidatesFromProducts, WOO_SOURCES, STATIC_VERIFIED_HOST_RX, shopifyFreebiesFromProducts, listingCandidatesFromAnchors, hintMismatch, dedupeCandidatesByProduct
 } from './brand-sources.js';
 import { makeChecker } from './test-helpers.js';
 
@@ -116,6 +116,38 @@ eq('every blocked source says why', BLOCKED_BRAND_SOURCES.every(b => b.url && b.
     titles, ['Borough Chops (Maschine Expansion)', 'Songwriter Drums (Leap Expansion)', '140 Bass (Massive X Expansion)', 'Anima Ascent (Maschine Expansion)']);
   const cine = shopifyCandidatesFromProducts([...products, { ...products[0], tags: ['maschine-expansions', 'cinematic'] }], src('Native Instruments (Cinematic)'), { max: 10 }).map(c => c.title);
   eq('NI cinematic source leaves expansions to the expansions source', cine, ['Damage']);
+}
+
+// --- NI instruments & effects, Brainworx pass (shapes from the real feeds, 2026-12-21)
+{
+  const ni = (handle, title, tags, vendor = 'Native Instruments', price = 99.5, compare = 199) => ({ handle, title, vendor, product_type: 'KOMPLETE Instrument', tags, variants: [{ price: String(price), compare_at_price: String(compare), available: true }] });
+  const products = [
+    ni('massive-x', 'Massive X', ['instruments', 'synthesizers']),
+    ni('guitar-rig-7-pro', 'Guitar Rig 7 Pro', ['effects', 'guitar']),
+    ni('kontakt-8', 'Kontakt 8', ['instruments', 'samplers']),
+    ni('damage', 'Damage', ['cinematic', 'drums', 'instruments']), // Heavyocity's, listed under NI: left to the cinematic source
+    ni('amplified-funk', 'Amplified Funk', ['maschine-expansions', 'instruments']),
+    ni('komplete-15-select', 'Komplete 15 Select', ['instruments', 'bundles']),
+    ni('abbey-road-drummer-collection', 'Abbey Road Drummer Collection', ['instruments', 'drums']),
+    ni('traktor-kontrol-s4', 'Traktor Kontrol S4', ['hardware', 'instruments']),
+    ni('soniccouture-pan-drums', 'Pan Drums', ['instruments'], 'Soniccouture')
+  ];
+  const titles = shopifyCandidatesFromProducts(products, src('Native Instruments (Instruments & Effects)'), { max: 30 }).map(c => c.title).sort();
+  eq('NI instruments & effects: NI-made, no cinematic, expansions, bundles or hardware', titles, ['Guitar Rig 7 Pro', 'Kontakt 8', 'Massive X']);
+  eq('NI instruments & effects: brand is Native Instruments', shopifyCandidatesFromProducts(products, src('Native Instruments (Instruments & Effects)'), { max: 30 }).every(c => c.brand === 'Native Instruments'), true);
+
+  const pab = (handle, title, vendor, rate) => ({ handle, title, vendor, product_type: 'Plugin', tags: [], variants: [{ price: String(100 - rate), compare_at_price: '100', available: true }] });
+  const pa = [pab('bx-opto', 'bx_opto', 'Brainworx', 80), pab('spl-iron', 'SPL IRON', 'SPL', 90), pab('bx-limiter', 'bx_limiter', 'Brainworx', 70)];
+  eq('Brainworx pass: only Brainworx products, as brand Brainworx',
+    shopifyCandidatesFromProducts(pa, src('Plugin Alliance (Brainworx)'), { max: 30 }).map(c => `${c.brand}:${c.title}`), ['Brainworx:bx_opto', 'Brainworx:bx_limiter']);
+  eq('Brainworx pass: the same product from both passes is listed once',
+    dedupeCandidatesByProduct([...shopifyCandidatesFromProducts(pa, src('Plugin Alliance'), { max: 30 }), ...shopifyCandidatesFromProducts(pa, src('Plugin Alliance (Brainworx)'), { max: 30 })]).length, 3);
+}
+{
+  const at = name => src(name).max;
+  eq('sources at the brand cap read deeper than the cap (25)', ['Universal Audio', 'Spitfire Audio', 'Heavyocity', '8Dio'].map(at), [40, 40, 40, 40]);
+  eq('IK reads up to 30 a run', at('IK Multimedia'), 30);
+  eq('expansion sources read past the content cap (12)', [at('Native Instruments (Expansions)'), WOO_SOURCES[0].max], [16, 16]);
 }
 
 // --- Toontrack Store API (trimmed from the real /wp-json/wc/store/v1/products feed, 2026-12-12)

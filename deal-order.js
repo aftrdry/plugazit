@@ -17,8 +17,8 @@
   'use strict';
 
   var DEFAULT_CAPS = {
-    brandMax: 15,      // active paid deals per brand (plugins and instruments)
-    contentBrandMax: 8, // active paid sample packs / presets / expansions per brand, counted apart from its plugins
+    brandMax: 25,      // active paid deals per brand (plugins and instruments); 15 until 2026-12-21, raised so core brands show more of their catalogue
+    contentBrandMax: 12, // active paid sample packs / presets / expansions per brand, counted apart from its plugins
     freeBrandMax: 4,   // active freebies per brand
     seriesMax: 3,      // active paid deals per brand product line
     // Lines whose members are separate hardware emulations, not add-ons of one product.

@@ -27,9 +27,10 @@ const mosaic = ['Bass', 'Keys', 'Leads', 'Neon', 'Pads'].map(w => ({ brand: 'Hea
   eq('gate: the 4th says why', g.check(mosaic[3]), 'series cap 3 for Heavyocity "mosaic"');
 }
 {
-  const rows = Array.from({ length: 15 }, (_, i) => ({ brand: 'Heavyocity', title: `Line${i} Library`, is_free: false }));
+  const rows = Array.from({ length: 25 }, (_, i) => ({ brand: 'Heavyocity', title: `Line${i} Library`, is_free: false }));
   const g = createDiversityGate(rows);
-  eq('gate: brand cap counts the active rows', g.check({ brand: 'Heavyocity Media', title: 'Gravity', is_free: false }), 'brand cap 15 for Heavyocity Media');
+  eq('gate: brand cap counts the active rows', g.check({ brand: 'Heavyocity Media', title: 'Gravity', is_free: false }), 'brand cap 25 for Heavyocity Media');
+  eq('gate: 24 listed still leaves a place', createDiversityGate(rows.slice(0, 24)).check({ brand: 'Heavyocity', title: 'Gravity', is_free: false }), '');
   eq('gate: freebies have their own cap', g.check({ brand: 'Heavyocity', title: 'Foundations Piano', is_free: true }), '');
   eq('gate: other brands are not affected', g.check({ brand: 'Spitfire Audio', title: 'Albion One', is_free: false }), '');
 }
@@ -66,12 +67,12 @@ eq('inactive rows do not count', createDiversityGate([{ brand: 'A', title: 'X', 
 }
 {
   const rows = [
-    ...Array.from({ length: 16 }, (_, i) => ({ id: i + 1, brand: 'Universal Audio', title: `${"ABCDEFGHIJKLMNOP"[i]}line Comp`, discount_rate: 80, original_price: 299 })),
+    ...Array.from({ length: 26 }, (_, i) => ({ id: i + 1, brand: 'Universal Audio', title: `${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i]}line Comp`, discount_rate: 80, original_price: 299 })),
     { id: 99, brand: 'Universal Audio', title: 'Neve 1073 Preamp & EQ Collection', discount_rate: 40, original_price: 299 }
   ];
   const cut = planDiversityTrim(rows).map(p => p.row.id);
   eq('trim: brand cap keeps the Neve emulation the owner asked for', cut.includes(99), false);
-  eq('trim: brand cap trims to 15', cut.length, 2);
+  eq('trim: brand cap trims to 25', cut.length, 2);
 }
 
 // --- recommended order on the site
@@ -95,14 +96,14 @@ eq('inactive rows do not count', createDiversityGate([{ brand: 'A', title: 'X', 
 }
 {
   // Sample packs / expansions are counted apart from a brand's plugins (contentBrandMax).
-  const plugins = Array.from({ length: 15 }, (_, i) => ({ brand: 'Native Instruments', title: `Plugin${i}`, is_free: false, category: 'Synths & Instruments' }));
+  const plugins = Array.from({ length: 25 }, (_, i) => ({ brand: 'Native Instruments', title: `Plugin${i}`, is_free: false, category: 'Synths & Instruments' }));
   const g = createDiversityGate(plugins);
-  eq('content: brand cap for plugins reached', g.check({ brand: 'Native Instruments', title: 'Another Synth', is_free: false, category: 'Synths & Instruments' }), 'brand cap 15 for Native Instruments');
-  eq('content: expansions still fit beside 15 plugins', g.check({ brand: 'Native Instruments', title: 'Borough Chops (Maschine Expansion)', is_free: false, category: 'Sample Packs & Presets' }), '');
-  for (let i = 0; i < 8; i++) g.add({ brand: 'Native Instruments', title: `Pack${i} (Leap Expansion)`, is_free: false, category: 'Sample Packs & Presets' });
-  eq('content: own cap of 8', g.check({ brand: 'Native Instruments', title: 'Extra (Leap Expansion)', is_free: false, category: 'Sample Packs & Presets' }), 'content cap 8 for Native Instruments');
+  eq('content: brand cap for plugins reached', g.check({ brand: 'Native Instruments', title: 'Another Synth', is_free: false, category: 'Synths & Instruments' }), 'brand cap 25 for Native Instruments');
+  eq('content: expansions still fit beside 25 plugins', g.check({ brand: 'Native Instruments', title: 'Borough Chops (Maschine Expansion)', is_free: false, category: 'Sample Packs & Presets' }), '');
+  for (let i = 0; i < 12; i++) g.add({ brand: 'Native Instruments', title: `Pack${i} (Leap Expansion)`, is_free: false, category: 'Sample Packs & Presets' });
+  eq('content: own cap of 12', g.check({ brand: 'Native Instruments', title: 'Extra (Leap Expansion)', is_free: false, category: 'Sample Packs & Presets' }), 'content cap 12 for Native Instruments');
 }
 eq('daily seed is the local date', dailySeed(new Date(2026, 11, 9, 23, 30)), '2026-12-09');
-eq('default caps', [DEFAULT_CAPS.brandMax, DEFAULT_CAPS.freeBrandMax, DEFAULT_CAPS.seriesMax], [15, 4, 3]);
+eq('default caps', [DEFAULT_CAPS.brandMax, DEFAULT_CAPS.contentBrandMax, DEFAULT_CAPS.freeBrandMax, DEFAULT_CAPS.seriesMax], [25, 12, 4, 3]);
 
 done();
