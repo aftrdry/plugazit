@@ -592,7 +592,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
    [SECTION 05] Community, WYSIWYG Editor, Comments & Admin Panels
    ========================================================= */
 #dealsView { display: block; }
-#communityView, #adminView, #myPageView, #postWriteView, #postDetailView { display: none; }
+#communityView, #aboutView, #adminView, #myPageView, #postWriteView, #postDetailView { display: none; }
 
 .comm-card {
   background: var(--comm-surface); border: 1px solid var(--comm-line);
@@ -1331,7 +1331,37 @@ footer a:hover { text-decoration: underline; }
   .detail-top-header { flex-direction: row !important; align-items: flex-start !important; padding-right: 3rem !important; gap: 1rem !important; }
 }
 
+/* About (사이트 안내) */
+.about-wrap { max-width: 820px; margin: 0 auto; }
+.about-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.about-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin: 0.35rem 0 0.8rem; }
+.about-lead { font-size: 1rem; line-height: 1.75; color: var(--text-secondary); }
+.about-lead strong, .about-callout strong { color: var(--text-primary); }
+.about-callout { margin: 1.8rem 0 0.4rem; padding: 1.2rem 1.35rem; background: var(--card-bg); border: 1px solid var(--silver-hairline); border-left: 3px solid var(--text-primary); border-radius: 4px; }
+.about-callout h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+.about-callout p { font-size: 0.92rem; line-height: 1.7; color: var(--text-secondary); }
+.about-heading { font-size: 1.15rem; font-weight: 700; margin: 2.4rem 0 1rem; letter-spacing: -0.01em; }
+.about-glossary { display: grid; gap: 0.6rem; }
+.about-glossary > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.85rem 1rem; background: var(--card-bg); border: 1px solid var(--silver-hairline); border-radius: 4px; }
+.about-glossary dt { font-weight: 700; font-size: 0.92rem; }
+.about-glossary dd { margin: 0; font-size: 0.9rem; line-height: 1.65; color: var(--text-secondary); }
+.about-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.about-steps li { display: flex; gap: 0.95rem; align-items: flex-start; padding: 1rem; background: var(--card-bg); border: 1px solid var(--silver-hairline); border-radius: 4px; }
+.about-step-num { flex-shrink: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.88rem; border: 1px solid var(--silver-hairline-hover); }
+.about-steps strong, .about-menu-grid strong { font-size: 0.95rem; }
+.about-steps p, .about-menu-grid p { margin-top: 0.3rem; font-size: 0.88rem; line-height: 1.65; color: var(--text-secondary); }
+.about-menu-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+.about-menu-grid li { padding: 1rem; background: var(--card-bg); border: 1px solid var(--silver-hairline); border-radius: 4px; }
+.about-faq details { border-bottom: 1px solid var(--silver-hairline); padding: 0.9rem 0.2rem; }
+.about-faq summary { cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.about-faq details p { margin-top: 0.6rem; font-size: 0.88rem; line-height: 1.7; color: var(--text-secondary); }
+.about-cta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 2.4rem; }
+.about-cta .btn-buy { width: auto; padding: 0.7rem 1.5rem; }
+.about-cta .nav-btn { padding: 0.7rem 1.3rem; }
+
 @media (max-width: 768px) {
+  .about-glossary > div { grid-template-columns: 1fr; gap: 0.3rem; }
+  .about-title { font-size: 1.4rem; }
   body { padding-top: 102px !important; }
   header {
     position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important;
@@ -1513,19 +1543,20 @@ footer a:hover { text-decoration: underline; }
   .deals-pagination .page-gap { padding: 0; }
 }
 
-/* Phones: the four links and the theme toggle are spread evenly across the row. */
+/* Phones: the five links (incl. About) and the theme toggle are spread evenly across the row. */
 @media (max-width: 520px) {
-  nav { justify-content: space-between !important; gap: 0.2rem !important; }
+  nav { justify-content: space-between !important; gap: 0.15rem !important; }
   nav .toggle-switch { margin: 0 !important; }
+  .nav-tab-link, nav .social-link-btn { padding: 0.34rem 0.36rem !important; font-size: 0.76rem !important; }
 }
 
-/* Narrow phones (SE, mini): the nav row (4 links + theme toggle) must fit without clipping. */
+/* Narrow phones (SE, mini): the nav row (5 links + theme toggle) must fit without clipping. */
 @media (max-width: 380px) {
-  .nav-tab-link, nav .social-link-btn { padding: 0.32rem 0.38rem !important; font-size: 0.74rem !important; }
+  .nav-tab-link, nav .social-link-btn { padding: 0.3rem 0.28rem !important; font-size: 0.7rem !important; }
 }
 @media (max-width: 340px) {
-  nav { gap: 0.1rem !important; }
-  .nav-tab-link, nav .social-link-btn { padding: 0.3rem 0.3rem !important; font-size: 0.7rem !important; }
+  nav { gap: 0.05rem !important; }
+  .nav-tab-link, nav .social-link-btn { padding: 0.28rem 0.2rem !important; font-size: 0.64rem !important; }
 }
 
 /* Touch screens keep :hover after a tap, which left a box around the link just tapped
