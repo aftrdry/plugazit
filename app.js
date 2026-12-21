@@ -1428,6 +1428,7 @@ function setLocaleCurrency(locale, currency, el) {
   if (cluster) cluster.classList.remove('open');
 
   applyLocaleStaticUI();
+  if (typeof updateNotifBadge === 'function') updateNotifBadge();
   renderDeals();
   if (currentOpenDealId && document.getElementById('dealDetailModal')?.classList.contains('active')) {
     openDealDetailModal(currentOpenDealId, true);
@@ -2120,12 +2121,34 @@ function toggleNavMenu(id, event) {
   if (!menu) return;
   const panel = menu.querySelector('.nav-menu-panel');
   const toggle = menu.querySelector('.nav-menu-toggle');
+  // opened by hovering: a click on the button keeps it open rather than closing it under the pointer
+  if (panel && !panel.hidden && menu.matches && menu.matches(':hover')) return;
   const willOpen = !!(panel && panel.hidden);
   closeNavMenus(id);
   if (panel) panel.hidden = !willOpen;
   if (toggle) toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   menu.classList.toggle('open', willOpen);
 }
+
+// With a mouse, the menus open on hover too (a short delay on leaving lets the pointer reach the panel).
+function setupNavMenuHover() {
+  if (typeof window.matchMedia !== 'function' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('.nav-menu').forEach(menu => {
+    let closeTimer = null;
+    const setOpen = (open) => {
+      const panel = menu.querySelector('.nav-menu-panel');
+      const toggle = menu.querySelector('.nav-menu-toggle');
+      if (open) closeNavMenus(menu.id);
+      if (panel) panel.hidden = !open;
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menu.classList.toggle('open', open);
+    };
+    menu.addEventListener('mouseenter', () => { clearTimeout(closeTimer); setOpen(true); });
+    menu.addEventListener('mouseleave', () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => setOpen(false), 160); });
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNavMenuHover);
+else setupNavMenuHover();
 
 document.addEventListener('click', (e) => {
   if (!e.target.closest || !e.target.closest('.nav-menu')) closeNavMenus();
@@ -4018,6 +4041,12 @@ function updateNotifBadge() {
   const unread = commentNotifications.filter(n => new Date(n.created_at).getTime() > seenAt).length;
   badge.textContent = unread > 9 ? '9+' : String(unread);
   badge.hidden = unread === 0;
+  const btn = document.getElementById('navNotifBtn');
+  if (btn) {
+    const label = unread ? `${t('navNotif')} (${unread})` : t('navNotif');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
 }
 
 function openNotificationsModal() {
@@ -6042,6 +6071,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initScrollSpreadMotion();
   await syncFxRatesWithCache();
   applyLocaleStaticUI();
+  if (typeof updateNotifBadge === 'function') updateNotifBadge();
   setupEnhancedEditorAndEffects();
   updateSavedDealCountBadge();
   updateScrappedPostCountBadge();
