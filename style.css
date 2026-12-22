@@ -225,7 +225,7 @@ nav {
 .nav-menu-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
 .nav-caret {
   width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg); transition: transform 0.18s ease; opacity: 0.7;
+  transform: translateY(-2px) rotate(45deg); transition: transform var(--motion-quick) var(--motion-ease); opacity: 0.7;
 }
 .nav-menu.open .nav-caret { transform: translateY(1px) rotate(-135deg); }
 .nav-menu-panel {
@@ -259,7 +259,7 @@ nav {
   border-radius: 3px; transition: all 0.18s ease; white-space: nowrap; flex-shrink: 0;
 }
 .nav-btn:hover {
-  background: var(--card-hover); border-color: var(--silver-hairline-hover); transform: translateY(-1px);
+  background: var(--card-hover); border-color: var(--silver-hairline-hover);
 }
 .nav-btn.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
@@ -350,7 +350,7 @@ nav {
   font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
 }
 .cat-chip:hover {
-  background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover); transform: translateY(-1px);
+  background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover);
 }
 .cat-chip[hidden] { display: none !important; }
 .cat-chip.active {
@@ -359,7 +359,7 @@ nav {
 /* 공지사항 칩은 다른 카테고리와 똑같이 보이고, 눌렀을 때만 .active 로 강조된다 */
 .cat-chip.affiliate { margin-left: auto; border-color: var(--silver-hairline-hover); color: var(--text-primary); }
 .cat-chip.affiliate:hover {
-  background: var(--card-hover); color: var(--text-primary); border-color: var(--text-primary); transform: translateY(-1px);
+  background: var(--card-hover); color: var(--text-primary); border-color: var(--text-primary);
 }
 
 .sub-cat-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; padding: 2px 0 0 0; }
@@ -370,7 +370,7 @@ nav {
   font-family: var(--font-sans); font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all 0.18s ease;
 }
 .sub-chip:hover {
-  background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover); transform: translateY(-1px);
+  background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover);
 }
 .sub-chip.active {
   background: var(--card-hover); color: var(--text-primary); border-color: var(--silver-hairline-hover);
@@ -509,8 +509,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   display: flex; flex-direction: column; justify-content: space-between;
   cursor: pointer; position: relative; min-width: 0;
 }
-.deal-card:hover {
-  transform: translateY(-1px); background: var(--card-hover); border-color: var(--silver-hairline-hover);
+.deal-card:hover { background: var(--card-hover); border-color: var(--silver-hairline-hover);
 }
 .deals-grid.list-mode .deal-card { flex-direction: row; align-items: center; padding: 1.2rem 1.55rem; gap: 1.5rem; }
 
@@ -547,7 +546,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   transition: all 0.18s ease; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
 }
 .bookmark-toggle-btn:hover {
-  border-color: var(--silver-hairline-hover); transform: translateY(-1px);
+  border-color: var(--silver-hairline-hover);
 }
 .bookmark-toggle-btn.saved {
   background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-color);
@@ -650,7 +649,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease; white-space: nowrap;
 }
 .btn-buy:hover {
-  background: var(--accent-hover); border-color: var(--text-primary); transform: translateY(-1px);
+  background: var(--accent-hover); border-color: var(--text-primary);
 }
 .btn-buy:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
@@ -665,7 +664,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   padding: 1.3rem 1.5rem; border-radius: 10px; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.18s ease;
 }
 .comm-card:hover {
-  border-color: var(--comm-line-hover); background: var(--comm-surface-hover); transform: translateY(-1px);
+  border-color: var(--comm-line-hover); background: var(--comm-surface-hover);
 }
 .comm-card.notice-card { border-left: 3px solid var(--comm-text); background: var(--comm-surface-hover); }
 .comm-card-title {
@@ -826,7 +825,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 0.45rem;
 }
 .upvote-action-btn:hover, .upvote-action-btn.voted {
-  border-color: var(--silver-hairline-hover); color: var(--text-primary); background: var(--card-hover); transform: translateY(-1px);
+  border-color: var(--silver-hairline-hover); color: var(--text-primary); background: var(--card-hover);
 }
 
 .comm-comments-section { margin-top: 1.8rem; }
@@ -922,7 +921,6 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   border: 1px solid var(--silver-hairline-hover); background: var(--text-primary); color: var(--bg-color); cursor: pointer;
   transition: transform 0.12s ease;
 }
-.pa-audio-play:hover { transform: scale(1.05); }
 .pa-audio-play .pa-ico-pause, .pa-audio.is-playing .pa-audio-play .pa-ico-play { display: none; }
 .pa-audio.is-playing .pa-audio-play .pa-ico-pause { display: block; }
 .pa-audio-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
@@ -1004,7 +1002,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   transition: all 0.15s ease;
 }
 .editor-tool-btn:hover {
-  background: var(--card-hover); border-color: var(--silver-hairline-hover); transform: translateY(-1px);
+  background: var(--card-hover); border-color: var(--silver-hairline-hover);
 }
 .editor-tool-btn.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
@@ -1106,7 +1104,7 @@ footer a:hover { text-decoration: underline; }
   padding: 0; margin: 0; cursor: pointer; z-index: 10;
   display: inline-flex; align-items: center; justify-content: center; transition: all 0.18s ease;
 }
-.modal-close:hover { color: var(--text-primary); border-color: var(--silver-hairline-hover); transform: translateY(-1px); }
+.modal-close:hover { color: var(--text-primary); border-color: var(--silver-hairline-hover); }
 
 .modal-box.large-detail-modal > .modal-close {
   top: 2.35rem;
@@ -1140,7 +1138,7 @@ footer a:hover { text-decoration: underline; }
   border-radius: 3px; color: var(--text-primary); font-size: 0.82rem; font-weight: 500; cursor: pointer;
   white-space: nowrap !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.18s ease;
 }
-.nickname-check-btn:hover { border-color: var(--silver-hairline-hover); transform: translateY(-1px); }
+.nickname-check-btn:hover { border-color: var(--silver-hairline-hover); }
 
 .find-auth-links { display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 0.75rem; }
 .find-auth-links a { color: var(--text-secondary); text-decoration: none; }
@@ -1170,7 +1168,7 @@ footer a:hover { text-decoration: underline; }
   text-decoration: none; white-space: nowrap; transition: all 0.18s ease;
 }
 .youtube-search-link-btn:hover {
-  background: var(--card-hover); transform: translateY(-1px);
+  background: var(--card-hover);
 }
 
 .detail-top-header {
@@ -1301,7 +1299,7 @@ footer a:hover { text-decoration: underline; }
   pointer-events: none;
   transform: translateY(8px);
   transform-origin: bottom right;
-  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
+  transition: opacity var(--motion-quick) var(--motion-ease), transform var(--motion-calm) var(--motion-ease), visibility var(--motion-quick) var(--motion-ease);
 }
 
 .floating-action-cluster.open .locale-spread-menu {
@@ -1369,7 +1367,6 @@ footer a:hover { text-decoration: underline; }
   background: var(--card-hover);
   border-color: var(--silver-hairline-hover);
   opacity: 1;
-  transform: translateY(-1px);
 }
 
 .scroll-to-top-fab {
@@ -1393,10 +1390,8 @@ footer a:hover { text-decoration: underline; }
   background: var(--card-hover);
   border-color: var(--silver-hairline-hover);
   opacity: 1;
-  transform: translateY(-1px);
 }
 .scroll-to-top-fab:active {
-  transform: translateY(0) scale(0.97);
 }
 .floating-action-cluster:not(.show-scroll-top) .scroll-to-top-fab {
   display: none;
@@ -1620,7 +1615,6 @@ footer a:hover { text-decoration: underline; }
 
 .deal-card.motion-spread-item:hover,
 .comm-card.motion-spread-item:hover {
-  transform: translate3d(0, -3px, 0) scale(1.006);
   border-color: var(--silver-hairline-hover);
   background: var(--card-hover);
 }
@@ -1762,4 +1756,65 @@ footer a:hover { text-decoration: underline; }
   .header-top-right .notif-nav-btn { width: 28px !important; padding: 0 !important; }
   .header-top-right .notif-bell { width: 15px; height: 15px; }
   .header-top-right .notif-count-badge { top: -6px; right: -7px; min-width: 13px; height: 13px; font-size: 9px; padding: 0 3px; }
+}
+
+/* =========================================================
+   Soft click motion: one timing system for the whole site, iOS-like and without bounce.
+   Every motion uses the same curve and one of two durations:
+     --motion-quick (0.36s): a control sinking under a press, hover colour changes, popups closing
+     --motion-calm  (0.75s): a control settling back, pages, lists and popups rising in
+   Moving things only fade and slide (no scaling of text blocks), and every motion ends at
+   transform: none, so text and images settle back onto whole pixels and stay sharp.
+   ========================================================= */
+:root {
+  --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1); /* gentle start, unhurried settle, no overshoot */
+  /* Rising in: eases into motion instead of jumping off the start (about 8% of the way after the
+     first tenth, against 27% for --motion-ease), then settles just as calmly. */
+  --motion-rise: cubic-bezier(0.3, 0.1, 0.2, 1);
+  --motion-quick: 0.36s;
+  --motion-calm: 0.75s;
+}
+@keyframes softEnter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes softOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes softOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes softModalIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes softModalOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+
+.soft-enter { animation: softEnter var(--motion-calm) var(--motion-rise) both; }
+
+.modal-overlay.active { animation: softOverlayIn var(--motion-calm) var(--motion-rise) backwards; }
+.modal-overlay.active > .modal-box { animation: softModalIn var(--motion-calm) var(--motion-rise) backwards; }
+.modal-overlay.is-closing {
+  display: flex;
+  pointer-events: none;
+  animation: softOverlayOut var(--motion-quick) var(--motion-ease) both;
+}
+.modal-overlay.is-closing > .modal-box { animation: softModalOut var(--motion-quick) var(--motion-ease) both; }
+
+/* Hover and state changes (colour, border, background) on every control share the same timing,
+   so nothing on the site reacts faster than the rest. Cards keep their slower scroll rise. */
+:is(button, a, [role="button"], [onclick], .cat-chip, .sub-chip, .deal-card, .comm-card, input, select, textarea):not(.motion-spread-item):not([class*="plugazit-flower"]) {
+  transition-duration: var(--motion-quick) !important;
+  transition-timing-function: var(--motion-ease) !important;
+}
+.nav-menu-panel:not([hidden]) { animation: softEnter var(--motion-calm) var(--motion-rise) backwards; }
+.deal-card .plugin-img-wrapper img { transition: transform var(--motion-calm) var(--motion-ease) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .soft-enter,
+  .modal-overlay.active,
+  .modal-overlay.active > .modal-box,
+  .modal-overlay.is-closing,
+  .modal-overlay.is-closing > .modal-box,
+  .nav-menu-panel:not([hidden]) { animation: none !important; }
+  .modal-overlay.is-closing { display: none; }
 }
