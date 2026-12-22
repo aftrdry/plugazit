@@ -15,7 +15,6 @@
   const NO_PRESS = 'input, select, textarea, label, [contenteditable="true"]';
 
   let observer = null;
-  let pending = [];
   let flushTimer = 0;
 
   function reduced() { return !!(reduceMotion && reduceMotion.matches); }
@@ -122,9 +121,15 @@
       el.tagName !== 'MAIN' && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' &&
       isShown(el) &&
       !el.closest(SKIP) &&
+      !el.closest('.soft-enter') &&
       !(el.parentElement && el.parentElement.closest(CONTROL)) &&
       !el.matches(CONTROL)
     );
+  }
+
+  function reveal(records) {
+    if (!records || !records.length) return;
+    topMost(collect(records)).forEach(enter);
   }
 
   function topMost(els) {
@@ -152,11 +157,9 @@
   function flush() {
     flushTimer = 0;
     if (!observer) return;
-    const records = pending.concat(observer.takeRecords());
+    reveal(observer.takeRecords());
     observer.disconnect();
-    pending = [];
     applyPress();
-    topMost(collect(records)).forEach(enter);
   }
 
   function begin(event) {
@@ -170,8 +173,9 @@
     const control = event.type === 'click' ? pressable(target) : null;
     clickedScale = control ? currentScale(control) : 1;
 
-    if (!observer) observer = new MutationObserver(list => { pending.push(...list); });
-    pending = [];
+    // Handled in the observer's own callback, which runs right after the click's handlers and
+    // before the browser paints: new content never shows for a frame before it starts rising.
+    if (!observer) observer = new MutationObserver(reveal);
     observer.observe(document.body, {
       subtree: true, childList: true,
       attributes: true, attributeFilter: ['style', 'hidden'], attributeOldValue: true

@@ -1601,6 +1601,8 @@ footer a:hover { text-decoration: underline; }
     background-color 0.3s ease;
 }
 
+.motion-spread-item.motion-spread-prime { transition: none !important; }
+
 .deal-card.motion-spread-item,
 .comm-card.motion-spread-item {
   box-shadow:
