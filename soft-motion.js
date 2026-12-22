@@ -33,22 +33,47 @@
     if (typeof window.softEnter === 'function') window.softEnter(el);
   }
 
-  const PRESS_CLASSES = ['soft-press', 'soft-pressing', 'soft-release'];
-  let held = null;      // the control under a finger or mouse button right now
+  // Same timing as --motion-quick, --motion-calm and --motion-ease in style.css.
+  const QUICK = 300;
+  const CALM = 600;
+  const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  let held = null;        // the control under a finger or mouse button right now
   let lastPointer = null; // the control the last pointer press started on
+  let clickedScale = 1;   // how far the clicked control had sunk when its click fired
 
-  function setPressScale(el) {
+  function pressScale(el) {
     const w = el.getBoundingClientRect().width;
     // Big things (cards, rows) sink less than small buttons and chips.
-    el.style.setProperty('--soft-press-scale', w > 320 ? '0.992' : w > 160 ? '0.982' : '0.97');
+    return w > 320 ? 0.992 : w > 160 ? 0.982 : 0.97;
   }
 
-  function playPress(el, cls) {
-    if (!el || !el.isConnected) return;
-    setPressScale(el);
-    el.classList.remove(...PRESS_CLASSES);
-    void el.offsetWidth;
-    el.classList.add(cls);
+  function currentScale(el) {
+    const n = parseFloat(getComputedStyle(el).scale);
+    return Number.isFinite(n) ? n : 1;
+  }
+
+  // The press runs on the Web Animations API, always starting from where the control is now,
+  // so a quick tap never jumps to the pressed size and back.
+  function animateScale(el, from, to, duration, hold) {
+    if (!el || !el.isConnected || typeof el.animate !== 'function') return;
+    if (el._softPress) el._softPress.cancel();
+    const anim = el.animate([{ scale: String(from) }, { scale: String(to) }],
+      { duration, easing: EASE, fill: hold ? 'forwards' : 'none' });
+    el._softPress = anim;
+    anim.onfinish = () => { if (!hold && el._softPress === anim) el._softPress = null; };
+  }
+
+  function sink(el) { animateScale(el, currentScale(el), pressScale(el), QUICK, true); }
+  function settle(el, from) { animateScale(el, from == null ? currentScale(el) : from, 1, CALM, false); }
+  function pulse(el) {
+    if (!el || !el.isConnected || typeof el.animate !== 'function') return;
+    if (el._softPress) el._softPress.cancel();
+    const s = String(pressScale(el));
+    el._softPress = el.animate([
+      { scale: '1', easing: EASE },
+      { scale: s, offset: QUICK / (QUICK + CALM), easing: EASE },
+      { scale: '1' }
+    ], { duration: QUICK + CALM });
   }
 
   function pressable(target) {
@@ -106,23 +131,31 @@
     return els.filter(el => !els.some(other => other !== el && other.contains(el)));
   }
 
-  function flush(control) {
+  // Runs right after the click's own handlers, before the next paint, so a control that the
+  // click redrew never shows one frame at full size.
+  let pendingControl = null;
+  function applyPress() {
+    const control = pendingControl;
+    pendingControl = null;
+    if (control) {
+      if (control === lastPointer && control.isConnected) {
+        // Pressed with a pointer: it is already settling back from the release.
+      } else if (control === lastPointer) {
+        settle(twinOf(control), clickedScale); // the click redrew it: the new twin carries on settling
+      } else {
+        pulse(twinOf(control)); // keyboard or script click
+      }
+    }
+    lastPointer = null;
+  }
+
+  function flush() {
     flushTimer = 0;
     if (!observer) return;
     const records = pending.concat(observer.takeRecords());
     observer.disconnect();
     pending = [];
-    if (control) {
-      if (control === lastPointer && control.isConnected) {
-        // Pressed with a pointer: it is already settling back from the release.
-      } else if (control === lastPointer) {
-        // The click redrew the control: let its new twin settle back from the pressed size.
-        playPress(twinOf(control), 'soft-release');
-      } else {
-        playPress(twinOf(control), 'soft-press'); // keyboard or script click: one slow press
-      }
-    }
-    lastPointer = null;
+    applyPress();
     topMost(collect(records)).forEach(enter);
   }
 
@@ -132,9 +165,10 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target || target.closest('[class*="plugazit-flower"]')) return;
 
-    if (flushTimer) { clearTimeout(flushTimer); flush(null); }
+    if (flushTimer) { clearTimeout(flushTimer); flush(); }
 
     const control = event.type === 'click' ? pressable(target) : null;
+    clickedScale = control ? currentScale(control) : 1;
 
     if (!observer) observer = new MutationObserver(list => { pending.push(...list); });
     pending = [];
@@ -143,31 +177,28 @@
       attributes: true, attributeFilter: ['style', 'hidden'], attributeOldValue: true
     });
     // Runs after every handler of this click (and their quick follow-ups) has finished.
-    flushTimer = setTimeout(() => flush(control), 0);
+    pendingControl = control;
+    flushTimer = setTimeout(flush, 0);
   }
 
   document.addEventListener('click', begin, true);
   document.addEventListener('change', begin, true);
+  document.addEventListener('click', applyPress, false);
   document.addEventListener('pointerdown', (e) => {
     if (reduced() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const control = pressable(e.target);
     lastPointer = control;
     if (!control) return;
     held = control;
-    playPress(control, 'soft-pressing');
+    sink(control);
   }, true);
   function release() {
     if (!held) return;
     const el = held;
     held = null;
-    if (el.isConnected && el.classList.contains('soft-pressing')) playPress(el, 'soft-release');
+    if (el.isConnected) settle(el);
   }
   document.addEventListener('pointerup', release, true);
   document.addEventListener('pointercancel', release, true);
   window.addEventListener('blur', release);
-  document.addEventListener('animationend', (e) => {
-    if ((e.animationName === 'softPress' || e.animationName === 'softPressOut') && e.target.classList) {
-      e.target.classList.remove('soft-press', 'soft-release');
-    }
-  });
 })();
