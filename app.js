@@ -3250,8 +3250,13 @@ function renderDeals() {
   if (currentAisle) filtered = filtered.filter(d => getDealPlace(d).aisle === currentAisle);
   if (currentShelf) filtered = filtered.filter(d => getDealPlace(d).shelf === currentShelf);
   if (searchKeyword !== '') {
-    filtered = filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword) || String(d.filmTag || '').toLowerCase().includes(searchKeyword)
-      || getDealPlaceLabels(d).join(' ').toLowerCase().includes(searchKeyword));
+    // Korean queries also find English names by meaning and sound ("세럼", "스핏파이어", "무료 피아노"); see deal-search.js.
+    const dealSearch = window.PlugAzitSearch;
+    const searchFields = d => ({ brand: d.brand, title: d.title, extra: [d.sub, d.filmTag || '', getDealPlaceLabels(d).join(' ')].join(' ') });
+    filtered = dealSearch
+      ? dealSearch.filterList(filtered, searchKeyword, searchFields)
+      : filtered.filter(d => d.brand.toLowerCase().includes(searchKeyword) || d.title.toLowerCase().includes(searchKeyword) || d.sub.toLowerCase().includes(searchKeyword) || String(d.filmTag || '').toLowerCase().includes(searchKeyword)
+        || getDealPlaceLabels(d).join(' ').toLowerCase().includes(searchKeyword));
   }
 
   filtered.sort((a, b) => {
