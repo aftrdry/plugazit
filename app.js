@@ -2011,7 +2011,7 @@ const PAGE_VIEW_IDS = {
   deals: 'dealsView', community: 'communityView', about: 'aboutView', admin: 'adminView',
   mypage: 'myPageView', postWrite: 'postWriteView', postDetail: 'postDetailView'
 };
-const MODAL_CLOSE_MS = 200;
+const MODAL_CLOSE_MS = 320;
 
 function softEnter(el) {
   if (!el) return;

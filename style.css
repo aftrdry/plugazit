@@ -1739,33 +1739,34 @@ footer a:hover { text-decoration: underline; }
    instead of snapping in, so a click reads as a calm change.
    ========================================================= */
 :root {
-  --soft-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --soft-ease: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-style: quick start, long calm settle, no overshoot */
+  --soft-ease-out: cubic-bezier(0.4, 0, 0.6, 1);
 }
 @keyframes softEnter {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
   to { opacity: 1; transform: none; }
 }
 @keyframes softOverlayIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes softOverlayOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes softModalIn {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 @keyframes softModalOut {
   from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+  to { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.99); }
 }
 
-.soft-enter { animation: softEnter 0.42s var(--soft-ease) both; }
+.soft-enter { animation: softEnter 0.62s var(--soft-ease) both; }
 
-.modal-overlay.active { animation: softOverlayIn 0.26s ease-out both; }
-.modal-overlay.active > .modal-box { animation: softModalIn 0.36s var(--soft-ease) both; }
+.modal-overlay.active { animation: softOverlayIn 0.42s var(--soft-ease-out) both; }
+.modal-overlay.active > .modal-box { animation: softModalIn 0.58s var(--soft-ease) both; }
 .modal-overlay.is-closing {
   display: flex;
   pointer-events: none;
-  animation: softOverlayOut 0.2s ease-in both;
+  animation: softOverlayOut 0.32s var(--soft-ease-out) both;
 }
-.modal-overlay.is-closing > .modal-box { animation: softModalOut 0.2s ease-in both; }
+.modal-overlay.is-closing > .modal-box { animation: softModalOut 0.32s var(--soft-ease-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .soft-enter,
@@ -1776,14 +1777,25 @@ footer a:hover { text-decoration: underline; }
   .modal-overlay.is-closing { display: none; }
 }
 
-/* Press: a light dip in scale on the clicked control. `scale` stacks on top of any transform
-   the control already has, so hover lifts and layout transforms are left as they are. */
+/* Press, iOS-style: the control sinks a little while the finger is down and settles back slowly
+   on release, with no bounce. `scale` stacks on top of any transform the control already has,
+   so hover lifts and layout transforms are left as they are. */
+@keyframes softPressIn {
+  from { scale: 1; }
+  to { scale: var(--soft-press-scale, 0.97); }
+}
+@keyframes softPressOut {
+  from { scale: var(--soft-press-scale, 0.97); }
+  to { scale: 1; }
+}
 @keyframes softPress {
   0% { scale: 1; }
-  35% { scale: var(--soft-press-scale, 0.95); }
+  30% { scale: var(--soft-press-scale, 0.97); }
   100% { scale: 1; }
 }
-.soft-press { animation: softPress 0.34s var(--soft-ease); }
+.soft-pressing { animation: softPressIn 0.24s var(--soft-ease-out) forwards; }
+.soft-release { animation: softPressOut 0.6s var(--soft-ease); }
+.soft-press { animation: softPress 0.7s var(--soft-ease); }
 @media (prefers-reduced-motion: reduce) {
-  .soft-press { animation: none !important; }
+  .soft-press, .soft-pressing, .soft-release { animation: none !important; }
 }

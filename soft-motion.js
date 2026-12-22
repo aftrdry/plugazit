@@ -1,6 +1,6 @@
 /* =========================================================
    Soft click motion for every control on the site.
-   - The pressed control gives a short, soft press (a light dip in scale).
+   - The pressed control sinks a little while held and settles back slowly on release (iOS-like).
    - Whatever a click or a select change reveals or redraws (tab panels, sub-category rows,
      lists, menus, counts) eases in instead of snapping in.
    Pages, popups and the deal list also get their own motion from app.js and style.css.
@@ -33,14 +33,30 @@
     if (typeof window.softEnter === 'function') window.softEnter(el);
   }
 
-  function press(el) {
-    if (!el || !el.isConnected) return;
+  const PRESS_CLASSES = ['soft-press', 'soft-pressing', 'soft-release'];
+  let held = null;      // the control under a finger or mouse button right now
+  let lastPointer = null; // the control the last pointer press started on
+
+  function setPressScale(el) {
     const w = el.getBoundingClientRect().width;
-    // Big things (cards, rows) dip less than small buttons and chips.
-    el.style.setProperty('--soft-press-scale', w > 320 ? '0.988' : w > 160 ? '0.975' : '0.95');
-    el.classList.remove('soft-press');
+    // Big things (cards, rows) sink less than small buttons and chips.
+    el.style.setProperty('--soft-press-scale', w > 320 ? '0.992' : w > 160 ? '0.982' : '0.97');
+  }
+
+  function playPress(el, cls) {
+    if (!el || !el.isConnected) return;
+    setPressScale(el);
+    el.classList.remove(...PRESS_CLASSES);
     void el.offsetWidth;
-    el.classList.add('soft-press');
+    el.classList.add(cls);
+  }
+
+  function pressable(target) {
+    if (!(target instanceof Element) || target.closest('[class*="plugazit-flower"]')) return null;
+    const control = target.closest(CONTROL);
+    if (!control || control.matches(NO_PRESS) || control.closest(NO_PRESS)) return null;
+    if (control.closest(SKIP) && !control.closest('.modal-box')) return null;
+    return control;
   }
 
   // A click handler often redraws the bar it sits in, so the pressed button may be replaced
@@ -96,7 +112,17 @@
     const records = pending.concat(observer.takeRecords());
     observer.disconnect();
     pending = [];
-    if (control) press(twinOf(control));
+    if (control) {
+      if (control === lastPointer && control.isConnected) {
+        // Pressed with a pointer: it is already settling back from the release.
+      } else if (control === lastPointer) {
+        // The click redrew the control: let its new twin settle back from the pressed size.
+        playPress(twinOf(control), 'soft-release');
+      } else {
+        playPress(twinOf(control), 'soft-press'); // keyboard or script click: one slow press
+      }
+    }
+    lastPointer = null;
     topMost(collect(records)).forEach(enter);
   }
 
@@ -108,11 +134,7 @@
 
     if (flushTimer) { clearTimeout(flushTimer); flush(null); }
 
-    let control = event.type === 'click' ? target.closest(CONTROL) : null;
-    if (control && (control.matches(NO_PRESS) || control.closest(SKIP + ', ' + NO_PRESS))) {
-      // A popup's own buttons still press; only the overlay backdrop and form fields don't.
-      control = control.closest('.modal-box') && !control.matches(NO_PRESS) ? control : null;
-    }
+    const control = event.type === 'click' ? pressable(target) : null;
 
     if (!observer) observer = new MutationObserver(list => { pending.push(...list); });
     pending = [];
@@ -126,7 +148,26 @@
 
   document.addEventListener('click', begin, true);
   document.addEventListener('change', begin, true);
+  document.addEventListener('pointerdown', (e) => {
+    if (reduced() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const control = pressable(e.target);
+    lastPointer = control;
+    if (!control) return;
+    held = control;
+    playPress(control, 'soft-pressing');
+  }, true);
+  function release() {
+    if (!held) return;
+    const el = held;
+    held = null;
+    if (el.isConnected && el.classList.contains('soft-pressing')) playPress(el, 'soft-release');
+  }
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+  window.addEventListener('blur', release);
   document.addEventListener('animationend', (e) => {
-    if (e.animationName === 'softPress' && e.target.classList) e.target.classList.remove('soft-press');
+    if ((e.animationName === 'softPress' || e.animationName === 'softPressOut') && e.target.classList) {
+      e.target.classList.remove('soft-press', 'soft-release');
+    }
   });
 })();
