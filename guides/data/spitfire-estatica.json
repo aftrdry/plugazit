@@ -1,0 +1,31 @@
+{
+ "key": "spitfire-estatica",
+ "brand": "Spitfire Audio",
+ "title": "Mabe Fratti and Concepción Huerta — Estática",
+ "updated": "2026-12-22",
+ "summary": "첼리스트·작곡가 Mabe Fratti와 사운드 아티스트 Concepción Huerta가 만든 사운드스케이프예요. 독특한 첼로 주법, 아날로그 신스, 보컬 패드를 페달과 테이프로 가공했어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire 전용 플러그인으로 나온 제품이고, 제품 페이지에는 지금 Splice INSTRUMENT에서도 새 레이어 프리셋 5개와 함께 쓸 수 있다고 나와요. 구매 시 어떤 앱으로 받는지는 제품 페이지를 확인하세요.",
+    "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+   ]
+  },
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "몽환적인 소리부터 불안하고 공격적인 분위기까지 대비가 큰 소리들이에요.",
+    "소리를 다듬는 컨트롤이 함께 들어 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/estatica"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-estatica.pdf"
+}

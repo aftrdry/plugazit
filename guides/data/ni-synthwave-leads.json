@@ -1,0 +1,23 @@
+{
+ "key": "ni-synthwave-leads",
+ "brand": "Native Instruments",
+ "title": "Synthwave Leads",
+ "updated": "2026-12-22",
+ "summary": "80년대 신스 느낌의 굵직한 리드 사운드를 담은 Massive X 확장팩이에요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Massive X 확장팩이라 Massive X가 필요해요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/synthwave-leads"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-synthwave-leads.pdf"
+}

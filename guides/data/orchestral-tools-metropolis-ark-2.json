@@ -1,0 +1,37 @@
+{
+ "key": "orchestral-tools-metropolis-ark-2",
+ "brand": "Orchestral Tools",
+ "title": "Metropolis Ark 2",
+ "updated": "2026-12-22",
+ "summary": "낮은 다이내믹에서 나오는 어둡고 깊은 오케스트라 텍스처에 집중한 Orchestral Tools 라이브러리예요.",
+ "sections": [
+  {
+   "heading": "구성 (NI 제품 페이지 기준)",
+   "items": [
+    "깊고 넓고 낮은 주법을 담은 대규모 현, 금관, 목관 섹션.",
+    "남성 합창과 여성·어린이 합창.",
+    "다운로드 용량: 53.73GB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/metropolis-ark-2"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/orchestral-tools-metropolis-ark-2.pdf"
+}

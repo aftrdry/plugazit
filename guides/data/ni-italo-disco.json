@@ -1,0 +1,38 @@
+{
+ "key": "ni-italo-disco",
+ "brand": "Native Instruments",
+ "title": "Italo Disco",
+ "updated": "2026-12-22",
+ "summary": "이탈로 디스코 스타일의 Leap 확장팩이에요. 루프 153개와 원샷 7개가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "루프: 드럼 56, 신스 기타 37, 퍼커션 17, 베이스 12, 신스 패드 7, 브라스 6, 신스 리드 5, 보컬 5, 스트링·기타·말렛·효과음 각 2.",
+    "원샷: 드럼 5, 효과음 2.",
+    "다운로드 용량: 386MB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt 8 또는 무료 Kontakt 8 Player의 Leap에서 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt 8 Player User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/italo-disco"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-italo-disco.pdf"
+}

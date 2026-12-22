@@ -1,0 +1,39 @@
+{
+ "key": "heavyocity-sonara",
+ "brand": "Heavyocity",
+ "title": "Sonara",
+ "updated": "2026-12-22",
+ "summary": "리듬 페달, 멜로디 프레이즈, 다이내믹 텍스처 등 친밀한 보컬 연주를 담은 보컬 악기 'Voices In Motion'이에요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 7.10.6 이상",
+    "디스크 6.3GB (압축 해제 8.9GB)"
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "Sonara Designers: Mixer, Macro Control(Envelope, Tone, Drive, Motion, Space), Macro Sequencer, Browser, Perform(WAVE·SEQ 모드), Master FX",
+    "Sonara Menu: 메뉴형 브라우저와 Macro Control"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Sonara User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Sonara_UserManual.pdf",
+   "lang": "en",
+   "pages": 28,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/sonara"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-sonara.pdf"
+}

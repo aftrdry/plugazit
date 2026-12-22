@@ -1,0 +1,29 @@
+{
+ "key": "ni-borough-chops",
+ "brand": "Native Instruments",
+ "title": "Borough Chops",
+ "updated": "2026-12-22",
+ "summary": "90년대 뉴욕 이스트코스트 붐뱁 스타일의 Maschine 확장팩이에요. 묵직한 드럼, 펑키한 베이스, 겹겹이 쌓인 건반 소리를 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Maschine 킷 50개, Battery 킷 56개, Massive 프리셋 5개, 루프 290개, 원샷 480개."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Maschine 콘텐츠는 최신 Maschine 소프트웨어가 필요해요. 루프와 샘플은 WAV로 들어 있어 어떤 DAW에서도 쓸 수 있어요(Maschine 확장팩 공통 안내 기준)."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/borough-chops"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-borough-chops.pdf"
+}

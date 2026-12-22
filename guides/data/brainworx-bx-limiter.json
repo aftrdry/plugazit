@@ -1,0 +1,32 @@
+{
+ "key": "brainworx-bx-limiter",
+ "brand": "Brainworx",
+ "title": "bx_limiter",
+ "updated": "2026-12-22",
+ "summary": "마스터 버스가 아니라 개별 채널과 스템(버스)에 쓰도록 만든 저지연 리미터예요. 미리 피크를 정리해 마지막 마스터링 리미터의 부담을 줄여줘요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "리미터에 포화(새츄레이션)를 더해 소리를 묶어줘요.",
+    "Channel Link: 두 채널을 함께 리미팅하는 Linked와 넘친 채널만 리미팅하는 Off 사이를 섞어요. 50%면 오른쪽만 넘었을 때 왼쪽은 절반만큼 줄어요.",
+    "기본 사용: Threshold를 내려 피크를 막거나, 출력 레벨을 최대로 끌어올려요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_limiter Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_limiter/bx_limiter_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_limiter"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-limiter.pdf"
+}

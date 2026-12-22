@@ -1,0 +1,250 @@
+{
+  "brand": "Brainworx",
+  "updated": "2026-12-22",
+  "guides": [
+    { "key": "brainworx-bx-digital-v3", "ids": [479], "title": "bx_digital V3",
+      "summary": "상용 플러그인 중 처음 나온 Mid/Side EQ로 알려진 bx_digital의 세 번째 버전이에요. 색채보다 투명함을 목표로 한 11밴드 믹싱·마스터링 EQ예요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "11밴드 풀 파라메트릭 EQ. 듀얼 모노, 스테레오, M/S 모드로 쓸 수 있어요.",
+          "Stereo Width, M/S 디코더, 저역을 모노로 모아주는 Mono Maker.",
+          "Bass / Presence Shifter: 인접한 대역을 반대로 올리고 내려서, 예컨대 저역 펀치는 키우고 탁한 중저역은 줄여줘요.",
+          "V3 추가 기능: Dynamic EQ 모듈(기존 디에서를 대체), API 방식 Proportional Q, 노치 필터, 확장된 고역 밴드.",
+          "마스터링용 모니터링·미터링 기능."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_digital V3 Manual", "url": "https://files.plugin-alliance.com/products/bx_digital_v3/bx_digital_v3_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_digital-v3" }] },
+    { "key": "brainworx-bx-xl-v3", "ids": [480], "title": "bx_XL V3",
+      "summary": "Mid/Side 기술로 소리를 나눠 각각 리미팅하는 마스터링 리미터예요. 크게 만들면서도 선명함과 펀치를 지키는 것이 목표예요.",
+      "sections": [
+        { "heading": "작동 방식", "items": [
+          "Mid 신호를 저역·고역 두 밴드로 나눠 Mid-Low, Mid-High, Side 세 채널을 따로 리미팅해요.",
+          "Crossover Frequency로 Mid-Low와 Mid-High의 경계를 정해요. 킥만 따로 리미팅할 수 있어서 댄스, 랩, 테크노, 록처럼 저역이 중요한 장르에 유용해요.",
+          "세 채널을 다시 합친 뒤 True Peak 리미터를 한 번 더 거쳐 총 4단계로 리미팅해요.",
+          "XL 노브: 3차·5차 배음을 더해 따뜻함과 체감 음량을 높여요. 앨리어싱을 막는 필터링이 들어가 있어요.",
+          "3밴드 사이코어쿠스틱 라우드니스 맥시마이저, Mid/Side 개별 모니터링 등 마스터링용 기능."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_XL V3 Manual", "url": "https://files.plugin-alliance.com/products/bx_xl_v3/bx_xl_v3_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_xl-v3" }] },
+    { "key": "brainworx-bx-townhouse-buss-compressor", "ids": [481], "title": "bx_townhouse Buss Compressor",
+      "summary": "1978년 런던 Townhouse 스튜디오 엔지니어들이 SSL 콘솔 부품으로 직접 만든 단 하나뿐인 버스 컴프레서를 재현했어요. 일반적인 브리티시 콘솔 버스 컴프레서보다 조금 더 색채가 있는 믹스 버스용 컴프레서예요.",
+      "sections": [
+        { "heading": "배경", "items": [
+          "당시 SSL은 콘솔의 센터 섹션 컴프레서를 단품으로 팔지 않아서, Townhouse가 부품을 사서 SSL 회로도를 바탕으로 직접 만들었어요.",
+          "제품 페이지에 따르면 다른 플러그인은 대부분 G 시리즈 버전을 모델링했지만, 이 제품은 초기 SSL 버스 컴프레서 사운드를 목표로 원본 회로에 독점 접근해 만들었어요.",
+          "제품 페이지는 Queen, Sting, Muse, Oasis, Coldplay 등이 이 장비를 썼다고 소개해요."
+        ]},
+        { "heading": "쓰는 곳", "items": [
+          "믹스 버스, 드럼 버스 등 여러 트랙을 한데 묶을 때."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_townhouse Buss Compressor Manual", "url": "https://files.plugin-alliance.com/products/bx_townhouse_buss_compressor/bx_townhouse_buss_compressor_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_townhouse-buss-compressor" }] },
+    { "key": "brainworx-bx-limiter-true-peak", "ids": [482], "title": "bx_limiter True Peak",
+      "summary": "처음부터 True Peak 리미터로 설계한 Brainworx의 리미터예요. 인터샘플 피크를 없애면서도 저역이 흔들리거나 스테레오 이미지가 망가지는 문제를 줄이는 것이 목표예요.",
+      "sections": [
+        { "heading": "핵심 기술", "items": [
+          "Selective Oversampling(SOS): 오버샘플링이 실제로 도움이 되는 부분에만 적용해요.",
+          "Advanced Look-Ahead: 빠르고 정확하게 피크를 잡아 저역과 스테레오 이미지를 지켜요.",
+          "라우드니스 목표치를 맞추면서 왜곡을 일으키는 인터샘플 피크를 남기지 않아요.",
+          "제품 페이지에 따르면 2년간 개발했고 마스터링 엔지니어들의 의견을 반영했어요. 마무리 보정용 추가 컨트롤도 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_limiter True Peak Manual", "url": "https://files.plugin-alliance.com/products/bx_limiter_true_peak/bx_limiter_true_peak_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_limiter-true-peak" }] },
+    { "key": "brainworx-bx-2098-eq", "ids": [483], "title": "bx_2098 EQ",
+      "summary": "Neve가 설계한 Amek 9098 EQ를 모델링하고 Brainworx의 TMT와 M/S 처리를 더한 EQ예요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "TMT: 서로 다른 20개 채널 모델을 믹스 전체에 쓸 수 있어요. 스테레오 인스턴스에 서로 다른 모델을 걸면 폭이 넓어져요.",
+          "M/S 처리: Mid와 Side를 따로 EQ하고, Mono Maker로 저역을 가운데로 모을 수 있어요.",
+          "THD: 원본 회로처럼 조절된 왜곡을 더해요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_2098-eq" }] },
+    { "key": "brainworx-bx-opto", "ids": [484], "title": "bx_opto",
+      "summary": "여러 전설적인 광학(옵토) 컴프레서의 특징을 한 화면에 모은 플러그인이에요. 따뜻하고 열린 소리로 보컬, 어쿠스틱 기타, 드럼 버스, 믹스 버스에 잘 맞아요.",
+      "sections": [
+        { "heading": "특징", "items": [
+          "광학 컴프레서답게 어택이 비교적 느려서 디테일과 발음을 살리며 묶어줘요.",
+          "포토셀처럼 쌓인 '열'에 따라 어택·릴리즈가 변해요. 스네어 같은 짧은 소리엔 빠르게, 베이스 같은 지속음엔 느리게 반응해요.",
+          "Speed 노브: 많은 광학 컴프레서에 없는 릴리즈 조절 기능이에요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_opto Manual", "url": "https://files.plugin-alliance.com/products/bx_opto_pedal/bx_opto_pedal_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_opto" }] },
+    { "key": "brainworx-bx-hybrid-v2", "ids": [485], "title": "bx_hybrid V2",
+      "summary": "아날로그 필터 소리와 디지털 작업 흐름을 합친 11밴드 믹싱·마스터링 EQ예요. 44.1/48kHz 세션에서도 26kHz까지 아티팩트 없이 EQ할 수 있다고 소개해요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "11밴드: 셸빙, 하이패스·로우패스, Q 조절이 되는 노치, 피크 밴드.",
+          "Bass / Presence Shifter: 제품 페이지는 킥에는 Bass Shift, 어쿠스틱 기타나 여성 보컬에는 Presence Shift를 권해요.",
+          "Auto Solo Mode로 밴드 하나만 들어볼 수 있어요.",
+          "모노 버전과 스테레오 버전이 있고, 스테레오 버전엔 M/S Stereo Width와 Mono Maker가 있어요.",
+          "AVID ICON 센터 섹션 EQ에 매핑돼요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_hybrid V2 Manual", "url": "https://files.plugin-alliance.com/products/bx_hybrid_v2/bx_hybrid_v2_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_hybrid-v2" }] },
+    { "key": "brainworx-bx-limiter", "ids": [486], "title": "bx_limiter",
+      "summary": "마스터 버스가 아니라 개별 채널과 스템(버스)에 쓰도록 만든 저지연 리미터예요. 미리 피크를 정리해 마지막 마스터링 리미터의 부담을 줄여줘요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "리미터에 포화(새츄레이션)를 더해 소리를 묶어줘요.",
+          "Channel Link: 두 채널을 함께 리미팅하는 Linked와 넘친 채널만 리미팅하는 Off 사이를 섞어요. 50%면 오른쪽만 넘었을 때 왼쪽은 절반만큼 줄어요.",
+          "기본 사용: Threshold를 내려 피크를 막거나, 출력 레벨을 최대로 끌어올려요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_limiter Manual", "url": "https://files.plugin-alliance.com/products/bx_limiter/bx_limiter_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_limiter" }] },
+    { "key": "brainworx-bx-meter", "ids": [487], "title": "bx_meter",
+      "summary": "Peak, RMS, 다이내믹 레인지를 함께 보여주는 미터 플러그인이에요. 소리를 바꾸지는 않고, 믹스가 너무 눌렸는지 눈으로 확인하게 도와줘요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "Peak·RMS·Dynamic Range 미터와 숫자 표시, Peak Hold.",
+          "Stereo, Link, M/S 모드. Mid와 Side를 따로 볼 수 있어요.",
+          "Balance, Correlation(위상 상관) 미터.",
+          "L, R, Mid, Side 솔로 듣기 버튼.",
+          "A, C, K 웨이팅 필터(솔로 듣기 포함), 플로팅 다이내믹 LED 모드."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_meter Manual", "url": "https://files.plugin-alliance.com/products/bx_meter/bx_meter_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_meter" }] },
+    { "key": "brainworx-bx-shredspread", "ids": [488], "title": "bx_shredspread",
+      "summary": "더블링한 리프 기타를 넓고 단단하게 만드는 M/S 폭 조절 플러그인이에요. M/S 처리에서 흔한 위상 문제를 자동으로 피해요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "SHRED(톤): 스테레오 신호의 EQ와 레벨 균형을 자동으로 맞춰요.",
+          "SPREAD(폭): 모노(0%)부터 스피커보다 넓게(400%)까지.",
+          "Mono-Maker: 저역만 모노로 만들어 단단한 저음을 만들어요.",
+          "한쪽 채널에만 소리가 있으면(예: 기타 인트로) M/S 처리를 자동으로 우회해 깨끗한 모노로 둬요."
+        ]},
+        { "heading": "쓰는 곳", "items": [
+          "주로 기타용이지만 키보드, 오르간, 합창, 백보컬 등 스테레오·더블 트랙에도 써요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_shredspread Manual", "url": "https://files.plugin-alliance.com/products/bx_shredspread/bx_shredspread_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_shredspread" }] },
+    { "key": "brainworx-bx-clipper", "ids": [489], "title": "bx_clipper",
+      "summary": "설정한 Ceiling 위의 파형 꼭대기를 잘라 피크 레벨은 그대로 두고 더 크게 들리게 하는 클리퍼예요. 리미터처럼 펌핑하지 않고 음량을 키우는 데 써요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "FET 모드는 부드럽고 자연스럽게, Diode 모드는 날카롭게 찌그러져요. Ceiling, Knee와 함께 소프트부터 하드 클리핑까지 고를 수 있어요.",
+          "Auto Ceiling: 피크를 분석해 왜곡을 피하는 Ceiling을 자동으로 정해요.",
+          "Auto Trim: 입력과 처리음의 RMS 차이를 보정해 같은 음량으로 비교하게 해줘요.",
+          "마스터링 체인 끝, 리미터 앞이나 뒤에 걸어 써요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_clipper Manual", "url": "https://files.plugin-alliance.com/products/bx_clipper/bx_clipper_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_clipper" }] },
+    { "key": "brainworx-bx-oberhausen", "ids": [490], "title": "bx_oberhausen",
+      "summary": "Brainworx의 첫 가상악기로, 많은 음악가가 사랑한 아날로그 신시사이저 익스팬더 모듈을 재현한 신스예요. 원본에 없던 32보이스 폴리포니, 유니즌, M/S, TMT를 더했어요.",
+      "sections": [
+        { "heading": "특징", "items": [
+          "원본처럼 디스크리트 아날로그 회로와 클래식한 2-pole 스테이트 배리어블 필터를 모델링했어요.",
+          "최대 32보이스 폴리포니와 강력한 유니즌 모드.",
+          "TMT: 보이스마다 주파수, 위상, 응답이 조금씩 달라 실제 아날로그 악기 같은 차이를 만들어요.",
+          "M/S 기술과 여러 이펙트 모듈이 들어 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_oberhausen Manual", "url": "https://files.plugin-alliance.com/products/bx_oberhausen/bx_oberhausen_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_oberhausen" }] },
+    { "key": "brainworx-bx-rooms", "ids": [491], "title": "bx_rooMS",
+      "summary": "룸, 홀, 교회, 플레이트, 앰비언스를 담은 M/S 리버브예요. CPU 부담이 적어 센드뿐 아니라 개별 트랙 인서트로도 쓸 수 있다고 소개해요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "TrueSpace: 정해진 몇 가지 공간 유형 대신 연속적인 공간 유형과 전체 크기 범위를 제공해요.",
+          "잔향에 Mid/Side 파라메트릭 필터, 센터 이미지 패닝, Stereo Width 조절.",
+          "엔지니어들이 만든 것을 포함해 약 200개의 프리셋."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_rooMS Manual", "url": "https://files.plugin-alliance.com/products/bx_rooms/bx_rooms_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_rooms" }] },
+    { "key": "brainworx-bx-delay-2500", "ids": [492], "title": "bx_delay 2500",
+      "summary": "Brainworx가 처음부터 새로 만든 딜레이 플러그인이에요. 딜레이 시간을 자동화해도 끊김이 없고, 디스토션·코러스·더킹과 M/S 처리를 갖췄어요.",
+      "sections": [
+        { "heading": "주요 기능", "items": [
+          "딜레이 라인에 디스토션과 코러스를 더해 독특한 소리를 만들어요.",
+          "더킹: 원음이 나올 때 딜레이를 줄여 겹치지 않게 해요.",
+          "트랜지언트 셰이핑으로 딜레이 소리의 다이내믹을 조절해요.",
+          "M/S 처리로 폭을 넓히고, Mono Maker로 저역을 가운데에 고정해요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_delay-2500" }] },
+    { "key": "brainworx-bx-subfilter", "ids": [493], "title": "bx_subfilter",
+      "summary": "노브 네 개로 저역을 정리하고 펀치와 바디를 더하는 플러그인이에요. bx_subsynth의 필터 섹션만 떼어낸 제품이에요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Tight Punch: 베이스가 많은 트랙의 문제 주파수를 깎는 레조넌트 하이패스 필터예요.",
+          "Resonance: Low, High, Extreme 세 단계로 펀치를 강조하고 럼블을 줄여요.",
+          "Low End: Tight Punch 뒤의 고정 밴드패스 필터로 주파수 균형을 맞춰요.",
+          "입력·출력 게인."
+        ]},
+        { "heading": "쓰는 곳", "items": [
+          "뭉개지는 베이스 DI, 힘이 빠진 킥, 믹스를 탁하게 만드는 808."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_subfilter Manual", "url": "https://files.plugin-alliance.com/products/bx_subfilter/bx_subfilter_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_subfilter" }] },
+    { "key": "brainworx-bx-megasingle", "ids": [494], "title": "bx_megasingle",
+      "summary": "진공관 정류기 기타 앰프(제품 페이지는 Mesa Boogie Single Rectifier를 언급)의 소리를 재현한 앰프 플러그인이에요. 깨끗한 톤부터 모던 메탈 하이게인까지 다뤄요.",
+      "sections": [
+        { "heading": "구성", "items": [
+          "채널 1: 맑은 클린 톤. Pushed 스위치로 크런치까지 올려요.",
+          "채널 2: 하이게인 톤. Vintage / Modern 스위치로 성격을 바꿔요.",
+          "64개의 임펄스 응답(IR): 캐비닛 3종, 마이크 9종을 Brainworx 스튜디오에서 녹음했어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_megasingle Manual", "url": "https://files.plugin-alliance.com/products/bx_megasingle/bx_megasingle_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_megasingle" }] },
+    { "key": "brainworx-bx-masterdesk-classic", "ids": [495], "title": "bx_masterdesk Classic",
+      "summary": "고급 아날로그 마스터링 시스템 하나를 담은 올인원 마스터링 플러그인이에요. 원래 bx_masterdesk와 같은 처리 체인을 더 간결한 화면에 담았어요.",
+      "sections": [
+        { "heading": "3단계 작업", "items": [
+          "1. Volume: 처리 체인에 얼마나 세게 넣을지 정해요. Dynamic Range VU 미터로 적정 지점을 찾아요.",
+          "2. Foundation: 마스터 전체의 음색 균형을 조절해요.",
+          "3. 나머지 핵심 다이얼로 마무리해요. 프리셋으로 시작점을 잡고 다듬는 방식이에요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_masterdesk Classic Manual", "url": "https://files.plugin-alliance.com/products/bx_masterdesk_classic/bx_masterdesk_classic_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_masterdesk-classic" }] },
+    { "key": "brainworx-bx-subsynth", "ids": [496], "title": "bx_subsynth",
+      "summary": "원래 소리보다 한 옥타브 낮은 서브하모닉을 새로 만들어 얇은 트랙에 깊이를 더하는 플러그인이에요. EQ처럼 있는 주파수를 키우는 게 아니라 없는 주파수를 만들어요.",
+      "sections": [
+        { "heading": "특징", "items": [
+          "유명한 아날로그 서브하모닉 신시사이저를 모델링하고 더 단단하고 선명하게 다듬었어요.",
+          "최대 세 개의 밴드. 하이 베이스 밴드로 여러 악기의 기음을 보강할 수 있어요.",
+          "착각 효과가 아니라 실제 서브 베이스 주파수를 더해요.",
+          "얇은 어쿠스틱 기타, 스네어, 신스, 스트링, 드럼, 시네마틱 효과음에 써요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_subsynth Manual", "url": "https://files.plugin-alliance.com/products/bx_subsynth/bx_subsynth_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_subsynth" }] },
+    { "key": "brainworx-bx-bassdude", "ids": [497], "title": "bx_bassdude",
+      "summary": "1960년대 초 Leo Fender 설계의 클래식 베이스 앰프를 재현한 앰프 플러그인이에요. 원래 베이스용이었지만 기타리스트들이 즐겨 쓴 앰프예요.",
+      "sections": [
+        { "heading": "특징", "items": [
+          "작은 볼륨에서는 따뜻한 클린, 볼륨을 올리면 배음이 풍부한 진공관 오버드라이브로 넘어가는 원본의 반응을 재현해요.",
+          "기타 DI 녹음을 넣으면 실제 앰프처럼 반응해요.",
+          "프리셋으로 여러 시대의 대표적인 톤을 들어볼 수 있고, 빈티지 이펙트도 들어 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_bassdude Manual", "url": "https://files.plugin-alliance.com/products/bx_bassdude/bx_bassdude_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_bassdude" }] },
+    { "key": "brainworx-bx-rockrack-v3", "ids": [498], "title": "bx_rockrack V3",
+      "summary": "기타·베이스 앰프 8종을 한 플러그인에 담은 멀티 앰프 플러그인이에요. ENGL 정식 모델과 Brainworx 자체 설계 bx_metal 666이 포함돼요.",
+      "sections": [
+        { "heading": "구성", "items": [
+          "앰프 모델 8종(클린, 크런치, 모던 록, 메탈 등)과 40개의 임펄스 응답(IR).",
+          "IR은 Brainworx의 NEVE VXS72 콘솔을 거쳐 녹음했어요.",
+          "제품 페이지 면책 문구: 일부 모델은 다른 브랜드 앰프를 연구해 자체 모델링한 것으로, 해당 브랜드의 승인이나 라이선스를 받은 것은 아니에요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_rockrack V3 Manual", "url": "https://files.plugin-alliance.com/products/bx_rockrack_v3_player/bx_rockrack_v3_player_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_rockrack-v3" }] }
+  ]
+}

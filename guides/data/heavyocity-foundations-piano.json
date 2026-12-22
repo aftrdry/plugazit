@@ -1,0 +1,32 @@
+{
+ "key": "heavyocity-foundations-piano",
+ "brand": "Heavyocity",
+ "title": "Foundations Piano",
+ "updated": "2026-12-22",
+ "summary": "그랜드 피아노의 부드러운 다이내믹에 사운드 디자인 레이어를 더한 무료 시네마틱 피아노예요. 무료 Kontakt Player에서 작동해요.",
+ "sections": [
+  {
+   "heading": "사양·화면 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.6.1 이상",
+    "MAIN, ADSR, SEQUENCER(아르페지에이터·볼륨 게이트), FX 페이지"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Foundations Piano Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsPiano_Manual.pdf",
+   "lang": "en",
+   "pages": 8,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/foundations-piano"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-foundations-piano.pdf"
+}

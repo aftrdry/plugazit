@@ -1,0 +1,36 @@
+{
+ "key": "ni-songwriter-drums",
+ "brand": "Native Instruments",
+ "title": "Songwriter Drums",
+ "updated": "2026-12-22",
+ "summary": "Kontakt 8의 Leap에서 쓰는 드럼 확장팩이에요. 큐레이션한 사운드 160개가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "킷 10개, 루프 160개(드럼 필 22개, 탑 라인 17개, 셰이커 5개 포함)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Leap Expansion은 Kontakt 8 또는 무료 Kontakt 8 Player에서 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt 8 Player User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/songwriter-drums"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-songwriter-drums.pdf"
+}

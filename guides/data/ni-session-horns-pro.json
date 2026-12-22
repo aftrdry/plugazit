@@ -1,0 +1,49 @@
+{
+ "key": "ni-session-horns-pro",
+ "brand": "Native Instruments",
+ "title": "Session Horns Pro",
+ "updated": "2026-12-22",
+ "summary": "현대적인 호른 섹션(브라스·색소폰 앙상블)을 담은 Kontakt 악기예요. 섹션 전체를 연주하는 패치와 악기별 솔로 패치를 함께 제공해요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "NKI 12개: Section Performance, Section Keyswitch, 그리고 모든 악기의 솔로 NKI",
+    "카테고리: Contemporary horn section",
+    "용량: 압축 29.5GB (압축 해제 시 42.4GB)"
+   ]
+  },
+  {
+   "heading": "매뉴얼",
+   "items": [
+    "제품 페이지의 매뉴얼은 PDF가 담긴 ZIP 파일로 제공돼요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Session Horns Pro Manual (ZIP)",
+   "url": "https://docs.native-instruments.com/pdf-guides/Session_Horns_Pro_Manual_English.zip",
+   "lang": "en",
+   "format": "zip"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/session-horns-pro"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-session-horns-pro.pdf"
+}

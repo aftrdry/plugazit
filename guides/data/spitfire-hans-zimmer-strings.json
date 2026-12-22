@@ -1,0 +1,50 @@
+{
+ "key": "spitfire-hans-zimmer-strings",
+ "brand": "Spitfire Audio",
+ "title": "Hans Zimmer Strings",
+ "updated": "2026-12-22",
+ "summary": "Hans Zimmer와 함께 AIR Studios에서 344명의 연주자를 녹음한 대규모 현악 라이브러리예요. 묵직한 베이스 라인부터 유리처럼 맑은 고음 현까지 큰 앙상블 소리를 내요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "샘플 19만 5천 개 이상, 주법 147개, 프리셋 234개.",
+    "디스크 공간 184GB(설치 중 200GB).",
+    "전용 플러그인(AU, VST2, VST3, AAX). 다이내믹, 라운드 로빈, 릴리스 트리거, 실제 녹음한 레가토까지 깊게 샘플링했어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, Effects, Preset Editor, 상단 메뉴.",
+    "악기 구성, 녹음 방식, 마이크 시그널, 주법 설명, 부록(FAQ, 주법·마이크 목록, 기본 CC 매핑)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Hans Zimmer Strings User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/HZStrings_Manual_v2.pdf",
+   "lang": "en",
+   "pages": 34,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/hans-zimmer-strings"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-hans-zimmer-strings.pdf"
+}

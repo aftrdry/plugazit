@@ -1,0 +1,46 @@
+{
+ "key": "heavyocity-aeon-melodic",
+ "brand": "Heavyocity",
+ "title": "AEON Melodic",
+ "updated": "2026-12-22",
+ "summary": "오케스트라·전통·민속 악기와 날카로운 신스를 섞은 멜로디 악기 모음이에요. 서정적인 선율부터 어둡고 공격적인 신스 라인까지 만들 수 있어요(약 25GB, 디스크 12.86GB).",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "깊게 샘플링한 어쿠스틱 악기, 아날로그 모듈러 신스 랙, 이펙트를 Kontakt 엔진에 담았어요.",
+    "분류: Organic, Organic Arp, Synth, Synth Arp, Hybrid 등과 에픽 원샷."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "Master Effects, Central Section, Volume Envelopes, Performance",
+    "Advanced Performance: Arpeggiator, Amp Sequencer",
+    "Trigger FX(리듬에 맞춰 이펙트를 거는 기능), EQ & Filter"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "AEON Melodic Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AEON_Melodic_Manual.pdf",
+   "lang": "en",
+   "pages": 25,
+   "format": "pdf"
+  },
+  {
+   "label": "AEON Melodic Presets 목록",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AEON_Melodic_Presets.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/aeon-melodic"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-aeon-melodic.pdf"
+}

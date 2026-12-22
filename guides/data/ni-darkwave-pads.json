@@ -1,0 +1,23 @@
+{
+ "key": "ni-darkwave-pads",
+ "brand": "Native Instruments",
+ "title": "Darkwave Pads",
+ "updated": "2026-12-22",
+ "summary": "Massive X와 Massive X Player용 프리셋 50개 확장팩이에요. 다크웨이브와 신스 중심 사운드스케이프에 맞는 음산한 패드와 변화하는 텍스처를 담았어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Massive X 또는 Massive X Player가 필요해요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/darkwave-pads"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-darkwave-pads.pdf"
+}

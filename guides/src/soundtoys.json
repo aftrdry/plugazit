@@ -1,0 +1,302 @@
+{
+  "brand": "Soundtoys",
+  "updated": "2026-12-22",
+  "common": {
+    "start": {
+      "heading": "시작하기",
+      "items": [
+        "Soundtoys 플러그인은 단독 실행 프로그램이 아니라 DAW 안에서 불러 쓰는 플러그인이에요. AU, VST2, VST3, AAX 형식을 지원해요.",
+        "설치 후 Soundtoys 사용자 계정으로 활성화(Activation)해야 해요.",
+        "공식 사용자 가이드에 적힌 지원 호스트: Pro Tools 2020 이상, Logic Pro 10.7 이상, Ableton Live 10 이상, Studio One 6 이상, Cubase 12 이상 등."
+      ]
+    },
+    "commonSource": { "label": "Soundtoys User Guide v5.5 (PDF)", "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Users-Guide.pdf" }
+  },
+  "guides": [
+    {
+      "key": "soundtoys-decapitator", "ids": [235], "title": "Decapitator",
+      "summary": "콘솔, 프리앰프, 테이프 머신 같은 아날로그 장비를 세게 밀어붙였을 때의 포화(새츄레이션)를 재현하는 플러그인이에요. 은은한 따뜻함부터 거친 디스토션까지 한 화면에서 만들 수 있어요.",
+      "sections": [
+        { "heading": "5가지 스타일 (Style)", "items": [
+          "A: Ampex 350 테이프 드라이브 프리앰프 모델. 매뉴얼 표현으로 '아주 부드러운' 진공관 포화예요.",
+          "E: Chandler/EMI TG 채널 모델. 묵직한 저역과 부드럽고 공기감 있는 고역이 특징이에요.",
+          "N: Neve 1057 입력 채널 모델. 게르마늄 트랜지스터 기반으로 저역이 단단하고 중역이 또렷해요.",
+          "T: Thermionic Culture Vulture의 트라이오드 설정 모델. 짝수 배음이 많아 따뜻하고 펀치감 있어요. 드럼에 특히 잘 맞아요.",
+          "P: 같은 장비의 펜토드 설정 모델. 홀수 배음 위주라 T와 다른 날카로운 질감이에요."
+        ]},
+        { "heading": "주요 컨트롤", "items": [
+          "Drive: 회로에 들어가는 입력 레벨이에요. 올릴수록 포화가 강해지고 출력 음량도 커져요.",
+          "Punish: 신호에 20dB를 더해 극단적인 디스토션을 만들어요.",
+          "Attitude Meter: Drive에 들어가는 레벨을 보여주는 VU 미터예요. 출력 레벨은 표시하지 않아요.",
+          "Low Cut / Thump: 포화 전에 저역을 깎아 뭉개짐을 막아요. Thump는 Low Cut 주파수 근처를 몇 dB 올려 테이프의 '헤드 범프' 느낌을 줘요.",
+          "Tone: 어둡게(Dark)부터 밝게(Bright)까지 기울이는 완만한 틸트 EQ예요. 포화 전에 걸리므로 어떤 대역이 찌그러질지가 달라져요.",
+          "High Cut / Steep: 포화 뒤에서 고역을 깎아 거친 '치직거림'을 정리해요. 평소엔 옥타브당 6dB로 완만하고, Steep을 켜면 30dB로 가팔라져요. 매뉴얼은 Steep을 켜고 4~5kHz로 두면 기타 스피커 캐비닛 같은 소리가 난다고 소개해요.",
+          "Output / Auto: 출력 레벨이에요. Auto를 켜면 Drive를 올려도 출력이 자동으로 보정돼요.",
+          "Mix: 원음과 처리음을 섞어 병렬 처리를 따로 라우팅하지 않고 할 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Decapitator User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Decapitator-Manual.pdf", "lang": "en", "pages": 12, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Decapitator 제품 페이지", "url": "https://www.soundtoys.com/product/decapitator/" }]
+    },
+    {
+      "key": "soundtoys-echoboy", "ids": [236], "title": "EchoBoy",
+      "summary": "테이프 에코, 아날로그 딜레이 등 수십 년간의 에코 장비 소리를 한데 모은 딜레이 플러그인이에요. 슬랩백부터 리듬 패턴 딜레이까지 폭넓게 쓰여요.",
+      "sections": [
+        { "heading": "4가지 에코 모드", "items": [
+          "Single Echo: 하나의 딜레이 라인. Note·Dot·Trip 버튼으로 음표 길이를 고르고, Tweak 메뉴에서 Width, L/R Offset, Accent를 조절해요.",
+          "Dual Echo: 왼쪽·오른쪽 두 개의 독립 딜레이. Balance, FB Mix, FB Bal 등으로 두 라인의 관계를 조절해요.",
+          "Ping Pong: 반복음이 좌우로 번갈아 튀는 모드예요.",
+          "Rhythm Echo: 그리드 위에 반복음을 직접 찍어 리듬 패턴 딜레이를 만들고 저장할 수 있어요."
+        ]},
+        { "heading": "주요 컨트롤", "items": [
+          "Echo Styles: 테이프, 아날로그, 디지털 등 여러 에코 장비의 음색 프리셋이에요. Style Editor에서 EQ, Gain/Decay, Diffusion, Size, Wobble 등을 직접 만질 수 있어요.",
+          "Saturation: 반복음에 테이프처럼 포화를 더해요.",
+          "Feedback: 반복 횟수예요. Low Cut / High Cut으로 반복음의 대역을 정리해요.",
+          "Mix: 원음과 에코의 비율이에요.",
+          "Tap Tempo, MIDI 동기화, Groove, Feel 컨트롤로 박자감을 맞춰요."
+        ]}
+      ],
+      "manuals": [{ "label": "EchoBoy User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/EchoBoy-Manual.pdf", "lang": "en", "pages": 40, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys EchoBoy 제품 페이지", "url": "https://www.soundtoys.com/product/echoboy/" }]
+    },
+    {
+      "key": "soundtoys-crystallizer", "ids": [240], "title": "Crystallizer",
+      "summary": "들어오는 소리의 조각(슬라이스)을 잡아 앞으로 또는 거꾸로 재생하고, 음정을 위아래 4옥타브까지 바꿔 반복시키는 그래뉴러 에코 이펙트예요. Eventide H3000의 'Crystal Echoes' 프리셋에서 출발했어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Pitch: 잘라낸 소리의 음정을 위아래 4옥타브 범위에서 바꿔요.",
+          "Splice: 잡아내는 조각의 길이예요(0~2050ms). 30ms 이하로 짧게 하면 지연이 거의 없는 피치 시프트처럼 들려요.",
+          "Delay: 조각을 재생하기 전 지연 시간이에요(최대 약 2초).",
+          "Recycle: 출력을 다시 입력으로 되먹여 반짝이는 잔향 같은 효과를 쌓아요.",
+          "Forward / Reverse: 조각을 정방향 또는 역방향으로 재생해요.",
+          "Threshold + Gate / Duck: 입력 레벨에 따라 효과를 열거나(게이트) 줄여요(더킹).",
+          "Input / Output: 처리된 신호에만 적용되고 원음(dry)에는 영향이 없어요. Mix로 원음과 섞어요."
+        ]},
+        { "heading": "Tweak 메뉴", "items": [
+          "Pitch·Splice·Delay Offset으로 좌우 채널 값을 다르게 줘서 스테레오를 넓혀요.",
+          "Smoothing, Low/High Cut, Attack/Release, Feedback Mode, Ducking Mode를 세밀하게 조절해요."
+        ]}
+      ],
+      "manuals": [{ "label": "Crystallizer User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Crystallizer-Manual.pdf", "lang": "en", "pages": 16, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Crystallizer 제품 페이지", "url": "https://www.soundtoys.com/product/crystallizer/" }]
+    },
+    {
+      "key": "soundtoys-filterfreak", "ids": [242], "title": "FilterFreak",
+      "summary": "클래식 하드웨어 필터의 소리를 담은 레조넌트 필터 플러그인이에요. 필터 하나짜리 FilterFreak1과 필터 두 개를 직렬·병렬로 쓰는 FilterFreak2가 함께 설치돼요.",
+      "sections": [
+        { "heading": "필터 기본 컨트롤", "items": [
+          "필터 종류: LPF(저역 통과), BPF(대역 통과), HPF(고역 통과), BRF(노치).",
+          "Frequency: 컷오프 주파수, Resonance: 컷오프 부근 강조량, Poles: 필터 기울기.",
+          "Mod: 선택한 모듈레이션이 주파수를 얼마나 움직일지 정해요.",
+          "Mix와 Input/Output 레벨로 원음 비율과 음량을 맞춰요."
+        ]},
+        { "heading": "모듈레이션 모드", "items": [
+          "LFO: 주기적으로 필터를 흔들어요. Shape Editor로 파형을 직접 그려 저장할 수 있어요.",
+          "Rhythm: 템포에 맞춘 리듬 패턴으로 필터를 움직여요. Rhythm Editor로 패턴을 만들어요.",
+          "Envelope: 입력 음량을 따라 필터가 열리고 닫혀요(오토 와와 계열).",
+          "Random, Step, ADSR 모드도 있어요.",
+          "FilterFreak2: Parallel / Serial 스위치로 두 필터의 연결 방식을 고르고 Link로 묶을 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "FilterFreak User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/FilterFreak-Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys FilterFreak 제품 페이지", "url": "https://www.soundtoys.com/product/filterfreak/" }]
+    },
+    {
+      "key": "soundtoys-microshift", "ids": [241], "title": "MicroShift",
+      "summary": "좌우에 아주 작은 음정 차이와 짧은 딜레이를 줘서 소리를 넓고 두껍게 만드는 스테레오 와이드닝 플러그인이에요. Eventide H3000 같은 하드웨어로 보컬·기타를 넓히던 기법을 옮겼어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Style I / II / III: 세 가지 피치 시프트 방식이에요. 스타일마다 넓어지는 느낌이 달라요.",
+          "Detune: 좌우 음정 차이의 양이에요.",
+          "Delay: 좌우에 더하는 짧은 지연이에요.",
+          "Focus: 효과가 걸리는 대역을 정해요. 특정 대역만 넓혀서 나머지 소리는 그대로 둘 수 있어요.",
+          "Mix: 원음과 효과음의 비율이에요."
+        ]},
+        { "heading": "활용", "items": [
+          "매뉴얼은 보컬에 '반짝임'을, 기타에 '공기감'을 더하는 용도를 예로 들어요."
+        ]}
+      ],
+      "manuals": [{ "label": "MicroShift User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/MicroShift-Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys MicroShift 제품 페이지", "url": "https://www.soundtoys.com/product/microshift/" }]
+    },
+    {
+      "key": "soundtoys-panman", "ids": [245], "title": "PanMan",
+      "summary": "소리를 좌우로 자동으로 움직이는 오토패너예요. PanScan, Cyclosonic FS-1, Electrospace Spanner 같은 아날로그 오토패너를 연구해 만들었고, 스피커 바깥까지 넓게 패닝할 수 있어요(최대 105도 오프셋).",
+      "sections": [
+        { "heading": "공통 컨트롤", "items": [
+          "Offset: 패닝의 중심 위치, Width: 움직이는 폭이에요.",
+          "Smoothing: 위치가 바뀔 때의 부드러움이에요.",
+          "Pan Position Meter로 현재 위치를 확인해요."
+        ]},
+        { "heading": "모듈레이션 모드", "items": [
+          "LFO: 일정한 속도로 좌우를 오가요. Rate, Direction을 조절해요.",
+          "Rhythm Step / Rhythm Shape: 템포에 맞춘 패턴으로 움직여요. 에디터에서 패턴을 직접 그려요.",
+          "Ping Pong: 입력이 들어올 때마다(트리거) 반대편으로 튀어요.",
+          "Random, Random Step 모드도 있어요.",
+          "Tweak 메뉴의 Threshold, Attack, Release로 입력 레벨에 반응하게 만들 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "PanMan User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/PanMan-Manual.pdf", "lang": "en", "pages": 28, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys PanMan 제품 페이지", "url": "https://www.soundtoys.com/product/panman/" }]
+    },
+    {
+      "key": "soundtoys-phasemistress", "ids": [243], "title": "PhaseMistress",
+      "summary": "인기 있는 하드웨어 페이저들을 모델링한 페이즈 시프터예요. 노치 주파수가 위아래로 움직이며 나는 특유의 '쉭쉭' 도는 소리를 다양한 스타일로 만들어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Style 메뉴: 여러 하드웨어 페이저 스타일을 골라 들어볼 수 있어요.",
+          "Frequency: 페이즈 효과의 중심 주파수, Resonance: 효과의 강도(피드백)예요.",
+          "Mod: 모듈레이션이 주파수를 움직이는 폭이에요.",
+          "Mix와 Input/Output 레벨."
+        ]},
+        { "heading": "모듈레이션 모드와 Style Edit", "items": [
+          "LFO, Rhythm, Envelope, Random, Step, ADSR 모드로 움직임을 정해요.",
+          "Style Edit 메뉴에서 Stages(단계 수), Res Mode, Color, Intensity, Phase 등을 직접 만들어요.",
+          "LFO 모드의 Shape Editor로 파형을 그려 저장할 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "PhaseMistress User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/PhaseMistress-Manual.pdf", "lang": "en", "pages": 35, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys PhaseMistress 제품 페이지", "url": "https://www.soundtoys.com/product/phasemistress/" }]
+    },
+    {
+      "key": "soundtoys-primaltap", "ids": [249], "title": "PrimalTap",
+      "summary": "1978년에 나온 Lexicon Prime Time Model 93 디지털 딜레이에서 영감을 받은 레트로 딜레이예요. 두 개의 독립 딜레이 탭과 소리를 붙잡아 두는 Freeze 기능이 있어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Freeze: 지금 딜레이 버퍼에 든 소리를 붙잡아 계속 반복해요.",
+          "Multiply: 표시된 딜레이 시간을 최대 8배까지 늘려요. 길게 늘릴수록 원본처럼 음질이 거칠어져요.",
+          "Delay Select / Link / Adjust: 두 탭 중 조절할 탭을 고르고, 두 탭을 묶거나 시간 비율을 나눠요.",
+          "Rate / Depth: LFO로 딜레이를 흔들어 코러스·플랜저 같은 효과를 내요.",
+          "Tempo Sync, Feedback, Low Cut / High Cut, 출력 섹션."
+        ]},
+        { "heading": "Tweak 메뉴", "items": [
+          "Algorithm, Rolloff, LFO Shape, Depth, Output Pan을 세밀하게 조절해요."
+        ]}
+      ],
+      "manuals": [{ "label": "PrimalTap User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/PrimalTap-Manual.pdf", "lang": "en", "pages": 12, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys PrimalTap 제품 페이지", "url": "https://www.soundtoys.com/product/primaltap/" }]
+    },
+    {
+      "key": "soundtoys-radiator", "ids": [244], "title": "Radiator",
+      "summary": "1960년대 Altec 1567A 진공관 믹서 앰프를 재현한 플러그인이에요. 원본의 포화 특성과 Bass·Treble 톤 컨트롤을 모델링했고, 소리에 '따뜻함'을 더하는 용도로 쓰여요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Input: 회로에 들어가는 레벨이에요. 높일수록 포화가 강해져요.",
+          "Mic / Line 스위치: 원본처럼 레벨에 따라 주파수 응답이 달라지는 두 입력 모드예요.",
+          "Noisy / Clean 스위치: 원본 장비의 잡음을 넣거나 뺄 수 있어요.",
+          "Bass / Treble: 원본 장비의 톤 컨트롤을 모델링한 EQ예요.",
+          "Output, Mix(병렬 처리), Heat Meter(포화 정도 표시)."
+        ]}
+      ],
+      "manuals": [{ "label": "Radiator User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Radiator-Manual.pdf", "lang": "en", "pages": 11, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Radiator 제품 페이지", "url": "https://www.soundtoys.com/product/radiator/" }]
+    },
+    {
+      "key": "soundtoys-sie-q", "ids": [248], "title": "Sie-Q",
+      "summary": "1960년대 독일 Siemens Sitral 콘솔의 W295b EQ 모듈을 재현한 이퀄라이저예요. 부드럽고 음악적인 EQ로, 출력단의 포화 특성까지 모델링했어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Low 밴드: 저역 셸프. 공간을 비우거나 저음을 보강해요.",
+          "Mid 밴드: 여섯 개의 중심 주파수 중 하나를 골라 중역을 줄이거나 강조해요.",
+          "High 밴드: 매뉴얼이 '주인공'이라 부르는 대역으로, 부드러운 고역 공기감을 더할 때 써요.",
+          "Drive: 출력 포화를 더해요. 베이스나 보컬에 거친 질감을 줄 때 유용해요."
+        ]}
+      ],
+      "manuals": [{ "label": "Sie-Q User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Sie-Q-Manual.pdf", "lang": "en", "pages": 10, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Sie-Q 제품 페이지", "url": "https://www.soundtoys.com/product/sie-q/" }]
+    },
+    {
+      "key": "soundtoys-superplate", "ids": [239], "title": "SuperPlate",
+      "summary": "EMT 140을 포함한 다섯 가지 플레이트 리버브를 모델링한 리버브 플러그인이에요. Little Plate를 바탕으로 기능과 조절 폭을 크게 넓혔어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Plate Styles: 다섯 종류의 플레이트 모델을 골라요.",
+          "Decay: 잔향 길이. Infinite Decay로 잔향을 끝없이 유지할 수 있어요.",
+          "Low / High: 잔향의 저역·고역을 깎는 필터예요.",
+          "Pre-Delay: 원음과 잔향 사이의 간격이에요.",
+          "Modulation: 잔향에 미세한 흔들림을 줘요.",
+          "Mix, Input, Output, Analog Styles(아날로그 회로 색채)."
+        ]},
+        { "heading": "Tweak 메뉴", "items": [
+          "Modulation Rate, Auto-Decay(입력에 따라 잔향 길이 변화), Stereo Width & Balance, 2밴드 파라메트릭 EQ."
+        ]}
+      ],
+      "manuals": [{ "label": "SuperPlate User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/SuperPlate-Manual.pdf", "lang": "en", "pages": 17, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys SuperPlate 제품 페이지", "url": "https://www.soundtoys.com/product/superplate/" }]
+    },
+    {
+      "key": "soundtoys-tremolator", "ids": [246], "title": "Tremolator",
+      "summary": "소리의 음량을 주기적으로 흔드는 트레몰로 이펙트예요. 클래식 트레몰로부터 템포에 맞춘 리듬 게이팅까지 만들 수 있어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Depth: 음량이 흔들리는 깊이예요.",
+          "Rhythm / Rate: 음표 단위 또는 자유 속도로 흔드는 빠르기를 정해요. MIDI 동기화와 Tap Tempo를 지원해요.",
+          "Groove(셔플·스윙), Feel, Accent로 박자감을 다듬어요.",
+          "Shape: 파형을 골라요. Shape Editor로 직접 그려 저장할 수 있어요.",
+          "Rhythm Editor로 나만의 패턴을 만들어 오토 게이트처럼 쓸 수 있어요."
+        ]},
+        { "heading": "Tweak 메뉴", "items": [
+          "Threshold, Attack, Release, Mode로 입력 레벨에 반응하게 하고, Rate Mod, Depth Mod, Width, Analog Style을 조절해요."
+        ]}
+      ],
+      "manuals": [{ "label": "Tremolator User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Tremolator-Manual.pdf", "lang": "en", "pages": 19, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Tremolator 제품 페이지", "url": "https://www.soundtoys.com/product/tremolator/" }]
+    },
+    {
+      "key": "soundtoys-devil-loc-deluxe", "ids": [247], "title": "Devil-Loc Deluxe",
+      "summary": "1960년대 Shure Level-Loc(M62) 연단 마이크용 리미터에서 영감을 받은 리미터·디스토션 플러그인이에요. 원본의 압축과 포화를 세밀하게 조절할 수 있게 넓혔어요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Crush: 압축(리미팅) 양이에요.",
+          "Crunch: 포화·찌그러짐 양이에요.",
+          "Darkness: 고역을 줄여 소리를 어둡게 해요.",
+          "Release: 선택할 수 있는 릴리즈 시간이에요.",
+          "Mix: 원음과 섞는 비율이에요."
+        ]},
+        { "heading": "활용", "items": [
+          "매뉴얼은 짓눌린 드럼, 숨 쉬듯 빨아들이는 압축, 지저분한 로파이 루프를 예로 들어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Devil-Loc Deluxe User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Devil-Loc-Deluxe-Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Devil-Loc Deluxe 제품 페이지", "url": "https://www.soundtoys.com/product/devil-loc-deluxe/" }]
+    },
+    {
+      "key": "soundtoys-effect-rack", "ids": [234], "title": "Effect Rack",
+      "summary": "Soundtoys 이펙트들을 하나의 랙에 원하는 순서로 끼워 체인을 만들고, 체인 전체를 하나의 프리셋으로 저장하는 도구예요.",
+      "sections": [
+        { "heading": "구성", "items": [
+          "화면은 위쪽 Control Panel, 가운데 Rack, Gear List 세 영역으로 나뉘어요.",
+          "Control Panel: Tempo, Input/Output, Recycle(출력을 다시 입력으로), Mix, Size, Toolbox.",
+          "Rack: 드래그 앤 드롭으로 이펙트를 추가·재배치해요. 슬롯마다 프리셋 메뉴, 전원(바이패스), Solo 버튼이 있어요."
+        ]},
+        { "heading": "활용", "items": [
+          "매뉴얼 예시: Decapitator로 진공관 온기, EchoBoy로 슬랩 더블링, MicroShift로 폭을 더한 보컬 체인.",
+          "랙 안의 파라미터도 DAW 오토메이션을 쓸 수 있어요(매뉴얼 Automation 항목)."
+        ]}
+      ],
+      "manuals": [{ "label": "Soundtoys Effect Rack User's Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Effect-Rack-Manual.pdf", "lang": "en", "pages": 15, "format": "pdf" }],
+      "sources": [{ "label": "Soundtoys Effect Rack 제품 페이지", "url": "https://www.soundtoys.com/product/effect-rack/" }]
+    },
+    {
+      "key": "soundtoys-5", "ids": [233], "title": "Soundtoys 5",
+      "summary": "Soundtoys의 모든 플러그인을 묶은 번들이에요. 제품 페이지 설명에 따르면 SuperPlate, Effect Rack, Decapitator, EchoBoy, Little AlterBoy 등이 포함돼요.",
+      "sections": [
+        { "heading": "들어 있는 대표 플러그인", "items": [
+          "포화: Decapitator, Radiator, Devil-Loc Deluxe",
+          "딜레이·에코: EchoBoy, PrimalTap, Crystallizer",
+          "모듈레이션·필터: FilterFreak, PhaseMistress, Tremolator, PanMan, MicroShift",
+          "EQ·리버브: Sie-Q, SuperPlate",
+          "체인 도구: Effect Rack",
+          "정확한 구성은 버전에 따라 달라질 수 있으니 제품 페이지에서 확인하세요."
+        ]},
+        { "heading": "매뉴얼", "items": [
+          "공통 사용법(설치, 활성화, 프리셋 관리, 창 크기 조절)은 Soundtoys User Guide에, 플러그인별 설명은 각 매뉴얼에 있어요. 제품 페이지에서 전체 매뉴얼 묶음(ZIP)도 받을 수 있어요."
+        ]}
+      ],
+      "manuals": [
+        { "label": "Soundtoys User Guide", "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Users-Guide.pdf", "lang": "en", "pages": 18, "format": "pdf" }
+      ],
+      "sources": [{ "label": "Soundtoys 5 제품 페이지", "url": "https://www.soundtoys.com/product/soundtoys-5/" }]
+    }
+  ]
+}

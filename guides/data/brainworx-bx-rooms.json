@@ -1,0 +1,32 @@
+{
+ "key": "brainworx-bx-rooms",
+ "brand": "Brainworx",
+ "title": "bx_rooMS",
+ "updated": "2026-12-22",
+ "summary": "룸, 홀, 교회, 플레이트, 앰비언스를 담은 M/S 리버브예요. CPU 부담이 적어 센드뿐 아니라 개별 트랙 인서트로도 쓸 수 있다고 소개해요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "TrueSpace: 정해진 몇 가지 공간 유형 대신 연속적인 공간 유형과 전체 크기 범위를 제공해요.",
+    "잔향에 Mid/Side 파라메트릭 필터, 센터 이미지 패닝, Stereo Width 조절.",
+    "엔지니어들이 만든 것을 포함해 약 200개의 프리셋."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_rooMS Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_rooms/bx_rooms_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_rooms"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-rooms.pdf"
+}

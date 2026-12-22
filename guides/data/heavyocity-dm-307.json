@@ -1,0 +1,39 @@
+{
+ "key": "heavyocity-dm-307",
+ "brand": "Heavyocity",
+ "title": "DM-307",
+ "updated": "2026-12-22",
+ "summary": "드럼, 타악기, 사운드 디자인 요소, 루프로 된 3,600개 이상의 소리를 1,400개 프리셋에 담은 비트 제작 악기예요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "스타일별로 정리한 비트 슬라이스 루프 1,200개. 섞어서 복잡한 비트를 만들 수 있어요.",
+    "Heavyocity와 프로듀서들이 만든 시그니처 멀티 250개."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 기능",
+   "items": [
+    "Grid Drum Machine: 패턴을 만들고 이어 붙이는 내장 드럼 머신.",
+    "Loop Mutator, Twist·Punish FX, Trigger FX, Amp Sequencer, Master EQ, Filter LFO."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "DM-307 Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/DM-307_Manual.pdf",
+   "lang": "en",
+   "pages": 47,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/dm-307"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-dm-307.pdf"
+}

@@ -1,0 +1,39 @@
+{
+ "key": "heavyocity-gravity",
+ "brand": "Heavyocity",
+ "title": "GRAVITY",
+ "updated": "2026-12-22",
+ "summary": "현대 영화 음악의 '형체 없는' 요소들, 즉 복합 패드, 라이저, 스팅, 히트를 모은 스코어링 도구예요. Interstellar, Gone Girl, Godzilla 등에 참여한 Heavyocity 팀이 만들었다고 소개해요.",
+ "sections": [
+  {
+   "heading": "구성 (매뉴얼 기준)",
+   "items": [
+    "Complex Pads / Elements, Pads & Stings 메뉴, Hits Breakout, Riser Breakout."
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "Main Page: Volume Envelopes, Twist·Punish FX, Master Effects, Performance.",
+    "Trigger FX, EQ와 Filter(복사·붙여넣기·링크 가능).",
+    "Motion: 패턴과 패턴 체인으로 소리에 움직임을 줘요. Motion Lock을 켜면 스냅샷을 바꿔도 Motion 설정이 유지돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "GRAVITY Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GRAVITY_Manual.pdf",
+   "lang": "en",
+   "pages": 45,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/gravity"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-gravity.pdf"
+}

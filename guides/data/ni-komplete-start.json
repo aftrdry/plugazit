@@ -1,0 +1,38 @@
+{
+ "key": "ni-komplete-start",
+ "brand": "Native Instruments",
+ "title": "Komplete Start",
+ "updated": "2026-12-22",
+ "summary": "Native Instruments의 무료 번들이에요. 신스, 키, 드럼, 기타, 합창, 전통 악기 등 수천 개의 사운드와 이펙트가 들어 있어 음악 제작을 시작하기 좋아요.",
+ "sections": [
+  {
+   "heading": "들어 있는 것 (제품 페이지 기준)",
+   "items": [
+    "샘플 피아노, 모던 신스, 하이브리드 텍스처, 장르별 드럼 킷 등 수천 개의 사운드.",
+    "소리를 다듬고 실험할 수 있는 이펙트 모음.",
+    "이 사이트에 올라온 무료 NI 제품(Ethereal Earth, Yangqin, Community Drive 2020 등)도 Komplete Start로 받아요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Access로 설치하고, Kontakt 악기는 무료 Kontakt Player에서 실행해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt Player 8 User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/komplete-start"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-komplete-start.pdf"
+}

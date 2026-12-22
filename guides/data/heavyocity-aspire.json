@@ -1,0 +1,37 @@
+{
+ "key": "heavyocity-aspire",
+ "brand": "Heavyocity",
+ "title": "ASPIRE",
+ "updated": "2026-12-22",
+ "summary": "깊게 샘플링한 마림바와 비브라폰에 Heavyocity의 사운드 디자인을 더한 '모던 말렛' 악기예요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.6.1 이상"
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "2D Mixer, Channel Controls, Settings, Source, Modulate, Arpeggiator, Echoes, Master Effects, Convolve Effects"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "ASPIRE Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ASPIRE_Manual.pdf",
+   "lang": "en",
+   "pages": 21,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/aspire"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-aspire.pdf"
+}

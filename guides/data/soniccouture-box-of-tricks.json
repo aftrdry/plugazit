@@ -1,0 +1,37 @@
+{
+ "key": "soniccouture-box-of-tricks",
+ "brand": "Soniccouture",
+ "title": "Box of Tricks",
+ "updated": "2026-12-22",
+ "summary": "Imogen Heap의 스튜디오에 있는 맞춤 악기 13개를 샘플링한 실험적인 Kontakt 라이브러리예요.",
+ "sections": [
+  {
+   "heading": "구성 (NI 제품 페이지 기준)",
+   "items": [
+    "악기 13개와 프리셋 170개(라이브러리 30GB, 다운로드 13.4GB).",
+    "사운드 디자인용 맞춤 스크립트, 도구, 이펙트.",
+    "Imogen Heap 집의 리버브를 센드 이펙트로 쓸 수 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/box-of-tricks"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soniccouture-box-of-tricks.pdf"
+}

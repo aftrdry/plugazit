@@ -1,0 +1,32 @@
+{
+ "key": "brainworx-bx-megasingle",
+ "brand": "Brainworx",
+ "title": "bx_megasingle",
+ "updated": "2026-12-22",
+ "summary": "진공관 정류기 기타 앰프(제품 페이지는 Mesa Boogie Single Rectifier를 언급)의 소리를 재현한 앰프 플러그인이에요. 깨끗한 톤부터 모던 메탈 하이게인까지 다뤄요.",
+ "sections": [
+  {
+   "heading": "구성",
+   "items": [
+    "채널 1: 맑은 클린 톤. Pushed 스위치로 크런치까지 올려요.",
+    "채널 2: 하이게인 톤. Vintage / Modern 스위치로 성격을 바꿔요.",
+    "64개의 임펄스 응답(IR): 캐비닛 3종, 마이크 9종을 Brainworx 스튜디오에서 녹음했어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_megasingle Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_megasingle/bx_megasingle_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_megasingle"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-megasingle.pdf"
+}

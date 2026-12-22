@@ -1,0 +1,47 @@
+{
+ "key": "spitfire-chamber-strings",
+ "brand": "Spitfire Audio",
+ "title": "Spitfire Chamber Strings",
+ "updated": "2026-12-22",
+ "summary": "AIR Studios The Hall에서 연주자 16명을 녹음한 체임버 현악 라이브러리예요. 대편성보다 섬세하고 또렷한 표현에 강하고, Close·Tree·Ambient 세 마이크 포지션을 담았어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준).",
+    "매뉴얼이 강조하는 두 가지: 아티큘레이션은 화면 스위치나 건반 맨 아래 키스위치로 바꾸고, 롱 노트는 모드휠로 다이내믹을 조절해요."
+   ]
+  },
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "샘플 72,697개(96k 녹음, 48k 제공), 디스크 80.9GB(설치 중 161.8GB).",
+    "마이크: Close, Tree, Ambient. NKS 지원, 무료 Kontakt Player 포함.",
+    "다이내믹 레이어, 라운드 로빈, 릴리스 트리거, 실제 레가토를 깊게 샘플링했어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "General Overview 패널, 악기와 아티큘레이션, 기본 오케스트레이션 원리, Expert View, Ostinatum.",
+    "부록: 권장 사양, Kontakt와 Kontakt Player 차이, 아티큘레이션 목록, 마이크·믹스 약어, UACC, FAQ."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Spitfire Chamber Strings User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/SCS_USER_MANUAL_v2.0.pdf",
+   "lang": "en",
+   "pages": 14,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/spitfire-chamber-strings"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-chamber-strings.pdf"
+}

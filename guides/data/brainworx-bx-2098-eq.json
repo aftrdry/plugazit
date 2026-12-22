@@ -1,0 +1,25 @@
+{
+ "key": "brainworx-bx-2098-eq",
+ "brand": "Brainworx",
+ "title": "bx_2098 EQ",
+ "updated": "2026-12-22",
+ "summary": "Neve가 설계한 Amek 9098 EQ를 모델링하고 Brainworx의 TMT와 M/S 처리를 더한 EQ예요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "TMT: 서로 다른 20개 채널 모델을 믹스 전체에 쓸 수 있어요. 스테레오 인스턴스에 서로 다른 모델을 걸면 폭이 넓어져요.",
+    "M/S 처리: Mid와 Side를 따로 EQ하고, Mono Maker로 저역을 가운데로 모을 수 있어요.",
+    "THD: 원본 회로처럼 조절된 왜곡을 더해요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_2098-eq"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-2098-eq.pdf"
+}

@@ -1,0 +1,34 @@
+{
+ "key": "brainworx-bx-xl-v3",
+ "brand": "Brainworx",
+ "title": "bx_XL V3",
+ "updated": "2026-12-22",
+ "summary": "Mid/Side 기술로 소리를 나눠 각각 리미팅하는 마스터링 리미터예요. 크게 만들면서도 선명함과 펀치를 지키는 것이 목표예요.",
+ "sections": [
+  {
+   "heading": "작동 방식",
+   "items": [
+    "Mid 신호를 저역·고역 두 밴드로 나눠 Mid-Low, Mid-High, Side 세 채널을 따로 리미팅해요.",
+    "Crossover Frequency로 Mid-Low와 Mid-High의 경계를 정해요. 킥만 따로 리미팅할 수 있어서 댄스, 랩, 테크노, 록처럼 저역이 중요한 장르에 유용해요.",
+    "세 채널을 다시 합친 뒤 True Peak 리미터를 한 번 더 거쳐 총 4단계로 리미팅해요.",
+    "XL 노브: 3차·5차 배음을 더해 따뜻함과 체감 음량을 높여요. 앨리어싱을 막는 필터링이 들어가 있어요.",
+    "3밴드 사이코어쿠스틱 라우드니스 맥시마이저, Mid/Side 개별 모니터링 등 마스터링용 기능."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_XL V3 Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_xl_v3/bx_xl_v3_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_xl-v3"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-xl-v3.pdf"
+}

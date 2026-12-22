@@ -1,0 +1,31 @@
+{
+ "key": "heavyocity-natural-forces",
+ "brand": "Heavyocity",
+ "title": "Natural Forces",
+ "updated": "2026-12-22",
+ "summary": "GRAVITY Pack 01. 지구의 자연스러운 주파수에서 영감을 받아 합성음, 자연 앰비언스, 공명하는 물체 녹음을 섞은 독립 실행 악기예요. 소스 430개 이상이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "GRAVITY 계열 화면 구조(Motion, Trigger FX, EQ·Filter 등)를 따라요. Motion Lock으로 스냅샷과 Motion 설정을 분리할 수 있어요(매뉴얼 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Natural Forces Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP01_NaturalForces_Manual.pdf",
+   "lang": "en",
+   "pages": 32,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/natural-forces"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-natural-forces.pdf"
+}

@@ -1,0 +1,31 @@
+{
+ "key": "spitfire-hainbach-landfill-totems",
+ "brand": "Spitfire Audio",
+ "title": "Hainbach — Landfill Totems",
+ "updated": "2026-12-22",
+ "summary": "베를린의 실험 전자음악가 Hainbach가 핵 연구소와 고철장에서 모은 빈티지 테스트 장비를 악기로 바꿔 만든 라이브러리예요. 모스 부호 같은 비프, 통신 신호, 드론, 패드, 인더스트리얼 드럼이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire 전용 플러그인으로 나온 제품이고, 제품 페이지에는 지금 Splice INSTRUMENT에서도 새 레이어 프리셋 5개와 함께 쓸 수 있다고 나와요. 구매 시 어떤 앱으로 받는지는 제품 페이지를 확인하세요.",
+    "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+   ]
+  },
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "드론, 패드, 그레인 질감의 리듬, 인더스트리얼 드럼 히트와 루프, 전자기 노이즈, 사람 목소리 같은 소리.",
+    "테크노, 앰비언트, 영화 음악에 긴장감과 분위기를 더해요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/hainbach-landfill-totems"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-hainbach-landfill-totems.pdf"
+}

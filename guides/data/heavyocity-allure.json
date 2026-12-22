@@ -1,0 +1,41 @@
+{
+ "key": "heavyocity-allure",
+ "brand": "Heavyocity",
+ "title": "ALLURE",
+ "updated": "2026-12-22",
+ "summary": "53인치 업라이트 피아노를 Heavyocity 스튜디오에서 녹음해 다시 해석한 피아노 악기예요. 자연음, 펠트, 브러시 등 특수 주법(프리페어드)까지 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.8 이상",
+    "압축 해제 샘플 34.8GB 이상"
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "2D Mixer: 소스들을 2차원 패드 위에서 섞고, 자동화·랜덤화할 수 있어요.",
+    "Channel Controls, Settings(메커니컬 소음, 벨로시티 커브, 스테레오, 톤)",
+    "Source, Modulate(LFO/엔벨로프, MIDI CC, 건반), Arpeggiator, Echoes",
+    "Master Effects와 Convolve Effects(Shape, Convolve, Ambience)"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "ALLURE Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ALLURE_Manual.pdf",
+   "lang": "en",
+   "pages": 20,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/allure"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-allure.pdf"
+}

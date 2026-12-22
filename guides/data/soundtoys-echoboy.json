@@ -1,0 +1,56 @@
+{
+ "key": "soundtoys-echoboy",
+ "brand": "Soundtoys",
+ "title": "EchoBoy",
+ "updated": "2026-12-22",
+ "summary": "테이프 에코, 아날로그 딜레이 등 수십 년간의 에코 장비 소리를 한데 모은 딜레이 플러그인이에요. 슬랩백부터 리듬 패턴 딜레이까지 폭넓게 쓰여요.",
+ "sections": [
+  {
+   "heading": "4가지 에코 모드",
+   "items": [
+    "Single Echo: 하나의 딜레이 라인. Note·Dot·Trip 버튼으로 음표 길이를 고르고, Tweak 메뉴에서 Width, L/R Offset, Accent를 조절해요.",
+    "Dual Echo: 왼쪽·오른쪽 두 개의 독립 딜레이. Balance, FB Mix, FB Bal 등으로 두 라인의 관계를 조절해요.",
+    "Ping Pong: 반복음이 좌우로 번갈아 튀는 모드예요.",
+    "Rhythm Echo: 그리드 위에 반복음을 직접 찍어 리듬 패턴 딜레이를 만들고 저장할 수 있어요."
+   ]
+  },
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "Echo Styles: 테이프, 아날로그, 디지털 등 여러 에코 장비의 음색 프리셋이에요. Style Editor에서 EQ, Gain/Decay, Diffusion, Size, Wobble 등을 직접 만질 수 있어요.",
+    "Saturation: 반복음에 테이프처럼 포화를 더해요.",
+    "Feedback: 반복 횟수예요. Low Cut / High Cut으로 반복음의 대역을 정리해요.",
+    "Mix: 원음과 에코의 비율이에요.",
+    "Tap Tempo, MIDI 동기화, Groove, Feel 컨트롤로 박자감을 맞춰요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Soundtoys 플러그인은 단독 실행 프로그램이 아니라 DAW 안에서 불러 쓰는 플러그인이에요. AU, VST2, VST3, AAX 형식을 지원해요.",
+    "설치 후 Soundtoys 사용자 계정으로 활성화(Activation)해야 해요.",
+    "공식 사용자 가이드에 적힌 지원 호스트: Pro Tools 2020 이상, Logic Pro 10.7 이상, Ableton Live 10 이상, Studio One 6 이상, Cubase 12 이상 등."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "EchoBoy User's Guide",
+   "url": "https://www.soundtoys.com/wp-content/uploads/EchoBoy-Manual.pdf",
+   "lang": "en",
+   "pages": 40,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Soundtoys EchoBoy 제품 페이지",
+   "url": "https://www.soundtoys.com/product/echoboy/"
+  },
+  {
+   "label": "Soundtoys User Guide v5.5 (PDF)",
+   "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Users-Guide.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soundtoys-echoboy.pdf"
+}

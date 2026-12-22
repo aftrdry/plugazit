@@ -1,0 +1,31 @@
+{
+ "key": "heavyocity-analog-hybrid-drums",
+ "brand": "Heavyocity",
+ "title": "Analog Hybrid Drums",
+ "updated": "2026-12-22",
+ "summary": "상징적인 아날로그 장비와 어쿠스틱 녹음으로 만든 강렬한 드럼 라이브러리예요. 깊게 샘플링한 소스 200개 이상과 루프 430개 이상이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "사용한 장비 예시 (제품 페이지 기준)",
+   "items": [
+    "Metasonix 모듈, Moog Modular, Soma Pulsar-23, Sherman Filterbank II, Thermionic Culture Vulture 등."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Analog Hybrid Drums User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AnalogHybridDrums_UserManual_compressed.pdf",
+   "lang": "en",
+   "pages": 15,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/analog-hybrid-drums"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-analog-hybrid-drums.pdf"
+}

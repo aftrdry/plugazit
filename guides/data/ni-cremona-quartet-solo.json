@@ -1,0 +1,62 @@
+{
+ "key": "ni-cremona-quartet-solo",
+ "brand": "Native Instruments",
+ "title": "Cremona Quartet Solo",
+ "updated": "2026-12-22",
+ "summary": "현악기의 고향으로 불리는 이탈리아 크레모나의 명품 현악기 네 대(바이올린, 비올라, 첼로 등)를 샘플링한 솔로 현악 라이브러리예요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "악기 종류: 바이올린, 첼로, 비올라 / 카테고리: Strings",
+    "NKI 수: Solo 24개",
+    "다운로드 용량: 약 121GB",
+    "필요 버전: Kontakt Player 또는 Kontakt 8.1.0 이상"
+   ]
+  },
+  {
+   "heading": "참고",
+   "items": [
+    "Ensemble과 함께 묶은 Cremona Quartet Bundle도 있어요(묶음 다운로드 약 134GB)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Cremona Quartet Ensemble User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/Cremona_Quartet/Cremona_Quartet_Ensemble_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Stradivari Violin Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/STRADIVARI_VIOLIN_Manual_09092020_ENGLISH.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Stradivari Cello Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/Stradivari_Cello_Manual_English_13012022.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/cremona-quartet"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-cremona-quartet-solo.pdf"
+}

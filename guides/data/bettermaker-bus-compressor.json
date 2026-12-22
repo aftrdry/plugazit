@@ -1,0 +1,40 @@
+{
+ "key": "bettermaker-bus-compressor",
+ "brand": "Bettermaker",
+ "title": "Bus Compressor",
+ "updated": "2026-12-22",
+ "summary": "Bettermaker 하드웨어 VCA 버스 컴프레서를 재현한 플러그인이에요. 트랜지언트와 펀치를 살리면서 드럼·보컬·기타·스테레오 버스를 하나로 묶어줘요.",
+ "sections": [
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "Threshold, Ratio, Attack, Release, 그리고 음악에 맞춰 릴리즈를 자동으로 정하는 Auto Release.",
+    "Mix: 병렬 압축. Gain: 메이크업 게인(+/−).",
+    "THD: VCA의 고조파 왜곡을 더해 은은하게 포화시켜요.",
+    "사이드체인 하이패스 필터와 중역 부스트: 저역 때문에 생기는 펌핑을 줄이고 킥의 펀치나 보컬 치찰음을 겨냥해요. 내부·외부 사이드체인을 지원해요.",
+    "Peak / RMS 감지: Peak은 드럼처럼 빠르고 공격적인 소리, RMS는 패드·베이스·보컬처럼 지속되는 소리에 부드럽게 맞아요."
+   ]
+  },
+  {
+   "heading": "참고",
+   "items": [
+    "제품 페이지에 따르면 플러그인은 하드웨어보다 약간 더 관대하고 정밀해서 보컬·하이햇 디에싱에도 쓸 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Bettermaker Bus Compressor Manual",
+   "url": "https://files.plugin-alliance.com/products/bettermaker_bus_compressor/bettermaker_bus_compressor_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bus-compressor"
+  }
+ ],
+ "pdf": "/guides/pdf/bettermaker-bus-compressor.pdf"
+}

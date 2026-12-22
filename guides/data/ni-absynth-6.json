@@ -1,0 +1,33 @@
+{
+ "key": "ni-absynth-6",
+ "brand": "Native Instruments",
+ "title": "Absynth 6",
+ "updated": "2026-12-22",
+ "summary": "변화하고 숨 쉬는 텍스처를 위한 세미 모듈러 신시사이저 Absynth의 새 버전이에요. 영화 음악 큐, 앰비언트, 일렉트로닉 음악에 어울리는 독특한 소리를 만들어요.",
+ "sections": [
+  {
+   "heading": "주요 내용 (제품 페이지 기준)",
+   "items": [
+    "그래뉼러, FM, 웨이브테이블, 서브트랙티브 합성을 결합한 하이브리드 엔진.",
+    "오실레이터 채널 3개와 깊은 모듈레이션, 이펙트 모음.",
+    "Preset Explorer: 목록을 넘기는 대신 느낌으로 소리를 찾게 도와줘요.",
+    "64비트 VST3, AU, AAX 호스트에서 실행돼요. 다운로드·활성화에 인터넷이 필요하고 이후엔 오프라인 사용이 가능해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Absynth 6 User Guide",
+   "url": "https://storage.googleapis.com/pdf-guides/Absynth_6_user_guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/absynth"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-absynth-6.pdf"
+}

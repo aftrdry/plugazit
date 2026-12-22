@@ -1,0 +1,31 @@
+{
+ "key": "heavyocity-vocalise-2",
+ "brand": "Heavyocity",
+ "title": "Vocalise 2",
+ "updated": "2026-12-22",
+ "summary": "보컬 패드, 프레이즈, 템포 동기화된 리듬 페달·모티프를 담은 보컬 악기예요(3GB 이상).",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Vocalise 2 Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP04_Vocalise2_Manual.pdf",
+   "lang": "en",
+   "pages": 33,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/vocalise-2"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-vocalise-2.pdf"
+}

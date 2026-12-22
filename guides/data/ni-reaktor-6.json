@@ -1,0 +1,50 @@
+{
+ "key": "ni-reaktor-6",
+ "brand": "Native Instruments",
+ "title": "Reaktor 6",
+ "updated": "2026-12-22",
+ "summary": "신스, 샘플러, 이펙트, 사운드 디자인 도구를 직접 만들 수 있는 모듈러 DSP 환경이에요. 완성된 악기 70개 이상과 User Library의 수많은 소리를 쓸 수 있어요.",
+ "sections": [
+  {
+   "heading": "주요 내용 (제품 페이지 기준)",
+   "items": [
+    "Blocks: 랙 스타일 모듈러 패칭.",
+    "70개 이상의 기본 악기와 User Library.",
+    "형식: macOS 단독 실행·VST·AU·AAX, Windows 단독 실행·VST·AAX (64비트)."
+   ]
+  },
+  {
+   "heading": "매뉴얼 구성",
+   "items": [
+    "Getting Started(입문), Diving Deeper(심화), What Is New, Factory Library, Blocks 매뉴얼이 따로 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Reaktor 6 Getting Started",
+   "url": "https://docs.native-instruments.com/pdf-guides/REAKTOR_6_Getting_Started_English_0419.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Reaktor 6 Diving Deeper",
+   "url": "https://docs.native-instruments.com/pdf-guides/REAKTOR_6_Diving_Deeper_English_0817.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Reaktor Blocks Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/REAKTOR_BLOCKS_Manual_English_072220.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/reaktor"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-reaktor-6.pdf"
+}

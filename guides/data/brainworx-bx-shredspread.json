@@ -1,0 +1,39 @@
+{
+ "key": "brainworx-bx-shredspread",
+ "brand": "Brainworx",
+ "title": "bx_shredspread",
+ "updated": "2026-12-22",
+ "summary": "더블링한 리프 기타를 넓고 단단하게 만드는 M/S 폭 조절 플러그인이에요. M/S 처리에서 흔한 위상 문제를 자동으로 피해요.",
+ "sections": [
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "SHRED(톤): 스테레오 신호의 EQ와 레벨 균형을 자동으로 맞춰요.",
+    "SPREAD(폭): 모노(0%)부터 스피커보다 넓게(400%)까지.",
+    "Mono-Maker: 저역만 모노로 만들어 단단한 저음을 만들어요.",
+    "한쪽 채널에만 소리가 있으면(예: 기타 인트로) M/S 처리를 자동으로 우회해 깨끗한 모노로 둬요."
+   ]
+  },
+  {
+   "heading": "쓰는 곳",
+   "items": [
+    "주로 기타용이지만 키보드, 오르간, 합창, 백보컬 등 스테레오·더블 트랙에도 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_shredspread Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_shredspread/bx_shredspread_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_shredspread"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-shredspread.pdf"
+}

@@ -1,0 +1,52 @@
+{
+ "key": "spitfire-bbcso-pro",
+ "brand": "Spitfire Audio",
+ "title": "BBC Symphony Orchestra Professional",
+ "updated": "2026-12-22",
+ "summary": "BBC 심포니 오케스트라를 본거지인 런던 Maida Vale Studios에서 녹음한 풀 오케스트라 라이브러리예요. 현·금관·목관·타악기 55개 악기, 418개 주법(멜로디 악기마다 레가토 33개), 20개 시그널을 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "전용 플러그인(AU, VST3, AAX). Kontakt가 필요 없어요.",
+    "macOS 11–15, Windows 10–11(64비트). Apple Silicon은 v1.4.0부터 지원.",
+    "설치 중 필요한 디스크 공간: 635GB.",
+    "Professional 소유자는 Discover와 Core를 무료로 받을 수 있어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "프리셋 선택기, 메인 컨트롤, Signal Mixer(마이크·믹스 시그널), Technique Selector, Effects, Technique Editor, 상단 메뉴.",
+    "섹션별 설명(현, 금관, 목관), 녹음 방식, 마이크 시그널, 주법 설명.",
+    "부록: FAQ, 주법·마이크·믹스 목록, 기본 CC 매핑."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "BBC Symphony Orchestra Professional User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/BBCSOPro_Manual_v4_96703953-4d7b-4d52-bdc8-a7b176ed342c.pdf",
+   "lang": "en",
+   "pages": 44,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/bbc-symphony-orchestra-professional"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-bbcso-pro.pdf"
+}

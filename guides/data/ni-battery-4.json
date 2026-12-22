@@ -1,0 +1,39 @@
+{
+ "key": "ni-battery-4",
+ "brand": "Native Instruments",
+ "title": "Battery 4",
+ "updated": "2026-12-22",
+ "summary": "드럼 샘플러예요. 빠른 작업 흐름과 일렉트로닉·어반 장르에 맞춘 라이브러리, 이펙트·라우팅·사이드체인을 갖춘 비트 제작 도구예요.",
+ "sections": [
+  {
+   "heading": "주요 내용 (제품 페이지 기준)",
+   "items": [
+    "빠르고 직관적인 작업 흐름.",
+    "일렉트로닉·어반 스타일 중심으로 보강된 라이브러리.",
+    "이펙트, 직관적인 라우팅, 사이드체인.",
+    "단독 실행과 VST, VST3, AAX 등 플러그인 형식을 지원해요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Battery 4 Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/BATTERY_4_Manual_15_12_2021.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Battery 4 온라인 매뉴얼",
+   "url": "https://docs.native-instruments.com/online-guides/battery-manual/en/welcome-to-battery",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/battery"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-battery-4.pdf"
+}

@@ -1,0 +1,38 @@
+{
+ "key": "heavyocity-fury",
+ "brand": "Heavyocity",
+ "title": "FURY",
+ "updated": "2026-12-22",
+ "summary": "직관적이면서 소리 폭이 넓은 디스토션 플러그인이에요. 은은한 진공관 온기부터 하드 클리핑, 로파이 디지털 크러시, 아날로그 모델링 회로까지 다양한 디스토션을 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "64비트 플러그인. macOS 10.15.7 이상은 VST3·AU·AAX, Windows 10 이상은 VST3·AAX.",
+    "매뉴얼에 테스트한 호스트로 Bitwig, Cakewalk, Cubase, Digital Performer, Live, Logic Pro, Pro Tools 등이 적혀 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "FURY Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Manual.pdf",
+   "lang": "en",
+   "pages": 21,
+   "format": "pdf"
+  },
+  {
+   "label": "FURY Quickstart",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Quickstart.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/fury"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-fury.pdf"
+}

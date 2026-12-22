@@ -1,0 +1,206 @@
+{
+  "brand": "Native Instruments",
+  "updated": "2026-12-22",
+  "common": {
+    "start": { "heading": "시작하기", "items": [
+      "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+      "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+      "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+    ]},
+    "commonSource": { "label": "Kontakt Player 8 User Guide (PDF)", "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf" }
+  },
+  "guides": [
+    { "key": "8dio-modern-scoring-bundle", "ids": [317], "brand": "8Dio", "title": "Modern Scoring Bundle",
+      "summary": "Native Instruments 스토어 전용으로 나온 8Dio 번들이에요. 프로듀서와 작곡가가 즐겨 쓰는 8Dio의 영상 음악용 라이브러리를 묶었어요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준, 일부)", "items": [
+          "Majestica Professional: 다섯 섹션 240명 규모의 심포니 오케스트라 라이브러리.",
+          "Lacrimosa Choir: 합창 200명의 목소리를 16,000개 이상의 샘플로 담은 합창 라이브러리.",
+          "전체 구성은 제품 페이지 'Product includes' 목록에서 확인하세요.",
+          "다운로드 용량: 322.08GB / 필요: Kontakt Player 또는 Kontakt 7.7.0 이상"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/modern-scoring-bundle" }] },
+    { "key": "8dio-epic-symphony-bundle", "ids": [318], "brand": "8Dio", "title": "Epic Symphony Bundle",
+      "summary": "8Dio의 드라마틱한 오케스트라 스코어링 라이브러리 10개를 묶은 NI 스토어 전용 번들이에요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "Century Strings, Claire Woodwinds, Hybrid Tools NEO, Hybrid Tools Terminus",
+          "Legion Series 33 Drummers Batucada, Legion Series 66 Cellos, Legion Series 66 Trombones",
+          "Insolidus Choir, Century Ostinato Strings II, Studio Sopranos",
+          "다운로드 용량: 407.82GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/epic-symphony-bundle" }] },
+    { "key": "soundiron-collection-2", "ids": [319], "brand": "Soundiron", "title": "Soundiron Collection 2",
+      "summary": "Soundiron의 부티크 악기 16개를 묶은 NI 스토어 전용 번들이에요. 피아노와 타악기부터 하프, 글리치, 리듬 엔진, 실험적인 악기까지 담았어요.",
+      "sections": [
+        { "heading": "구성 예시 (NI 제품 페이지 기준)", "items": [
+          "Alpha Organ: 샌프란시스코 St. Paul's Church에서 녹음한 파이프 오르간.",
+          "Shake: David Oliver가 연주한 세계 각지의 셰이커, 탬버린, 래틀, 벨 95종.",
+          "그 밖에 뮤트 피아노, 기계식 킷, 리듬 타악기 등. 전체 목록은 제품 페이지에서 확인하세요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/soundiron-collection-2" }] },
+    { "key": "soundiron-vocal-suite-2", "ids": [320], "brand": "Soundiron", "title": "Soundiron Vocal Suite 2",
+      "summary": "웅장한 합창부터 개성 있는 솔로까지 보컬 악기 8개를 담은 Soundiron 번들이에요.",
+      "sections": [
+        { "heading": "사양 (NI 제품 페이지 기준)", "items": [
+          "보컬 악기 8개",
+          "다운로드 용량: 42.15GB",
+          "필요: Kontakt Player 또는 Kontakt 6 이상"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/soundiron-vocal-suite-2" }] },
+    { "key": "soniccouture-kora", "ids": [334], "brand": "Soniccouture", "title": "Kora",
+      "summary": "감비아에서 시작해 서아프리카 전역에서 연주되는 21현 악기 코라를 샘플링한 Soniccouture 라이브러리예요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "벨로시티 40단계와 반복음이 똑같이 들리지 않게 하는 라운드 로빈.",
+          "트레몰로와 스트러밍을 사실적으로 연주하는 퍼포먼스 모듈.",
+          "샘플 6GB / 다운로드 7GB."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/kora" }] },
+    { "key": "soniccouture-ondioline", "ids": [335], "brand": "Soniccouture", "title": "Ondioline",
+      "summary": "1941년 Georges Jenny가 발명한 초기 모노 신시사이저 온디올린을 모델링한 악기예요. 실시간 조작을 염두에 두고 설계했어요.",
+      "sections": [
+        { "heading": "배경 (NI 제품 페이지 기준)", "items": [
+          "온드 마르트노의 저가형으로 만들어졌고, 좌우로 흔드는 비브라토 건반과 음량용 무릎 레버가 특징이에요.",
+          "진공관 기반에 앰프가 내장된 악기로, Clavioline 등 후대 악기에 영향을 줬어요.",
+          "6GB Kontakt 악기."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/ondioline" }] },
+    { "key": "soniccouture-orchestral-chimes-collection", "ids": [336], "brand": "Soniccouture", "title": "Orchestral Chimes Collection",
+      "summary": "글로켄슈필, 튜블러 벨, 크로탈레스 세 가지 오케스트라 타악기를 깊이 샘플링한 Soniccouture 라이브러리예요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "펠트, 생가죽, 플라스틱 말렛으로 다양한 질감.",
+          "벨로시티 커브 조정과 랜덤 타이밍으로 연주감을 다듬을 수 있어요.",
+          "높은 벨로시티 단계로 사실적인 연주를 목표로 했어요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/orchestral-chimes-collection" }] },
+    { "key": "soniccouture-box-of-tricks", "ids": [337], "brand": "Soniccouture", "title": "Box of Tricks",
+      "summary": "Imogen Heap의 스튜디오에 있는 맞춤 악기 13개를 샘플링한 실험적인 Kontakt 라이브러리예요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "악기 13개와 프리셋 170개(라이브러리 30GB, 다운로드 13.4GB).",
+          "사운드 디자인용 맞춤 스크립트, 도구, 이펙트.",
+          "Imogen Heap 집의 리버브를 센드 이펙트로 쓸 수 있어요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/box-of-tricks" }] },
+    { "key": "orchestral-tools-metropolis-ark-1-2", "ids": [339], "brand": "Orchestral Tools", "title": "Metropolis Ark 1 & 2",
+      "summary": "Orchestral Tools의 대형 스코어링 라이브러리 Metropolis Ark 1과 2를 묶은 패키지예요. 1은 웅장하고 강한 소리, 2는 낮은 다이내믹의 어둡고 깊은 소리에 집중해요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "Metropolis Ark 1: 네 개의 웅장한 앙상블.",
+          "Metropolis Ark 2: 낮은 다이내믹 중심의 현, 금관, 목관, 타악기와 합창.",
+          "다운로드 용량: 123.52GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/metropolis-ark-1-2" }] },
+    { "key": "orchestral-tools-metropolis-ark-2", "ids": [342], "brand": "Orchestral Tools", "title": "Metropolis Ark 2",
+      "summary": "낮은 다이내믹에서 나오는 어둡고 깊은 오케스트라 텍스처에 집중한 Orchestral Tools 라이브러리예요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "깊고 넓고 낮은 주법을 담은 대규모 현, 금관, 목관 섹션.",
+          "남성 합창과 여성·어린이 합창.",
+          "다운로드 용량: 53.73GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/metropolis-ark-2" }] },
+    { "key": "orchestral-tools-metropolis-ark-3-4", "ids": [340], "brand": "Orchestral Tools", "title": "Metropolis Ark 3 & 4",
+      "summary": "타악기 오케스트라인 Metropolis Ark 3와 강렬한 앙상블의 Metropolis Ark 4를 묶은 패키지예요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "Metropolis Ark 3: 저음 드럼, 탐, 스네어, 공, 심벌, 나무 타악기까지 폭넓은 타악기.",
+          "Metropolis Ark 4: 에너지를 강조한 타이트한 앙상블.",
+          "다운로드 용량: 109.54GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/metropolis-ark-3-4" }] },
+    { "key": "orchestral-tools-berlin-strings", "ids": [341], "brand": "Orchestral Tools", "title": "Berlin Strings",
+      "summary": "베를린 Teldex Scoring Stage에서 전통적인 배치로 녹음한 현악 섹션 라이브러리예요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "다섯 개의 현악 섹션, 다양한 주법과 넓은 다이내믹 레인지.",
+          "중간 규모 앙상블, 여러 레가토 모드, 템포 동기화 런, 롱 노트의 어택 옵션.",
+          "다운로드 용량: 146.79GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/berlin-strings" }] },
+    { "key": "orchestral-tools-berlin-brass", "ids": [353], "brand": "Orchestral Tools", "title": "Berlin Brass",
+      "summary": "개별 금관 악기와 앙상블 패치를 담은 Orchestral Tools의 대표 금관 라이브러리예요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "폭넓은 주법, 여러 레가토 모드, 연주 가능한 런, 지속음 어택 옵션.",
+          "Adaptive legato: 연주 속도에 따라 빠른 패시지와 표현적인 선율 모두에 맞는 소리를 골라요.",
+          "섹션별 여러 연주자, 마이크 위치 6개.",
+          "다운로드 용량: 198.65GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/berlin-brass" }] },
+    { "key": "orchestral-tools-berlin-percussion", "ids": [355], "brand": "Orchestral Tools", "title": "Berlin Percussion",
+      "summary": "베를린 Teldex Scoring Stage에서 녹음한 오케스트라 타악기 라이브러리예요. 다른 Berlin 시리즈와 자연스럽게 어울려요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "탐, 실로폰, 비브라폰, 슬레이 벨, 2옥타브 카우벨 등 음정·무음정 악기 100종 이상.",
+          "스틱·말렛 선택, 단타, 롤, 플램, 크레셴도, 스웰.",
+          "자연스러운 소리를 위한 뮤트(댐핑) 주법, 마이크 위치 5개.",
+          "다운로드 용량: 80.97GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/berlin-percussion" }] },
+    { "key": "ni-odes-fables-lores-bundle", "ids": [357], "title": "Odes, Fables and Lores Bundle",
+      "summary": "소리로 이야기를 들려주는 오케스트라 악기 Odes, Fables, Lores를 묶은 번들이에요.",
+      "sections": [
+        { "heading": "구성 (NI 제품 페이지 기준)", "items": [
+          "Odes, Fables, Lores",
+          "다운로드 용량: 127.3GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/odes-fables-lores-bundle" }] },
+    { "key": "strezov-afflatus-chapter-i-strings", "ids": [367], "brand": "Strezov Sampling", "title": "Afflatus Chapter I Strings",
+      "summary": "주제별 현악 라이브러리 7개로 구성된 Strezov Sampling의 부티크 현악 컬렉션이에요. 50명 규모부터 4중주와 솔로까지 다양한 편성을 담았어요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "자동 디비지와 폴리포닉 트루 레가토를 결합했어요.",
+          "Polyphonic True Legato 스크립트가 선율과 화음을 자동으로 추적해 음 사이를 자연스럽게 이어요.",
+          "영상 음악, 작곡, 팝 프로덕션에 맞춘 앙상블.",
+          "다운로드 용량: 112.74GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/afflatus-chapter-i-strings" }] },
+    { "key": "strezov-afflatus-chapter-ii-brass", "ids": [368], "brand": "Strezov Sampling", "title": "Afflatus Chapter II Brass",
+      "summary": "네 개의 금관 라이브러리를 하나로 합친 Strezov Sampling의 금관 컬렉션이에요. 5년에 걸쳐 사용자 의견을 반영해 만들었다고 소개해요.",
+      "sections": [
+        { "heading": "특징 (NI 제품 페이지 기준)", "items": [
+          "일관되게 샘플링한 큐레이션 앙상블, 전통 섹션, 솔로 연주자와 뮤트.",
+          "합창식 금관 편곡을 위한 폴리포닉 트루 레가토와 단선율용 모노포닉 트루 레가토.",
+          "인터페이스 안에서 세밀한 보이싱 조절.",
+          "다운로드 용량: 125.0GB"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/afflatus-chapter-ii-brass" }] }
+  ]
+}

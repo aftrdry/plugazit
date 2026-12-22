@@ -1,0 +1,50 @@
+{
+ "key": "spitfire-abbey-road-two-iconic-strings-pro",
+ "brand": "Spitfire Audio",
+ "title": "Abbey Road Two: Iconic Strings Professional",
+ "updated": "2026-12-22",
+ "summary": "애비 로드 Studio Two에서 런던 최정상 현악 연주자 5명을 녹음한 현악 라이브러리예요. 그래미 수상 엔지니어 Sam Okell이 스튜디오의 빈티지·모던 마이크로 녹음했어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Professional 에디션은 시그널 12개: 모던 믹스 2개, 빈티지 믹스 2개, 마이크 포지션 8개.",
+    "다운로드 용량과 설치 중 필요한 공간: 293GB.",
+    "전용 플러그인으로 실행해요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, 상단 메뉴.",
+    "마이크 시그널, 마이크 그룹, 주법 설명, 부록(주법·마이크·믹스 목록)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Abbey Road Two: Iconic Strings Professional User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/Abbey_Road_Two_Professional_User_Manual.pdf",
+   "lang": "en",
+   "pages": 35,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/abbey-road-two-iconic-strings-professional"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-abbey-road-two-iconic-strings-pro.pdf"
+}

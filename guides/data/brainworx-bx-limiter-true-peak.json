@@ -1,0 +1,33 @@
+{
+ "key": "brainworx-bx-limiter-true-peak",
+ "brand": "Brainworx",
+ "title": "bx_limiter True Peak",
+ "updated": "2026-12-22",
+ "summary": "처음부터 True Peak 리미터로 설계한 Brainworx의 리미터예요. 인터샘플 피크를 없애면서도 저역이 흔들리거나 스테레오 이미지가 망가지는 문제를 줄이는 것이 목표예요.",
+ "sections": [
+  {
+   "heading": "핵심 기술",
+   "items": [
+    "Selective Oversampling(SOS): 오버샘플링이 실제로 도움이 되는 부분에만 적용해요.",
+    "Advanced Look-Ahead: 빠르고 정확하게 피크를 잡아 저역과 스테레오 이미지를 지켜요.",
+    "라우드니스 목표치를 맞추면서 왜곡을 일으키는 인터샘플 피크를 남기지 않아요.",
+    "제품 페이지에 따르면 2년간 개발했고 마스터링 엔지니어들의 의견을 반영했어요. 마무리 보정용 추가 컨트롤도 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_limiter True Peak Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_limiter_true_peak/bx_limiter_true_peak_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_limiter-true-peak"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-limiter-true-peak.pdf"
+}

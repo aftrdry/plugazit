@@ -1,0 +1,34 @@
+{
+ "key": "brainworx-bx-hybrid-v2",
+ "brand": "Brainworx",
+ "title": "bx_hybrid V2",
+ "updated": "2026-12-22",
+ "summary": "아날로그 필터 소리와 디지털 작업 흐름을 합친 11밴드 믹싱·마스터링 EQ예요. 44.1/48kHz 세션에서도 26kHz까지 아티팩트 없이 EQ할 수 있다고 소개해요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "11밴드: 셸빙, 하이패스·로우패스, Q 조절이 되는 노치, 피크 밴드.",
+    "Bass / Presence Shifter: 제품 페이지는 킥에는 Bass Shift, 어쿠스틱 기타나 여성 보컬에는 Presence Shift를 권해요.",
+    "Auto Solo Mode로 밴드 하나만 들어볼 수 있어요.",
+    "모노 버전과 스테레오 버전이 있고, 스테레오 버전엔 M/S Stereo Width와 Mono Maker가 있어요.",
+    "AVID ICON 센터 섹션 EQ에 매핑돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_hybrid V2 Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_hybrid_v2/bx_hybrid_v2_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_hybrid-v2"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-hybrid-v2.pdf"
+}

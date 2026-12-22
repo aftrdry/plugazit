@@ -1,0 +1,32 @@
+{
+ "key": "brainworx-bx-bassdude",
+ "brand": "Brainworx",
+ "title": "bx_bassdude",
+ "updated": "2026-12-22",
+ "summary": "1960년대 초 Leo Fender 설계의 클래식 베이스 앰프를 재현한 앰프 플러그인이에요. 원래 베이스용이었지만 기타리스트들이 즐겨 쓴 앰프예요.",
+ "sections": [
+  {
+   "heading": "특징",
+   "items": [
+    "작은 볼륨에서는 따뜻한 클린, 볼륨을 올리면 배음이 풍부한 진공관 오버드라이브로 넘어가는 원본의 반응을 재현해요.",
+    "기타 DI 녹음을 넣으면 실제 앰프처럼 반응해요.",
+    "프리셋으로 여러 시대의 대표적인 톤을 들어볼 수 있고, 빈티지 이펙트도 들어 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_bassdude Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_bassdude/bx_bassdude_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_bassdude"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-bassdude.pdf"
+}

@@ -1,0 +1,49 @@
+{
+ "key": "ni-alicias-electric-keys",
+ "brand": "Native Instruments",
+ "title": "Alicia's Electric Keys",
+ "updated": "2026-12-22",
+ "summary": "일렉트릭 피아노 소리를 담은 Kontakt 악기예요. 85개의 사운드가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "카테고리: Electric piano / 사운드 85개",
+    "다운로드 용량: 8.5GB",
+    "필요 버전: Kontakt Player 또는 Kontakt 7.10.5 이상"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Alicia's Electric Keys Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/Alicias_Electric_Keys/Alicias_Electric_Keys_Manual_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Alicia's Electric Keys 온라인 매뉴얼",
+   "url": "https://docs.native-instruments.com/online-guides/alicias-electric-keys-manual/en/welcome-to-alicia-s-electric-keys",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/alicias-electric-keys"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-alicias-electric-keys.pdf"
+}

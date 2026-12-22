@@ -1,0 +1,39 @@
+{
+ "key": "ni-massive-xl",
+ "brand": "Native Instruments",
+ "title": "Massive XL",
+ "updated": "2026-12-22",
+ "summary": "Native Instruments의 신시사이저예요. 프리셋 1,000개가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "프리셋 1,000개 / 다운로드 용량: Mac 2.1GB, Windows 1.8GB",
+    "AVX를 지원하는 Intel 프로세서 또는 Apple Silicon이 필요해요.",
+    "형식: macOS VST, VST3, AU, AAX (64비트)",
+    "설치·활성화에 인터넷이 필요하고 이후엔 오프라인 사용이 가능해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Massive XL User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/Massive_XL_user_guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Massive XL 온라인 매뉴얼",
+   "url": "https://docs.native-instruments.com/online-guides/massive-xl-user-guide/en/welcome-to-massive-xl",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/massive-xl"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-massive-xl.pdf"
+}

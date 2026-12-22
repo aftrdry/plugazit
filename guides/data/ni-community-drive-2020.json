@@ -1,0 +1,34 @@
+{
+ "key": "ni-community-drive-2020",
+ "brand": "Native Instruments",
+ "title": "Community Drive 2020",
+ "updated": "2026-12-22",
+ "summary": "코로나19로 어려움을 겪은 음악가와 창작 기관을 돕기 위해 여러 아티스트가 참여해 만든 무료 사운드 팩이에요. Komplete Start에 포함돼요.",
+ "sections": [
+  {
+   "heading": "받는 방법",
+   "items": [
+    "제품 페이지 표기: 'Free with Komplete Start'."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/community-drive-2020"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-community-drive-2020.pdf"
+}

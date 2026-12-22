@@ -1,0 +1,145 @@
+{
+  "brand": "Brainworx",
+  "updated": "2026-12-22",
+  "guides": [
+    {
+      "key": "brainworx-bx-console-amek-9099", "ids": [213], "title": "bx_console AMEK 9099",
+      "summary": "Rupert Neve가 설계한 Amek 9098i 마스터 콘솔을 Brainworx가 TMT(Tolerance Modeling Technology)로 재현한 채널 스트립이에요. 제품 페이지 표현으로 bx_console 시리즈 중 기능이 가장 많은 제품이에요.",
+      "sections": [
+        { "heading": "구성", "items": [
+          "4밴드 EQ, 하이패스·로우패스 필터, 컴프레서, 리미터, 클리퍼, 익스팬더/게이트가 들어간 채널 스트립이에요.",
+          "EQ 셸프의 Sheen·Glow 모드: 부스트와 컷을 더 부드럽게 만들어요.",
+          "파라메트릭 밴드의 Notch 모드: 좁고 정밀한 컷에 써요.",
+          "Ambience 스위치: 컴프레서가 무엇을 하는지 바로 들어볼 수 있게 해줘요.",
+          "EQ를 다이내믹스의 사이드체인 필터로 돌려 쓸 수 있어요."
+        ]},
+        { "heading": "원본에 없던 추가 기능", "items": [
+          "리미터의 Clip 기능: 빠르고 부드러운 소프트 클리핑.",
+          "자체 사이드체인 필터가 있는 익스팬더/게이트.",
+          "Mono Maker, Stereo Width, Auto Listen.",
+          "TMT: 채널마다 부품 오차를 다르게 줘서 실제 콘솔처럼 채널 간 미세한 차이를 만들어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_console AMEK 9099 Manual", "url": "https://files.plugin-alliance.com/products/bx_console_amek_9099/bx_console_amek_9099_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_console-amek-9099" }]
+    },
+    {
+      "key": "brainworx-bx-crispytuner", "ids": [216], "title": "bx_crispytuner",
+      "summary": "초보자도 두 단계만으로 쓸 수 있게 만든 보컬 피치 보정 플러그인이에요. 자연스러운 보정부터 과장된 튜닝 효과까지, 필요하면 세부 조절도 깊게 할 수 있어요.",
+      "sections": [
+        { "heading": "모드", "items": [
+          "Simple: 스케일을 고르고 Subtle부터 Extreme까지 가는 다이얼로 보정 강도만 정하면 끝나요.",
+          "Advanced: 전환 속도, 타이트니스, 보정량, 포먼트 보존, 피치 감지 범위 등을 추가로 조절해요.",
+          "Graphical: 음 하나하나에 비브라토, 튜닝 지연, 목표 음 등을 직접 그려 넣어요.",
+          "Live: 지연 없이 실시간으로 보정해요. 녹음 중이나 무대에서 쓸 수 있어요."
+        ]},
+        { "heading": "bx_crispyscale", "items": [
+          "곡의 스케일을 자동으로 찾아줘요. 음악 이론을 몰라도 스케일을 정하고 바로 튜닝을 시작할 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_crispytuner Manual", "url": "https://files.plugin-alliance.com/products/bx_crispytuner/bx_crispytuner_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_crispytuner" }]
+    },
+    {
+      "key": "knif-audio-soma", "ids": [217], "brand": "Knif Audio", "title": "Soma",
+      "summary": "Knif Audio의 부티크 패시브 진공관 EQ를 Brainworx가 재현한 플러그인이에요. 전통적인 패시브 진공관 EQ보다 깨끗하고 정밀해서 현대 마스터링에 맞춘 제품이에요.",
+      "sections": [
+        { "heading": "특징", "items": [
+          "Real Q Adjustment: 일반 패시브 EQ는 대역폭을 바꾸면 부스트·컷 양까지 같이 변하는데, Soma는 이 문제를 없애 결과를 예측하기 쉬워요. 제품 페이지는 패시브 진공관 EQ 중 처음이라고 설명해요.",
+          "기본 음색은 비교적 깨끗하고, 드라이브를 올리면 더 따뜻한 색채가 더해져요.",
+          "플러그인 버전은 입력·출력단 드라이브를 쉽게 조절할 수 있어요.",
+          "Brainworx가 추가한 마스터링 도구: Mono Maker, Stereo Width, TMT 옵션."
+        ]}
+      ],
+      "manuals": [{ "label": "Knif Audio Soma Manual", "url": "https://files.plugin-alliance.com/products/knif_audio_soma/knif_audio_soma_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/soma" }]
+    },
+    {
+      "key": "brainworx-bx-paneq", "ids": [220], "title": "bx_panEQ",
+      "summary": "스테레오 공간의 특정 위치에 있는 소리만 골라 EQ할 수 있는 '파노라믹' 이퀄라이저예요. 예를 들어 스테레오 믹스 속 크래시 심벌만 다듬고 다른 위치의 악기는 건드리지 않을 수 있어요.",
+      "sections": [
+        { "heading": "핵심 기능", "items": [
+          "필터마다 있는 Focus: 그 필터가 스테레오 파노라마에서 얼마나 넓게 작용할지 정해요.",
+          "API 방식의 Proportional Q: 게인을 많이 줄수록 Q가 좁아져 정밀해져요.",
+          "밴드별 Solo: 바뀐 부분만 따로 들어볼 수 있어요.",
+          "Panoramic Spectral Analyzer: 주파수와 스테레오 위치를 함께 실시간으로 보여주고, 화면에서 바로 밴드 위치와 게인을 옮길 수 있어요.",
+          "크기를 조절할 수 있는 인터페이스예요."
+        ]},
+        { "heading": "제품 페이지가 소개하는 활용", "items": [
+          "가운데 있던 리드 신스를 좌우로 옮겨 베이스 자리를 만들기.",
+          "라이브 녹음 믹스에서 한쪽으로 패닝된 기타의 부밍만 줄이기."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_panEQ Manual", "url": "https://files.plugin-alliance.com/products/bx_paneq/bx_paneq_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_paneq" }]
+    },
+    {
+      "key": "brainworx-bx-masterdesk-true-peak", "ids": [223], "title": "bx_masterdesk True Peak",
+      "summary": "아날로그 마스터링 데스크 하나를 통째로 담은 올인원 마스터링 플러그인이에요. 미리 조율된 처리 체인과 3단계 작업 흐름으로 전문가가 아니어도 빠르게 마스터를 만들 수 있게 했어요.",
+      "sections": [
+        { "heading": "True Peak 버전에서 달라진 점", "items": [
+          "bx_limiter True Peak의 리미터 알고리즘을 넣었어요.",
+          "입력·출력 미터가 True Peak 레벨을 정확히 표시해요.",
+          "TMT 회로를 아날로그·디지털 모드로 전환할 수 있어요.",
+          "컴프레서 Mix 범위가 0~100%로 넓어졌어요.",
+          "GUI와 알고리즘을 새로 다듬었어요."
+        ]}
+      ],
+      "manuals": [{ "label": "bx_masterdesk True Peak Manual", "url": "https://files.plugin-alliance.com/products/bx_masterdesk_true_peak/bx_masterdesk_true_peak_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bx_masterdesk-true-peak" }]
+    },
+    {
+      "key": "bettermaker-bus-compressor", "ids": [226], "brand": "Bettermaker", "title": "Bus Compressor",
+      "summary": "Bettermaker 하드웨어 VCA 버스 컴프레서를 재현한 플러그인이에요. 트랜지언트와 펀치를 살리면서 드럼·보컬·기타·스테레오 버스를 하나로 묶어줘요.",
+      "sections": [
+        { "heading": "주요 컨트롤", "items": [
+          "Threshold, Ratio, Attack, Release, 그리고 음악에 맞춰 릴리즈를 자동으로 정하는 Auto Release.",
+          "Mix: 병렬 압축. Gain: 메이크업 게인(+/−).",
+          "THD: VCA의 고조파 왜곡을 더해 은은하게 포화시켜요.",
+          "사이드체인 하이패스 필터와 중역 부스트: 저역 때문에 생기는 펌핑을 줄이고 킥의 펀치나 보컬 치찰음을 겨냥해요. 내부·외부 사이드체인을 지원해요.",
+          "Peak / RMS 감지: Peak은 드럼처럼 빠르고 공격적인 소리, RMS는 패드·베이스·보컬처럼 지속되는 소리에 부드럽게 맞아요."
+        ]},
+        { "heading": "참고", "items": [
+          "제품 페이지에 따르면 플러그인은 하드웨어보다 약간 더 관대하고 정밀해서 보컬·하이햇 디에싱에도 쓸 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Bettermaker Bus Compressor Manual", "url": "https://files.plugin-alliance.com/products/bettermaker_bus_compressor/bettermaker_bus_compressor_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/bus-compressor" }]
+    },
+    {
+      "key": "lindell-audio-50-series", "ids": [229], "brand": "Lindell Audio", "title": "50 Series",
+      "summary": "미국 콘솔 특유의 단단하고 펀치 있는 사운드를 담은 채널 스트립이에요. Brainworx TMT로 채널마다 부품 오차를 다르게 재현해 72가지 채널 에뮬레이션을 제공해요.",
+      "sections": [
+        { "heading": "고를 수 있는 모듈", "items": [
+          "EQ 3종: 3밴드 세미 파라메트릭 50A, 4밴드 50B, 정밀 그래픽 EQ 60.",
+          "컴프레서 2종: 2500 시리즈 계열을 모델링한 VCA 컴프레서(원본보다 컨트롤 추가), Lindell Audio 자체 설계의 FET 컴프레서.",
+          "개별 트랙과 버스 모두에 쓸 수 있어요."
+        ]},
+        { "heading": "참고", "items": [
+          "제품 페이지 면책 문구: 원 상표권자와 제휴하거나 라이선스를 받은 제품은 아니며, 원본 장비를 연구해 자체 모델링한 플러그인이에요."
+        ]}
+      ],
+      "manuals": [{ "label": "Lindell Audio 50 Series Manual", "url": "https://files.plugin-alliance.com/products/lindell_50_series/lindell_50_series_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/50-series" }]
+    },
+    {
+      "key": "maor-appelbaum-the-oven", "ids": [350], "brand": "Maor Appelbaum Mastering & Hendyamps", "title": "THE OVEN",
+      "summary": "마스터링 엔지니어 Maor Appelbaum과 하드웨어 설계자 Chris Henderson이 만든 '모조 박스' 하드웨어를 재현한 컬러링 플러그인이에요. 진공관과 솔리드 스테이트 회로를 섞어 따뜻함, 크기, 깊이, 반짝임을 더해요.",
+      "sections": [
+        { "heading": "주요 컨트롤 (요리 용어로 된 이름)", "items": [
+          "COOK: 펜토드 진공관 드라이브로 두툼한 블룸을 더해요.",
+          "BURNERS(3개): 멀티밴드 포화와 톤 셰이핑을 겹겹이 쌓아요.",
+          "TEMP: 버너를 더 세게 밀어 색채를 키워요.",
+          "BAKE / BROIL, ELEC / GAS: 진공관 회로의 성격과 반응을 바꿔요.",
+          "BURN TYPE, BUNSEN, SIZZLE로 음색을 더 다듬어요."
+        ]},
+        { "heading": "Brainworx 추가 기능", "items": [
+          "접었다 펼 수 있는 Extra Unit에 Mono Maker, Stereo Width, TMT 등이 있어요.",
+          "개별 트랙, 스템, 그룹, 믹스 버스, 마스터링 체인 어디에나 쓸 수 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "THE OVEN Manual", "url": "https://files.plugin-alliance.com/products/the_oven/the_oven_manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Plugin Alliance 제품 페이지", "url": "https://www.plugin-alliance.com/products/the-oven" }]
+    }
+  ]
+}

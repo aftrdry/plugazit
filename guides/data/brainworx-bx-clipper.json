@@ -1,0 +1,33 @@
+{
+ "key": "brainworx-bx-clipper",
+ "brand": "Brainworx",
+ "title": "bx_clipper",
+ "updated": "2026-12-22",
+ "summary": "설정한 Ceiling 위의 파형 꼭대기를 잘라 피크 레벨은 그대로 두고 더 크게 들리게 하는 클리퍼예요. 리미터처럼 펌핑하지 않고 음량을 키우는 데 써요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "FET 모드는 부드럽고 자연스럽게, Diode 모드는 날카롭게 찌그러져요. Ceiling, Knee와 함께 소프트부터 하드 클리핑까지 고를 수 있어요.",
+    "Auto Ceiling: 피크를 분석해 왜곡을 피하는 Ceiling을 자동으로 정해요.",
+    "Auto Trim: 입력과 처리음의 RMS 차이를 보정해 같은 음량으로 비교하게 해줘요.",
+    "마스터링 체인 끝, 리미터 앞이나 뒤에 걸어 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_clipper Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_clipper/bx_clipper_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_clipper"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-clipper.pdf"
+}

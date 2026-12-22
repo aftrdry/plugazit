@@ -1,0 +1,23 @@
+{
+ "key": "ni-trap-bells",
+ "brand": "Native Instruments",
+ "title": "Trap Bells",
+ "updated": "2026-12-22",
+ "summary": "트랩, 힙합, 베이스 뮤직용 날카로운 금속성 벨과 리드 소리를 담은 Massive X 확장팩이에요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Massive X 확장팩이라 Massive X가 필요해요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/trap-bells"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-trap-bells.pdf"
+}

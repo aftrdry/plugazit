@@ -1,0 +1,38 @@
+{
+ "key": "orchestral-tools-berlin-percussion",
+ "brand": "Orchestral Tools",
+ "title": "Berlin Percussion",
+ "updated": "2026-12-22",
+ "summary": "베를린 Teldex Scoring Stage에서 녹음한 오케스트라 타악기 라이브러리예요. 다른 Berlin 시리즈와 자연스럽게 어울려요.",
+ "sections": [
+  {
+   "heading": "특징 (NI 제품 페이지 기준)",
+   "items": [
+    "탐, 실로폰, 비브라폰, 슬레이 벨, 2옥타브 카우벨 등 음정·무음정 악기 100종 이상.",
+    "스틱·말렛 선택, 단타, 롤, 플램, 크레셴도, 스웰.",
+    "자연스러운 소리를 위한 뮤트(댐핑) 주법, 마이크 위치 5개.",
+    "다운로드 용량: 80.97GB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/berlin-percussion"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/orchestral-tools-berlin-percussion.pdf"
+}

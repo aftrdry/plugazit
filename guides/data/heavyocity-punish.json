@@ -1,0 +1,39 @@
+{
+ "key": "heavyocity-punish",
+ "brand": "Heavyocity",
+ "title": "PUNISH",
+ "updated": "2026-12-22",
+ "summary": "Heavyocity 악기들에 들어 있던 PUNISH 이펙트를 단독 플러그인으로 만든 제품이에요. 은은한 온기부터 극단적인 드라이브와 압축까지 소리에 색과 날을 더해요.",
+ "sections": [
+  {
+   "heading": "구성",
+   "items": [
+    "다섯 개 모듈: Compressor, Saturation, Transients, Equalizer, Limiter. 체인으로 묶거나 하나씩 따로 쓸 수 있어요.",
+    "Punish 노브: 각 파라미터의 범위를 정해 두면 노브 하나로 전체 강도를 조절해요.",
+    "형식: AAX Native, VST2, VST3, AU (매뉴얼 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "PUNISH User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/PUNISH_UserManual.pdf",
+   "lang": "en",
+   "pages": 14,
+   "format": "pdf"
+  },
+  {
+   "label": "PUNISH Installation",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Punish_Installation.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/punish"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-punish.pdf"
+}

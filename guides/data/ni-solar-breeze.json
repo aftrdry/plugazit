@@ -1,0 +1,29 @@
+{
+ "key": "ni-solar-breeze",
+ "brand": "Native Instruments",
+ "title": "Solar Breeze",
+ "updated": "2026-12-22",
+ "summary": "인디 일렉트로니카 분위기의 Maschine 확장팩이에요. 기타 릭과 코드, 샘플링한 일렉트릭 베이스가 멜로디의 바탕이 돼요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "기타 릭·코드와 일렉트릭 베이스가 들어간 킷, Massive와 Monark 전용 프리셋."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Maschine 콘텐츠는 최신 Maschine 소프트웨어가 필요하고, 루프와 샘플은 WAV라 어떤 DAW에서도 쓸 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/solar-breeze"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-solar-breeze.pdf"
+}

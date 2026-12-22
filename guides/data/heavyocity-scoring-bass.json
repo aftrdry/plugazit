@@ -1,0 +1,37 @@
+{
+ "key": "heavyocity-scoring-bass",
+ "brand": "Heavyocity",
+ "title": "Scoring Bass",
+ "updated": "2026-12-22",
+ "summary": "베이스 기타를 샘플링하고 가공한 시네마틱 베이스 악기예요. 패드, 템포 동기화 펄스·페달, 연주용 멀티 샘플 악기를 4GB에 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "템포 동기화 그루브 100개 이상, 패드, 연주용 악기."
+   ]
+  },
+  {
+   "heading": "참고",
+   "items": [
+    "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Scoring Bass Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP06_ScoringBass_Manual.pdf",
+   "lang": "en",
+   "pages": 32,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/scoring-bass"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-scoring-bass.pdf"
+}

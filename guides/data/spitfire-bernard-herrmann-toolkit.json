@@ -1,0 +1,45 @@
+{
+ "key": "spitfire-bernard-herrmann-toolkit",
+ "brand": "Spitfire Audio",
+ "title": "Bernard Herrmann Composer Toolkit",
+ "updated": "2026-12-22",
+ "summary": "Bernard Herrmann 유족과 함께 그의 편성 미학을 바탕으로 만든 Spitfire의 첫 드라이 스코어링 스테이지 앙상블이에요. AIR Studio 1에서 Simon Rhodes가 녹음했어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준)."
+   ]
+  },
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "샘플 186,742개, 디스크 147.2GB(설치 중 294GB). NKS 지원.",
+    "마이크: Close, Tree, Ambient, Outrigger.",
+    "Herrmann이 원했던 방식대로 활기차고 앞으로 나오는 연주를 담았어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "Kontakt Player 등록, 앙상블과 아티큘레이션, 부록(Kontakt와 Kontakt Player 차이, 마이크·믹스 약어)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Bernard Herrmann Composer Toolkit User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/BernardHerrmannComposerToolkit_UserManual.pdf",
+   "lang": "en",
+   "pages": 30,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/bernard-herrmann-composer-toolkit"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-bernard-herrmann-toolkit.pdf"
+}

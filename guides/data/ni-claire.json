@@ -1,0 +1,49 @@
+{
+ "key": "ni-claire",
+ "brand": "Native Instruments",
+ "title": "Claire",
+ "updated": "2026-12-22",
+ "summary": "그랜드 피아노 라이브러리예요. 바로 쓸 수 있는 스냅샷 107개가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "카테고리: Grand piano library / 스냅샷 107개",
+    "다운로드 용량: 29.2GB",
+    "필요 버전: Kontakt Player 또는 Kontakt 8.1.0 이상"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Claire Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/Claire/Claire_manual_EN_2025.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Claire 온라인 매뉴얼",
+   "url": "https://native-instruments.com/ni-tech-manuals/claire-manual/en/welcome-to-claire",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/claire"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-claire.pdf"
+}

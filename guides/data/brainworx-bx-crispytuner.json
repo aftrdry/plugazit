@@ -1,0 +1,39 @@
+{
+ "key": "brainworx-bx-crispytuner",
+ "brand": "Brainworx",
+ "title": "bx_crispytuner",
+ "updated": "2026-12-22",
+ "summary": "초보자도 두 단계만으로 쓸 수 있게 만든 보컬 피치 보정 플러그인이에요. 자연스러운 보정부터 과장된 튜닝 효과까지, 필요하면 세부 조절도 깊게 할 수 있어요.",
+ "sections": [
+  {
+   "heading": "모드",
+   "items": [
+    "Simple: 스케일을 고르고 Subtle부터 Extreme까지 가는 다이얼로 보정 강도만 정하면 끝나요.",
+    "Advanced: 전환 속도, 타이트니스, 보정량, 포먼트 보존, 피치 감지 범위 등을 추가로 조절해요.",
+    "Graphical: 음 하나하나에 비브라토, 튜닝 지연, 목표 음 등을 직접 그려 넣어요.",
+    "Live: 지연 없이 실시간으로 보정해요. 녹음 중이나 무대에서 쓸 수 있어요."
+   ]
+  },
+  {
+   "heading": "bx_crispyscale",
+   "items": [
+    "곡의 스케일을 자동으로 찾아줘요. 음악 이론을 몰라도 스케일을 정하고 바로 튜닝을 시작할 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_crispytuner Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_crispytuner/bx_crispytuner_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_crispytuner"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-crispytuner.pdf"
+}

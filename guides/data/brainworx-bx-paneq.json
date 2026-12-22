@@ -1,0 +1,41 @@
+{
+ "key": "brainworx-bx-paneq",
+ "brand": "Brainworx",
+ "title": "bx_panEQ",
+ "updated": "2026-12-22",
+ "summary": "스테레오 공간의 특정 위치에 있는 소리만 골라 EQ할 수 있는 '파노라믹' 이퀄라이저예요. 예를 들어 스테레오 믹스 속 크래시 심벌만 다듬고 다른 위치의 악기는 건드리지 않을 수 있어요.",
+ "sections": [
+  {
+   "heading": "핵심 기능",
+   "items": [
+    "필터마다 있는 Focus: 그 필터가 스테레오 파노라마에서 얼마나 넓게 작용할지 정해요.",
+    "API 방식의 Proportional Q: 게인을 많이 줄수록 Q가 좁아져 정밀해져요.",
+    "밴드별 Solo: 바뀐 부분만 따로 들어볼 수 있어요.",
+    "Panoramic Spectral Analyzer: 주파수와 스테레오 위치를 함께 실시간으로 보여주고, 화면에서 바로 밴드 위치와 게인을 옮길 수 있어요.",
+    "크기를 조절할 수 있는 인터페이스예요."
+   ]
+  },
+  {
+   "heading": "제품 페이지가 소개하는 활용",
+   "items": [
+    "가운데 있던 리드 신스를 좌우로 옮겨 베이스 자리를 만들기.",
+    "라이브 녹음 믹스에서 한쪽으로 패닝된 기타의 부밍만 줄이기."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_panEQ Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_paneq/bx_paneq_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_paneq"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-paneq.pdf"
+}

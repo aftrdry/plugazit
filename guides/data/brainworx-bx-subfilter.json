@@ -1,0 +1,39 @@
+{
+ "key": "brainworx-bx-subfilter",
+ "brand": "Brainworx",
+ "title": "bx_subfilter",
+ "updated": "2026-12-22",
+ "summary": "노브 네 개로 저역을 정리하고 펀치와 바디를 더하는 플러그인이에요. bx_subsynth의 필터 섹션만 떼어낸 제품이에요.",
+ "sections": [
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "Tight Punch: 베이스가 많은 트랙의 문제 주파수를 깎는 레조넌트 하이패스 필터예요.",
+    "Resonance: Low, High, Extreme 세 단계로 펀치를 강조하고 럼블을 줄여요.",
+    "Low End: Tight Punch 뒤의 고정 밴드패스 필터로 주파수 균형을 맞춰요.",
+    "입력·출력 게인."
+   ]
+  },
+  {
+   "heading": "쓰는 곳",
+   "items": [
+    "뭉개지는 베이스 DI, 힘이 빠진 킥, 믹스를 탁하게 만드는 808."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_subfilter Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_subfilter/bx_subfilter_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_subfilter"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-subfilter.pdf"
+}
