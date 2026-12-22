@@ -75,9 +75,28 @@
     ], { duration: QUICK + CALM });
   }
 
+  // An onclick that only stops the click from reaching the backdrop (popup boxes and panels)
+  // does not make a box a button, so pressing its text or empty space never sinks the box.
+  const PASSIVE_ONCLICK = /^\s*(event\.)?stopPropagation\(\)\s*;?\s*$/;
+  function isPassive(el) {
+    if (el.matches('.modal-box, .modal-overlay')) return true;
+    if (el.matches('button, a[href], [role="button"], [role="tab"], summary, .cat-chip')) return false;
+    const handler = el.getAttribute('onclick');
+    return handler !== null && PASSIVE_ONCLICK.test(handler);
+  }
+
+  // The nearest real control at or above el (skipping popup boxes and other passive containers).
+  function realControl(el) {
+    let control = el.closest(CONTROL);
+    while (control && isPassive(control)) {
+      control = control.parentElement ? control.parentElement.closest(CONTROL) : null;
+    }
+    return control;
+  }
+
   function pressable(target) {
     if (!(target instanceof Element) || target.closest('[class*="plugazit-flower"]')) return null;
-    const control = target.closest(CONTROL);
+    const control = realControl(target);
     if (!control || control.matches(NO_PRESS) || control.closest(NO_PRESS)) return null;
     if (control.closest(SKIP) && !control.closest('.modal-box')) return null;
     return control;
@@ -122,8 +141,7 @@
       isShown(el) &&
       !el.closest(SKIP) &&
       !el.closest('.soft-enter') &&
-      !(el.parentElement && el.parentElement.closest(CONTROL)) &&
-      !el.matches(CONTROL)
+      !realControl(el)
     );
   }
 
