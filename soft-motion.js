@@ -34,9 +34,9 @@
   }
 
   // Same timing as --motion-quick, --motion-calm and --motion-ease in style.css.
-  const QUICK = 300;
-  const CALM = 600;
-  const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const QUICK = 360;
+  const CALM = 750;
+  const EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
   let held = null;        // the control under a finger or mouse button right now
   let lastPointer = null; // the control the last pointer press started on
   let clickedScale = 1;   // how far the clicked control had sunk when its click fired
@@ -44,7 +44,7 @@
   function pressScale(el) {
     const w = el.getBoundingClientRect().width;
     // Big things (cards, rows) sink less than small buttons and chips.
-    return w > 320 ? 0.992 : w > 160 ? 0.982 : 0.97;
+    return w > 320 ? 0.994 : w > 160 ? 0.985 : 0.975;
   }
 
   function currentScale(el) {
