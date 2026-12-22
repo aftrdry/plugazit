@@ -377,10 +377,11 @@ nav {
 }
 
 /* Catalog browsing: by category (floor > aisle > shelf) or by brand */
-.browse-mode-toggle { display: inline-flex; gap: 0; margin-bottom: 0.7rem; border: 1px solid var(--silver-hairline); border-radius: 3px; overflow: hidden; }
+.browse-mode-toggle { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 0.7rem; border: 1px solid var(--silver-hairline); border-radius: 3px; overflow: hidden; }
 .browse-mode-btn {
   background: transparent; border: none; color: var(--text-secondary); padding: 0.38rem 0.95rem;
   font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease;
+  text-align: center; white-space: nowrap;
 }
 .browse-mode-btn + .browse-mode-btn { border-left: 1px solid var(--silver-hairline); }
 .browse-mode-btn:hover { color: var(--text-primary); background: var(--card-hover); }
