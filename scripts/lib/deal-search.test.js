@@ -28,6 +28,8 @@ const deals = [
   ['Toontrack', 'The Rooms of Hansa SDX'], ['TheWaveWarden', 'Odin 2 (Semi-Modular Synthesizer)'], ['Arturia', 'Analog Lab Play (Free Synth & Keys Sound Library)']
 ].map(([brand, title]) => ({ brand, title }));
 const find = q => S.filterList(deals, q, d => d).map(d => d.title);
+// The net is wide and sorted closest first: check what comes first.
+const top = (q, n = 1) => find(q).slice(0, n);
 
 // sound keys: the Korean spelling and the English name meet
 eq('세럼 = Serum', S.hangulKey('세럼'), S.latinKey('Serum'));
@@ -40,36 +42,49 @@ eq('옴니스피어 = Omnisphere', S.hangulKey('옴니스피어'), S.latinKey('O
 eq('웨이브즈 = Waves', S.hangulKey('웨이브즈'), S.latinKey('Waves'));
 eq('발할라 != Free (vowels count)', S.hangulKey('발할라') === S.latinKey('Free'), false);
 
-// brands and products typed in Korean
-eq('콘탁트 -> Kontakt only', find('콘탁트'), ['Kontakt 8']);
-eq('콘탁트8 (number glued on)', find('콘탁트8'), ['Kontakt 8']);
-eq('데카피테이터', find('데카피테이터'), ['Decapitator']);
-eq('에코보이 is a name, not 에코보 + particle', find('에코보이'), ['EchoBoy']);
-eq('멜로다인', find('멜로다인'), ['Melodyne 5 Studio Limited Time Offer']);
-eq('포탈 -> Portal, not the "(Virtual ...)" description', find('포탈'), ['Portal']);
-eq('오딘', find('오딘'), ['Odin 2 (Semi-Modular Synthesizer)']);
-eq('스핏파이어 -> the brand', find('스핏파이어'), ['Spitfire Chamber Strings', 'BBC Symphony Orchestra Discover (Free Orchestra Library)']);
-eq('스핏파이어 오디오 (two words)', find('스핏파이어 오디오').length, 2);
-eq('네이티브인스트루먼트 (no space, plural s)', find('네이티브인스트루먼트').length, 6);
-eq('네이티브 인스트루먼트', find('네이티브 인스트루먼트').length, 6);
-eq('발할라', find('발할라'), ['Valhalla Supermassive (Reverb & Delay)']);
-eq('베를린 브라스', find('베를린 브라스'), ['Berlin Brass']);
-eq('세럼 (not in the slice): no loose matches', find('세럼'), []);
+// brands and products typed in Korean: the right product comes first
+eq('콘탁트 -> Kontakt first', top('콘탁트'), ['Kontakt 8']);
+eq('컨택트 (other spelling)', top('컨택트'), ['Kontakt 8']);
+eq('콘탁트8 (number glued on)', top('콘탁트8'), ['Kontakt 8']);
+eq('데카피테이터', top('데카피테이터'), ['Decapitator']);
+eq('에코보이 is a name, not 에코보 + particle', top('에코보이'), ['EchoBoy']);
+eq('멜로다인', top('멜로다인'), ['Melodyne 5 Studio Limited Time Offer']);
+eq('멜로다잉 (typo)', top('멜로다잉'), ['Melodyne 5 Studio Limited Time Offer']);
+eq('포탈 -> Portal first', top('포탈'), ['Portal']);
+eq('포털 (other spelling)', top('포털'), ['Portal']);
+eq('오딘', top('오딘'), ['Odin 2 (Semi-Modular Synthesizer)']);
+eq('스핏파이어 -> the brand first', top('스핏파이어', 2), ['Spitfire Chamber Strings', 'BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('스핏 (still typing)', top('스핏', 2), ['Spitfire Chamber Strings', 'BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('스핏ㅍ (half-typed letter)', top('스핏ㅍ', 2), ['Spitfire Chamber Strings', 'BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('스핏파이어 오디오 (two words)', top('스핏파이어 오디오', 2), ['Spitfire Chamber Strings', 'BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('네이티브인스트루먼트 (no space, plural s): all six first', top('네이티브인스트루먼트', 6).every(t => deals.find(d => d.title === t).brand === 'Native Instruments'), true);
+eq('발할라', top('발할라'), ['Valhalla Supermassive (Reverb & Delay)']);
+eq('발하라 (typo)', top('발하라'), ['Valhalla Supermassive (Reverb & Delay)']);
+eq('해비오시티 (typo) -> Heavyocity first', top('해비오시티', 3).every(t => deals.find(d => d.title === t).brand === 'Heavyocity'), true);
+eq('베를린 브라스', top('베를린 브라스'), ['Berlin Brass']);
+eq('베를린 브라스: Berlin Strings still listed (one word matches)', find('베를린 브라스').includes('Berlin Strings'), true);
+eq('세럼 (not in the slice): still offers the nearest sounds', find('세럼').length > 0, true);
 
 // Korean words for things
-eq('리버브를 (particle)', find('리버브를'), ['Valhalla Supermassive (Reverb & Delay)']);
-eq('무료 피아노', find('무료 피아노'), ['Foundations Piano (Free Scoring Piano)']);
-eq('무료피아노 (compound)', find('무료피아노'), ['Foundations Piano (Free Scoring Piano)']);
-eq('베이스 -> bass, not sound-alikes', find('베이스'), ['Scoring Bass']);
-eq('현악기 -> strings', find('현악기').length, 4);
-eq('유에이 컴프', find('유에이 컴프'), ['Empirical Labs EL8 Distressor Compressor']);
-eq('bx컴프 (Latin + Korean)', find('bx컴프'), ['bx_townhouse Buss Compressor']);
-eq('세럼 추천 (stop word dropped)', find('세럼 추천'), []);
-eq('더 프리 오케스트라', find('더 프리 오케스트라'), ['BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('리버브를 (particle)', top('리버브를'), ['Valhalla Supermassive (Reverb & Delay)']);
+eq('무료 피아노', top('무료 피아노'), ['Foundations Piano (Free Scoring Piano)']);
+eq('무료피아노 (compound)', top('무료피아노'), ['Foundations Piano (Free Scoring Piano)']);
+eq('무료 피아노: other pianos and free items follow', find('무료 피아노').includes('Piano Colors'), true);
+eq('베이스 -> bass first', top('베이스'), ['Scoring Bass']);
+eq('현악기 -> strings first', top('현악기', 4).every(t => /strings/i.test(t)), true);
+eq('유에이 컴프', top('유에이 컴프'), ['Empirical Labs EL8 Distressor Compressor']);
+eq('bx컴프 (Latin + Korean)', top('bx컴프'), ['bx_townhouse Buss Compressor']);
+eq('더 프리 오케스트라', top('더 프리 오케스트라'), ['BBC Symphony Orchestra Discover (Free Orchestra Library)']);
+eq('ㅋㅋ alone finds nothing', find('ㅋㅋ'), []);
+
+// sound distance helpers
+eq('editDistance', S.editDistance('kantakt', 'kantak', 2), 1);
+eq('keyMatch exact < prefix < loose', [S.keyMatch('spatpa', 'spatpa'), S.keyMatch('spat', 'spatpa'), S.keyMatch('kantakt', 'kantak')], [1, 2, 3]);
 
 // English queries keep plain substring behaviour
 eq('english substring', find('strings').length, 4);
 eq('english no fuzzy', find('kontak8'), []);
+eq('english keeps list order', find('s').slice(0, 2), deals.filter(d => (d.brand + ' ' + d.title).toLowerCase().includes('s')).slice(0, 2).map(d => d.title));
 eq('empty query keeps all', find('  ').length, deals.length);
 eq('Korean label in extra matches as typed', S.matches({ brand: 'X', title: 'Y', extra: '공간계 리버브' }, '공간계'), true);
 

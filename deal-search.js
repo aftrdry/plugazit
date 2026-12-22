@@ -78,7 +78,7 @@
   // Particles a Korean visitor may type after a word ("리버브를", "세럼이랑").
   var PARTICLES = ['이랑', '랑', '으로', '로', '에서', '을', '를', '이', '가', '은', '는', '의', '도', '와', '과', '만'];
 
-  function hasHangul(s) { return /[\uAC00-\uD7A3]/.test(String(s || '')); }
+  function hasHangul(s) { return /[\uAC00-\uD7A3\u3131-\u314E]/.test(String(s || '')); }
 
   // ---------------------------------------------------------------------------
   // Sound keys
@@ -90,12 +90,17 @@
   var FINAL = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'r', 'r', 'm', 'r', 'r', 'r', 'r', 'r',
     'm', 'p', 'p', 't', 't', 'n', 't', 't', 'k', 't', 'p', ''];
   var VOWEL_EU = 18; // ㅡ
+  // A consonant still being typed ("스핏ㅍ").
+  var JAMO = { 'ㄱ': 'k', 'ㄲ': 'k', 'ㄴ': 'n', 'ㄷ': 't', 'ㄸ': 't', 'ㄹ': 'r', 'ㅁ': 'm', 'ㅂ': 'p', 'ㅃ': 'p',
+    'ㅅ': 's', 'ㅆ': 's', 'ㅇ': '', 'ㅈ': 's', 'ㅉ': 's', 'ㅊ': 's', 'ㅋ': 'k', 'ㅌ': 't', 'ㅍ': 'p', 'ㅎ': '' };
 
   function collapse(s) { return s.replace(/(.)\1+/g, '$1'); }
 
   function hangulKey(word) {
     var out = '';
     for (var i = 0; i < word.length; i++) {
+      var ch = word.charAt(i);
+      if (JAMO[ch] !== undefined) { out += JAMO[ch]; continue; }
       var code = word.charCodeAt(i) - 0xAC00;
       if (code < 0 || code > 11171) continue;
       var v = Math.floor((code % 588) / 28);
@@ -177,26 +182,43 @@
     return keys;
   }
 
-  function editDistanceAtMost1(a, b) {
-    if (a === b) return true;
+  // Edit distance, giving up (returning max + 1) once it is over max.
+  function editDistance(a, b, max) {
     var la = a.length, lb = b.length;
-    if (Math.abs(la - lb) > 1) return false;
-    var i = 0, j = 0, edits = 0;
-    while (i < la && j < lb) {
-      if (a[i] === b[j]) { i++; j++; continue; }
-      if (++edits > 1) return false;
-      if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+    if (Math.abs(la - lb) > max) return max + 1;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= lb; j++) prev[j] = j;
+    for (i = 1; i <= la; i++) {
+      cur = [i];
+      var rowMin = i;
+      for (j = 1; j <= lb; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
     }
-    return edits + (la - i) + (lb - j) <= 1;
+    return prev[lb];
   }
 
-  // How well a Korean word's key matches an English word run's key:
-  // 1 same sound, 2 most of its start (still typing, "멜로다" -> Melodyne), 3 one sound off; 0 no match.
+  function consonants(key) { return collapse(key.replace(/a/g, '')); }
+
+  // How close a Korean word's sound key is to an English word run's key. Lower is closer, 0 = no match.
+  // The net is wide on purpose: the list is sorted closest first, so loose matches only fill in below.
+  //   1 same sound
+  //   2 the start of the name (still typing: "스핏" -> Spitfire)
+  //   3 one sound off, or found inside a longer name
+  //   4 two sounds off (long words), or the same consonants with different vowels
+  //   5 the consonants are one off, or start the name
   function keyMatch(q, k) {
     if (!q || !k || q.length < 2) return 0;
     if (q === k) return 1;
-    if (q.length >= 4 && q.length >= k.length * 0.7 && k.indexOf(q) === 0) return 2;
-    if (q.length >= 6 && editDistanceAtMost1(q, k)) return 3;
+    if (q.length >= 3 && k.indexOf(q) === 0) return 2;
+    if (q.length >= 4 && (editDistance(q, k, 1) <= 1 || k.indexOf(q) > 0)) return 3;
+    var qc = consonants(q), kc = consonants(k);
+    if (q.length >= 6 && editDistance(q, k, 2) <= 2) return 4;
+    if (qc.length >= 2 && qc === kc) return 4;
+    if (qc.length >= 3 && (kc.indexOf(qc) === 0 || editDistance(qc, kc, 1) <= 1)) return 5;
     return 0;
   }
 
@@ -222,7 +244,9 @@
     if (!raw) return out;
     // Hangul next to Latin letters or digits is split ("세럼2" -> "세럼 2", "bx컴프" -> "bx 컴프").
     var parts = raw.replace(/([\uAC00-\uD7A3])(?=[a-z0-9])|([a-z0-9])(?=[\uAC00-\uD7A3])/g, '$1$2 ')
-      .replace(/[\u3131-\u318E]/g, '') // half-typed jamo ("스ㅍ")
+      .replace(/[\u3131-\u318E]+/g, function (j, at, str) { // half-typed jamo: "스핏ㅍ" keeps the ㅍ, a lone "ㅋㅋ" drops
+        return at > 0 && /[\uAC00-\uD7A3]/.test(str[at - 1]) ? j[0] : '';
+      })
       .split(/[\s,·/+&]+/).filter(Boolean);
     var word = function (text) { return { text: text, terms: (DICT[text] || []).slice(), key: hangulKey(text) }; };
     parts.forEach(function (part) {
@@ -260,8 +284,8 @@
    *   1  plain substring of the query as typed (also the only test for English queries,
    *      so English search behaves exactly as before), or every Korean word found through
    *      the dictionary or an exact sound match
-   *   2  some word only matched as the start of a name (still typing)
-   *   3  some word only matched one sound off
+   *   2..5  the loosest sound match among the words (see keyMatch)
+   *   11+  only some of the words matched (11 = one word missing, ...)
    */
   function score(fields, parsed) {
     var p = parsed && parsed.tokens ? parsed : parseQuery(parsed);
@@ -275,6 +299,7 @@
     var english = (brand + ' ' + title).toLowerCase();
     var keys = null;
     var worst = 1;
+    var missed = 0;
     var keysOf = function () {
       // A title's "(...)" is a description, not a name; "the", "of" ... are not written in Korean names.
       if (!keys) keys = wordKeys(brand).concat(wordKeys(title.replace(/\([^)]*\)/g, ' ')));
@@ -283,14 +308,13 @@
     var tierOf = function (w) {
       if (all.indexOf(w.text) !== -1) return 1;
       for (var t = 0; t < w.terms.length; t++) if (termHit(english, w.terms[t])) return 1;
-      // Sound match only for words the dictionary does not cover, so "베이스" (bass) does not also
-      // match whatever merely sounds like it.
-      if (w.terms.length) return 0;
       var best = 0, ks = keysOf();
       for (var k = 0; k < ks.length && best !== 1; k++) {
         var m = keyMatch(w.key, ks[k]);
         if (m && (!best || m < best)) best = m;
       }
+      // A dictionary word ("베이스" = bass) also matches by sound, but below its real meaning.
+      if (best && w.terms.length) best = Math.min(5, best + 1);
       return best;
     };
     for (var i = 0; i < p.tokens.length; i++) {
@@ -304,31 +328,33 @@
           if (alt && (!tier || alt < tier)) tier = alt;
         }
       }
-      if (!tier) return 0;
+      if (!tier) { missed++; continue; }
       if (tier > worst) worst = tier;
     }
-    return worst;
+    if (!missed) return worst;
+    // Some words found nothing: still list the deal, after every deal that matched all of them.
+    return missed < p.tokens.length ? PARTIAL + missed : 0;
   }
+
+  var PARTIAL = 10;
 
   function matches(fields, parsed) { return score(fields, parsed) > 0; }
 
   /**
-   * Filter a list (order kept). When some items match well, looser matches are left out, so
-   * "포탈" lists Portal and not every name that is one sound away from it.
+   * Every item that matches, closest first; items equally close keep their order.
+   * English queries are a plain substring filter, so their order never changes.
    * fieldsOf(item) -> { brand, title, extra }
    */
   function filterList(list, query, fieldsOf) {
     var p = parseQuery(query);
     if (!p.raw) return list.slice();
     var scored = [];
-    var best = 0;
     for (var i = 0; i < list.length; i++) {
-      var s = score(fieldsOf(list[i]), p);
-      if (!s) continue;
-      scored.push([list[i], s]);
-      if (!best || s < best) best = s;
+      var sc = score(fieldsOf(list[i]), p);
+      if (sc) scored.push([list[i], sc, i]);
     }
-    return scored.filter(function (x) { return x[1] === best; }).map(function (x) { return x[0]; });
+    scored.sort(function (x, y) { return x[1] - y[1] || x[2] - y[2]; });
+    return scored.map(function (x) { return x[0]; });
   }
 
   root.PlugAzitSearch = {
@@ -342,6 +368,7 @@
     parseQuery: parseQuery,
     score: score,
     matches: matches,
+    editDistance: editDistance,
     filterList: filterList
   };
 })(typeof window !== 'undefined' ? window : globalThis);

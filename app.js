@@ -3249,9 +3249,11 @@ function renderDeals() {
   if (currentMainCat !== 'all' && currentMainCat !== 'saved') filtered = filtered.filter(d => getDealPlace(d).floor === currentMainCat);
   if (currentAisle) filtered = filtered.filter(d => getDealPlace(d).aisle === currentAisle);
   if (currentShelf) filtered = filtered.filter(d => getDealPlace(d).shelf === currentShelf);
+  // Korean queries also find English names by meaning and sound ("세럼", "스핏파이어", "무료 피아노"), with a wide
+  // net sorted closest first; see deal-search.js. The recommended order then keeps that ranking.
+  const dealSearch = window.PlugAzitSearch;
+  const rankedSearch = !!(searchKeyword && dealSearch && dealSearch.hasHangul(searchKeyword));
   if (searchKeyword !== '') {
-    // Korean queries also find English names by meaning and sound ("세럼", "스핏파이어", "무료 피아노"); see deal-search.js.
-    const dealSearch = window.PlugAzitSearch;
     const searchFields = d => ({ brand: d.brand, title: d.title, extra: [d.sub, d.filmTag || '', getDealPlaceLabels(d).join(' ')].join(' ') });
     filtered = dealSearch
       ? dealSearch.filterList(filtered, searchKeyword, searchFields)
@@ -3270,7 +3272,7 @@ function renderDeals() {
   });
   // Recommended: brands take turns (newest first within a brand, one per product line before a second),
   // and the brand order changes daily, so one maker's many items do not fill the first pages.
-  if (sortOption === 'recommended' && window.PlugAzitOrder && typeof window.PlugAzitOrder.diversifyOrder === 'function') {
+  if (sortOption === 'recommended' && !rankedSearch && window.PlugAzitOrder && typeof window.PlugAzitOrder.diversifyOrder === 'function') {
     filtered = window.PlugAzitOrder.diversifyOrder(filtered, {
       seed: window.PlugAzitOrder.dailySeed(new Date()),
       scoreOf: d => Number(d.discountRateNum) || 0
@@ -3279,7 +3281,7 @@ function renderDeals() {
 
   // A brand's own page lists its products in tree order (floor, aisle, shelf), best-first within a shelf,
   // under one heading per floor.
-  const groupByShelf = isBrandMode && !!currentBrand && sortOption === 'recommended';
+  const groupByShelf = isBrandMode && !!currentBrand && sortOption === 'recommended' && !rankedSearch;
   if (groupByShelf) {
     const pos = new Map(filtered.map((d, i) => [d, i]));
     filtered.sort((a, b) => getDealTreeOrder(a) - getDealTreeOrder(b) || pos.get(a) - pos.get(b));
