@@ -1,0 +1,82 @@
+{
+ "brand": "Excite Audio",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "excite-vision-4x",
+   "ids": [
+    189
+   ],
+   "title": "VISION 4X",
+   "summary": "일렉트로닉 트리오 NOISIA와 함께 만든 시각 분석 플러그인이에요. 스펙트로그램, 막대 그래프, 파형, 위상 상관 미터 네 가지 분석기를 동시에 보여 줘요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "네 분석기가 각자 크기를 바꿀 수 있는 창에 실시간으로 떠요.",
+      "DAW와 동기화해 분석 시간 범위를 정하고, 연속 실행·구간 반복 겹쳐 보기·MIDI 신호로 재시작(킥 비교에 유용)을 고를 수 있어요.",
+      "저역 해상도를 높인 스펙트로그램과 여러 시각화 모드, 확대·탐색 기능."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/2-Effects/25-Spectral-Analysis/9301-VISION-4X"
+    }
+   ]
+  },
+  {
+   "key": "excite-dream-fx-rack",
+   "ids": [
+    467
+   ],
+   "title": "Dream FX Rack",
+   "summary": "Excite Audio의 대표 이펙트 플러그인이에요. 프리셋 하나로 바로 움직임과 개성을 더하고, 원하면 모듈·모듈레이터·멀티밴드로 깊게 파고들 수 있어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "프리셋 250개(10개 카테고리), 이펙트 모듈 25개, 모듈레이터 10개(직접 그리는 LFO, 스텝 시퀀서, 엔벨로프 팔로워, XY 패드).",
+      "4밴드 멀티밴드 분할(중첩 가능), Mid/Side·L/R 병렬 경로, XY 패드로 체인 간 모핑, 무제한 매크로.",
+      "서드파티 플러그인을 랙 안에 불러와 같은 모듈레이터로 조절할 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/2-Effects/53-Multi-Effect-/17614-Dream-FX-Rack"
+    }
+   ]
+  },
+  {
+   "key": "excite-audio-bundle",
+   "ids": [
+    349
+   ],
+   "title": "Excite Audio Bundle",
+   "summary": "Excite Audio의 이펙트 플러그인과 악기를 모두 모은 번들이에요.",
+   "sections": [
+    {
+     "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "Dream FX Rack: 대표 크리에이티브 이펙트 랙.",
+      "Evolve 시리즈: 다크 매터, 일래스틱, 벨벳, 메탈, 에어 등 재질별 성격을 담은 샘플 기반 신스.",
+      "Bloom 시리즈: 루프·원샷·프레이즈로 만든 악기 17종, 프로젝트 키와 템포에 맞춰 재생.",
+      "Motion 시리즈: 디스토션, 리버브, 그래뉼러 이펙트. 그리고 시각 분석 플러그인 VISION 4X."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/81-Bundles/89-Complete-Collection/9866-Excite-Audio-Bundle"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "key": "ni-session-guitarist-acoustic-sunburst-deluxe",
+ "brand": "Native Instruments",
+ "title": "Session Guitarist - Acoustic Sunburst Deluxe",
+ "updated": "2026-12-22",
+ "summary": "6현 어쿠스틱 기타 라이브러리예요. 연주 패턴과 곡 단위 프레이즈를 골라 건반으로 기타 반주를 만들 수 있어요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "패턴 254개, 곡 59개",
+    "다운로드 용량: 27.67GB",
+    "필요 버전: Kontakt Player 또는 Kontakt 7.10 이상"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Acoustic Sunburst Deluxe Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/Acoustic_Sunburst_Deluxe/Acoustic_Sunburst_Deluxe_Manual_English_23_05_24.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Acoustic Sunburst Deluxe 온라인 매뉴얼",
+   "url": "https://docs.native-instruments.com/online-guides/acoustic-sunburst-deluxe-manual/en/welcome-to-acoustic-sunburst-deluxe",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/session-guitarist-acoustic-sunburst-deluxe"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-session-guitarist-acoustic-sunburst-deluxe.pdf"
+}

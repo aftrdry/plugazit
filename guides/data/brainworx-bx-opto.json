@@ -1,0 +1,32 @@
+{
+ "key": "brainworx-bx-opto",
+ "brand": "Brainworx",
+ "title": "bx_opto",
+ "updated": "2026-12-22",
+ "summary": "여러 전설적인 광학(옵토) 컴프레서의 특징을 한 화면에 모은 플러그인이에요. 따뜻하고 열린 소리로 보컬, 어쿠스틱 기타, 드럼 버스, 믹스 버스에 잘 맞아요.",
+ "sections": [
+  {
+   "heading": "특징",
+   "items": [
+    "광학 컴프레서답게 어택이 비교적 느려서 디테일과 발음을 살리며 묶어줘요.",
+    "포토셀처럼 쌓인 '열'에 따라 어택·릴리즈가 변해요. 스네어 같은 짧은 소리엔 빠르게, 베이스 같은 지속음엔 느리게 반응해요.",
+    "Speed 노브: 많은 광학 컴프레서에 없는 릴리즈 조절 기능이에요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_opto Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_opto_pedal/bx_opto_pedal_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_opto"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-opto.pdf"
+}

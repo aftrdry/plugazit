@@ -1,0 +1,32 @@
+{
+ "key": "heavyocity-foundations-emotive-choir",
+ "brand": "Heavyocity",
+ "title": "Foundations Emotive Choir",
+ "updated": "2026-12-22",
+ "summary": "변화하는 지속 모음과 텍스처에 사운드 디자인을 더한 무료 합창 악기예요.",
+ "sections": [
+  {
+   "heading": "사양·화면 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.7.1 이상",
+    "MAIN, ADSR, SEQUENCER, FX 페이지"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Foundations Emotive Choir Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsEmotiveChoir_Manual.pdf",
+   "lang": "en",
+   "pages": 8,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/emotive-choir"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-foundations-emotive-choir.pdf"
+}

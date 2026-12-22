@@ -1,0 +1,49 @@
+{
+ "key": "ik-amplitube-5",
+ "brand": "IK Multimedia",
+ "title": "AmpliTube 5",
+ "updated": "2026-12-22",
+ "summary": "맥·PC에서 기타·베이스 앰프, 캐비닛, 페달, 랙 이펙트를 모델링해 쓰는 앰프 시뮬레이터예요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "플러그인: Mac AU·VST3·AAX, Windows VST3·AAX(64비트). 단독 실행도 돼요.",
+    "Mac: Apple M1 또는 Intel Core i5, RAM 8GB, macOS 10.15 이상(Apple Silicon은 macOS 11 이상). Windows 10(64비트) 이상. 디스크 3GB.",
+    "5.11.0 무료 업데이트로 TONEX Parametric Tone Model과 TONEX 2 라이브러리를 AmpliTube 5 안에서 쓸 수 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "AmpliTube 5 User Manual",
+   "url": "https://g1.ikmultimedia.com/html/Manuals/AmpliTube5/AmpliTube_5_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "AmpliTube 5 Custom Shop Gear Models",
+   "url": "https://g1.ikmultimedia.com/html/Manuals/AmpliTube5/AmpliTube_5_Custom_Shop_Gear_Models.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/amplitube5"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-amplitube-5.pdf"
+}

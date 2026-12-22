@@ -1,0 +1,889 @@
+{
+ "brand": "Universal Audio",
+ "updated": "2026-12-22",
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  },
+  "commonSource": {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ },
+ "guides": [
+  {
+   "key": "ua-neve-complete",
+   "ids": [
+    276
+   ],
+   "title": "Neve Complete Bundle",
+   "summary": "Neve 하드웨어를 모델링한 UAD 플러그인을 모두 모은 번들이에요. 7개 타이틀, 13개 플러그인으로 프리앰프, EQ, 컴프레서를 다 갖출 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "포함: Neve 88RS 채널 스트립, Neve Preamp, Neve 1073·1084 Preamp & EQ, Neve 1081·31102 EQ, Neve 2254/E·33609/C 컴프레서/리미터(제품 페이지 기준).",
+      "각 플러그인의 매뉴얼은 아래 Neve 1073 매뉴얼처럼 UA 지원 센터의 'UAD Plug-In Manuals'에 따로 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Neve 1073 Preamp & EQ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4419497223188-Neve-1073-Preamp-EQ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/neve-complete-bundle"
+    }
+   ]
+  },
+  {
+   "key": "ua-neve-dynamics",
+   "ids": [
+    277
+   ],
+   "title": "Neve Dynamics Collection",
+   "summary": "Neve의 대표 컴프레서/리미터 2254/E와 33609/C를 모델링한 컬렉션이에요. 트랙과 버스에 무게감과 두께를 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인: Neve 2254/E, 2254/E Dual, 33609/C, 33609/SE.",
+      "33609/C에는 사이드체인 필터, Dry/Wet Mix, Fast/Slow Attack가 추가됐어요.",
+      "매뉴얼 기준 UAD 하드웨어(UAD-2·Apollo)와 UA 오디오 인터페이스 전용이에요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "신호 흐름, 아티스트 프리셋, 리미터·컴프레서 컨트롤(Limit, Recovery, Ratio, Threshold, Gain Make Up 등)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Neve Dynamics Collection Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/33536131639956-Neve-Dynamics-Collection-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/neve-dynamics-collection"
+    }
+   ]
+  },
+  {
+   "key": "ua-neve-1073",
+   "ids": [
+    278
+   ],
+   "title": "Neve 1073 Preamp & EQ Collection",
+   "summary": "1970년에 나온 클래스 A 프리앰프·EQ Neve 1073을 엔드투엔드로 모델링한 플러그인이에요. 원본 하드웨어의 10가지 클리핑 지점까지 재현했어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인 이름: UADx(Native)는 Neve 1073 Preamp and EQ, UAD-2(DSP)는 Neve 1073.",
+      "UAD-2용 Legacy 1073 EQ와 1073SE EQ가 함께 들어 있어요.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Input, Line·Mic Gain, Mic 임피던스(LO/HI), Pad, High·Mid·Low 밴드 EQ, 아티스트 프리셋."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Neve 1073 Preamp & EQ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4419497223188-Neve-1073-Preamp-EQ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/neve-1073-collection"
+    }
+   ]
+  },
+  {
+   "key": "ua-neve-1084",
+   "ids": [
+    279
+   ],
+   "title": "Neve 1084 Preamp & EQ",
+   "summary": "Neve 80 시리즈 콘솔의 1084 채널 앰프와 EQ를 모델링했어요. 1073보다 EQ 선택지가 넓고, 원본의 13가지 클리핑 지점을 재현했어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "매뉴얼 기준 UAD 하드웨어(UAD-2·Apollo)와 UA 오디오 인터페이스 전용이에요.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Input Select, Line·Mic Gain, Mic Z, Pad, High·Mid·Low 밴드 게인과 주파수, 아티스트 프리셋."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Neve 1084 Preamp & EQ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/33536643185556-Neve-1084-Preamp-EQ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/neve-1084-preamp-eq"
+    }
+   ]
+  },
+  {
+   "key": "ua-neve-preamp",
+   "ids": [
+    280
+   ],
+   "title": "Neve Preamp",
+   "summary": "1073의 프리앰프 전용 버전인 Neve 1290 모듈을 모델링한 두 노브 프리앰프 플러그인이에요. 클래스 A 특유의 선명함과 배음을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "매뉴얼 기준 UAD 하드웨어(UAD-2·Apollo)와 UA 오디오 인터페이스 전용이에요.",
+      "UA 인터페이스로 실시간 녹음할 때 DSP를 적게 써요.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Input Select(MIC/LINE), Gain, Phase, High Pass Filter, Output."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Neve Preamp Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/33535973905812-Neve-Preamp-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/neve-preamp"
+    }
+   ]
+  },
+  {
+   "key": "ua-sound-city",
+   "ids": [
+    281
+   ],
+   "title": "UAD Sound City Studios Plug-In",
+   "summary": "Nirvana, Fleetwood Mac 등이 녹음한 Sound City Studios의 Studio A를 룸, 마이크, 콘솔, 아웃보드까지 담은 플러그인이에요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "모드: Re-Mic(소스를 방 안에 다시 녹음), Reverb.",
+      "뷰: Studio(마이크 배치·패턴), Mixer, Master Effects(EQ, Dynamics, Chamber)."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "빠른 시작: 플러그인 삽입 → 모드와 소스 선택 → 마이크 위치·레벨 조절 → 마스터 이펙트 → 프리셋."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Sound City Studios Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/18738187503380-Sound-City-Studios-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/uad-sound-city-studios-plug-in"
+    }
+   ]
+  },
+  {
+   "key": "ua-distressor",
+   "ids": [
+    283
+   ],
+   "title": "Empirical Labs EL8 Distressor Compressor",
+   "summary": "현대 스튜디오의 필수 컴프레서 Distressor를 엔드투엔드로 모델링했어요. 다양한 비율과 디스토션 모드로 기타, 드럼, 보컬을 다듬어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "컨트롤: Ratio, Detector(사이드체인 모드), Audio(디스토션 모드), Input, Attack, Release, Output, Headroom, Mix."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "비율·디텍터·오디오 모드 설명, 아티스트 프리셋, Empirical Labs의 사용 노트."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Empirical Labs EL8 Distressor Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/18741515014676-Empirical-Labs-EL8-Distressor-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/empirical-labs-el8-distressor-compressor"
+    }
+   ]
+  },
+  {
+   "key": "ua-electra-88",
+   "ids": [
+    284
+   ],
+   "title": "Electra 88 Vintage Keyboard Studio",
+   "summary": "1974년 Rhodes Eighty Eight Suitcase Mark 1 전자 피아노를 모델링하고, 빈티지 마이크·앰프·이펙트로 꾸민 스튜디오를 함께 담은 악기예요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "뷰: Keyboard, Pedals, Studio.",
+      "페달 이펙트: Fil-tron, Wah, Chorus, Compressor, Flanger, Phaser, Spring Verb, Tape Echo 등."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "시작하기, 프리셋 탐색·저장, 뷰별 컨트롤."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Electra 88 Vintage Keys Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/15388071477652-Electra-88-Vintage-Keys-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/electra-88-vintage-keyboard-studio"
+    }
+   ]
+  },
+  {
+   "key": "ua-minimoog",
+   "ids": [
+    285
+   ],
+   "title": "Moog Minimoog",
+   "summary": "Moog Music과 함께 만든 Minimoog Model D 에뮬레이션 악기예요. 오실레이터, 래더 필터, 트랜지스터 VCA를 정밀하게 모델링했어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "메인 패널: 오실레이터 뱅크(Range, Frequency, Waveform), 컨트롤러(Tune, Glide, Modulation Mix), 믹서.",
+      "Minimoog은 1970–1981년에 생산된, 대중음악용으로 설계된 첫 신시사이저예요(매뉴얼 기준)."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "원본 하드웨어와 UAD 악기 비교, 빠른 시작, 오실레이터 파형 설명."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Moog Minimoog Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/360041479272-Moog-Minimoog-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/moog-minimoog"
+    }
+   ]
+  },
+  {
+   "key": "ua-opal",
+   "ids": [
+    287
+   ],
+   "title": "Opal Morphing Synthesizer",
+   "summary": "아날로그와 웨이브테이블을 섞은 UA의 플래그십 신스예요. 모핑 필터·오실레이터·LFO와 UA 이펙트로 큰 소리를 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "아날로그/웨이브테이블 모핑 오실레이터, 모핑 필터, 모핑 LFO, 아날로그 모델링 엔벨로프, Multi-Seg, 모듈레이션 매트릭스.",
+      "내장 이펙트: 스프링 리버브, 테이프 딜레이, 모듈레이션, 1176 컴프레션."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "빠른 시작, 화면 구성(Panel, Display, Header), 보이스 구조."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Opal Morphing Synthesizer Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4421163605908-Opal-Morphing-Synthesizer-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/opal-morphing-synthesizer"
+    }
+   ]
+  },
+  {
+   "key": "ua-ravel",
+   "ids": [
+    288
+   ],
+   "title": "Ravel",
+   "summary": "UA의 첫 어쿠스틱 악기 모델로, Steinway Model B 그랜드 피아노를 모델링했어요. United Recording Studios에서 Allen Sides의 빈티지 마이크로 캡처했어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "UltraResonance 기술로 현과 몸체의 공명을 재현해요.",
+      "뷰: Main, Controls(Tone, Dynamics, Reverse Mix·Length), Mics, Settings(튜닝, 페달·건반 노이즈)."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "시스템 요구사항, 빠른 시작, MIDI CC와 오토메이션."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Ravel Grand Piano Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/360041911111-Ravel-Grand-Piano-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/ravel"
+    }
+   ]
+  },
+  {
+   "key": "ua-175b-176",
+   "ids": [
+    289
+   ],
+   "title": "UA 175B & 176 Tube Compressor Collection",
+   "summary": "UA 창립자 Bill Putnam Sr.가 설계한 진공관 컴프레서 175-B와 176을 모델링한 컬렉션이에요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인 이름: UADx는 175-B Compressor·176 Compressor, UAD-2는 UA 175-B·UA 176.",
+      "컨트롤: Gain(175-B), Ratio(176), Input, Output, Vernier, Attack 등. Grit 등 현대식 컨트롤도 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "활용법, 비율, 컨트롤 반응과 상호작용, 아티스트 프리셋."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "UA 175-B & 176 Tube Compressor Collection Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/15707665525780-UA-175-B-176-Tube-Compressor-Collection-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/ua-tube-compressor-collection"
+    }
+   ]
+  },
+  {
+   "key": "ua-waterfall-b3",
+   "ids": [
+    290
+   ],
+   "title": "Waterfall B3 Organ",
+   "summary": "1958년형 톤휠 오르간(Hammond B3)과 1974년형 Leslie 147 로터리 스피커를 모델링한 오르간 악기예요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "뷰: Organ(드로바, 비브라토·코러스), Rotary, Settings.",
+      "스프링 리버브와 빈티지 마이크 배치 포함."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "빠른 시작, 프리셋 탐색·저장, 드로바 설명."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Waterfall B3 Organ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4421163858836-Waterfall-B3-Organ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/waterfall-b3"
+    }
+   ]
+  },
+  {
+   "key": "ua-v76",
+   "ids": [
+    291
+   ],
+   "title": "V76 Preamplifier",
+   "summary": "1950년대 독일 방송기술연구소(IRT)가 만든 진공관 마이크 프리앰프 V76을 모델링했어요. Decca, EMI, Abbey Road에서 쓰인 '하이파이' 진공관 소리예요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "매뉴얼 기준 UAD 하드웨어(UAD-2·Apollo)와 UA 오디오 인터페이스 전용이에요.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Input Select(Mic/Line), Polarity, Preamp Gain, Low Pass Filter 등."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "V76 Preamplifier Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/33542693659284-V76-Preamplifier-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/v76-preamplifier"
+    }
+   ]
+  },
+  {
+   "key": "ua-studer-a800",
+   "ids": [
+    469
+   ],
+   "title": "Studer A800 Multichannel Tape Recorder",
+   "summary": "2인치 멀티트랙 테이프 머신 Studer A800을 Studer 인증으로 모델링했어요. 따뜻한 테이프 질감과 단단한 저음을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인 이름: UADx는 Studer A800 Tape Recorder, UAD-2는 Studer A800.",
+      "주요 컨트롤: Path Select(Thru, Input, Sync, Repro), Tape Type, Cal Level, IPS(테이프 속도), Input·Output, Noise, Auto Cal."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Studer A800 Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4419513099156-Studer-A800-Multichannel-Tape-Recorder-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/studer-a800-tape-recorder"
+    }
+   ]
+  },
+  {
+   "key": "ua-avalon-vt737",
+   "ids": [
+    470
+   ],
+   "title": "Avalon VT-737 Tube Channel Strip",
+   "summary": "가장 많이 팔린 단독 채널 스트립 Avalon VT-737을 모델링했어요. 진공관 프리앰프, 컴프레서, EQ로 팝·힙합·R&B 보컬을 다듬어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인 이름: UADx는 Avalon VT-737 Channel Strip, UAD-2는 Avalon VT-737sp.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "신호 흐름, 아티스트 프리셋, Avalon의 활용 노트, 프리앰프·컴프레서·EQ 컨트롤."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Avalon VT-737 Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/18741383023892-Avalon-VT-737-Tube-Channel-Strip-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/avalon-vt-737-tube-channel-strip"
+    }
+   ]
+  },
+  {
+   "key": "ua-api-vision",
+   "ids": [
+    471
+   ],
+   "title": "API Vision Channel Strip Collection",
+   "summary": "API 플래그십 콘솔 Vision을 모델링한 채널 스트립이에요. EQ 모듈을 바꿀 수 있고, 225L 컴프레서와 게이트·필터까지 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "새 560L 10밴드 그래픽 EQ 모듈 등 EQ를 골라 쓸 수 있어요.",
+      "UAD-2용 Legacy 버전 포함. 사이드체인과 EQ 위치(다이내믹 앞·뒤)를 바꿀 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "API Vision Channel Strip Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/4419513327124-API-Vision-Channel-Strip-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/api-vision-channel-strip-collection"
+    }
+   ]
+  },
+  {
+   "key": "ua-helios-69",
+   "ids": [
+    472
+   ],
+   "title": "Helios Type 69 Preamp and EQ Collection",
+   "summary": "Led Zeppelin, The Beatles 등의 녹음에 쓰인 Helios Type 69 콘솔을 엔드투엔드로 모델링했어요. 펀치 있는 중음과 공격적인 질감이 특징이에요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "패시브 EQ로 강하게 톤을 다듬어요.",
+      "UAD DSP용 Legacy 버전 포함. Unison은 Apollo에서만 써요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "신호 흐름, 아티스트 프리셋, Input Select·Gain 등 프리앰프 컨트롤과 EQ 컨트롤."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Helios Type 69 Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/18737805108500-Helios-Type-69-Preamp-EQ-Collection-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/helios-type-69-preamp-eq"
+    }
+   ]
+  },
+  {
+   "key": "ua-manley-voxbox",
+   "ids": [
+    473
+   ],
+   "title": "Manley VOXBOX Channel Strip",
+   "summary": "보컬 전용으로 설계된 Manley VOXBOX를 모델링했어요. 진공관 프리앰프, 광학 컴프레서, Pultec 방식 패시브 EQ, 디에서·리미터를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "플러그인 이름: UADx는 Manley VOXBOX Channel Strip, UAD-2는 Manley VOXBOX.",
+      "컴프레서를 프리앰프 앞에 둘 수 있고, Apollo에서는 진공관 프리앰프를 통과해 녹음할 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Manley VOXBOX Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/17790028958228-Manley-VOXBOX-Channel-Strip-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/manley-voxbox"
+    }
+   ]
+  },
+  {
+   "key": "ua-massive-passive",
+   "ids": [
+    474
+   ],
+   "title": "Manley Massive Passive EQ",
+   "summary": "Manley의 플래그십 진공관 패시브 EQ를 모델링했어요. 과감한 톤 변화부터 섬세한 보컬·마스터링 보정까지 자연스러운 커브를 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "일반 버전과 마스터링 버전이 있어요.",
+      "패시브·병렬 구조라 밴드끼리 서로 영향을 주는 독특한 동작을 재현했어요. 밴드마다 Boost/Cut/Out, Shelf/Bell, Gain, Bandwidth."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Manley Massive Passive EQ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/18739889642388-Manley-Massive-Passive-EQ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/manley-massive-passive"
+    }
+   ]
+  },
+  {
+   "key": "ua-shadow-hills-class-a",
+   "ids": [
+    475
+   ],
+   "title": "Shadow Hills Mastering Compressor Class A",
+   "summary": "광학 컴프레서와 디스크리트 클래스 A 컴프레서를 하나로 묶은 마스터링 컴프레서예요. 세 가지 출력 트랜스포머로 질감을 바꿀 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "출력 트랜스포머: Nickel, Iron, Steel.",
+      "플러그인 전용 기능: Mid/Side, Mono Maker, Stereo Width, Parallel Mix.",
+      "기존 Shadow Hills 플러그인보다 깊이와 트랜지언트, 저음이 좋아졌다고 소개해요.",
+      "UA 지원 센터 매뉴얼 목록에서 이 제품의 매뉴얼은 찾지 못했어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/shadow-hills-mastering-compressor-class-a"
+    }
+   ]
+  },
+  {
+   "key": "ua-dream-65",
+   "ids": [
+    476
+   ],
+   "title": "UAD Dream '65 Reverb Amplifier",
+   "summary": "1965년형 리버브 앰프를 모델링한 기타 앰프 플러그인이에요. 맑은 클린, 진공관 브레이크업, 스프링 리버브와 비브라토를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "UAFX 페달을 바탕으로 만들었어요.",
+      "Apollo·Volt의 Hi-Z 입력에 연결하고 프리앰프 게인을 최소로 두면 원본 앰프와 같은 반응을 내도록 맞춰져 있어요.",
+      "컨트롤: Bright·Normal 채널, Volume, Treble, Bass, Reverb, 비브라토 Speed·Intensity, 스피커 캐비닛, Mods."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Dream '65 Reverb Amp Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/30847237412500-Dream-65-Reverb-Amp-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/dream-65-reverb"
+    }
+   ]
+  },
+  {
+   "key": "ua-api-preamp",
+   "ids": [
+    477
+   ],
+   "title": "API Preamp",
+   "summary": "API의 클래스 A 212L 마이크 프리앰프를 모델링하고 Vision 콘솔 기능을 더한 플러그인이에요. 펀치와 존재감을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "Apollo에서 DSP를 적게 쓰며 실시간 녹음할 수 있어요.",
+      "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Input Select, Mic·Line Gain, Pad, Phase 등."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "API Preamp Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/32684792936596-API-Preamp-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/api-preamp"
+    }
+   ]
+  },
+  {
+   "key": "ua-cambridge-eq",
+   "ids": [
+    478
+   ],
+   "title": "Cambridge EQ",
+   "summary": "여러 고급 아날로그 필터를 바탕으로 만든 마스터링급 EQ예요. 특히 고음역을 부드럽게 다루도록 설계했어요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 매뉴얼 기준)",
+     "items": [
+      "EQ 응답 커브 화면, A/B 비교, Low Cut·High Cut 필터(Cut Type 선택), 파라메트릭 밴드(Frequency, Gain, Q)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Cambridge EQ Manual (웹)",
+     "url": "https://help.uaudio.com/hc/en-us/articles/33030796802068-Cambridge-EQ-Manual",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Universal Audio 제품 페이지",
+     "url": "https://www.uaudio.com/products/cambridge-eq"
+    }
+   ]
+  },
+  {
+   "key": "ua-pick-5x",
+   "ids": [
+    436
+   ],
+   "title": "UAD Pick 5x Bundle",
+   "summary": "53개 UAD 플러그인 중 원하는 5개를 골라 구성하는 번들이에요. 컴프레서, EQ, 채널 스트립, 리버브, 테이프, 기타 앰프, 악기 중 자유롭게 고를 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "받은 코드를 Universal Audio에서 등록하고 5개 타이틀을 고른 뒤, UA Connect로 설치·인증해요.",
+      "53개 중 48개는 컴퓨터에서 바로(Native) 실행되고, 5개는 Apollo나 UAD-2 하드웨어가 필요해요.",
+      "고른 플러그인별 매뉴얼은 UA 지원 센터의 'UAD Plug-In Manuals'에서 찾을 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "UA 지원 센터: 제품 매뉴얼",
+     "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/81-Bundles/39-Effects-Bundles/16916-UAD-Pick-5x-Bundle"
+    }
+   ]
+  }
+ ]
+}

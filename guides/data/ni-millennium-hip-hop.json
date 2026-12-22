@@ -1,0 +1,37 @@
+{
+ "key": "ni-millennium-hip-hop",
+ "brand": "Native Instruments",
+ "title": "Millennium Hip Hop",
+ "updated": "2026-12-22",
+ "summary": "미래적인 사운드 디자인과 어쿠스틱 악기를 섞은 힙합 Leap 확장팩이에요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "킷 10개, 루프 160개.",
+    "루프 내역: 드럼·퍼커션 86, 베이스 10, 신스·키 28, 오케스트라 19, 기타 8, 보컬 5, 효과음 4."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Leap Expansion은 Kontakt 8 또는 무료 Kontakt 8 Player에서 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt 8 Player User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/millennium-hip-hop"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-millennium-hip-hop.pdf"
+}

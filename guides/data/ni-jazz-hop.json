@@ -1,0 +1,38 @@
+{
+ "key": "ni-jazz-hop",
+ "brand": "Native Instruments",
+ "title": "Jazz Hop",
+ "updated": "2026-12-22",
+ "summary": "재즈 힙합 스타일의 Leap 확장팩이에요. 루프 148개와 원샷 12개, 총 160개 사운드가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "루프: 드럼 50, 피아노·키 21, 효과음 14, 기타 13, 퍼커션 11, 베이스 10, 브라스 8, 말렛 7, 신스 리드 5 등.",
+    "원샷: 드럼 5, 효과음 4, 말렛 2, 보컬 1.",
+    "다운로드 용량: 456MB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt 8 또는 무료 Kontakt 8 Player의 Leap에서 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt 8 Player User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/jazz-hop"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-jazz-hop.pdf"
+}

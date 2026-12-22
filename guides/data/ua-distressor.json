@@ -1,0 +1,48 @@
+{
+ "key": "ua-distressor",
+ "brand": "Universal Audio",
+ "title": "Empirical Labs EL8 Distressor Compressor",
+ "updated": "2026-12-22",
+ "summary": "현대 스튜디오의 필수 컴프레서 Distressor를 엔드투엔드로 모델링했어요. 다양한 비율과 디스토션 모드로 기타, 드럼, 보컬을 다듬어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "컨트롤: Ratio, Detector(사이드체인 모드), Audio(디스토션 모드), Input, Attack, Release, Output, Headroom, Mix."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "비율·디텍터·오디오 모드 설명, 아티스트 프리셋, Empirical Labs의 사용 노트."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Empirical Labs EL8 Distressor Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/18741515014676-Empirical-Labs-EL8-Distressor-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/empirical-labs-el8-distressor-compressor"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-distressor.pdf"
+}

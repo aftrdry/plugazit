@@ -1,0 +1,38 @@
+{
+ "key": "heavyocity-avant",
+ "brand": "Heavyocity",
+ "title": "AVANT",
+ "updated": "2026-12-22",
+ "summary": "클래식 일렉트릭 피아노를 대담하게 바꾼 '모던 키' 악기예요. 화려하고 독특한 소리를 폭넓게 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.7.1 이상",
+    "압축 해제 샘플 8.12GB 이상"
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "2D Mixer, Channel Controls, Settings(메커니컬 소음, 스테레오 폭, 벨로시티 커브), Source, Modulate, Arpeggiator, Echoes, Master Effects, Convolve Effects"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "AVANT Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AVANT_Manual.pdf",
+   "lang": "en",
+   "pages": 20,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/avant"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-avant.pdf"
+}

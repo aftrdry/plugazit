@@ -1,0 +1,968 @@
+{
+ "brand": "Spitfire Audio",
+ "updated": "2026-12-22",
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ },
+ "guides": [
+  {
+   "key": "spitfire-alev-lenz-3",
+   "ids": [
+    452
+   ],
+   "title": "Alev Lenz — 3",
+   "summary": "작곡가 Alev Lenz(Black Mirror)와 함께 만든 드론·보컬·텍스처 모음이에요. 21개 프리셋으로 어둡고 영화적인 트레일러 음악과 사운드 디자인에 질감을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "21개 오리지널 패치: 진화하는 드론, 몽환적인 보컬, 텍스처 베드.",
+      "Alev의 목소리, 피아노, 실험적인 전자음을 합성하고 늘리고 가공한 소리예요.",
+      "Knob 컨트롤에서 리버브를 조절할 수 있어요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Alev Lenz — 3 User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Alev_Lenz___Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/alev-lenz-3"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-alex-epton-entropy",
+   "ids": [
+    453
+   ],
+   "title": "Alex Epton — Entropy",
+   "summary": "XL Recordings 프로듀서 Alex Epton(FKA Twigs, Björk, Arca)과 만든 피드백 기반 포스트 인더스트리얼 사운드스케이프예요. 신스, 베이스 드론, 텍스처, 왜곡된 타악 요소가 연주할수록 변해요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "모듈러·그래뉼러 합성, 직접 만든 장비와 페달을 거친 필드 녹음, IR 리버브로 만든 소리예요.",
+      "Knob 컨트롤 추가 파라미터 8개(패치마다 다름): Reverb, Delay, Release, Variation, Chorus, Portamento, Phaser, Flanger.",
+      "상단 메뉴에서 리버브 종류를 Oil Drum, Plate, Hall, Spring 중에서 고를 수 있어요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Alex Epton — Entropy User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Alex_Epton.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/alex-epton-entropy"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-darkstar-haunted-house",
+   "ids": [
+    454
+   ],
+   "title": "Darkstar — Haunted House",
+   "summary": "일렉트로닉 듀오 Darkstar의 사운드를 담은 라이브러리예요. 가공한 아날로그 신스 텍스처와 루프, 서브 베이스, 피치를 내린 드럼, 차갑게 뒤틀린 보컬로 긴장감과 분위기를 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "레이브 문화와 인더스트리얼 화이트 노이즈의 잔향을 겹친 소리들이에요. 일렉트로닉 음악부터 영화·TV·게임 음악까지 겨냥해요.",
+      "Knob 컨트롤 추가 파라미터 7개(패치마다 다름): Attack, Release, Reverb, Delay, Stretch, Flanger 등.",
+      "리버브 종류: Plate, Hall, Room.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Darkstar — Haunted House User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Darkstar_Haunted_House_User_Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/darkstar-haunted-house"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-gaika-war-island",
+   "ids": [
+    455
+   ],
+   "title": "GAIKA — War Island",
+   "summary": "프로듀서·작곡가 GAIKA와 만든 런던 인더스트리얼 사운드스케이프예요. 거친 베이스 신스 드론, 테이프로 가공한 드럼, 패드, 리드, 뒤틀린 보컬 이펙트가 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "설치 용량 약 2.01GB. Intel과 Apple Silicon Mac을 지원하고 32비트는 지원하지 않아요.",
+      "Knob 컨트롤 추가 파라미터 6개(패치마다 다름).",
+      "리버브는 7가지 임펄스 응답(IR) 중에서 골라요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "GAIKA — War Island User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/GAIKA_War_Island_User_Manual_v2.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/gaika-war-island"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-henrietta-spectrum",
+   "ids": [
+    457
+   ],
+   "title": "Henrietta Smith-Rolla — Spectrum",
+   "summary": "작곡가·프로듀서·DJ Henrietta Smith-Rolla(AFRODEUTSCHE)와 만든 신스 텍스처와 템포 싱크 루프 모음이에요. 댄스 플로어용 트랙부터 영상 음악까지 깊이와 질감을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "가공한 다차원 신스 텍스처와 템포에 맞춰 도는 루프로 구성돼요.",
+      "Knob 컨트롤을 클릭하면 프리셋마다 쓸 수 있는 추가 파라미터가 펼쳐져요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Spectrum User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Henrietta_Spectrum_Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/henrietta-smith-rolla-spectrum"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-lea-bertucci-acoustic-shadows",
+   "ids": [
+    458
+   ],
+   "title": "Lea Bertucci — Acoustic Shadows",
+   "summary": "뉴욕 작곡가 Lea Bertucci와 만든 사운드 디자인 텍스처예요. 거대한 산업용 냉동고 공간에서 금관과 타악기의 확장 주법을 녹음했고, 그 소리로 만든 그래뉼러 패드도 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "깊은 텍스처 베드, 으스스한 스웰, 강한 히트까지 트레일러·영상 음악용 소리예요.",
+      "Knob 컨트롤 추가 파라미터 2개: Delay(에코 양), Release(롱 주법의 릴리스 트리거 양, CC17).",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Acoustic Shadows User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Lea_Bertucci___Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/lea-bertucci-acoustic-shadows"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-nok-tape-percussion",
+   "ids": [
+    460
+   ],
+   "title": "Nok Cultural Ensemble — Tape Percussion",
+   "summary": "Nok Cultural Ensemble이 런던 Ariwa Studios에서 녹음한 아프로 퍼커션·더브 툴킷이에요. 재즈 키트, 아프리카 타악기, 드럼 루프, 분위기 씬, 음정 있는 프리셋까지 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "원샷 재즈 키트 5개, 원샷 아프리카 퍼커션 패치 6개, 드럼 루프 8개, 분위기 씬 69개, 음정 있는 warped 프리셋 13개.",
+      "설치 용량 약 2.67GB, NKS 호환. Intel과 Apple Silicon Mac 지원.",
+      "Knob 컨트롤 추가 파라미터 4개(패치마다 다름). 리버브는 7가지 IR 중에서 골라요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑. 이 매뉴얼에는 악기·프리셋 목록도 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Tape Percussion User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Nok_Cultural_Ensemble_Tape_Percussion_ManualV3.pdf",
+     "lang": "en",
+     "pages": 20,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/nok-cultural-ensemble-tape-percussion"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-opw",
+   "ids": [
+    461
+   ],
+   "title": "Oliver Patrice Weder — OPW",
+   "summary": "작곡가 Oliver Patrice Weder의 작곡 툴킷이에요. 프리페어드 피아노, 이펙트 페달을 건 Wurlitzer 200A, 플뤼겔호른, 타악 원샷과 루프 등 59개 프리셋을 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "딜레이, 템포 싱크 전자음, 패드, 스웰, 텍스처와 가공 전·후 타악 원샷·루프가 들어 있어요.",
+      "Knob 컨트롤에서 리버브와 Release를 조절해요. Release를 올리면 음 끝이 길어져 음과 음 사이가 부드럽게 이어져요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "OPW User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/OPW_Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/oliver-patrice-weder-opw"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-raven-bush-moonglades",
+   "ids": [
+    465
+   ],
+   "title": "Raven Bush — Moonglades",
+   "summary": "프로듀서·작곡가 Raven Bush의 사운드를 담은 47개 프리셋 라이브러리예요. 바리톤 바이올린과 5현 바이올린의 독특한 주법, 희귀 신스 소리를 엮어 텍스처와 멜로디·타악 루프를 만들었어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "Knob 컨트롤 추가 파라미터 7개(패치마다 다름): Reverb, Delay, Release, Variation, Chorus, Stretch, Flanger.",
+      "리버브 종류: Plate, Hall, Room.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Moonglades User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Raven_Bush_-_Moonglades_User_Manual_1.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/raven-bush-moonglades"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-trinz-colours-pst",
+   "ids": [
+    466
+   ],
+   "title": "Trinz — Colours PST",
+   "summary": "UK 드릴 프로듀서 Trinz가 큐레이션한 비트메이킹 툴킷이에요. 기타·건반·신스·색소폰 루프를 스템으로 나눠 건반에 배치했고, 드럼 루프와 키트, 서브 베이스, 패드도 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "설치 용량 약 1.18GB. Intel과 Apple Silicon Mac 지원, 32비트 미지원.",
+      "Knob 컨트롤 추가 파라미터 8개(패치마다 다름). Portamento는 음 사이를 미끄러지듯 이어 줘요(CC113).",
+      "리버브는 13가지 IR 중에서 골라요.",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Colours PST User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Trinz_Colours_PST_User_Manual.pdf",
+     "lang": "en",
+     "pages": 17,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/trinz-colours-pst"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-speculative-memories",
+   "ids": [
+    499
+   ],
+   "title": "Yair Elazar Glotman — Speculative Memories",
+   "summary": "베를린 작곡가 Yair Elazar Glotman과 만든 시네마틱 텍스처예요. 더블베이스·보컬·기타의 확장 주법, Buchla 200e 모듈러 신스, 테이프 루프를 그래뉼러 처리해 드론과 분위기를 만들었어요.",
+   "sections": [
+    {
+     "heading": "구성 (매뉴얼 기준)",
+     "items": [
+      "베를린 Funkhaus의 MONOM 스튜디오에서 만든 공간 시그널과 테이프 FX 시그널을 쓸 수 있어요.",
+      "Knob 컨트롤 추가 파라미터 6개(패치마다 다름). 예: Delay(CC20).",
+      "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑. 이 매뉴얼에는 악기·프리셋 목록도 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Speculative Memories User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Yair_Elazar_Glotman_Speculative_Memories_Manualv4.pdf",
+     "lang": "en",
+     "pages": 21,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/speculative-memories"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-bbcso-discover",
+   "ids": [
+    343
+   ],
+   "title": "BBC Symphony Orchestra Discover",
+   "summary": "BBC 심포니 오케스트라를 담은 무료 오케스트라 플러그인이에요. 콘서트 그랜드 피아노를 포함해 34개 악기가 있고, 주요 DAW(GarageBand부터 Pro Tools까지)에서 쓸 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "BBC Symphony Orchestra 시리즈는 Discover, Core, Professional 세 에디션이에요. 상위 에디션은 시그널, 컨트롤, 샘플 깊이가 더 많아요.",
+      "에디션 간 프로젝트를 서로 열 수 있어요. 상위 에디션으로 쓴 곡을 Discover에서 열면 소리가 자동으로 대체돼요(Professional 매뉴얼 기준).",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요. 화면 구성은 아래 Professional 매뉴얼이 가장 자세해요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/bbc-symphony-orchestra-discover"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-bbcso-pro",
+   "ids": [
+    501
+   ],
+   "title": "BBC Symphony Orchestra Professional",
+   "summary": "BBC 심포니 오케스트라를 본거지인 런던 Maida Vale Studios에서 녹음한 풀 오케스트라 라이브러리예요. 현·금관·목관·타악기 55개 악기, 418개 주법(멜로디 악기마다 레가토 33개), 20개 시그널을 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "전용 플러그인(AU, VST3, AAX). Kontakt가 필요 없어요.",
+      "macOS 11–15, Windows 10–11(64비트). Apple Silicon은 v1.4.0부터 지원.",
+      "설치 중 필요한 디스크 공간: 635GB.",
+      "Professional 소유자는 Discover와 Core를 무료로 받을 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "프리셋 선택기, 메인 컨트롤, Signal Mixer(마이크·믹스 시그널), Technique Selector, Effects, Technique Editor, 상단 메뉴.",
+      "섹션별 설명(현, 금관, 목관), 녹음 방식, 마이크 시그널, 주법 설명.",
+      "부록: FAQ, 주법·마이크·믹스 목록, 기본 CC 매핑."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "BBC Symphony Orchestra Professional User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/BBCSOPro_Manual_v4_96703953-4d7b-4d52-bdc8-a7b176ed342c.pdf",
+     "lang": "en",
+     "pages": 44,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/bbc-symphony-orchestra-professional"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-hans-zimmer-strings",
+   "ids": [
+    502
+   ],
+   "title": "Hans Zimmer Strings",
+   "summary": "Hans Zimmer와 함께 AIR Studios에서 344명의 연주자를 녹음한 대규모 현악 라이브러리예요. 묵직한 베이스 라인부터 유리처럼 맑은 고음 현까지 큰 앙상블 소리를 내요.",
+   "sections": [
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 19만 5천 개 이상, 주법 147개, 프리셋 234개.",
+      "디스크 공간 184GB(설치 중 200GB).",
+      "전용 플러그인(AU, VST2, VST3, AAX). 다이내믹, 라운드 로빈, 릴리스 트리거, 실제 녹음한 레가토까지 깊게 샘플링했어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, Effects, Preset Editor, 상단 메뉴.",
+      "악기 구성, 녹음 방식, 마이크 시그널, 주법 설명, 부록(FAQ, 주법·마이크 목록, 기본 CC 매핑)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Hans Zimmer Strings User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/HZStrings_Manual_v2.pdf",
+     "lang": "en",
+     "pages": 34,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/hans-zimmer-strings"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-eric-whitacre-choir",
+   "ids": [
+    504
+   ],
+   "title": "Eric Whitacre Choir",
+   "summary": "그래미 수상 작곡가 Eric Whitacre가 지휘한 합창단을 AIR Studios Lyndhurst Hall에서 녹음한 합창 라이브러리예요. 모음과 입 모양 변화 같은 기본 주법부터 숏 노트와 리듬 패시지까지 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 88,550개, 주법 170개, 프리셋 247개.",
+      "디스크 공간 164.59GB(설치 중 170GB).",
+      "전용 플러그인(AU, VST2, VST3, AAX). Kontakt가 필요 없어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, Effects, 상단 메뉴.",
+      "Evo Grid: Eric이 직접 다듬은 111개 Evolution으로, 음이나 화음 하나로 계속 변하는 짧은 악구를 만들어요. Evo Grid 전용 이펙트와 믹서가 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Eric Whitacre Choir User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Eric_Whitacre_Manual_V2.pdf",
+     "lang": "en",
+     "pages": 30,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/eric-whitacre-choir"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-abbey-road-two-iconic-strings-pro",
+   "ids": [
+    507
+   ],
+   "title": "Abbey Road Two: Iconic Strings Professional",
+   "summary": "애비 로드 Studio Two에서 런던 최정상 현악 연주자 5명을 녹음한 현악 라이브러리예요. 그래미 수상 엔지니어 Sam Okell이 스튜디오의 빈티지·모던 마이크로 녹음했어요.",
+   "sections": [
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "Professional 에디션은 시그널 12개: 모던 믹스 2개, 빈티지 믹스 2개, 마이크 포지션 8개.",
+      "다운로드 용량과 설치 중 필요한 공간: 293GB.",
+      "전용 플러그인으로 실행해요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, 상단 메뉴.",
+      "마이크 시그널, 마이크 그룹, 주법 설명, 부록(주법·마이크·믹스 목록)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Abbey Road Two: Iconic Strings Professional User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Abbey_Road_Two_Professional_User_Manual.pdf",
+     "lang": "en",
+     "pages": 35,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/abbey-road-two-iconic-strings-professional"
+    }
+   ]
+  },
+  {
+   "key": "spitfire-chamber-strings-pro",
+   "ids": [
+    500
+   ],
+   "title": "Spitfire Chamber Strings Professional",
+   "summary": "AIR Studios The Hall에서 연주자 16명(바이올린1 4, 바이올린2 3, 비올라 3, 첼로 3, 베이스 3)을 녹음한 체임버 현악 라이브러리예요. 244개 아티큘레이션과 확장 마이크 포지션을 담은 Professional 에디션이에요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준).",
+      "매뉴얼이 강조하는 두 가지: 아티큘레이션은 화면 스위치나 건반 맨 아래 키스위치로 바꾸고, 롱 노트는 모드휠로 다이내믹을 조절해요."
+     ]
+    },
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 242,323개(96k 녹음, 48k 제공), 디스크 235.23GB(설치 중 470.46GB).",
+      "아티큘레이션 244개: 숏 38, 롱 53, FX 19, 레가토 45(Andrew Blaney 프로그래밍).",
+      "마이크: Close, Tree, Ambient, Outrigger, Stereo, Close Ribbon, Gallery + Jake Jackson 스테레오 믹스(Fine, Medium, Broad). NKS 지원."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "General Overview 패널, 악기와 아티큘레이션, 기본 오케스트레이션 원리, Expert View, Ostinatum(오스티나토 시퀀서).",
+      "부록: 권장 사양, Kontakt와 Kontakt Player 차이, 아티큘레이션 목록, 마이크·믹스 약어, UACC, FAQ."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Spitfire Chamber Strings Professional User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Chamber_Strings_Pro.pdf",
+     "lang": "en",
+     "pages": 26,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/spitfire-chamber-strings-professional"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-chamber-strings",
+   "ids": [
+    503
+   ],
+   "title": "Spitfire Chamber Strings",
+   "summary": "AIR Studios The Hall에서 연주자 16명을 녹음한 체임버 현악 라이브러리예요. 대편성보다 섬세하고 또렷한 표현에 강하고, Close·Tree·Ambient 세 마이크 포지션을 담았어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준).",
+      "매뉴얼이 강조하는 두 가지: 아티큘레이션은 화면 스위치나 건반 맨 아래 키스위치로 바꾸고, 롱 노트는 모드휠로 다이내믹을 조절해요."
+     ]
+    },
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 72,697개(96k 녹음, 48k 제공), 디스크 80.9GB(설치 중 161.8GB).",
+      "마이크: Close, Tree, Ambient. NKS 지원, 무료 Kontakt Player 포함.",
+      "다이내믹 레이어, 라운드 로빈, 릴리스 트리거, 실제 레가토를 깊게 샘플링했어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "General Overview 패널, 악기와 아티큘레이션, 기본 오케스트레이션 원리, Expert View, Ostinatum.",
+      "부록: 권장 사양, Kontakt와 Kontakt Player 차이, 아티큘레이션 목록, 마이크·믹스 약어, UACC, FAQ."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Spitfire Chamber Strings User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/SCS_USER_MANUAL_v2.0.pdf",
+     "lang": "en",
+     "pages": 14,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/spitfire-chamber-strings"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-hans-zimmer-percussion-pro",
+   "ids": [
+    505
+   ],
+   "title": "Hans Zimmer Percussion Professional",
+   "summary": "Hans Zimmer가 블록버스터 음악에 쓴 앙상블과 솔로 타악기를 그의 팀과 함께 AIR Studios에서 녹음한 시네마틱 타악 라이브러리예요. 톰베크부터 타이코까지 아주 여린 소리부터 거대한 소리까지 담았어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준)."
+     ]
+    },
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 92,254개, 디스크 131.9GB(설치 중 264GB). NKS 지원.",
+      "히트마다 최대 라운드 로빈 9개, 다이내믹 레이어 6개.",
+      "Geoff Foster의 마이크 10종(Close, Tree, Outrigger, Surround 등)과 Hans Zimmer, Alan Meyerson, Geoff Foster, Junkie XL, Steve Lipson의 스테레오 믹스."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "Kontakt에서 불러오기, 히트·주법 매핑.",
+      "부록: Kontakt와 Kontakt Player 차이, 히트·주법 목록, 마이크 약어."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Hans Zimmer Percussion Professional User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/HZPercPro_Manual_v2.pdf",
+     "lang": "en",
+     "pages": 21,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/hans-zimmer-percussion-professional"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-symphony-orchestra",
+   "ids": [
+    506
+   ],
+   "title": "Spitfire Symphony Orchestra",
+   "summary": "AIR Studios Lyndhurst Hall에서 연주자 123명을 녹음한 풀 오케스트라 라이브러리예요. 현·금관·목관·하프·피아노·타악기까지 영화 음악의 표준 팔레트를 담았어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Kontakt Player 라이브러리예요. 최소 Kontakt(Player) 7.5.2가 필요하고, Spitfire Audio 앱으로 내려받은 뒤 등록해요(매뉴얼 기준).",
+      "다운로드 용량 약 368GB. NKS 호환."
+     ]
+    },
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "Mac: Intel(i5 이상) macOS 11–15, Apple Silicon 네이티브 지원. Windows 10 또는 11.",
+      "현악은 연주자 60명이 녹음했고 레가토는 Andrew Blaney가 프로그래밍했어요. 마이크 포지션 4종."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "96쪽 분량으로 섹션별 악기와 아티큘레이션, 마이크·믹스 정보, Kontakt와 Kontakt Player 차이를 다뤄요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Spitfire Symphony Orchestra User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/Spitfire_Symphony_Orchestra_Manual_v3Aug26_e6ebd4b5-6394-48c6-9136-fc5007beafd1.pdf",
+     "lang": "en",
+     "pages": 96,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/spitfire-symphony-orchestra"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-bernard-herrmann-toolkit",
+   "ids": [
+    508
+   ],
+   "title": "Bernard Herrmann Composer Toolkit",
+   "summary": "Bernard Herrmann 유족과 함께 그의 편성 미학을 바탕으로 만든 Spitfire의 첫 드라이 스코어링 스테이지 앙상블이에요. AIR Studio 1에서 Simon Rhodes가 녹음했어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준)."
+     ]
+    },
+    {
+     "heading": "사양 (매뉴얼 기준)",
+     "items": [
+      "샘플 186,742개, 디스크 147.2GB(설치 중 294GB). NKS 지원.",
+      "마이크: Close, Tree, Ambient, Outrigger.",
+      "Herrmann이 원했던 방식대로 활기차고 앞으로 나오는 연주를 담았어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에 나오는 주요 화면",
+     "items": [
+      "Kontakt Player 등록, 앙상블과 아티큘레이션, 부록(Kontakt와 Kontakt Player 차이, 마이크·믹스 약어)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Bernard Herrmann Composer Toolkit User Manual",
+     "url": "https://www.spitfireaudio.com/cdn/shop/files/BernardHerrmannComposerToolkit_UserManual.pdf",
+     "lang": "en",
+     "pages": 30,
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/bernard-herrmann-composer-toolkit"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-originals-abe-laboriel-jr-drums",
+   "ids": [
+    462
+   ],
+   "title": "Originals Abe Laboriel Jr Drums",
+   "summary": "폴 매카트니의 투어 드러머 Abe Laboriel Jr.가 연주한 드럼 키트를 LA Henson Studios에서 녹음했어요. 다이내믹 폭이 넓은 싱글 히트와 루프 프리셋을 담았어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "제품 페이지 기준으로 무료 Splice INSTRUMENT 플러그인에서 실행해요.",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+     ]
+    },
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "디테일한 싱글 히트로 그루브의 성격을 조절할 수 있어요.",
+      "루프 프리셋 10개, 각각 변형과 필인 포함. 팝, 소울, 펑크, 록에 어울려요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/originals-abe-laboriel-jr-drums"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-originals-cimbalom",
+   "ids": [
+    463
+   ],
+   "title": "Originals Cimbalom",
+   "summary": "할리우드 음악에서 신비롭고 불길한 분위기에 쓰이는 침발롬을 타악기 연주자 Greg Knowles가 AIR Studios에서 연주했어요. 금속성 음색이 오케스트라 속에서도 또렷하게 들려요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "제품 페이지 기준으로 무료 Splice INSTRUMENT 플러그인에서 실행해요.",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+     ]
+    },
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "프리셋 5개, 컨트롤 3개.",
+      "시그널: Close, Tree, Pitched."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/originals-cimbalom"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-originals-cinematic-frozen-strings",
+   "ids": [
+    464
+   ],
+   "title": "Originals Cinematic Frozen Strings",
+   "summary": "런던 현악 연주자 8명(2,2,0,2,2 편성)이 아주 여린 음량으로 연주한 실험적인 주법을 AIR Studios Lyndhurst Hall에서 녹음했어요. Albion Tundra의 차가운 음색에서 영감을 받았어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "제품 페이지 기준으로 무료 Splice INSTRUMENT 플러그인에서 실행해요.",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+     ]
+    },
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "전용 Super Close 시그널로 아주 가까운 디테일을 들려줘요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/originals-cinematic-frozen-strings"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-hainbach-landfill-totems",
+   "ids": [
+    456
+   ],
+   "title": "Hainbach — Landfill Totems",
+   "summary": "베를린의 실험 전자음악가 Hainbach가 핵 연구소와 고철장에서 모은 빈티지 테스트 장비를 악기로 바꿔 만든 라이브러리예요. 모스 부호 같은 비프, 통신 신호, 드론, 패드, 인더스트리얼 드럼이 들어 있어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Spitfire 전용 플러그인으로 나온 제품이고, 제품 페이지에는 지금 Splice INSTRUMENT에서도 새 레이어 프리셋 5개와 함께 쓸 수 있다고 나와요. 구매 시 어떤 앱으로 받는지는 제품 페이지를 확인하세요.",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+     ]
+    },
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "드론, 패드, 그레인 질감의 리듬, 인더스트리얼 드럼 히트와 루프, 전자기 노이즈, 사람 목소리 같은 소리.",
+      "테크노, 앰비언트, 영화 음악에 긴장감과 분위기를 더해요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/hainbach-landfill-totems"
+    }
+   ],
+   "skipCommon": true
+  },
+  {
+   "key": "spitfire-estatica",
+   "ids": [
+    459
+   ],
+   "title": "Mabe Fratti and Concepción Huerta — Estática",
+   "summary": "첼리스트·작곡가 Mabe Fratti와 사운드 아티스트 Concepción Huerta가 만든 사운드스케이프예요. 독특한 첼로 주법, 아날로그 신스, 보컬 패드를 페달과 테이프로 가공했어요.",
+   "sections": [
+    {
+     "heading": "시작하기",
+     "items": [
+      "Spitfire 전용 플러그인으로 나온 제품이고, 제품 페이지에는 지금 Splice INSTRUMENT에서도 새 레이어 프리셋 5개와 함께 쓸 수 있다고 나와요. 구매 시 어떤 앱으로 받는지는 제품 페이지를 확인하세요.",
+      "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+     ]
+    },
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "몽환적인 소리부터 불안하고 공격적인 분위기까지 대비가 큰 소리들이에요.",
+      "소리를 다듬는 컨트롤이 함께 들어 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Spitfire Audio 제품 페이지",
+     "url": "https://www.spitfireaudio.com/products/estatica"
+    }
+   ],
+   "skipCommon": true
+  }
+ ]
+}

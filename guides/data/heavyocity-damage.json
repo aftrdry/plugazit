@@ -1,0 +1,33 @@
+{
+ "key": "heavyocity-damage",
+ "brand": "Heavyocity",
+ "title": "Damage",
+ "updated": "2026-12-22",
+ "summary": "인더스트리얼 사운드와 오케스트라 드럼을 섞은 전자·어쿠스틱 타악기 라이브러리예요(약 30GB, 디스크 16GB).",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지·매뉴얼 기준)",
+   "items": [
+    "Percussive Kits: 깊게 샘플링한 타악기 소스 200개 이상, 단타 500개 이상. 벨로시티 최대 7단계, 라운드 로빈 최대 9개.",
+    "Rhythmic Suites: 루프 메뉴와 단일 루프(Loop Modifier 페이지 포함).",
+    "Damage Kits와 Damage Hits, 공통 Master Effects, Volume Envelope, EQ & Filter."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Damage Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Damage_Manual_English.pdf",
+   "lang": "en",
+   "pages": 56,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/damage"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-damage.pdf"
+}

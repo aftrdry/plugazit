@@ -1,0 +1,38 @@
+{
+ "key": "ua-shadow-hills-class-a",
+ "brand": "Universal Audio",
+ "title": "Shadow Hills Mastering Compressor Class A",
+ "updated": "2026-12-22",
+ "summary": "광학 컴프레서와 디스크리트 클래스 A 컴프레서를 하나로 묶은 마스터링 컴프레서예요. 세 가지 출력 트랜스포머로 질감을 바꿀 수 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "출력 트랜스포머: Nickel, Iron, Steel.",
+    "플러그인 전용 기능: Mid/Side, Mono Maker, Stereo Width, Parallel Mix.",
+    "기존 Shadow Hills 플러그인보다 깊이와 트랜지언트, 저음이 좋아졌다고 소개해요.",
+    "UA 지원 센터 매뉴얼 목록에서 이 제품의 매뉴얼은 찾지 못했어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/shadow-hills-mastering-compressor-class-a"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-shadow-hills-class-a.pdf"
+}

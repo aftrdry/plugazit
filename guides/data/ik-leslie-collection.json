@@ -1,0 +1,43 @@
+{
+ "key": "ik-leslie-collection",
+ "brand": "IK Multimedia",
+ "title": "Leslie Collection",
+ "updated": "2026-12-22",
+ "summary": "Leslie가 인증한 로터리 스피커 에뮬레이션을 AmpliTube와 T-RackS용으로 묶은 컬렉션이에요. AmpliTube Leslie와 T-RackS Leslie가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지·매뉴얼 기준)",
+   "items": [
+    "AmpliTube Leslie: 공식 인증 Leslie 앰프 5종과 캐비닛 6종.",
+    "T-RackS Leslie: 같은 앰프·캐비닛을 T-RackS 모듈로 제공해요(Leslie 122, 122A, 147, 3300W, G37, Studio 12 등)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/lesliecollection"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-leslie-collection.pdf"
+}

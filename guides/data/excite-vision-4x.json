@@ -1,0 +1,25 @@
+{
+ "key": "excite-vision-4x",
+ "brand": "Excite Audio",
+ "title": "VISION 4X",
+ "updated": "2026-12-22",
+ "summary": "일렉트로닉 트리오 NOISIA와 함께 만든 시각 분석 플러그인이에요. 스펙트로그램, 막대 그래프, 파형, 위상 상관 미터 네 가지 분석기를 동시에 보여 줘요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "네 분석기가 각자 크기를 바꿀 수 있는 창에 실시간으로 떠요.",
+    "DAW와 동기화해 분석 시간 범위를 정하고, 연속 실행·구간 반복 겹쳐 보기·MIDI 신호로 재시작(킥 비교에 유용)을 고를 수 있어요.",
+    "저역 해상도를 높인 스펙트로그램과 여러 시각화 모드, 확대·탐색 기능."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/2-Effects/25-Spectral-Analysis/9301-VISION-4X"
+  }
+ ],
+ "pdf": "/guides/pdf/excite-vision-4x.pdf"
+}

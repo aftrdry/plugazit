@@ -1,0 +1,31 @@
+{
+ "key": "spitfire-originals-cimbalom",
+ "brand": "Spitfire Audio",
+ "title": "Originals Cimbalom",
+ "updated": "2026-12-22",
+ "summary": "할리우드 음악에서 신비롭고 불길한 분위기에 쓰이는 침발롬을 타악기 연주자 Greg Knowles가 AIR Studios에서 연주했어요. 금속성 음색이 오케스트라 속에서도 또렷하게 들려요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "제품 페이지 기준으로 무료 Splice INSTRUMENT 플러그인에서 실행해요.",
+    "이 제품 페이지에는 별도 매뉴얼 링크가 없어요."
+   ]
+  },
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "프리셋 5개, 컨트롤 3개.",
+    "시그널: Close, Tree, Pitched."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/originals-cimbalom"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-originals-cimbalom.pdf"
+}

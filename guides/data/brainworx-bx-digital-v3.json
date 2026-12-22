@@ -1,0 +1,34 @@
+{
+ "key": "brainworx-bx-digital-v3",
+ "brand": "Brainworx",
+ "title": "bx_digital V3",
+ "updated": "2026-12-22",
+ "summary": "상용 플러그인 중 처음 나온 Mid/Side EQ로 알려진 bx_digital의 세 번째 버전이에요. 색채보다 투명함을 목표로 한 11밴드 믹싱·마스터링 EQ예요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "11밴드 풀 파라메트릭 EQ. 듀얼 모노, 스테레오, M/S 모드로 쓸 수 있어요.",
+    "Stereo Width, M/S 디코더, 저역을 모노로 모아주는 Mono Maker.",
+    "Bass / Presence Shifter: 인접한 대역을 반대로 올리고 내려서, 예컨대 저역 펀치는 키우고 탁한 중저역은 줄여줘요.",
+    "V3 추가 기능: Dynamic EQ 모듈(기존 디에서를 대체), API 방식 Proportional Q, 노치 필터, 확장된 고역 밴드.",
+    "마스터링용 모니터링·미터링 기능."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_digital V3 Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_digital_v3/bx_digital_v3_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_digital-v3"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-digital-v3.pdf"
+}

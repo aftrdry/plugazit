@@ -1,0 +1,34 @@
+{
+ "key": "brainworx-bx-masterdesk-true-peak",
+ "brand": "Brainworx",
+ "title": "bx_masterdesk True Peak",
+ "updated": "2026-12-22",
+ "summary": "아날로그 마스터링 데스크 하나를 통째로 담은 올인원 마스터링 플러그인이에요. 미리 조율된 처리 체인과 3단계 작업 흐름으로 전문가가 아니어도 빠르게 마스터를 만들 수 있게 했어요.",
+ "sections": [
+  {
+   "heading": "True Peak 버전에서 달라진 점",
+   "items": [
+    "bx_limiter True Peak의 리미터 알고리즘을 넣었어요.",
+    "입력·출력 미터가 True Peak 레벨을 정확히 표시해요.",
+    "TMT 회로를 아날로그·디지털 모드로 전환할 수 있어요.",
+    "컴프레서 Mix 범위가 0~100%로 넓어졌어요.",
+    "GUI와 알고리즘을 새로 다듬었어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_masterdesk True Peak Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_masterdesk_true_peak/bx_masterdesk_true_peak_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_masterdesk-true-peak"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-masterdesk-true-peak.pdf"
+}

@@ -1,0 +1,41 @@
+{
+ "key": "uhe-podolski",
+ "brand": "u-he",
+ "title": "Podolski",
+ "updated": "2026-12-22",
+ "summary": "2005년부터 이어 온 u-he의 무료 가상 아날로그 신스예요. 오실레이터·필터·엔벨로프 하나씩에 아르페지에이터·시퀀서를 더한 단순하고 CPU가 가벼운 구조예요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "대칭을 바꾸는 오실레이터(톱니파↔삼각파, PWM)와 글라이드.",
+    "최대 16보이스 폴리, 모노, 레가토, 아르페지에이터 모드.",
+    "엔벨로프 모드 4종, LFO 2개(글로벌·보이스별), 로우·밴드·하이패스 멀티모드 필터(드라이브, FM).",
+    "아르페지에이터 겸 16스텝 시퀀서, 내장 이펙트 2종(스테레오 딜레이, 코러스/플랜저).",
+    "Mac용 Pro Tools AAX는 현재 제공되지 않아요(Windows Pro Tools는 지원)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Podolski User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/podolski/Podolski-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "u-he 제품 페이지",
+   "url": "https://u-he.com/products/podolski/"
+  }
+ ],
+ "pdf": "/guides/pdf/uhe-podolski.pdf"
+}

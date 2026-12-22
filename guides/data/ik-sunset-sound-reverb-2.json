@@ -1,0 +1,45 @@
+{
+ "key": "ik-sunset-sound-reverb-2",
+ "brand": "IK Multimedia",
+ "title": "Sunset Sound Studio Reverb II",
+ "updated": "2026-12-22",
+ "summary": "LA Sunset Sound의 Studio 1, 2, 3 공간을 담은 리버브예요. 기존 T-RackS 모듈을 단독 플러그인으로 크게 확장했어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "VRM(Volumetric Response Modeling) 기술로 고정 IR 대신 위치에 따라 달라지는 공간 반응을 재현해요.",
+    "Studio 1과 3은 이동식 흡음 패널을 모델링한 댐핑 상태를 고를 수 있어요. 음원 종류에 맞춘 두 가지 소스 모드가 있어요.",
+    "플러그인: Mac AU·VST3·AAX, Windows VST3·AAX. 디스크 1GB.",
+    "IK 다운로드 페이지에 이 버전의 별도 매뉴얼은 없어요. 아래 T-RackS 6 모듈 매뉴얼에는 이전 T-RackS 버전 모듈 설명이 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/sunsetsound2"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-sunset-sound-reverb-2.pdf"
+}

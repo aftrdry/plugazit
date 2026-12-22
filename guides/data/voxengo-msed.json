@@ -1,0 +1,67 @@
+{
+ "key": "voxengo-msed",
+ "brand": "Voxengo",
+ "title": "MSED",
+ "updated": "2026-12-22",
+ "summary": "스테레오 신호를 미드(가운데)와 사이드(양옆) 성분으로 나누고 다시 합치는 Voxengo의 무료 미드·사이드 인코더·디코더예요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "Inline 모드에서 플러그인 하나로 미드와 사이드의 게인, 팬, 뮤트를 따로 조절해요.",
+    "180도 위상 반전, 채널 바꾸기, 미드나 사이드만 추출.",
+    "스테레오 상관도·밸런스 미터와 Plasma Vector Scope로 스테레오 이미지를 눈으로 확인해요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Voxengo 공식 사이트에서 무료로 내려받는 64비트 VST, VST3, AU, AAX 플러그인이에요(제품 페이지 기준).",
+    "프리셋, Undo/Redo, A/B 비교 같은 공통 기능은 'Primary User Guide'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "MSED User Guide",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoMSED_en.pdf",
+   "lang": "en",
+   "pages": 7,
+   "format": "pdf"
+  },
+  {
+   "label": "MSED User Guide (프랑스어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoMSED_fr.pdf",
+   "lang": "fr",
+   "pages": 5,
+   "format": "pdf"
+  },
+  {
+   "label": "MSED User Guide (독일어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoMSED_de.pdf",
+   "lang": "de",
+   "pages": 5,
+   "format": "pdf"
+  },
+  {
+   "label": "MSED User Guide (러시아어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoMSED_ru.pdf",
+   "lang": "ru",
+   "pages": 7,
+   "format": "pdf"
+  },
+  {
+   "label": "Voxengo Primary User Guide (공통 기능)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoPrimaryUserGuide_en.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Voxengo 제품 페이지",
+   "url": "https://www.voxengo.com/product/msed/"
+  }
+ ],
+ "pdf": "/guides/pdf/voxengo-msed.pdf"
+}

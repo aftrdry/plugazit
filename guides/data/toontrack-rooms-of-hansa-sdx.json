@@ -1,0 +1,37 @@
+{
+ "key": "toontrack-rooms-of-hansa-sdx",
+ "brand": "Toontrack",
+ "title": "The Rooms of Hansa SDX",
+ "updated": "2026-12-22",
+ "summary": "베를린 Hansa Tonstudio의 네 개 룸에서 그래미 수상 엔지니어 Michael Ilbert가 녹음한 드럼 SDX예요. 룸마다 다른 울림과 음색 폭이 넓어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Superior Drummer 3용 확장(SDX)이에요.",
+    "완성 키트 6개와 여러 추가 구성. 스네어 12개, 킥 7개와 하이햇·심벌 모음.",
+    "드럼 MIDI 그루브 포함.",
+    "전체 설치에 약 122GB, 설치 과정에 122GB가 더 필요해요. RAM 8GB(16GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/the-rooms-of-hansa-sdx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-rooms-of-hansa-sdx.pdf"
+}

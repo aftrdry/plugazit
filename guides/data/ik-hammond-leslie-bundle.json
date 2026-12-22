@@ -1,0 +1,50 @@
+{
+ "key": "ik-hammond-leslie-bundle",
+ "brand": "IK Multimedia",
+ "title": "Hammond B3X + Leslie Collection",
+ "updated": "2026-12-22",
+ "summary": "Hammond B-3X 오르간 악기와 Leslie Collection(AmpliTube Leslie, T-RackS Leslie)을 묶은 번들이에요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Hammond B-3X, AmpliTube Leslie, T-RackS Leslie.",
+    "AmpliTube Leslie는 공식 인증 Leslie 앰프 5종과 캐비닛 6종을 담고 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Hammond B-3X User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Hammond_B-3X_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 66
+  },
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/hammondlesliebundle"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-hammond-leslie-bundle.pdf"
+}

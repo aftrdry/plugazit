@@ -1,0 +1,38 @@
+{
+ "brand": "Softube",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "softube-saturation-knob",
+   "ids": [
+    271
+   ],
+   "title": "Saturation Knob",
+   "summary": "Softube의 무료 새츄레이션 플러그인이에요. 큰 노브 하나와 작은 스위치 하나로 베이스를 두껍게, 보컬에 배음을, 드럼 루프에 거친 맛을 더해요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "모드 3종: Keep High(저음 위주로 왜곡, 고음은 깨끗하게), Neutral, Keep Low.",
+      "포함 버전: 일반 플러그인, Softube Modular용, Amp Room용.",
+      "macOS 15 이상, Windows 10·11(64비트). iLok 계정 필요(물리 동글은 필요 없어요). AU, VST, VST3, AAX."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Softube 사용자 매뉴얼 모음",
+     "url": "https://www.softube.com/user-manuals",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Softube 제품 페이지",
+     "url": "https://www.softube.com/plug-ins/saturation-knob"
+    }
+   ]
+  }
+ ]
+}

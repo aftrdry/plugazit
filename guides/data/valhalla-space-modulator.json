@@ -1,0 +1,38 @@
+{
+ "key": "valhalla-space-modulator",
+ "brand": "Valhalla DSP",
+ "title": "Valhalla Space Modulator",
+ "updated": "2026-12-22",
+ "summary": "Valhalla가 해석한 무료 플랜저예요. 알고리즘 11종으로 스루제로·바버폴 플랜징, 디튠, 더블링, 이상한 에코와 리버브까지 만들어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "알고리즘 11종: through-zero 플랜징, 바버폴 플랜징, 디튠, 더블링 등.",
+    "형식: 64비트 VST2.4, VST3, AAX, AU."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Valhalla 플러그인은 '스스로 설명하는' 방식이라 컨트롤 위에 마우스를 올리면 왼쪽 아래에 설명이 나와요(제품 페이지 기준).",
+    "형식: 64비트 VST2.4, VST3, AAX, AU. Intel과 Apple Silicon Mac을 네이티브로 지원해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Valhalla DSP 문서 모음",
+   "url": "https://valhalladsp.com/category/learn/documentation-learn/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Valhalla DSP 제품 페이지",
+   "url": "https://valhalladsp.com/shop/modulation/valhalla-space-modulator/"
+  }
+ ],
+ "pdf": "/guides/pdf/valhalla-space-modulator.pdf"
+}

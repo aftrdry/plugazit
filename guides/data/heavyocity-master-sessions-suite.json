@@ -1,0 +1,23 @@
+{
+ "key": "heavyocity-master-sessions-suite",
+ "brand": "Heavyocity",
+ "title": "Master Sessions Suite",
+ "updated": "2026-12-22",
+ "summary": "Kontakt용 시네마틱 타악기 모음이에요. 앙상블 컬렉션 4개와 템포 동기화 스코어링 루프 1,200개 이상이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "이 사이트의 Ensemble Drums Collection, Ethnic Drum Ensembles Collection이 같은 Master Sessions 시리즈예요. 두 제품 매뉴얼에는 정식 Kontakt 5가 필요하다고 적혀 있으니 구매 전 제품 페이지에서 요구사항을 확인하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/master-sessions-suite"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-master-sessions-suite.pdf"
+}

@@ -1,0 +1,57 @@
+{
+ "key": "ik-resing",
+ "brand": "IK Multimedia",
+ "title": "ReSing",
+ "updated": "2026-12-22",
+ "summary": "AI 보이스 모델링으로 보컬을 다른 목소리로 바꾸거나, 노래한 아이디어를 악기 소리로 바꾸는 도구예요. 내 목소리 모델도 만들 수 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "여러 스타일의 보이스 모델이 포함돼요. Doubling으로 한 번 부른 보컬에서 더블·백보컬을 만들어요.",
+    "ReSing Modeler로 보컬이나 악기 녹음에서 직접 모델을 만들어요.",
+    "macOS 13.7 이상(Intel Mac은 CPU만 써서 가장 느려요), Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "시작하기, Main, Library, Doubling, Setting 패널, ReSing Modeler(영문 50쪽, 일본어판도 있어요)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "ReSing User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/ReSing_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 50
+  },
+  {
+   "label": "ReSing User Manual (일본어)",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/ReSing_User_Manual_Japanese.pdf",
+   "lang": "ja",
+   "format": "pdf",
+   "pages": 52
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/resing"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-resing.pdf"
+}

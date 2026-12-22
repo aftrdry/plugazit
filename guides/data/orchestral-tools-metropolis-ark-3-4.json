@@ -1,0 +1,37 @@
+{
+ "key": "orchestral-tools-metropolis-ark-3-4",
+ "brand": "Orchestral Tools",
+ "title": "Metropolis Ark 3 & 4",
+ "updated": "2026-12-22",
+ "summary": "타악기 오케스트라인 Metropolis Ark 3와 강렬한 앙상블의 Metropolis Ark 4를 묶은 패키지예요.",
+ "sections": [
+  {
+   "heading": "구성 (NI 제품 페이지 기준)",
+   "items": [
+    "Metropolis Ark 3: 저음 드럼, 탐, 스네어, 공, 심벌, 나무 타악기까지 폭넓은 타악기.",
+    "Metropolis Ark 4: 에너지를 강조한 타이트한 앙상블.",
+    "다운로드 용량: 109.54GB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/metropolis-ark-3-4"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/orchestral-tools-metropolis-ark-3-4.pdf"
+}

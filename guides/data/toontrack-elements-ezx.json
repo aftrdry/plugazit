@@ -1,0 +1,36 @@
+{
+ "key": "toontrack-elements-ezx",
+ "brand": "Toontrack",
+ "title": "Elements EZX",
+ "updated": "2026-12-22",
+ "summary": "실험적인 사운드 디자인과 비트메이킹을 위한 EZX예요. 키트 30개와 라이브러리 3개를 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+    "키트 프리셋 30개(변형 포함). 라이브러리와 메인 키트마다 전용 MIDI가 있어요.",
+    "디스크 145MB, RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/elements-ezx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-elements-ezx.pdf"
+}

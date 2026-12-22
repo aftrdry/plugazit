@@ -1,0 +1,38 @@
+{
+ "key": "lindell-audio-50-series",
+ "brand": "Lindell Audio",
+ "title": "50 Series",
+ "updated": "2026-12-22",
+ "summary": "미국 콘솔 특유의 단단하고 펀치 있는 사운드를 담은 채널 스트립이에요. Brainworx TMT로 채널마다 부품 오차를 다르게 재현해 72가지 채널 에뮬레이션을 제공해요.",
+ "sections": [
+  {
+   "heading": "고를 수 있는 모듈",
+   "items": [
+    "EQ 3종: 3밴드 세미 파라메트릭 50A, 4밴드 50B, 정밀 그래픽 EQ 60.",
+    "컴프레서 2종: 2500 시리즈 계열을 모델링한 VCA 컴프레서(원본보다 컨트롤 추가), Lindell Audio 자체 설계의 FET 컴프레서.",
+    "개별 트랙과 버스 모두에 쓸 수 있어요."
+   ]
+  },
+  {
+   "heading": "참고",
+   "items": [
+    "제품 페이지 면책 문구: 원 상표권자와 제휴하거나 라이선스를 받은 제품은 아니며, 원본 장비를 연구해 자체 모델링한 플러그인이에요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Lindell Audio 50 Series Manual",
+   "url": "https://files.plugin-alliance.com/products/lindell_50_series/lindell_50_series_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/50-series"
+  }
+ ],
+ "pdf": "/guides/pdf/lindell-audio-50-series.pdf"
+}

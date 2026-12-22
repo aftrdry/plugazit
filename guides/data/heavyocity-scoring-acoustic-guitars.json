@@ -1,0 +1,31 @@
+{
+ "key": "heavyocity-scoring-acoustic-guitars",
+ "brand": "Heavyocity",
+ "title": "Scoring Acoustic Guitars",
+ "updated": "2026-12-22",
+ "summary": "나일론·스틸 현 어쿠스틱 기타를 샘플링해 앰비언트 패드, 긴장감 있는 리듬 페달, 변화하는 기타스케이프로 만든 시네마틱 악기예요.",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Scoring Acoustic Guitars Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP07_ScoringAcousticGuitars_Manual.pdf",
+   "lang": "en",
+   "pages": 32,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/scoring-acoustic-guitars"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-scoring-acoustic-guitars.pdf"
+}

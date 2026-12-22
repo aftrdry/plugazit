@@ -1,0 +1,189 @@
+{
+ "brand": "u-he",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "uhe-tyrelln6",
+   "ids": [
+    98
+   ],
+   "title": "TyrellN6",
+   "summary": "독일 음악 매체 Amazona의 하드웨어 기획에서 출발해 u-he가 엔진을 만든 무료 가상 아날로그 신스예요. 패널 전환이나 메뉴 없이 한 화면에서 빠르게 다뤄요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "오실레이터 2개, 노이즈, 링 모듈레이터.",
+      "LFO 2개(파형 8종, 호스트 싱크), 오버드라이브와 필터 피드백이 있는 믹서.",
+      "초기 Diva 계열 트윈 필터, 루프나 LFO 트리거가 되는 아날로그식 ADSR.",
+      "작은 모듈레이션 매트릭스, MIDI Learn."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TyrellN6 User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/tyrelln6/TyrellN6-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "u-he 제품 페이지",
+     "url": "https://u-he.com/products/tyrelln6/"
+    }
+   ]
+  },
+  {
+   "key": "uhe-podolski",
+   "ids": [
+    411
+   ],
+   "title": "Podolski",
+   "summary": "2005년부터 이어 온 u-he의 무료 가상 아날로그 신스예요. 오실레이터·필터·엔벨로프 하나씩에 아르페지에이터·시퀀서를 더한 단순하고 CPU가 가벼운 구조예요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "대칭을 바꾸는 오실레이터(톱니파↔삼각파, PWM)와 글라이드.",
+      "최대 16보이스 폴리, 모노, 레가토, 아르페지에이터 모드.",
+      "엔벨로프 모드 4종, LFO 2개(글로벌·보이스별), 로우·밴드·하이패스 멀티모드 필터(드라이브, FM).",
+      "아르페지에이터 겸 16스텝 시퀀서, 내장 이펙트 2종(스테레오 딜레이, 코러스/플랜저).",
+      "Mac용 Pro Tools AAX는 현재 제공되지 않아요(Windows Pro Tools는 지원)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Podolski User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/podolski/Podolski-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "u-he 제품 페이지",
+     "url": "https://u-he.com/products/podolski/"
+    }
+   ]
+  },
+  {
+   "key": "uhe-zebralette",
+   "ids": [
+    412
+   ],
+   "title": "Zebralette",
+   "summary": "u-he Zebra2의 오실레이터 하나를 떼어 낸 무료 스펙트럴 신스예요. 16슬롯 웨이브셋과 스펙트럴 이펙트로 Zebra 계열 소리를 맛볼 수 있어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "16슬롯 웨이브셋 오실레이터, geomorph·spectromorph·geoblend·spectroblend 편집 모드.",
+      "스펙트럴 이펙트 24종(필터, 싱크, 스캐터, 위상 왜곡 등).",
+      "최대 16보이스, 오실레이터 스태킹(single, dual, quad, eleven), 32단 MSEG, LFO 2개.",
+      "내장 이펙트 3종: 코러스/페이저, EQ, 딜레이."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Zebralette User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/zebralette/Zebralette-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "u-he 제품 페이지",
+     "url": "https://u-he.com/products/zebralette/"
+    }
+   ]
+  },
+  {
+   "key": "uhe-protoverb",
+   "ids": [
+    413
+   ],
+   "title": "Protoverb",
+   "summary": "u-he가 연구용으로 만든 무료 실험적 리버브예요. 일반 알고리즘 리버브와 반대로 방 안 공기의 공명을 최대한 쌓아 자연스러운 울림을 만들어요.",
+   "sections": [
+    {
+     "heading": "특징 (제품 페이지 기준)",
+     "items": [
+      "오래 누른 음은 공명이 점점 쌓이고, 여러 악기가 뭉개지지 않고 또렷하게 남아요.",
+      "짧은 멜로디를 연주하면 방이 그 멜로디를 유령 같은 메아리로 되풀이하는 듯한 느낌이 나요.",
+      "Mac용 Pro Tools AAX는 현재 제공되지 않아요(Windows Pro Tools는 지원)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Protoverb User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/protoverb/Protoverb-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "u-he 제품 페이지",
+     "url": "https://u-he.com/products/protoverb/"
+    }
+   ]
+  },
+  {
+   "key": "uhe-repro",
+   "ids": [
+    437
+   ],
+   "title": "Repro",
+   "summary": "두 대의 유명 아날로그 신스를 부품 단위로 모델링한 u-he 신스예요. 설치 한 번으로 모노 신스 Repro-1과 폴리 신스 Repro-5를 함께 받아요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Repro-1: 거칠고 바로 연주하기 좋은 모노 신스.",
+      "Repro-5: Repro-1과 설계와 소리를 공유하는 폴리 신스.",
+      "형식: macOS CLAP·AUv2·VST3·AAX, Windows VST3·CLAP·AAX. Linux도 지원해요(u-he 제품 페이지 기준)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Repro-1 User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/repro/Repro-1-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    },
+    {
+     "label": "Repro-5 User Guide",
+     "url": "https://dl.u-he.com/manuals/plugins/repro/Repro-5-user-guide.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "u-he 제품 페이지",
+     "url": "https://u-he.com/products/repro/"
+    },
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/1-Instruments/4-Synth/3027-Repro"
+    }
+   ]
+  }
+ ],
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ }
+}

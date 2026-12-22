@@ -1,0 +1,36 @@
+{
+ "key": "toontrack-fields-of-rock-sdx",
+ "brand": "Toontrack",
+ "title": "Fields of Rock SDX",
+ "updated": "2026-12-22",
+ "summary": "70년대부터 지금까지의 록 드럼을 담은 SDX예요. 영국 Rockfield Studios에서 드럼 키트 7개와 다양한 심벌·타악기를 녹음했어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Superior Drummer 3용 확장(SDX)이에요.",
+    "키트별 MIDI 라이브러리와 타악기용 그루브 모음 포함.",
+    "전체 설치에 약 163GB, 설치 과정에 163GB가 더 필요해요. RAM 8GB(16GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/fields-of-rock-sdx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-fields-of-rock-sdx.pdf"
+}

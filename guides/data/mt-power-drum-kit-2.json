@@ -1,0 +1,31 @@
+{
+ "key": "mt-power-drum-kit-2",
+ "brand": "MT Power Drum Kit",
+ "title": "MT Power Drum Kit 2",
+ "updated": "2026-12-22",
+ "summary": "록과 팝에 쓰기 좋은 무료 어쿠스틱 드럼 플러그인이에요. 공식 사이트에서 정식 버전을 무료로 내려받아요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "형식: VST, AU, AAX.",
+    "다운로드 페이지에 사용 안내(help) 페이지가 따로 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "MT Power Drum Kit 도움말",
+   "url": "https://www.powerdrumkit.com/help.php",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "MT Power Drum Kit 다운로드 페이지",
+   "url": "https://www.powerdrumkit.com/download76187.php"
+  }
+ ],
+ "pdf": "/guides/pdf/mt-power-drum-kit-2.pdf"
+}

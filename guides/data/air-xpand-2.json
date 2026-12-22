@@ -1,0 +1,25 @@
+{
+ "key": "air-xpand-2",
+ "brand": "AIR Music Technology",
+ "title": "Xpand!2",
+ "updated": "2026-12-22",
+ "summary": "원래 Pro Tools에 포함됐던 AIR의 멀티팀버럴 워크스테이션 악기예요. 웨이브테이블, FM, 샘플 재생을 섞은 수천 개 패치를 바로 쓸 수 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "패치마다 파트 4개: 파트별 MIDI 채널, 노트 범위(Zone), 믹스, 아르페지에이터, 모듈레이션, 이펙트.",
+    "파트별 보이스 모드: 폴리(최대 64보이스) 또는 모노(First, Last, Highest, Lowest 우선순위).",
+    "파트는 29개 카테고리로 분류돼 있고, 파트에 따라 기능이 바뀌는 스마트 노브 6개가 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/1-Instruments/64-Virtual-Instruments/1560-Xpand-2"
+  }
+ ],
+ "pdf": "/guides/pdf/air-xpand-2.pdf"
+}

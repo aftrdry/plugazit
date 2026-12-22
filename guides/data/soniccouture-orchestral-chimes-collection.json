@@ -1,0 +1,37 @@
+{
+ "key": "soniccouture-orchestral-chimes-collection",
+ "brand": "Soniccouture",
+ "title": "Orchestral Chimes Collection",
+ "updated": "2026-12-22",
+ "summary": "글로켄슈필, 튜블러 벨, 크로탈레스 세 가지 오케스트라 타악기를 깊이 샘플링한 Soniccouture 라이브러리예요.",
+ "sections": [
+  {
+   "heading": "특징 (NI 제품 페이지 기준)",
+   "items": [
+    "펠트, 생가죽, 플라스틱 말렛으로 다양한 질감.",
+    "벨로시티 커브 조정과 랜덤 타이밍으로 연주감을 다듬을 수 있어요.",
+    "높은 벨로시티 단계로 사실적인 연주를 목표로 했어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/orchestral-chimes-collection"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soniccouture-orchestral-chimes-collection.pdf"
+}

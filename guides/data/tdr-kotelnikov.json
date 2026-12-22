@@ -1,0 +1,43 @@
+{
+ "key": "tdr-kotelnikov",
+ "brand": "Tokyo Dawn Labs",
+ "title": "TDR Kotelnikov",
+ "updated": "2026-12-22",
+ "summary": "원음의 톤과 펀치를 지키면서 다이내믹 레인지를 크게 줄일 수 있는 와이드밴드 컴프레서예요. 스테레오 버스와 마스터링에 잘 맞아요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "크레스트 팩터 기반 제어: 피크와 RMS의 릴리스를 따로 조절해요.",
+    "사이드체인 하이패스 필터, 스테레오 버스용 링크 옵션, 압축된 차이만 들어 보는 Delta 미리 듣기.",
+    "64비트 멀티레이트 처리, 클릭 없는 바이패스, UI 크기 조절."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Tokyo Dawn Labs 공식 매뉴얼은 웹 문서(docs.tokyodawn.net)로 제공돼요.",
+    "설치 방법은 공식 문서 'How to install Tokyo Dawn Labs audio plugins'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TDR Kotelnikov Manual",
+   "url": "https://docs.tokyodawn.net/kotelnikov-manual/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Tokyo Dawn Labs 제품 페이지",
+   "url": "https://www.tokyodawn.net/tdr-kotelnikov/"
+  },
+  {
+   "label": "TDR 설치 안내",
+   "url": "https://docs.tokyodawn.net/installing-audio-plugins/"
+  }
+ ],
+ "pdf": "/guides/pdf/tdr-kotelnikov.pdf"
+}

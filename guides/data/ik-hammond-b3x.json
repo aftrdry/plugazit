@@ -1,0 +1,49 @@
+{
+ "key": "ik-hammond-b3x",
+ "brand": "IK Multimedia",
+ "title": "Hammond B-3X",
+ "updated": "2026-12-22",
+ "summary": "Hammond와 Leslie의 공식 라이선스를 받은 톤휠 오르간 악기예요. B-3 오르간과 Leslie 스피커를 물리 모델링으로 재현했어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼·제품 페이지 기준)",
+   "items": [
+    "단독 실행과 64비트 AU, VST3, AAX 플러그인.",
+    "디스크 700MB. OpenGL 2 호환 그래픽 필요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "ORGAN, STOMPS, CABS, POST FX 탭, 마스터 튜닝·트랜스포즈, 상·하단 건반과 페달의 MIDI 채널, MIDI Learn, Hammond 프로파일(66쪽)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Hammond B-3X User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Hammond_B-3X_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 66
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/hammondb3x"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-hammond-b3x.pdf"
+}

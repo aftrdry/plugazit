@@ -1,0 +1,38 @@
+{
+ "key": "brainworx-bx-townhouse-buss-compressor",
+ "brand": "Brainworx",
+ "title": "bx_townhouse Buss Compressor",
+ "updated": "2026-12-22",
+ "summary": "1978년 런던 Townhouse 스튜디오 엔지니어들이 SSL 콘솔 부품으로 직접 만든 단 하나뿐인 버스 컴프레서를 재현했어요. 일반적인 브리티시 콘솔 버스 컴프레서보다 조금 더 색채가 있는 믹스 버스용 컴프레서예요.",
+ "sections": [
+  {
+   "heading": "배경",
+   "items": [
+    "당시 SSL은 콘솔의 센터 섹션 컴프레서를 단품으로 팔지 않아서, Townhouse가 부품을 사서 SSL 회로도를 바탕으로 직접 만들었어요.",
+    "제품 페이지에 따르면 다른 플러그인은 대부분 G 시리즈 버전을 모델링했지만, 이 제품은 초기 SSL 버스 컴프레서 사운드를 목표로 원본 회로에 독점 접근해 만들었어요.",
+    "제품 페이지는 Queen, Sting, Muse, Oasis, Coldplay 등이 이 장비를 썼다고 소개해요."
+   ]
+  },
+  {
+   "heading": "쓰는 곳",
+   "items": [
+    "믹스 버스, 드럼 버스 등 여러 트랙을 한데 묶을 때."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_townhouse Buss Compressor Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_townhouse_buss_compressor/bx_townhouse_buss_compressor_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_townhouse-buss-compressor"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-townhouse-buss-compressor.pdf"
+}

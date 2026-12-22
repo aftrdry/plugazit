@@ -1,0 +1,42 @@
+{
+ "key": "ua-cambridge-eq",
+ "brand": "Universal Audio",
+ "title": "Cambridge EQ",
+ "updated": "2026-12-22",
+ "summary": "여러 고급 아날로그 필터를 바탕으로 만든 마스터링급 EQ예요. 특히 고음역을 부드럽게 다루도록 설계했어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "EQ 응답 커브 화면, A/B 비교, Low Cut·High Cut 필터(Cut Type 선택), 파라메트릭 밴드(Frequency, Gain, Q)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Cambridge EQ Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/33030796802068-Cambridge-EQ-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/cambridge-eq"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-cambridge-eq.pdf"
+}

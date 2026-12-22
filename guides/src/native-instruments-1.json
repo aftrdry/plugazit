@@ -1,0 +1,278 @@
+{
+  "brand": "Native Instruments",
+  "updated": "2026-12-22",
+  "common": {
+    "start": { "heading": "시작하기", "items": [
+      "무료 Kontakt Player 또는 Kontakt에서 실행하는 Kontakt 악기예요. 필요한 Kontakt 버전은 위 '사양'과 제품 페이지를 확인하세요.",
+      "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷 연결이 필요하고, 활성화가 끝나면 오프라인으로 쓸 수 있어요(제품 페이지 시스템 요구사항 기준)."
+    ]},
+    "commonSource": { "label": "Kontakt Player 8 User Guide (PDF)", "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf" }
+  },
+  "guides": [
+    { "key": "ni-cremona-quartet-solo", "ids": [529], "title": "Cremona Quartet Solo",
+      "summary": "현악기의 고향으로 불리는 이탈리아 크레모나의 명품 현악기 네 대(바이올린, 비올라, 첼로 등)를 샘플링한 솔로 현악 라이브러리예요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "악기 종류: 바이올린, 첼로, 비올라 / 카테고리: Strings",
+          "NKI 수: Solo 24개",
+          "다운로드 용량: 약 121GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 8.1.0 이상"
+        ]},
+        { "heading": "참고", "items": [
+          "Ensemble과 함께 묶은 Cremona Quartet Bundle도 있어요(묶음 다운로드 약 134GB)."
+        ]}
+      ],
+      "manuals": [
+        { "label": "Cremona Quartet Ensemble User Guide", "url": "https://docs.native-instruments.com/pdf-guides/Cremona_Quartet/Cremona_Quartet_Ensemble_User_Guide_English.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Stradivari Violin Manual", "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/STRADIVARI_VIOLIN_Manual_09092020_ENGLISH.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Stradivari Cello Manual", "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/Stradivari_Cello_Manual_English_13012022.pdf", "lang": "en", "format": "pdf" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/cremona-quartet" }] },
+    { "key": "ni-cremona-quartet-bundle", "ids": [354], "title": "Cremona Quartet Bundle",
+      "summary": "Cremona Quartet Solo와 Ensemble을 함께 묶은 현악 라이브러리 번들이에요. 크레모나의 귀한 현악기 네 대를 위상을 맞춘 스테레오 샘플과 실제 녹음한 비브라토로 담았어요.",
+      "sections": [
+        { "heading": "특징 (제품 페이지 기준)", "items": [
+          "위상 정렬된 스테레오 샘플과 실제 녹음한 비브라토.",
+          "반음 단위로 세밀하게 샘플링한 주법(아티큘레이션).",
+          "정밀한 파라미터 조절.",
+          "필요 버전: Kontakt 8 Player 또는 Kontakt 8 최신 버전. 이전 버전에서는 작동하지 않는다고 명시돼 있어요.",
+          "다운로드 용량: 약 134GB"
+        ]}
+      ],
+      "manuals": [
+        { "label": "Cremona Quartet Ensemble User Guide", "url": "https://docs.native-instruments.com/pdf-guides/Cremona_Quartet/Cremona_Quartet_Ensemble_User_Guide_English.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Cremona Quartet Ensemble 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/cremona-quartet-ensemble-user-guide/en/welcome-to-cremona-quartet-ensemble", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/cremona-quartet-bundle" }] },
+    { "key": "ni-session-horns-pro", "ids": [531], "title": "Session Horns Pro",
+      "summary": "현대적인 호른 섹션(브라스·색소폰 앙상블)을 담은 Kontakt 악기예요. 섹션 전체를 연주하는 패치와 악기별 솔로 패치를 함께 제공해요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "NKI 12개: Section Performance, Section Keyswitch, 그리고 모든 악기의 솔로 NKI",
+          "카테고리: Contemporary horn section",
+          "용량: 압축 29.5GB (압축 해제 시 42.4GB)"
+        ]},
+        { "heading": "매뉴얼", "items": [
+          "제품 페이지의 매뉴얼은 PDF가 담긴 ZIP 파일로 제공돼요."
+        ]}
+      ],
+      "manuals": [{ "label": "Session Horns Pro Manual (ZIP)", "url": "https://docs.native-instruments.com/pdf-guides/Session_Horns_Pro_Manual_English.zip", "lang": "en", "format": "zip" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/session-horns-pro" }] },
+    { "key": "ni-session-strings-pro-2", "ids": [532], "title": "Session Strings Pro 2",
+      "summary": "팝·영상 음악용 스튜디오 스트링 섹션 라이브러리예요. 스냅샷 480개가 들어 있어 바로 쓸 수 있는 소리가 많아요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "NKI 10개, 스냅샷 480개",
+          "카테고리: Studio Strings",
+          "용량: 압축 36.6GB (압축 해제 시 약 69GB)"
+        ]}
+      ],
+      "manuals": [{ "label": "Session Strings Pro 2 Manual", "url": "https://docs.native-instruments.com/pdf-guides/SESSION_STRINGS_PRO_2_Manual_English_180516.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/session-strings-pro" }] },
+    { "key": "ni-piano-colors", "ids": [537], "title": "Piano Colors",
+      "summary": "현이나 내부에 물건을 대거나 변형을 준 '프리페어드' 그랜드 피아노 소리를 담은 Kontakt 악기예요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "카테고리: Prepared Grand Piano / NKI 1개",
+          "용량: 압축 28GB (압축 해제 시 56GB)",
+          "필요 버전: Kontakt Player 또는 Kontakt 6.5.3 이상"
+        ]}
+      ],
+      "manuals": [{ "label": "Piano Colors Manual", "url": "https://docs.native-instruments.com/pdf-guides/Piano_Colors/PIANO_COLORS_Manual_English_08_07_2021.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/piano-colors" }] },
+    { "key": "ni-stradivari-cello", "ids": [539], "title": "Stradivari Cello",
+      "summary": "스트라디바리 첼로 한 대를 샘플링한 솔로 첼로 라이브러리예요. Cremona Quartet 시리즈와 이어지는 제품이에요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "악기: Solo Cello / NKI 6개",
+          "다운로드 용량: 30.82GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.10.7 이상"
+        ]}
+      ],
+      "manuals": [
+        { "label": "Stradivari Cello Manual", "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/Stradivari_Cello_Manual_English_13012022.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Stradivari Cello 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/stradivari-cello-manual/en/welcome-to-stradivari-cello", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/stradivari-cello" }] },
+    { "key": "ni-stradivari-violin", "ids": [540], "title": "Stradivari Violin",
+      "summary": "스트라디바리 바이올린 한 대를 샘플링한 솔로 바이올린 라이브러리예요. Cremona Quartet 시리즈와 이어지는 제품이에요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "악기: Solo Violin / NKI 6개",
+          "다운로드 용량: 29.90GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.10.7 이상"
+        ]}
+      ],
+      "manuals": [{ "label": "Stradivari Violin Manual", "url": "https://docs.native-instruments.com/pdf-guides/Stradivari/STRADIVARI_VIOLIN_Manual_09092020_ENGLISH.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/stradivari-violin" }] },
+    { "key": "ni-alicias-electric-keys", "ids": [541], "title": "Alicia's Electric Keys",
+      "summary": "일렉트릭 피아노 소리를 담은 Kontakt 악기예요. 85개의 사운드가 들어 있어요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "카테고리: Electric piano / 사운드 85개",
+          "다운로드 용량: 8.5GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.10.5 이상"
+        ]}
+      ],
+      "manuals": [
+        { "label": "Alicia's Electric Keys Manual", "url": "https://docs.native-instruments.com/pdf-guides/Alicias_Electric_Keys/Alicias_Electric_Keys_Manual_English.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Alicia's Electric Keys 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/alicias-electric-keys-manual/en/welcome-to-alicia-s-electric-keys", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/alicias-electric-keys" }] },
+    { "key": "ni-claire", "ids": [542], "title": "Claire",
+      "summary": "그랜드 피아노 라이브러리예요. 바로 쓸 수 있는 스냅샷 107개가 들어 있어요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "카테고리: Grand piano library / 스냅샷 107개",
+          "다운로드 용량: 29.2GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 8.1.0 이상"
+        ]}
+      ],
+      "manuals": [
+        { "label": "Claire Manual", "url": "https://docs.native-instruments.com/pdf-guides/Claire/Claire_manual_EN_2025.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Claire 온라인 매뉴얼", "url": "https://native-instruments.com/ni-tech-manuals/claire-manual/en/welcome-to-claire", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/claire" }] },
+    { "key": "ni-noire", "ids": [544], "title": "Noire",
+      "summary": "그랜드 피아노와 프리페어드 그랜드 피아노 소리를 담은 Kontakt 악기예요. 맑은 소리의 Noire Pure와 펠트를 댄 부드러운 소리의 Noire Felt 두 가지 NKI로 구성돼요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "NKI 2개(Noire Pure, Noire Felt), 스냅샷 100개",
+          "용량: 16GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.6 이상"
+        ]}
+      ],
+      "manuals": [{ "label": "Noire Manual", "url": "https://docs.native-instruments.com/pdf-guides/NOIRE_Manual.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/noire" }] },
+    { "key": "ni-session-guitarist-acoustic-sunburst-deluxe", "ids": [545], "title": "Session Guitarist - Acoustic Sunburst Deluxe",
+      "summary": "6현 어쿠스틱 기타 라이브러리예요. 연주 패턴과 곡 단위 프레이즈를 골라 건반으로 기타 반주를 만들 수 있어요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "패턴 254개, 곡 59개",
+          "다운로드 용량: 27.67GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.10 이상"
+        ]}
+      ],
+      "manuals": [
+        { "label": "Acoustic Sunburst Deluxe Manual", "url": "https://docs.native-instruments.com/pdf-guides/Acoustic_Sunburst_Deluxe/Acoustic_Sunburst_Deluxe_Manual_English_23_05_24.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Acoustic Sunburst Deluxe 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/acoustic-sunburst-deluxe-manual/en/welcome-to-acoustic-sunburst-deluxe", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/session-guitarist-acoustic-sunburst-deluxe" }] },
+    { "key": "ni-studio-drummer", "ids": [546], "title": "Studio Drummer",
+      "summary": "사실적인 어쿠스틱 드럼 트랙을 만들기 위한 드럼 라이브러리예요. Pearl, Yamaha, Sonor의 고급 드럼 킷과 장르별 그루브·필인 라이브러리가 들어 있어요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "Pearl, Yamaha, Sonor 프리미엄 킷",
+          "TRANSIENT MASTER, SOLID 이펙트 내장",
+          "여러 스타일의 큰 그루브 라이브러리(필인 포함)"
+        ]},
+        { "heading": "매뉴얼", "items": [
+          "다운로드 매뉴얼은 PDF가 담긴 ZIP 파일이고, 온라인 매뉴얼도 있어요."
+        ]}
+      ],
+      "manuals": [
+        { "label": "Studio Drummer 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/studio-drummer-manual/en/welcome-to-studio-drummer", "lang": "en", "format": "web" },
+        { "label": "Studio Drummer Manual (ZIP)", "url": "https://docs.native-instruments.com/pdf-guides/Studio_Drummer_Manual_English_2012_07.zip", "lang": "en", "format": "zip" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/studio-drummer" }] },
+    { "key": "ni-una-corda", "ids": [547], "title": "Una Corda",
+      "summary": "프리페어드 피아노 소리를 담은 Kontakt 악기예요. 스냅샷 100개와 NKI 3개로 구성돼요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "카테고리: Prepared Piano / 스냅샷 100개, NKI 3개",
+          "용량: 10GB"
+        ]}
+      ],
+      "manuals": [{ "label": "Una Corda Manual (ZIP)", "url": "https://docs.native-instruments.com/pdf-guides/UNA_CORDA_Manual_English.zip", "lang": "en", "format": "zip" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/una-corda" }] },
+    { "key": "ni-abbey-road-50s-drummer", "ids": [548], "title": "Abbey Road 50s Drummer",
+      "summary": "런던 Abbey Road 스튜디오에서 녹음한 1950년대 초기 대중음악의 드럼 소리를 담은 라이브러리예요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "꼼꼼하게 샘플링한 희귀 빈티지 드럼 킷",
+          "당시 분위기를 살리는 빈티지 채널 추가",
+          "브러시 주법",
+          "믹서 섹션과 그루브 라이브러리"
+        ]}
+      ],
+      "manuals": [{ "label": "Abbey Road 50s Drummer Manual (ZIP)", "url": "https://docs.native-instruments.com/pdf-guides/Abbey_Road_50s_Drummer_Manual_English.zip", "lang": "en", "format": "zip" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/abbey-road-50s-drummer" }] },
+    { "key": "ni-symphony-series-collection", "ids": [338], "title": "Symphony Series - Collection",
+      "summary": "오케스트라 악기 라이브러리 여섯 개를 묶은 컬렉션이에요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "PERCUSSION, STRING ENSEMBLE, BRASS ENSEMBLE, BRASS SOLO, WOODWIND ENSEMBLE, WOODWIND SOLO",
+          "다운로드 용량: 164GB(압축)"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/symphony-series-collection" }] },
+    { "key": "ni-choir-omnia", "ids": [356], "title": "Choir: Omnia",
+      "summary": "심포닉 합창 라이브러리예요. 네 개의 악기(NKI)로 구성돼요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "악기 종류: Symphonic choir / 악기 4개",
+          "다운로드 용량: 70.34GB",
+          "필요 버전: Kontakt Player 또는 Kontakt 7.0.0 이상"
+        ]}
+      ],
+      "manuals": [{ "label": "Choir: Omnia 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/choir-omnia-manual/en/welcome-to-choir-omnia", "lang": "en", "format": "web" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/choir-omnia" }] },
+    { "key": "ni-action-suite", "ids": [352], "title": "Action Suite",
+      "summary": "Native Instruments의 시네마틱 Kontakt 악기 번들이에요. 현재 제품 페이지에는 구성품 설명이 거의 없어서, 정확한 구성은 제품 페이지에서 확인해 주세요.",
+      "sections": [
+        { "heading": "확인된 사항 (제품 페이지 기준)", "items": [
+          "무료 Kontakt Player 또는 Kontakt 최신 버전이 필요하고, 이전 버전에서는 작동하지 않는다고 명시돼 있어요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/action-suite" }] },
+    { "key": "ni-ethereal-earth", "ids": [366], "title": "Ethereal Earth",
+      "summary": "어쿠스틱 악기와 디지털 합성, 유기적인 레이어와 이펙트를 섞은 Play Series 악기예요. 패드, 스트링부터 베이스, 리드까지 분위기 있는 소리를 담았어요. Komplete Start에 무료로 포함돼요.",
+      "sections": [
+        { "heading": "사양 (제품 페이지 기준)", "items": [
+          "사운드 123개, 프리셋 100개",
+          "프리셋 분류: Ambience, Bass, Brass, Drone, FX, Lead, Pad, Pluck, String, Texture, Wind",
+          "다운로드 용량: 1.3GB",
+          "무료 Kontakt Player 최신 버전에서 실행. Komplete Start로 받을 수 있어요."
+        ]}
+      ],
+      "manuals": [
+        { "label": "Ethereal Earth Manual", "url": "https://docs.native-instruments.com/pdf-guides/play-series/ETHEREAL_EARTH_Manual_English_05_10_2020.pdf", "lang": "en", "format": "pdf" },
+        { "label": "Ethereal Earth 온라인 매뉴얼", "url": "https://docs.native-instruments.com/online-guides/ethereal-earth-manual/en/welcome-to-ethereal-earth", "lang": "en", "format": "web" }
+      ],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/ethereal-earth" }] },
+    { "key": "ni-yangqin", "ids": [364], "title": "Yangqin",
+      "summary": "중국 전통 타현악기인 양금(해머드 덜시머) 소리를 담은 무료 악기예요. Komplete Start에 포함돼요.",
+      "sections": [
+        { "heading": "받는 방법", "items": [
+          "제품 페이지 표기: 'Free with Komplete Start'. Komplete Start를 받으면 함께 설치할 수 있어요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/yangqin" }] },
+    { "key": "ni-community-drive-2020", "ids": [365], "title": "Community Drive 2020",
+      "summary": "코로나19로 어려움을 겪은 음악가와 창작 기관을 돕기 위해 여러 아티스트가 참여해 만든 무료 사운드 팩이에요. Komplete Start에 포함돼요.",
+      "sections": [
+        { "heading": "받는 방법", "items": [
+          "제품 페이지 표기: 'Free with Komplete Start'."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/community-drive-2020" }] },
+    { "key": "ni-komplete-start", "ids": [96], "title": "Komplete Start", "aliases": ["Komplete Start (Free Synths, Samples & Effects Bundle)"], "skipCommon": true,
+      "summary": "Native Instruments의 무료 번들이에요. 신스, 키, 드럼, 기타, 합창, 전통 악기 등 수천 개의 사운드와 이펙트가 들어 있어 음악 제작을 시작하기 좋아요.",
+      "sections": [
+        { "heading": "들어 있는 것 (제품 페이지 기준)", "items": [
+          "샘플 피아노, 모던 신스, 하이브리드 텍스처, 장르별 드럼 킷 등 수천 개의 사운드.",
+          "소리를 다듬고 실험할 수 있는 이펙트 모음.",
+          "이 사이트에 올라온 무료 NI 제품(Ethereal Earth, Yangqin, Community Drive 2020 등)도 Komplete Start로 받아요."
+        ]},
+        { "heading": "시작하기", "items": [
+          "Native Access로 설치하고, Kontakt 악기는 무료 Kontakt Player에서 실행해요."
+        ]}
+      ],
+      "manuals": [{ "label": "Kontakt Player 8 User Guide", "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf", "lang": "en", "format": "pdf" }],
+      "sources": [{ "label": "Native Instruments 제품 페이지", "url": "https://www.native-instruments.com/products/komplete-start" }] }
+  ]
+}

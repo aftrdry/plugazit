@@ -1,0 +1,32 @@
+{
+ "key": "heavyocity-foundations-staccato-brass",
+ "brand": "Heavyocity",
+ "title": "Foundations Staccato Brass",
+ "updated": "2026-12-22",
+ "summary": "힘찬 금관 스타카토에 사운드 디자인 레이어를 더한 무료 악기예요.",
+ "sections": [
+  {
+   "heading": "사양·화면 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.6.1 이상",
+    "MAIN, ADSR, SEQUENCER(아르페지에이터·볼륨 게이트), FX 페이지"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Foundations Staccato Brass Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsStaccatoBrass_Manual.pdf",
+   "lang": "en",
+   "pages": 8,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/foundations-staccato-brass"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-foundations-staccato-brass.pdf"
+}

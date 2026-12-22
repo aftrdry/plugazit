@@ -1,0 +1,53 @@
+{
+ "key": "voxengo-oldskoolverb",
+ "brand": "Voxengo",
+ "title": "OldSkoolVerb",
+ "updated": "2026-12-22",
+ "summary": "Voxengo의 무료 알고리즘 리버브예요. 단순하지만 깔끔한 '클래식' 스테레오 리버브로 플레이트부터 룸, 홀까지 만들어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지·매뉴얼 기준)",
+   "items": [
+    "보컬, 피아노, 패드처럼 어택이 부드러운 소리에 잘 맞아요. 좁은 플레이트 설정은 타악기에도 쓸 수 있어요.",
+    "리버브 모드 에디터, Reverb Damping, Reverb EQ, 프리셋·Undo/Redo·A/B 비교.",
+    "레이턴시 없이 동작하고 모든 샘플레이트를 지원해요(매뉴얼 기준)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Voxengo 공식 사이트에서 무료로 내려받는 64비트 VST, VST3, AU, AAX 플러그인이에요(제품 페이지 기준).",
+    "프리셋, Undo/Redo, A/B 비교 같은 공통 기능은 'Primary User Guide'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "OldSkoolVerb User Guide",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoOldSkoolVerb_en.pdf",
+   "lang": "en",
+   "pages": 7,
+   "format": "pdf"
+  },
+  {
+   "label": "OldSkoolVerb User Guide (러시아어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoOldSkoolVerb_ru.pdf",
+   "lang": "ru",
+   "pages": 7,
+   "format": "pdf"
+  },
+  {
+   "label": "Voxengo Primary User Guide (공통 기능)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoPrimaryUserGuide_en.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Voxengo 제품 페이지",
+   "url": "https://www.voxengo.com/product/oldskoolverb/"
+  }
+ ],
+ "pdf": "/guides/pdf/voxengo-oldskoolverb.pdf"
+}

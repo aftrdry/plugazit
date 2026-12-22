@@ -1,0 +1,59 @@
+{
+ "key": "ik-sampletank-4",
+ "brand": "IK Multimedia",
+ "title": "SampleTank 4",
+ "updated": "2026-12-22",
+ "summary": "디스크 스트리밍 엔진에 그루브 플레이어와 이펙트를 갖춘 사운드·그루브 워크스테이션이에요. 16파트 멀티팀버럴로 곡 스케치부터 편곡까지 해요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "악기: MAX 8,000개 이상 / 일반 6,000개 / SE 2,000개. 라이브러리: MAX 250GB 이상 / 100GB / SE 30GB.",
+    "그루브 플레이어 4종: Arpeggiator, Strummer, Phraser, Loop Manager.",
+    "이펙트 70종과 모듈레이션 매트릭스, 개별 스테레오 출력 16개.",
+    "형식: 단독 실행, VST2, VST3, AAX, AU(64비트)."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "개요와 시작하기, Parts 화면, Instrument Browser, Edit 패널, Effects Rack, Player 패널(173쪽).",
+    "설치·인증은 별도 'Installation and Authorization' 문서에 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "SampleTank 4 User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/SampleTank_4_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 173
+  },
+  {
+   "label": "SampleTank 4 Installation & Authorization",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/SampleTank_4_Installation_and_Authorization_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 30
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/st4"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-sampletank-4.pdf"
+}

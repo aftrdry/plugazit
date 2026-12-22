@@ -1,0 +1,36 @@
+{
+ "key": "toontrack-session-legend-ebx",
+ "brand": "Toontrack",
+ "title": "Session Legend EBX",
+ "updated": "2026-12-22",
+ "summary": "어떤 세션에도 들고 갈 만한 만능 베이스를 담은 EZbass 확장이에요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZbass용 확장(EBX)이에요.",
+    "믹스 준비가 끝난 프리셋 20개(깨끗하고 밝은 톤부터 어둡고 포화된 톤까지)와 MIDI 포함.",
+    "디스크 1.5GB(설치 과정에 1.5GB 추가), RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/session-legend-ebx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-session-legend-ebx.pdf"
+}

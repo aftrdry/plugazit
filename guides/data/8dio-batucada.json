@@ -1,0 +1,34 @@
+{
+ "key": "8dio-batucada",
+ "brand": "8Dio",
+ "title": "Legion Series 33 Drummers Batucada",
+ "updated": "2026-12-22",
+ "summary": "남미에서 녹음한 바투카다 타악 앙상블이에요. 33명이 함께 연주한 소리와 섹션별 소리(총 88개 드럼)를 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 21.06GB, 샘플 97,680개.",
+    "11종 악기를 솔로와 섹션으로 녹음: Timba, Tamborim, Guache, Chocalho, Caixa, Repinique, Surdo, Dobra, Cowbell 등.",
+    "리듬 스타일: Samba reggae, Samba, Pagode, Funk.",
+    "여러 마이크 포지션과 4파트 XY 이펙트 엔진."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/batucada"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-batucada.pdf"
+}

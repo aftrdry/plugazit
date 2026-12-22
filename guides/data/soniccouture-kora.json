@@ -1,0 +1,37 @@
+{
+ "key": "soniccouture-kora",
+ "brand": "Soniccouture",
+ "title": "Kora",
+ "updated": "2026-12-22",
+ "summary": "감비아에서 시작해 서아프리카 전역에서 연주되는 21현 악기 코라를 샘플링한 Soniccouture 라이브러리예요.",
+ "sections": [
+  {
+   "heading": "특징 (NI 제품 페이지 기준)",
+   "items": [
+    "벨로시티 40단계와 반복음이 똑같이 들리지 않게 하는 라운드 로빈.",
+    "트레몰로와 스트러밍을 사실적으로 연주하는 퍼포먼스 모듈.",
+    "샘플 6GB / 다운로드 7GB."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/kora"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soniccouture-kora.pdf"
+}

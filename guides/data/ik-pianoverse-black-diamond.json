@@ -1,0 +1,44 @@
+{
+ "key": "ik-pianoverse-black-diamond",
+ "brand": "IK Multimedia",
+ "title": "Pianoverse - Black Diamond B280",
+ "updated": "2026-12-22",
+ "summary": "9피트 Bösendorfer 280 Vienna Concert(280VC)를 바탕으로 한 Pianoverse 피아노예요. 따뜻하면서도 어두운 분위기로 쉽게 넘어가는 빈 전통의 음색이 특징이에요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "볼로냐 Fonoprint Studios에서 DPA 마이크 등으로 녹음했어요.",
+    "피아노 한 종당 디스크 30GB. RAM 8GB(32GB 권장).",
+    "플러그인: Mac AU·VST2·VST3·AAX, Windows VST2·VST3·AAX. Apple M1 네이티브."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Pianoverse User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Pianoverse_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 84
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/pvblackdiamondb280"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-pianoverse-black-diamond.pdf"
+}

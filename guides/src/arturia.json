@@ -1,0 +1,43 @@
+{
+ "brand": "Arturia",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "arturia-analog-lab-play",
+   "ids": [
+    410
+   ],
+   "title": "Analog Lab Play",
+   "summary": "Arturia의 무료 소프트웨어 악기예요. 신스, 건반, 베이스, 패드 등 믹스에 바로 쓸 수 있는 프리셋 100개를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "프리셋 100개: 피아노, 오르간, 아날로그·디지털 신스, 베이스, 패드 등.",
+      "제품 페이지에서 이메일로 다운로드 링크를 받아 설치해요."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "Arturia 다운로드·매뉴얼 페이지에서 제품별 매뉴얼을 찾을 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Arturia 다운로드 & 매뉴얼",
+     "url": "https://www.arturia.com/support/downloads-manuals",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Arturia 제품 페이지",
+     "url": "https://www.arturia.com/products/software-instruments/analoglab/free"
+    }
+   ]
+  }
+ ]
+}

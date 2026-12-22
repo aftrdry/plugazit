@@ -1,0 +1,33 @@
+{
+ "key": "brainworx-bx-subsynth",
+ "brand": "Brainworx",
+ "title": "bx_subsynth",
+ "updated": "2026-12-22",
+ "summary": "원래 소리보다 한 옥타브 낮은 서브하모닉을 새로 만들어 얇은 트랙에 깊이를 더하는 플러그인이에요. EQ처럼 있는 주파수를 키우는 게 아니라 없는 주파수를 만들어요.",
+ "sections": [
+  {
+   "heading": "특징",
+   "items": [
+    "유명한 아날로그 서브하모닉 신시사이저를 모델링하고 더 단단하고 선명하게 다듬었어요.",
+    "최대 세 개의 밴드. 하이 베이스 밴드로 여러 악기의 기음을 보강할 수 있어요.",
+    "착각 효과가 아니라 실제 서브 베이스 주파수를 더해요.",
+    "얇은 어쿠스틱 기타, 스네어, 신스, 스트링, 드럼, 시네마틱 효과음에 써요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_subsynth Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_subsynth/bx_subsynth_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_subsynth"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-subsynth.pdf"
+}

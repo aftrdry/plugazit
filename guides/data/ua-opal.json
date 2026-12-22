@@ -1,0 +1,49 @@
+{
+ "key": "ua-opal",
+ "brand": "Universal Audio",
+ "title": "Opal Morphing Synthesizer",
+ "updated": "2026-12-22",
+ "summary": "아날로그와 웨이브테이블을 섞은 UA의 플래그십 신스예요. 모핑 필터·오실레이터·LFO와 UA 이펙트로 큰 소리를 만들어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "아날로그/웨이브테이블 모핑 오실레이터, 모핑 필터, 모핑 LFO, 아날로그 모델링 엔벨로프, Multi-Seg, 모듈레이션 매트릭스.",
+    "내장 이펙트: 스프링 리버브, 테이프 딜레이, 모듈레이션, 1176 컴프레션."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "빠른 시작, 화면 구성(Panel, Display, Header), 보이스 구조."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Opal Morphing Synthesizer Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/4421163605908-Opal-Morphing-Synthesizer-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/opal-morphing-synthesizer"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-opal.pdf"
+}

@@ -1,0 +1,31 @@
+{
+ "brand": "W. A. Production",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "wa-instacomposer-4",
+   "ids": [
+    431
+   ],
+   "title": "InstaComposer 4",
+   "summary": "멜로디, 리프, 리듬부터 곡 전체까지 MIDI로 만들어 주는 작곡 보조 플러그인이에요. AI가 대신 만드는 게 아니라 규칙과 알고리즘으로 아이디어를 생성해요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "새 MIDI Engine 2.0: 리듬, 타이밍, 프레이징, 음 선택, 화성 일관성이 좋아졌어요.",
+      "생성 모드: Melody, Ostinato, Chord, Rhythm, Drums와 새 모드 2종, 곡 전체 생성.",
+      "버튼 한 번으로 다시 생성하고, 내장 악기와 믹싱으로 바로 들어 볼 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/3-Studio-Tools/93-Music-Theory-Tools/18029-InstaComposer-4"
+    }
+   ]
+  }
+ ]
+}

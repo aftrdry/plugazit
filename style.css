@@ -739,6 +739,36 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
 .post-related-deal-label { font-size: 0.72rem; color: var(--comm-sub); font-weight: 600; margin-bottom: 0.15rem; }
 .post-related-deal-name { font-size: 0.92rem; font-weight: 700; color: var(--comm-text); }
 .post-related-deal-price { font-size: 0.8rem; color: var(--sale-red); font-weight: 600; margin-top: 0.15rem; }
+/* Korean product guide card (product-guides.js) */
+.deal-guide-card {
+  margin-top: 1.25rem; padding: 1rem 1.1rem;
+  background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 4px;
+}
+.deal-guide-card .guide-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.deal-guide-card h4 { margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--text-primary); }
+.deal-guide-card .guide-updated { font-size: 0.72rem; color: var(--text-secondary); }
+.deal-guide-card .guide-summary { margin: 0.6rem 0 0; font-size: 0.86rem; line-height: 1.65; color: var(--text-primary); word-break: keep-all; }
+.deal-guide-card .guide-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; }
+.deal-guide-card .guide-btn {
+  display: inline-flex; align-items: center; padding: 0.5rem 0.85rem; border-radius: 3px;
+  background: var(--bg-color); border: 1px solid var(--silver-hairline-hover);
+  color: var(--text-primary); font-size: 0.8rem; font-weight: 600; text-decoration: none;
+}
+.deal-guide-card .guide-btn:hover { background: var(--card-hover); }
+.deal-guide-card .guide-btn-primary { border-color: var(--text-primary); }
+.deal-guide-card .guide-muted { margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--text-secondary); }
+.deal-guide-card .guide-details { margin-top: 0.8rem; border-top: 1px solid var(--border-color); padding-top: 0.6rem; }
+.deal-guide-card .guide-details summary { cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text-primary); }
+.deal-guide-card .guide-section { margin-top: 0.8rem; }
+.deal-guide-card .guide-section h5 { margin: 0 0 0.3rem; font-size: 0.84rem; font-weight: 700; color: var(--text-primary); }
+.deal-guide-card .guide-section p { margin: 0 0 0.3rem; font-size: 0.82rem; line-height: 1.65; color: var(--text-secondary); word-break: keep-all; }
+.deal-guide-card .guide-section ul { margin: 0; padding-left: 1.1rem; }
+.deal-guide-card .guide-section li { font-size: 0.82rem; line-height: 1.65; color: var(--text-secondary); word-break: keep-all; }
+.deal-guide-card .guide-sources { margin-top: 0.8rem; font-size: 0.74rem; color: var(--text-secondary); word-break: break-all; }
+.deal-guide-card .guide-sources span { font-weight: 600; }
+.deal-guide-card .guide-sources a { color: var(--text-secondary); }
+.deal-guide-card .guide-note { margin: 0.7rem 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--text-secondary); }
+
 .deal-related-posts {
   margin-top: 1.25rem; padding: 1rem 1.1rem;
   background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 4px;

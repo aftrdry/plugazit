@@ -1,0 +1,40 @@
+{
+ "key": "heavyocity-ascend",
+ "brand": "Heavyocity",
+ "title": "ASCEND",
+ "updated": "2026-12-22",
+ "summary": "9피트 콘서트 그랜드를 뉴욕의 유서 깊은 스튜디오에서 녹음하고, 브러시·해머·이보우·체인·노끈 같은 프리페어드 연주까지 담은 피아노 악기예요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Kontakt 또는 Kontakt Player 6.1.1 이상",
+    "압축 해제 샘플 47.8GB 이상"
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "2D Mixer(자동화·랜덤화), Channel Controls, Settings",
+    "Source, Modulate, Arpeggiator, Echoes",
+    "Master Effects와 Convolve Effects"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "ASCEND Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ASCEND_Manual.pdf",
+   "lang": "en",
+   "pages": 21,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/ascend"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-ascend.pdf"
+}

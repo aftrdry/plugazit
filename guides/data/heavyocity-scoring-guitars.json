@@ -1,0 +1,32 @@
+{
+ "key": "heavyocity-scoring-guitars",
+ "brand": "Heavyocity",
+ "title": "Scoring Guitars",
+ "updated": "2026-12-22",
+ "summary": "기타 패드, 프레이즈, 퍼포먼스 팔레트, 템포 동기화 펄스 루프를 담은 시네마틱 기타 악기예요. 기타리스트가 아니어도 쓸 수 있게 만들었어요.",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요.",
+    "후속작 Scoring Guitars 2도 있어요(제품 페이지 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Scoring Guitars Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP03_ScoringGuitars_Manual.pdf",
+   "lang": "en",
+   "pages": 32,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/scoring-guitars"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-scoring-guitars.pdf"
+}

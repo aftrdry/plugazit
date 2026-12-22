@@ -1,0 +1,32 @@
+{
+ "key": "heavyocity-vocalise",
+ "brand": "Heavyocity",
+ "title": "Vocalise",
+ "updated": "2026-12-22",
+ "summary": "사람 목소리에 Heavyocity의 사운드 디자인을 더한 보컬 패드·프레이즈 모음이에요(4GB 이상). GRAVITY 계열 악기예요.",
+ "sections": [
+  {
+   "heading": "참고",
+   "items": [
+    "제품 페이지는 American Idol 시즌 9의 Siobhan Magnus 등 전문 보컬리스트가 참여했다고 소개해요.",
+    "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Vocalise Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP02_Vocalise_Manual.pdf",
+   "lang": "en",
+   "pages": 32,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/vocalise"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-vocalise.pdf"
+}

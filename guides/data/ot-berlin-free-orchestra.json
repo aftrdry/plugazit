@@ -1,0 +1,25 @@
+{
+ "key": "ot-berlin-free-orchestra",
+ "brand": "Orchestral Tools",
+ "title": "Berlin Free Orchestra",
+ "updated": "2026-12-22",
+ "summary": "Orchestral Tools의 대표 Berlin Series에서 가져온 악기로 구성한 무료 오케스트라예요. 현악, 목관, 금관, 타악기와 솔로·앙상블을 고루 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "현악과 금관에 라운드 로빈과 다이내믹 레이어, 음정·무음정 타악기(튜블러 벨, 비브라폰 등), 베이스 클라리넷·콘트라바순 같은 보조 악기.",
+    "믹스된 마이크 믹스 1종. 샘플 6.4GB(설치 시 약 3GB).",
+    "무료 SINE Player에서 실행해요(최신 버전 필요). 계정의 My Licenses 탭에서 내려받아요. macOS 10.15 이상."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Orchestral Tools 제품 페이지",
+   "url": "https://www.orchestraltools.com/berlin-free-orchestra"
+  }
+ ],
+ "pdf": "/guides/pdf/ot-berlin-free-orchestra.pdf"
+}

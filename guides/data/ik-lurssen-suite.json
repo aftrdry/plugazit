@@ -1,0 +1,56 @@
+{
+ "key": "ik-lurssen-suite",
+ "brand": "IK Multimedia",
+ "title": "Lurssen Mastering Suite",
+ "updated": "2026-12-22",
+ "summary": "Lurssen Mastering의 EQ와 마스터링 체인을 담은 번들이에요. Lurssen Mastering EQ와 Lurssen Mastering Console이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Lurssen Mastering EQ, Lurssen Mastering Console."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "Console 매뉴얼(37쪽): Main, Waveform, Chain 화면, 곡 내보내기, 플러그인 버전, 문제 해결.",
+    "Lurssen Mastering EQ는 T-RackS 6 모듈 매뉴얼에 설명이 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Lurssen Mastering Console User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Lurssen_Mastering_Console_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 37
+  },
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/lurssen-mastering-suite"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-lurssen-suite.pdf"
+}

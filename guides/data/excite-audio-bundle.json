@@ -1,0 +1,26 @@
+{
+ "key": "excite-audio-bundle",
+ "brand": "Excite Audio",
+ "title": "Excite Audio Bundle",
+ "updated": "2026-12-22",
+ "summary": "Excite Audio의 이펙트 플러그인과 악기를 모두 모은 번들이에요.",
+ "sections": [
+  {
+   "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "Dream FX Rack: 대표 크리에이티브 이펙트 랙.",
+    "Evolve 시리즈: 다크 매터, 일래스틱, 벨벳, 메탈, 에어 등 재질별 성격을 담은 샘플 기반 신스.",
+    "Bloom 시리즈: 루프·원샷·프레이즈로 만든 악기 17종, 프로젝트 키와 템포에 맞춰 재생.",
+    "Motion 시리즈: 디스토션, 리버브, 그래뉼러 이펙트. 그리고 시각 분석 플러그인 VISION 4X."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/81-Bundles/89-Complete-Collection/9866-Excite-Audio-Bundle"
+  }
+ ],
+ "pdf": "/guides/pdf/excite-audio-bundle.pdf"
+}

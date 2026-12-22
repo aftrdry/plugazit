@@ -1,0 +1,37 @@
+{
+ "key": "toontrack-alchemy-of-pop-ezx",
+ "brand": "Toontrack",
+ "title": "Alchemy of Pop EZX",
+ "updated": "2026-12-22",
+ "summary": "팝 음악 전반에 맞춘 대형 EZX예요. 토론토 Canterbury Music Company에서 JUNO 수상 엔지니어가 녹음했어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+    "드럼스틱으로 녹음한 키트 4종. 브러시, 말렛, 수건으로 뮤트한 소리 등 다양한 색깔을 담았어요.",
+    "드러머 Skye Polson이 연주한 전용 MIDI 라이브러리 포함.",
+    "디스크 14GB(다운로드용 14GB 추가), RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/alchemy-of-pop-ezx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-alchemy-of-pop-ezx.pdf"
+}

@@ -1,0 +1,49 @@
+{
+ "key": "ua-175b-176",
+ "brand": "Universal Audio",
+ "title": "UA 175B & 176 Tube Compressor Collection",
+ "updated": "2026-12-22",
+ "summary": "UA 창립자 Bill Putnam Sr.가 설계한 진공관 컴프레서 175-B와 176을 모델링한 컬렉션이에요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "플러그인 이름: UADx는 175-B Compressor·176 Compressor, UAD-2는 UA 175-B·UA 176.",
+    "컨트롤: Gain(175-B), Ratio(176), Input, Output, Vernier, Attack 등. Grit 등 현대식 컨트롤도 있어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "활용법, 비율, 컨트롤 반응과 상호작용, 아티스트 프리셋."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "UA 175-B & 176 Tube Compressor Collection Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/15707665525780-UA-175-B-176-Tube-Compressor-Collection-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/ua-tube-compressor-collection"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-175b-176.pdf"
+}

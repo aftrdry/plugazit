@@ -1,0 +1,140 @@
+{
+ "brand": "Tokyo Dawn Labs",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "tdr-nova",
+   "ids": [
+    93
+   ],
+   "title": "TDR Nova",
+   "summary": "파라메트릭 EQ 모양에 밴드마다 다이내믹 처리를 더한 병렬 다이내믹 EQ예요. 주파수별 압축, 디에싱, 마스터 밀도 보강 등에 써요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "다이내믹 EQ 밴드 4개와 하이패스·로우패스 필터.",
+      "드래그 앤 드롭 그래프와 노브 인터페이스, 내장 스펙트럼 분석기, 음량 차이를 맞춰 주는 Equal Loudness 기능.",
+      "프리셋 관리, Undo/Redo, A/B, 복사·붙여넣기. 기능이 늘어난 유료 'Gentleman's Edition'이 따로 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TDR Nova Manual",
+     "url": "https://docs.tokyodawn.net/nova-manual/",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Tokyo Dawn Labs 제품 페이지",
+     "url": "https://www.tokyodawn.net/tdr-nova/"
+    }
+   ]
+  },
+  {
+   "key": "tdr-kotelnikov",
+   "ids": [
+    94
+   ],
+   "title": "TDR Kotelnikov",
+   "summary": "원음의 톤과 펀치를 지키면서 다이내믹 레인지를 크게 줄일 수 있는 와이드밴드 컴프레서예요. 스테레오 버스와 마스터링에 잘 맞아요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "크레스트 팩터 기반 제어: 피크와 RMS의 릴리스를 따로 조절해요.",
+      "사이드체인 하이패스 필터, 스테레오 버스용 링크 옵션, 압축된 차이만 들어 보는 Delta 미리 듣기.",
+      "64비트 멀티레이트 처리, 클릭 없는 바이패스, UI 크기 조절."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TDR Kotelnikov Manual",
+     "url": "https://docs.tokyodawn.net/kotelnikov-manual/",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Tokyo Dawn Labs 제품 페이지",
+     "url": "https://www.tokyodawn.net/tdr-kotelnikov/"
+    }
+   ]
+  },
+  {
+   "key": "tdr-slickeq",
+   "ids": [
+    414
+   ],
+   "title": "TDR VOS SlickEQ",
+   "summary": "쓰기 쉬운 믹싱·마스터링 EQ예요. Low/Mid/High 세미 파라메트릭 구성에 네 가지 EQ 모드와 자동 게인 보정을 갖췄어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "EQ 모드 4종(모드마다 커브와 동작이 달라요), 자동 게인 보정.",
+      "스테레오 합(sum)이나 차(width)만 따로 처리할 수 있어요.",
+      "EQ 비선형 옵션과 출력단 새츄레이션 모델 4종으로 은은한 배음을 더해요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TDR VOS SlickEQ Manual",
+     "url": "https://docs.tokyodawn.net/slickeq-manual/",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Tokyo Dawn Labs 제품 페이지",
+     "url": "https://www.tokyodawn.net/tdr-vos-slickeq/"
+    }
+   ]
+  },
+  {
+   "key": "tdr-limiter-6-ge",
+   "ids": [
+    435
+   ],
+   "title": "TDR Limiter 6 GE",
+   "summary": "여섯 개 모듈을 원하는 순서로 배치하는 컴프레션·리미팅 툴킷이에요. 과감한 크런치부터 정밀한 라우드니스 관리까지 다뤄요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "모듈 6개 중 제품 페이지에 소개된 것: 업·다운 클리퍼, 절대·상대 제어가 가능한 고역 리미터, 정밀한 트루 피크 출력 보호 리미터.",
+      "EBU 규격 트루 피크·라우드니스 미터(Zwicker 라우드니스 알고리즘 지원).",
+      "모듈 순서를 바꿔 신호 흐름을 직접 정해요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/2-Effects/9-Limiter/4654-TDR-Limiter-6-GE"
+    }
+   ]
+  }
+ ],
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "Tokyo Dawn Labs 공식 매뉴얼은 웹 문서(docs.tokyodawn.net)로 제공돼요.",
+    "설치 방법은 공식 문서 'How to install Tokyo Dawn Labs audio plugins'에 정리돼 있어요."
+   ]
+  },
+  "commonSource": {
+   "label": "TDR 설치 안내",
+   "url": "https://docs.tokyodawn.net/installing-audio-plugins/"
+  }
+ }
+}

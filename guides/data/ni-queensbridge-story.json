@@ -1,0 +1,29 @@
+{
+ "key": "ni-queensbridge-story",
+ "brand": "Native Instruments",
+ "title": "Queensbridge Story",
+ "updated": "2026-12-22",
+ "summary": "Mobb Deep의 Havoc이 만든 힙합 Maschine 확장팩이에요. 깔끔한 멜로디와 거친 비트를 위한 킷이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Maschine 킷 50개, Battery 킷 61개, 저역을 보강하는 Massive 전용 프리셋."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Maschine 콘텐츠는 최신 Maschine 소프트웨어가 필요하고, 루프와 샘플은 WAV라 어떤 DAW에서도 쓸 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/queensbridge-story"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-queensbridge-story.pdf"
+}

@@ -1,0 +1,51 @@
+{
+ "key": "ik-lurssen-bundle",
+ "brand": "IK Multimedia",
+ "title": "T-RackS Lurssen Mastering Bundle",
+ "updated": "2026-12-22",
+ "summary": "그래미 수상 엔지니어 Gavin Lurssen과 Reuben Cohen의 10부작 마스터링 강좌 'How to Master Your Music'에서 쓰는 T-RackS 프로세서 묶음이에요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "강좌의 각 레슨에서 쓰고 시연한 T-RackS 프로세서가 모두 들어 있어요.",
+    "강좌(99.99달러/유로)를 사면 이 번들을 50% 할인받을 수 있다고 안내해요.",
+    "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  },
+  {
+   "label": "Lurssen Mastering Console User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Lurssen_Mastering_Console_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 37
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/trlurssenmasteringbundle"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-lurssen-bundle.pdf"
+}

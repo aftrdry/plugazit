@@ -1,0 +1,32 @@
+{
+ "key": "8dio-deep-quintet-strings",
+ "brand": "8Dio",
+ "title": "Deep Quintet Strings",
+ "updated": "2026-12-22",
+ "summary": "바이올린 2, 비올라 1, 첼로 2로 구성된 5중주 현악 라이브러리예요. 9-way 라운드 로빈 레가토로 같은 음을 반복해도 기계적으로 들리지 않게 했어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 15.29GB, 샘플 14,000개 이상.",
+    "반복음마다 다른 샘플이 재생돼 '머신건 효과'를 줄여요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/quintet-strings"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-deep-quintet-strings.pdf"
+}

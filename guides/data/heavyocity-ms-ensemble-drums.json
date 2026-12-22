@@ -1,0 +1,39 @@
+{
+ "key": "heavyocity-ms-ensemble-drums",
+ "brand": "Heavyocity",
+ "title": "Ensemble Drums Collection",
+ "updated": "2026-12-22",
+ "summary": "Master Sessions 시리즈의 앙상블 드럼 라이브러리예요. 멀티 샘플 앙상블 킷과 템포 동기화 루프 300개 이상이 들어 있어요.",
+ "sections": [
+  {
+   "heading": "꼭 확인할 점 (매뉴얼 기준)",
+   "items": [
+    "정식 Kontakt 5(5.3.1.37 이상)가 필요해요. 무료 Kontakt Player에서는 10분짜리 데모 모드로만 작동해요."
+   ]
+  },
+  {
+   "heading": "주요 화면",
+   "items": [
+    "킷: Master Effects, Twist·Punish FX, Mixer, Volume Envelopes, Performance, Stage, EQ",
+    "루프: Loop Controls, Loop Mutator(패턴으로 루프 변형), EQ & Filter",
+    "공통: Trigger FX, Amp Sequencer"
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Master Sessions: Ensemble Drums Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/MS_EnsembleDrums_Manual.pdf",
+   "lang": "en",
+   "pages": 38,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/ms-ensembledrums"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-ms-ensemble-drums.pdf"
+}

@@ -1,0 +1,40 @@
+{
+ "key": "heavyocity-creative-fx-bundle",
+ "brand": "Heavyocity",
+ "title": "Creative FX Bundle",
+ "updated": "2026-12-22",
+ "summary": "Heavyocity의 이펙트 플러그인 세 개를 묶은 번들이에요. 컨볼루션 리버브 VAST, 디스토션 FURY, 멀티 이펙트 체인 PUNISH로 구성돼요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "VAST: 직관적인 컨볼루션 리버브(Impulse Designer).",
+    "FURY: 다양한 디스토션. 이 사이트의 FURY 가이드 참고.",
+    "PUNISH: 압축·포화·트랜지언트·EQ·리미터 체인. 이 사이트의 PUNISH 가이드 참고."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "FURY Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Manual.pdf",
+   "lang": "en",
+   "pages": 21,
+   "format": "pdf"
+  },
+  {
+   "label": "PUNISH User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/PUNISH_UserManual.pdf",
+   "lang": "en",
+   "pages": 14,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Heavyocity 제품 페이지",
+   "url": "https://heavyocity.com/products/creative-fx-bundle"
+  }
+ ],
+ "pdf": "/guides/pdf/heavyocity-creative-fx-bundle.pdf"
+}

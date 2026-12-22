@@ -1,0 +1,50 @@
+{
+ "key": "spitfire-eric-whitacre-choir",
+ "brand": "Spitfire Audio",
+ "title": "Eric Whitacre Choir",
+ "updated": "2026-12-22",
+ "summary": "그래미 수상 작곡가 Eric Whitacre가 지휘한 합창단을 AIR Studios Lyndhurst Hall에서 녹음한 합창 라이브러리예요. 모음과 입 모양 변화 같은 기본 주법부터 숏 노트와 리듬 패시지까지 담았어요.",
+ "sections": [
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "샘플 88,550개, 주법 170개, 프리셋 247개.",
+    "디스크 공간 164.59GB(설치 중 170GB).",
+    "전용 플러그인(AU, VST2, VST3, AAX). Kontakt가 필요 없어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "프리셋 선택기, 메인 컨트롤, Signal Mixer, Technique Selector, Effects, 상단 메뉴.",
+    "Evo Grid: Eric이 직접 다듬은 111개 Evolution으로, 음이나 화음 하나로 계속 변하는 짧은 악구를 만들어요. Evo Grid 전용 이펙트와 믹서가 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Eric Whitacre Choir User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/Eric_Whitacre_Manual_V2.pdf",
+   "lang": "en",
+   "pages": 30,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/eric-whitacre-choir"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-eric-whitacre-choir.pdf"
+}

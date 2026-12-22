@@ -1,0 +1,50 @@
+{
+ "brand": "Impact Soundworks",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "isw-shreddage-3-stratus-free",
+   "ids": [
+    423
+   ],
+   "title": "Shreddage 3 Stratus FREE",
+   "summary": "Impact Soundworks의 일렉트릭 기타 Shreddage 3 Stratus를 바탕으로 만든 무료 Kontakt Player 기타예요. 하이게인부터 클린·앰비언트까지 다뤄요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "서스테인, 팜 뮤트, 초크 아티큘레이션을 깊게 샘플링했어요. 연주 음역 3옥타브, 음당 최대 24샘플.",
+      "무료 Kontakt Player와 호환돼요.",
+      "ISW Console(이펙트·앰프 랙)과 Tact 2(아티큘레이션 제어) 매뉴얼이 따로 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Shreddage 3.5 Stratus FREE Manual",
+     "url": "https://www.impactsoundworks.com/manuals/Shreddage%203.5%20Stratus%20FREE%20Manual.pdf",
+     "lang": "en",
+     "format": "pdf"
+    },
+    {
+     "label": "ISW Console Manual",
+     "url": "https://impactsoundworks.com/docs/ISW%20Console%20Manual.pdf",
+     "lang": "en",
+     "format": "pdf"
+    },
+    {
+     "label": "ISW Tact 2 Manual",
+     "url": "https://impactsoundworks.com/docs/ISW%20Tact%202%20Manual.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Impact Soundworks 제품 페이지",
+     "url": "https://impactsoundworks.com/product/shreddage-3-stratus-free-kp/"
+    }
+   ]
+  }
+ ]
+}

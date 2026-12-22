@@ -1,0 +1,45 @@
+{
+ "key": "spitfire-symphony-orchestra",
+ "brand": "Spitfire Audio",
+ "title": "Spitfire Symphony Orchestra",
+ "updated": "2026-12-22",
+ "summary": "AIR Studios Lyndhurst Hall에서 연주자 123명을 녹음한 풀 오케스트라 라이브러리예요. 현·금관·목관·하프·피아노·타악기까지 영화 음악의 표준 팔레트를 담았어요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt Player 라이브러리예요. 최소 Kontakt(Player) 7.5.2가 필요하고, Spitfire Audio 앱으로 내려받은 뒤 등록해요(매뉴얼 기준).",
+    "다운로드 용량 약 368GB. NKS 호환."
+   ]
+  },
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "Mac: Intel(i5 이상) macOS 11–15, Apple Silicon 네이티브 지원. Windows 10 또는 11.",
+    "현악은 연주자 60명이 녹음했고 레가토는 Andrew Blaney가 프로그래밍했어요. 마이크 포지션 4종."
+   ]
+  },
+  {
+   "heading": "매뉴얼 안내",
+   "items": [
+    "96쪽 분량으로 섹션별 악기와 아티큘레이션, 마이크·믹스 정보, Kontakt와 Kontakt Player 차이를 다뤄요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Spitfire Symphony Orchestra User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/Spitfire_Symphony_Orchestra_Manual_v3Aug26_e6ebd4b5-6394-48c6-9136-fc5007beafd1.pdf",
+   "lang": "en",
+   "pages": 96,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/spitfire-symphony-orchestra"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-symphony-orchestra.pdf"
+}

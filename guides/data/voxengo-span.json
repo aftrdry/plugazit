@@ -1,0 +1,67 @@
+{
+ "key": "voxengo-span",
+ "brand": "Voxengo",
+ "title": "SPAN",
+ "updated": "2026-12-22",
+ "summary": "Voxengo의 무료 실시간 FFT 스펙트럼 분석기예요. 믹스의 주파수 분포와 레벨을 눈으로 확인할 때 써요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "스테레오, 모노, 미드·사이드, 5.1·7.1 서라운드 스펙트럼 분석.",
+    "FFT 블록 크기, 오버랩, 기울기(slope)를 '모드'로 저장해 골라 써요. 실시간 최대값·전체 최대값 같은 보조 스펙트럼도 겹쳐 볼 수 있어요.",
+    "RMS, 트루 피크, 클리핑 표시와 EBU R128, K-system 미터."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Voxengo 공식 사이트에서 무료로 내려받는 64비트 VST, VST3, AU, AAX 플러그인이에요(제품 페이지 기준).",
+    "프리셋, Undo/Redo, A/B 비교 같은 공통 기능은 'Primary User Guide'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "SPAN User Guide",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoSPAN_en.pdf",
+   "lang": "en",
+   "pages": 7,
+   "format": "pdf"
+  },
+  {
+   "label": "SPAN User Guide (프랑스어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoSPAN_fr.pdf",
+   "lang": "fr",
+   "pages": 6,
+   "format": "pdf"
+  },
+  {
+   "label": "SPAN User Guide (독일어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoSPAN_de.pdf",
+   "lang": "de",
+   "pages": 8,
+   "format": "pdf"
+  },
+  {
+   "label": "SPAN User Guide (러시아어)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoSPAN_ru.pdf",
+   "lang": "ru",
+   "pages": 8,
+   "format": "pdf"
+  },
+  {
+   "label": "Voxengo Primary User Guide (공통 기능)",
+   "url": "https://www.voxengo.com/files/userguides/VoxengoPrimaryUserGuide_en.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Voxengo 제품 페이지",
+   "url": "https://www.voxengo.com/product/span/"
+  }
+ ],
+ "pdf": "/guides/pdf/voxengo-span.pdf"
+}

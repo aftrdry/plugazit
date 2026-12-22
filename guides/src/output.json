@@ -1,0 +1,32 @@
+{
+ "brand": "Output",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "output-portal",
+   "ids": [
+    191
+   ],
+   "title": "Portal",
+   "summary": "어떤 오디오든 그래뉼러 합성으로 바꾸는 Output의 이펙트예요. 원래 소리와 음악적으로 이어진 결과를 내도록 설계돼 있어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+     "items": [
+      "프리셋 250개 이상, 그레인 파라미터와 연결된 원형 시각화.",
+      "타임 스트레치와 템포 동기화, 엔벨로프 랜덤 변화, 길이를 바꾸지 않는 피치 변경(스케일 고정 가능).",
+      "내장 이펙트 7종과 마스터 컴프레서·필터.",
+      "RAM 8GB(16GB 권장), 다운로드와 활성화에 인터넷 필요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Plugin Boutique 제품 페이지",
+     "url": "https://www.pluginboutique.com/product/2-Effects/45-Granular-FX/5458-Portal"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "key": "tdr-limiter-6-ge",
+ "brand": "Tokyo Dawn Labs",
+ "title": "TDR Limiter 6 GE",
+ "updated": "2026-12-22",
+ "summary": "여섯 개 모듈을 원하는 순서로 배치하는 컴프레션·리미팅 툴킷이에요. 과감한 크런치부터 정밀한 라우드니스 관리까지 다뤄요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "모듈 6개 중 제품 페이지에 소개된 것: 업·다운 클리퍼, 절대·상대 제어가 가능한 고역 리미터, 정밀한 트루 피크 출력 보호 리미터.",
+    "EBU 규격 트루 피크·라우드니스 미터(Zwicker 라우드니스 알고리즘 지원).",
+    "모듈 순서를 바꿔 신호 흐름을 직접 정해요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Tokyo Dawn Labs 공식 매뉴얼은 웹 문서(docs.tokyodawn.net)로 제공돼요.",
+    "설치 방법은 공식 문서 'How to install Tokyo Dawn Labs audio plugins'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/2-Effects/9-Limiter/4654-TDR-Limiter-6-GE"
+  },
+  {
+   "label": "TDR 설치 안내",
+   "url": "https://docs.tokyodawn.net/installing-audio-plugins/"
+  }
+ ],
+ "pdf": "/guides/pdf/tdr-limiter-6-ge.pdf"
+}

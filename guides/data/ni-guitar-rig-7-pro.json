@@ -1,0 +1,33 @@
+{
+ "key": "ni-guitar-rig-7-pro",
+ "brand": "Native Instruments",
+ "title": "Guitar Rig 7 Pro",
+ "updated": "2026-12-22",
+ "summary": "기타·베이스 앰프 시뮬레이터와 스튜디오 이펙트, 페달을 모은 이펙트 스위트예요. 모듈을 자유롭게 조합해 톤을 만들 수 있어요.",
+ "sections": [
+  {
+   "heading": "주요 내용 (제품 페이지 기준)",
+   "items": [
+    "기타·베이스 앰프와 캐비닛, 스튜디오 이펙트, 페달.",
+    "100개가 넘는 새 랙 프리셋.",
+    "질감을 더하는 로파이 컴포넌트 4종, 새 앰프 4종과 새 페달 5종(Guitar Rig 7 Pro 신규 항목).",
+    "형식: Windows는 단독 실행·VST3·AAX, macOS는 단독 실행·VST3·AU·AAX (64비트)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Guitar Rig 7 Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/gr7/Guitar_Rig_7_Manual_English_29_11_23.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/guitar-rig-pro"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-guitar-rig-7-pro.pdf"
+}

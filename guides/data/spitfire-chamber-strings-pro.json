@@ -1,0 +1,47 @@
+{
+ "key": "spitfire-chamber-strings-pro",
+ "brand": "Spitfire Audio",
+ "title": "Spitfire Chamber Strings Professional",
+ "updated": "2026-12-22",
+ "summary": "AIR Studios The Hall에서 연주자 16명(바이올린1 4, 바이올린2 3, 비올라 3, 첼로 3, 베이스 3)을 녹음한 체임버 현악 라이브러리예요. 244개 아티큘레이션과 확장 마이크 포지션을 담은 Professional 에디션이에요.",
+ "sections": [
+  {
+   "heading": "시작하기",
+   "items": [
+    "Kontakt Player 라이브러리예요. 무료 Kontakt Player나 정식 Kontakt에서 실행하고, Spitfire Audio 앱으로 내려받은 뒤 Native Access에서 등록해요(매뉴얼 기준).",
+    "매뉴얼이 강조하는 두 가지: 아티큘레이션은 화면 스위치나 건반 맨 아래 키스위치로 바꾸고, 롱 노트는 모드휠로 다이내믹을 조절해요."
+   ]
+  },
+  {
+   "heading": "사양 (매뉴얼 기준)",
+   "items": [
+    "샘플 242,323개(96k 녹음, 48k 제공), 디스크 235.23GB(설치 중 470.46GB).",
+    "아티큘레이션 244개: 숏 38, 롱 53, FX 19, 레가토 45(Andrew Blaney 프로그래밍).",
+    "마이크: Close, Tree, Ambient, Outrigger, Stereo, Close Ribbon, Gallery + Jake Jackson 스테레오 믹스(Fine, Medium, Broad). NKS 지원."
+   ]
+  },
+  {
+   "heading": "매뉴얼에 나오는 주요 화면",
+   "items": [
+    "General Overview 패널, 악기와 아티큘레이션, 기본 오케스트레이션 원리, Expert View, Ostinatum(오스티나토 시퀀서).",
+    "부록: 권장 사양, Kontakt와 Kontakt Player 차이, 아티큘레이션 목록, 마이크·믹스 약어, UACC, FAQ."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Spitfire Chamber Strings Professional User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/Chamber_Strings_Pro.pdf",
+   "lang": "en",
+   "pages": 26,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/spitfire-chamber-strings-professional"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-chamber-strings-pro.pdf"
+}

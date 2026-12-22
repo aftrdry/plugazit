@@ -1,0 +1,38 @@
+{
+ "key": "strezov-afflatus-chapter-ii-brass",
+ "brand": "Strezov Sampling",
+ "title": "Afflatus Chapter II Brass",
+ "updated": "2026-12-22",
+ "summary": "네 개의 금관 라이브러리를 하나로 합친 Strezov Sampling의 금관 컬렉션이에요. 5년에 걸쳐 사용자 의견을 반영해 만들었다고 소개해요.",
+ "sections": [
+  {
+   "heading": "특징 (NI 제품 페이지 기준)",
+   "items": [
+    "일관되게 샘플링한 큐레이션 앙상블, 전통 섹션, 솔로 연주자와 뮤트.",
+    "합창식 금관 편곡을 위한 폴리포닉 트루 레가토와 단선율용 모노포닉 트루 레가토.",
+    "인터페이스 안에서 세밀한 보이싱 조절.",
+    "다운로드 용량: 125.0GB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/afflatus-chapter-ii-brass"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/strezov-afflatus-chapter-ii-brass.pdf"
+}

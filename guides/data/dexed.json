@@ -1,0 +1,33 @@
+{
+ "key": "dexed",
+ "brand": "Dexed",
+ "title": "Dexed",
+ "updated": "2026-12-22",
+ "summary": "Yamaha DX7의 특성을 가깝게 모델링한 무료 오픈소스(GPL v3) FM 신스예요. 실제 DX7·TX7의 패치 편집기로도 쓸 수 있어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (공식 페이지 기준)",
+   "items": [
+    "Mac, Windows, Linux와 VST, AU, LV2 형식.",
+    "DX7 파라미터 144개를 한 화면에서 DAW 오토메이션할 수 있어요.",
+    "DX7 SysEx 입출력을 지원해 하드웨어 DX7/TX7의 패치 편집기·관리자로 쓸 수 있어요.",
+    "오퍼레이터마다 실시간 VU 미터, DX7/TX7 SysEx 프로그램 불러오기·저장."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Dexed 문서 (GitHub Wiki)",
+   "url": "https://github.com/asb2m10/dexed/wiki",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Dexed 공식 페이지",
+   "url": "https://asb2m10.github.io/dexed/"
+  }
+ ],
+ "pdf": "/guides/pdf/dexed.pdf"
+}

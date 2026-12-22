@@ -1,0 +1,41 @@
+{
+ "key": "maor-appelbaum-the-oven",
+ "brand": "Maor Appelbaum Mastering & Hendyamps",
+ "title": "THE OVEN",
+ "updated": "2026-12-22",
+ "summary": "마스터링 엔지니어 Maor Appelbaum과 하드웨어 설계자 Chris Henderson이 만든 '모조 박스' 하드웨어를 재현한 컬러링 플러그인이에요. 진공관과 솔리드 스테이트 회로를 섞어 따뜻함, 크기, 깊이, 반짝임을 더해요.",
+ "sections": [
+  {
+   "heading": "주요 컨트롤 (요리 용어로 된 이름)",
+   "items": [
+    "COOK: 펜토드 진공관 드라이브로 두툼한 블룸을 더해요.",
+    "BURNERS(3개): 멀티밴드 포화와 톤 셰이핑을 겹겹이 쌓아요.",
+    "TEMP: 버너를 더 세게 밀어 색채를 키워요.",
+    "BAKE / BROIL, ELEC / GAS: 진공관 회로의 성격과 반응을 바꿔요.",
+    "BURN TYPE, BUNSEN, SIZZLE로 음색을 더 다듬어요."
+   ]
+  },
+  {
+   "heading": "Brainworx 추가 기능",
+   "items": [
+    "접었다 펼 수 있는 Extra Unit에 Mono Maker, Stereo Width, TMT 등이 있어요.",
+    "개별 트랙, 스템, 그룹, 믹스 버스, 마스터링 체인 어디에나 쓸 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "THE OVEN Manual",
+   "url": "https://files.plugin-alliance.com/products/the_oven/the_oven_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/the-oven"
+  }
+ ],
+ "pdf": "/guides/pdf/maor-appelbaum-the-oven.pdf"
+}

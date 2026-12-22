@@ -1,0 +1,727 @@
+{
+ "brand": "IK Multimedia",
+ "updated": "2026-12-22",
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  },
+  "commonSource": {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ },
+ "guides": [
+  {
+   "key": "ik-amplitube-5",
+   "ids": [
+    384
+   ],
+   "title": "AmpliTube 5",
+   "summary": "맥·PC에서 기타·베이스 앰프, 캐비닛, 페달, 랙 이펙트를 모델링해 쓰는 앰프 시뮬레이터예요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "플러그인: Mac AU·VST3·AAX, Windows VST3·AAX(64비트). 단독 실행도 돼요.",
+      "Mac: Apple M1 또는 Intel Core i5, RAM 8GB, macOS 10.15 이상(Apple Silicon은 macOS 11 이상). Windows 10(64비트) 이상. 디스크 3GB.",
+      "5.11.0 무료 업데이트로 TONEX Parametric Tone Model과 TONEX 2 라이브러리를 AmpliTube 5 안에서 쓸 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "AmpliTube 5 User Manual",
+     "url": "https://g1.ikmultimedia.com/html/Manuals/AmpliTube5/AmpliTube_5_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf"
+    },
+    {
+     "label": "AmpliTube 5 Custom Shop Gear Models",
+     "url": "https://g1.ikmultimedia.com/html/Manuals/AmpliTube5/AmpliTube_5_Custom_Shop_Gear_Models.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/amplitube5"
+    }
+   ]
+  },
+  {
+   "key": "ik-sampletank-4",
+   "ids": [
+    385
+   ],
+   "title": "SampleTank 4",
+   "summary": "디스크 스트리밍 엔진에 그루브 플레이어와 이펙트를 갖춘 사운드·그루브 워크스테이션이에요. 16파트 멀티팀버럴로 곡 스케치부터 편곡까지 해요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "악기: MAX 8,000개 이상 / 일반 6,000개 / SE 2,000개. 라이브러리: MAX 250GB 이상 / 100GB / SE 30GB.",
+      "그루브 플레이어 4종: Arpeggiator, Strummer, Phraser, Loop Manager.",
+      "이펙트 70종과 모듈레이션 매트릭스, 개별 스테레오 출력 16개.",
+      "형식: 단독 실행, VST2, VST3, AAX, AU(64비트)."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "개요와 시작하기, Parts 화면, Instrument Browser, Edit 패널, Effects Rack, Player 패널(173쪽).",
+      "설치·인증은 별도 'Installation and Authorization' 문서에 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "SampleTank 4 User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/SampleTank_4_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 173
+    },
+    {
+     "label": "SampleTank 4 Installation & Authorization",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/SampleTank_4_Installation_and_Authorization_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 30
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/st4"
+    }
+   ]
+  },
+  {
+   "key": "ik-modo-bass-2",
+   "ids": [
+    387
+   ],
+   "title": "MODO BASS 2",
+   "summary": "물리 모델링으로 만든 일렉트릭 베이스 악기예요. 샘플 대신 연주와 픽업, 앰프까지 계산해 22종 베이스를 자유롭게 바꿔 가며 연주해요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "물리 모델링 베이스 22종: 일렉트릭, 프렛리스, 더블베이스.",
+      "MIDI 베이스 패턴 1,500개 이상, 교체 가능한 픽업 모델 32종, AmpliTube 기반 베이스 앰프 2종.",
+      "단독 실행과 64비트 플러그인. Apple M1 네이티브."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Model, Play Style, Strings, Electronics/Mics, Studio, Patterns, Control 화면과 에디션별 차이(66쪽)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "MODO BASS 2 User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/MODO_BASS_2_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 66
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/modobass2"
+    }
+   ]
+  },
+  {
+   "key": "ik-modo-drum",
+   "ids": [
+    388
+   ],
+   "title": "MODO DRUM 1.5",
+   "summary": "모달 합성(물리 모델링)으로 만든 어쿠스틱 드럼 악기예요. 드럼 크기, 재질, 헤드, 튜닝, 스틱, 주법까지 바꿔 원하는 키트를 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "드럼 키트 13종, 스튜디오 프로세서·이펙트 19종, 트랙·버스·마스터 8밴드 파라메트릭 EQ.",
+      "MIDI 그루브 1,400개 이상, 패턴을 DAW로 바로 드래그할 수 있어요.",
+      "형식: 단독 실행, VST2, VST3, AU, AAX. macOS 10.13 이상, Windows 10 이상, RAM 4GB(8GB 권장)."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Model, Customize, Play Style, Room, Mixer, Grooves, MIDI 매핑, 설치와 콘텐츠 확장(118쪽)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "MODO DRUM User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/MODO_DRUM_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 118
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/mododrum"
+    }
+   ]
+  },
+  {
+   "key": "ik-hammond-b3x",
+   "ids": [
+    390
+   ],
+   "title": "Hammond B-3X",
+   "summary": "Hammond와 Leslie의 공식 라이선스를 받은 톤휠 오르간 악기예요. B-3 오르간과 Leslie 스피커를 물리 모델링으로 재현했어요.",
+   "sections": [
+    {
+     "heading": "사양 (매뉴얼·제품 페이지 기준)",
+     "items": [
+      "단독 실행과 64비트 AU, VST3, AAX 플러그인.",
+      "디스크 700MB. OpenGL 2 호환 그래픽 필요."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "ORGAN, STOMPS, CABS, POST FX 탭, 마스터 튜닝·트랜스포즈, 상·하단 건반과 페달의 MIDI 채널, MIDI Learn, Hammond 프로파일(66쪽)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Hammond B-3X User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Hammond_B-3X_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 66
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/hammondb3x"
+    }
+   ]
+  },
+  {
+   "key": "ik-pianoverse-max",
+   "ids": [
+    393
+   ],
+   "title": "Pianoverse MAX",
+   "summary": "Pianoverse 피아노 9종을 모두 담은 컬렉션이에요. 콘서트 그랜드, 업라이트, 개성 있는 피아노를 여러 마이크 위치와 이펙트로 다듬어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "포함 피아노: Grand Piano Y7, Concert Grand YF3, Royal Upright Y5, Black Diamond B280, NY Grand S274, Gran Concerto 278, Hamburg Grand S274, Liberty Upright, Black Pearl B200.",
+      "여러 마이크 시점, 시네마틱 크리에이티브 이펙트 12종, 단독 실행과 플러그인."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "시작하기, Preset Browser, Piano, Space, Mix, Effects 패널(84쪽)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Pianoverse User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Pianoverse_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 84
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/pianoverse"
+    }
+   ]
+  },
+  {
+   "key": "ik-pianoverse-black-diamond",
+   "ids": [
+    550
+   ],
+   "title": "Pianoverse - Black Diamond B280",
+   "summary": "9피트 Bösendorfer 280 Vienna Concert(280VC)를 바탕으로 한 Pianoverse 피아노예요. 따뜻하면서도 어두운 분위기로 쉽게 넘어가는 빈 전통의 음색이 특징이에요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "볼로냐 Fonoprint Studios에서 DPA 마이크 등으로 녹음했어요.",
+      "피아노 한 종당 디스크 30GB. RAM 8GB(32GB 권장).",
+      "플러그인: Mac AU·VST2·VST3·AAX, Windows VST2·VST3·AAX. Apple M1 네이티브."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Pianoverse User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Pianoverse_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 84
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/pvblackdiamondb280"
+    }
+   ]
+  },
+  {
+   "key": "ik-sunset-sound-reverb-2",
+   "ids": [
+    396
+   ],
+   "title": "Sunset Sound Studio Reverb II",
+   "summary": "LA Sunset Sound의 Studio 1, 2, 3 공간을 담은 리버브예요. 기존 T-RackS 모듈을 단독 플러그인으로 크게 확장했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "VRM(Volumetric Response Modeling) 기술로 고정 IR 대신 위치에 따라 달라지는 공간 반응을 재현해요.",
+      "Studio 1과 3은 이동식 흡음 패널을 모델링한 댐핑 상태를 고를 수 있어요. 음원 종류에 맞춘 두 가지 소스 모드가 있어요.",
+      "플러그인: Mac AU·VST3·AAX, Windows VST3·AAX. 디스크 1GB.",
+      "IK 다운로드 페이지에 이 버전의 별도 매뉴얼은 없어요. 아래 T-RackS 6 모듈 매뉴얼에는 이전 T-RackS 버전 모듈 설명이 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/sunsetsound2"
+    }
+   ]
+  },
+  {
+   "key": "ik-t-racks-6",
+   "ids": [
+    397
+   ],
+   "title": "T-RackS 6",
+   "summary": "믹싱·마스터링용 프로세서 모음과 단독 마스터링 콘솔이에요. DAW에서 개별 플러그인으로도, 콘솔에서 체인으로도 써요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "프로세서를 최대 16개까지 직렬·병렬로 연결하고, A/B/C/D로 설정을 비교해요.",
+      "장르 프리셋이나 레퍼런스 트랙(최대 3개)으로 마스터링 방향을 잡는 모듈이 있어요.",
+      "Module Manager로 작업 공간에 보일 프로세서와 플러그인 형식을 정해요. 에디션마다 포함 모듈이 달라요.",
+      "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "User Manual(48쪽): 시작하기, 기본 컨트롤, 미터, 오토메이션.",
+      "Module Processors Manual(215쪽): 모듈별 설명."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "T-RackS 6 User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 48
+    },
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/tr6"
+    }
+   ]
+  },
+  {
+   "key": "ik-resing",
+   "ids": [
+    398
+   ],
+   "title": "ReSing",
+   "summary": "AI 보이스 모델링으로 보컬을 다른 목소리로 바꾸거나, 노래한 아이디어를 악기 소리로 바꾸는 도구예요. 내 목소리 모델도 만들 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "여러 스타일의 보이스 모델이 포함돼요. Doubling으로 한 번 부른 보컬에서 더블·백보컬을 만들어요.",
+      "ReSing Modeler로 보컬이나 악기 녹음에서 직접 모델을 만들어요.",
+      "macOS 13.7 이상(Intel Mac은 CPU만 써서 가장 느려요), Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "시작하기, Main, Library, Doubling, Setting 패널, ReSing Modeler(영문 50쪽, 일본어판도 있어요)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "ReSing User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/ReSing_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 50
+    },
+    {
+     "label": "ReSing User Manual (일본어)",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/ReSing_User_Manual_Japanese.pdf",
+     "lang": "ja",
+     "format": "pdf",
+     "pages": 52
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/resing"
+    }
+   ]
+  },
+  {
+   "key": "ik-resing-choir",
+   "ids": [
+    408
+   ],
+   "title": "ReSing Choir",
+   "summary": "보컬 한 줄로 여러 성부의 합창을 만드는 단독 실행 AI 보컬 앙상블 작업 공간이에요. 화음을 자동으로 만들고 편집기에서 음마다 다듬어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "스타터 ReSing 보이스 모델 10개 포함. 기존 ReSing 라이브러리와 직접 만든 모델도 쓸 수 있어요.",
+      "섹션당 최대 5명의 가수를 고르고, 가수마다 캐릭터, 타이밍, 디튠, 스테레오 위치를 조절해요.",
+      "클라우드 크레딧 없이 오프라인에서 처리해요.",
+      "IK 다운로드 페이지에 이 제품의 별도 매뉴얼은 아직 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/resing-choir"
+    }
+   ]
+  },
+  {
+   "key": "ik-tonex-signature-vol1",
+   "ids": [
+    399
+   ],
+   "title": "TONEX - Signature Collections Vol 1",
+   "summary": "아티스트, 스튜디오, 앰프, 부티크 페달의 톤을 담은 TONEX Signature Collection 9개 묶음이에요. 톤 모델 403개가 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "모든 톤 모델은 AI Machine Modeling으로 만들었고, 클린부터 하이게인까지 다뤄요.",
+      "어떤 버전의 TONEX에서도 쓸 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "톤 모델은 TONEX 소프트웨어에서 불러와 써요. 아래 링크는 TONEX for Mac/PC 매뉴얼이에요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TONEX for Mac/PC User Manual",
+     "url": "https://g1.ikmultimedia.com/html/Manuals/TONEXMacPC/TONEX_for_Mac_PC_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/tonex-signature-vol1"
+    }
+   ]
+  },
+  {
+   "key": "ik-sinphonica-cellos",
+   "ids": [
+    409
+   ],
+   "title": "Sinphonica Strings - Cellos",
+   "summary": "Sinphonica MAESTOSA Strings 컬렉션의 첼로 섹션 라이브러리예요. 밀라노 Officine Meccaniche에서 60인 이탈리아 현악 앙상블을 녹음한 시리즈예요.",
+   "sections": [
+    {
+     "heading": "사양 (MAESTOSA Strings 제품 페이지 기준)",
+     "items": [
+      "첼로 라이브러리 용량 34.4GB. 설치에는 라이브러리 용량의 약 두 배 여유 공간이 필요해요.",
+      "RAM 16GB 이상. 플러그인: Mac AU·VST3·AAX, Windows VST3·AAX.",
+      "IK 다운로드 페이지에 Sinphonica 매뉴얼은 아직 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/sh-sevcl-did-in"
+    }
+   ]
+  },
+  {
+   "key": "ik-sinphonica-maestosa",
+   "ids": [
+    555
+   ],
+   "title": "Sinphonica Maestosa Strings",
+   "summary": "밀라노 Officine Meccaniche에서 60인 이탈리아 현악 앙상블을 녹음한 Sinphonica 시리즈의 첫 현악 컬렉션이에요. 바이올린 I·II, 비올라, 첼로, 베이스를 모두 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "용량: 바이올린 I 26.9GB, 바이올린 II 26.1GB, 비올라 25.7GB, 첼로 34.4GB, 베이스 20.0GB, 전체 133.1GB(설치 시 약 270GB 필요).",
+      "RAM 16GB 이상, macOS 10.15 이상 또는 Windows 10(64비트) 이상.",
+      "IK 다운로드 페이지에 Sinphonica 매뉴얼은 아직 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/sinphonica-strings"
+    }
+   ]
+  },
+  {
+   "key": "ik-lurssen-bundle",
+   "ids": [
+    549
+   ],
+   "title": "T-RackS Lurssen Mastering Bundle",
+   "summary": "그래미 수상 엔지니어 Gavin Lurssen과 Reuben Cohen의 10부작 마스터링 강좌 'How to Master Your Music'에서 쓰는 T-RackS 프로세서 묶음이에요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "강좌의 각 레슨에서 쓰고 시연한 T-RackS 프로세서가 모두 들어 있어요.",
+      "강좌(99.99달러/유로)를 사면 이 번들을 50% 할인받을 수 있다고 안내해요.",
+      "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    },
+    {
+     "label": "Lurssen Mastering Console User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Lurssen_Mastering_Console_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 37
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/trlurssenmasteringbundle"
+    }
+   ]
+  },
+  {
+   "key": "ik-lurssen-suite",
+   "ids": [
+    553
+   ],
+   "title": "Lurssen Mastering Suite",
+   "summary": "Lurssen Mastering의 EQ와 마스터링 체인을 담은 번들이에요. Lurssen Mastering EQ와 Lurssen Mastering Console이 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Lurssen Mastering EQ, Lurssen Mastering Console."
+     ]
+    },
+    {
+     "heading": "매뉴얼에서 다루는 내용",
+     "items": [
+      "Console 매뉴얼(37쪽): Main, Waveform, Chain 화면, 곡 내보내기, 플러그인 버전, 문제 해결.",
+      "Lurssen Mastering EQ는 T-RackS 6 모듈 매뉴얼에 설명이 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Lurssen Mastering Console User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Lurssen_Mastering_Console_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 37
+    },
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/lurssen-mastering-suite"
+    }
+   ]
+  },
+  {
+   "key": "ik-leslie-collection",
+   "ids": [
+    551
+   ],
+   "title": "Leslie Collection",
+   "summary": "Leslie가 인증한 로터리 스피커 에뮬레이션을 AmpliTube와 T-RackS용으로 묶은 컬렉션이에요. AmpliTube Leslie와 T-RackS Leslie가 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지·매뉴얼 기준)",
+     "items": [
+      "AmpliTube Leslie: 공식 인증 Leslie 앰프 5종과 캐비닛 6종.",
+      "T-RackS Leslie: 같은 앰프·캐비닛을 T-RackS 모듈로 제공해요(Leslie 122, 122A, 147, 3300W, G37, Studio 12 등)."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/lesliecollection"
+    }
+   ]
+  },
+  {
+   "key": "ik-hammond-leslie-bundle",
+   "ids": [
+    552
+   ],
+   "title": "Hammond B3X + Leslie Collection",
+   "summary": "Hammond B-3X 오르간 악기와 Leslie Collection(AmpliTube Leslie, T-RackS Leslie)을 묶은 번들이에요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Hammond B-3X, AmpliTube Leslie, T-RackS Leslie.",
+      "AmpliTube Leslie는 공식 인증 Leslie 앰프 5종과 캐비닛 6종을 담고 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Hammond B-3X User Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Hammond_B-3X_User_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 66
+    },
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/hammondlesliebundle"
+    }
+   ]
+  },
+  {
+   "key": "ik-tascam-tape",
+   "ids": [
+    554
+   ],
+   "title": "TASCAM Tape Collection",
+   "summary": "TASCAM과 TEAC의 테이프 머신 4종을 공식 인증으로 모델링한 T-RackS 테이프 컬렉션이에요. 빈티지 테이프 포화와 따뜻함을 더해요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "TASCAM 388(스튜디오 8트랙), TASCAM Porta One(카세트 4트랙), TEAC A-3340S(릴 테이프), TEAC A-6100 MKII(마스터링 데크).",
+      "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "네 모듈의 설명은 T-RackS 6 모듈 매뉴얼에 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "T-RackS 6 Module Processors Manual",
+     "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+     "lang": "en",
+     "format": "pdf",
+     "pages": 215
+    }
+   ],
+   "sources": [
+    {
+     "label": "IK Multimedia 제품 페이지",
+     "url": "https://ikmultimedia.com/products/trtascam"
+    }
+   ]
+  }
+ ]
+}

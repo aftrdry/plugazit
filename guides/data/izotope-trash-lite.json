@@ -1,0 +1,42 @@
+{
+ "key": "izotope-trash-lite",
+ "brand": "iZotope",
+ "title": "Trash Lite",
+ "updated": "2026-12-22",
+ "summary": "iZotope Trash의 대표 디스토션 모듈을 무료로 쓸 수 있는 버전이에요. 정식판 시리얼을 넣으면 Trash 전체 기능이 열려요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "Trash 모듈과 XY 패드, 주사위 버튼으로 무작위 설정.",
+    "자동 게인과 리미터가 출력 레벨을 관리해요.",
+    "iPad용 Trash Lite(AUv3, Logic Pro for iPad 호환)도 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "iZotope Product Portal로 설치하고 인증해요. 인증 방법은 iZotope 지원 문서에 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Trash 도움말 문서",
+   "url": "https://docs.izotope.com/trash/en/index-en.html",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "iZotope 제품 페이지",
+   "url": "https://www.izotope.com/products/trash-lite"
+  },
+  {
+   "label": "iZotope: 소프트웨어 인증 방법",
+   "url": "https://support.izotope.com/hc/en-us/articles/47669539023629-How-to-authorize-your-iZotope-software"
+  }
+ ],
+ "pdf": "/guides/pdf/izotope-trash-lite.pdf"
+}

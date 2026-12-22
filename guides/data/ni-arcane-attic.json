@@ -1,0 +1,29 @@
+{
+ "key": "ni-arcane-attic",
+ "brand": "Native Instruments",
+ "title": "Arcane Attic",
+ "updated": "2026-12-22",
+ "summary": "독특한 소리와 거친 필드 레코딩으로 실험적인 비트를 만드는 Maschine 확장팩이에요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Maschine 킷 46개, Battery 킷 47개, 필드 레코딩과 어울리는 Massive 프리셋 40개."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Maschine 콘텐츠는 최신 Maschine 소프트웨어가 필요하고, 루프와 샘플은 WAV라 어떤 DAW에서도 쓸 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/arcane-attic"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-arcane-attic.pdf"
+}

@@ -1,0 +1,57 @@
+{
+ "key": "ni-kontakt-8",
+ "brand": "Native Instruments",
+ "title": "Kontakt 8",
+ "updated": "2026-12-22",
+ "summary": "Native Instruments의 샘플러이자 가상악기 플랫폼이에요. NI와 공식 파트너, 수많은 독립 개발사의 라이브러리를 실행하는 표준 프로그램이에요.",
+ "sections": [
+  {
+   "heading": "Kontakt 8의 주요 내용 (제품 페이지 기준)",
+   "items": [
+    "Tools: 어떤 Kontakt 악기에든 쓸 수 있는 아이디어 도구예요. Humanizer(무작위 흔들림), Scale Lock(스케일 고정), Chord Builder(화음 만들기) 등이 있어요.",
+    "수천 개의 라이브러리를 불러 쓸 수 있고, 모든 악기를 직접 수정할 수 있어요.",
+    "성능 개선으로 작업 속도가 빨라졌다고 소개해요."
+   ]
+  },
+  {
+   "heading": "Kontakt와 Kontakt Player의 차이",
+   "items": [
+    "Kontakt Player는 무료이고, 그 위에서 실행되도록 만든 라이브러리를 쓸 수 있어요.",
+    "정식 Kontakt는 악기를 직접 만들고 편집하는 기능과 스크립트(KSP), Creator Tools 등을 포함해요. 각각 별도 매뉴얼이 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Kontakt 8 User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Kontakt 8 Player User Guide",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Kontakt 8 온라인 매뉴얼",
+   "url": "https://docs.native-instruments.com/online-guides/kontakt-manual/en/welcome-to-kontakt",
+   "lang": "en",
+   "format": "web"
+  },
+  {
+   "label": "KSP Reference Manual",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/KSP-7-10-reference-manual-english.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/kontakt"
+  }
+ ],
+ "pdf": "/guides/pdf/ni-kontakt-8.pdf"
+}

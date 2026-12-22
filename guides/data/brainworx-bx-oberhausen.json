@@ -1,0 +1,33 @@
+{
+ "key": "brainworx-bx-oberhausen",
+ "brand": "Brainworx",
+ "title": "bx_oberhausen",
+ "updated": "2026-12-22",
+ "summary": "Brainworx의 첫 가상악기로, 많은 음악가가 사랑한 아날로그 신시사이저 익스팬더 모듈을 재현한 신스예요. 원본에 없던 32보이스 폴리포니, 유니즌, M/S, TMT를 더했어요.",
+ "sections": [
+  {
+   "heading": "특징",
+   "items": [
+    "원본처럼 디스크리트 아날로그 회로와 클래식한 2-pole 스테이트 배리어블 필터를 모델링했어요.",
+    "최대 32보이스 폴리포니와 강력한 유니즌 모드.",
+    "TMT: 보이스마다 주파수, 위상, 응답이 조금씩 달라 실제 아날로그 악기 같은 차이를 만들어요.",
+    "M/S 기술과 여러 이펙트 모듈이 들어 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_oberhausen Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_oberhausen/bx_oberhausen_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_oberhausen"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-oberhausen.pdf"
+}

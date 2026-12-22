@@ -1,0 +1,35 @@
+{
+ "key": "spitfire-bbcso-discover",
+ "brand": "Spitfire Audio",
+ "title": "BBC Symphony Orchestra Discover",
+ "updated": "2026-12-22",
+ "summary": "BBC 심포니 오케스트라를 담은 무료 오케스트라 플러그인이에요. 콘서트 그랜드 피아노를 포함해 34개 악기가 있고, 주요 DAW(GarageBand부터 Pro Tools까지)에서 쓸 수 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "BBC Symphony Orchestra 시리즈는 Discover, Core, Professional 세 에디션이에요. 상위 에디션은 시그널, 컨트롤, 샘플 깊이가 더 많아요.",
+    "에디션 간 프로젝트를 서로 열 수 있어요. 상위 에디션으로 쓴 곡을 Discover에서 열면 소리가 자동으로 대체돼요(Professional 매뉴얼 기준).",
+    "이 제품 페이지에는 별도 매뉴얼 링크가 없어요. 화면 구성은 아래 Professional 매뉴얼이 가장 자세해요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/bbc-symphony-orchestra-discover"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-bbcso-discover.pdf"
+}

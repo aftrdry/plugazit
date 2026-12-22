@@ -1,0 +1,37 @@
+{
+ "key": "orchestral-tools-metropolis-ark-1-2",
+ "brand": "Orchestral Tools",
+ "title": "Metropolis Ark 1 & 2",
+ "updated": "2026-12-22",
+ "summary": "Orchestral Tools의 대형 스코어링 라이브러리 Metropolis Ark 1과 2를 묶은 패키지예요. 1은 웅장하고 강한 소리, 2는 낮은 다이내믹의 어둡고 깊은 소리에 집중해요.",
+ "sections": [
+  {
+   "heading": "구성 (NI 제품 페이지 기준)",
+   "items": [
+    "Metropolis Ark 1: 네 개의 웅장한 앙상블.",
+    "Metropolis Ark 2: 낮은 다이내믹 중심의 현, 금관, 목관, 타악기와 합창.",
+    "다운로드 용량: 123.52GB"
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Native Instruments 스토어에서 파는 Kontakt 악기예요. 무료 Kontakt Player 또는 Kontakt에서 실행해요.",
+    "Native Access로 설치하고 활성화해요. 다운로드와 활성화에는 인터넷이 필요하고, 이후엔 오프라인으로 쓸 수 있어요(NI 제품 페이지 시스템 요구사항 기준).",
+    "NI 제품 페이지에는 이 라이브러리 전용 PDF 매뉴얼 링크가 없어서, 공통 사용법은 Kontakt Player 매뉴얼을 참고하세요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Native Instruments 제품 페이지",
+   "url": "https://www.native-instruments.com/products/metropolis-ark-1-2"
+  },
+  {
+   "label": "Kontakt Player 8 User Guide (PDF)",
+   "url": "https://docs.native-instruments.com/pdf-guides/kontakt/Kontakt_Player_8_6_User_Guide_English.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/orchestral-tools-metropolis-ark-1-2.pdf"
+}

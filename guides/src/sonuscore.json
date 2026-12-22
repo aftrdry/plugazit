@@ -1,0 +1,39 @@
+{
+ "brand": "Sonuscore",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "sonuscore-lux-strings-elements",
+   "ids": [
+    417
+   ],
+   "title": "LUX Orchestral Strings Elements",
+   "summary": "Sonuscore LUX Orchestral Strings의 무료 버전이에요. 정식판과 같은 녹음으로 다섯 현악 섹션과 핵심 아티큘레이션 네 가지를 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "현악 5개 섹션, 핵심 아티큘레이션 4종. 멜로디, 리듬 패시지, 긴장감 있는 텍스처를 쓸 수 있어요.",
+      "무료 Native Instruments Kontakt Player 7.10.9 이상 필요, RAM 8GB.",
+      "Native Access로 설치하고, 설치 후에는 오프라인에서 써요. 설치 안내서는 Sonuscore 계정에서 받아요.",
+      "정식판은 확장 아티큘레이션, 마이크 제어, 앙상블 악기 등이 추가돼요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "LUX Orchestral Strings Elements 매뉴얼",
+     "url": "https://manuals.sonuscore.com/lux-orchestral-strings-elements.html",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Sonuscore 제품 페이지",
+     "url": "https://www.sonuscore.com/shop/lux-orchestral-strings-elements/"
+    }
+   ]
+  }
+ ]
+}

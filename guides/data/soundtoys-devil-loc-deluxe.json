@@ -1,0 +1,53 @@
+{
+ "key": "soundtoys-devil-loc-deluxe",
+ "brand": "Soundtoys",
+ "title": "Devil-Loc Deluxe",
+ "updated": "2026-12-22",
+ "summary": "1960년대 Shure Level-Loc(M62) 연단 마이크용 리미터에서 영감을 받은 리미터·디스토션 플러그인이에요. 원본의 압축과 포화를 세밀하게 조절할 수 있게 넓혔어요.",
+ "sections": [
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "Crush: 압축(리미팅) 양이에요.",
+    "Crunch: 포화·찌그러짐 양이에요.",
+    "Darkness: 고역을 줄여 소리를 어둡게 해요.",
+    "Release: 선택할 수 있는 릴리즈 시간이에요.",
+    "Mix: 원음과 섞는 비율이에요."
+   ]
+  },
+  {
+   "heading": "활용",
+   "items": [
+    "매뉴얼은 짓눌린 드럼, 숨 쉬듯 빨아들이는 압축, 지저분한 로파이 루프를 예로 들어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Soundtoys 플러그인은 단독 실행 프로그램이 아니라 DAW 안에서 불러 쓰는 플러그인이에요. AU, VST2, VST3, AAX 형식을 지원해요.",
+    "설치 후 Soundtoys 사용자 계정으로 활성화(Activation)해야 해요.",
+    "공식 사용자 가이드에 적힌 지원 호스트: Pro Tools 2020 이상, Logic Pro 10.7 이상, Ableton Live 10 이상, Studio One 6 이상, Cubase 12 이상 등."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Devil-Loc Deluxe User's Guide",
+   "url": "https://www.soundtoys.com/wp-content/uploads/Devil-Loc-Deluxe-Manual.pdf",
+   "lang": "en",
+   "pages": 8,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Soundtoys Devil-Loc Deluxe 제품 페이지",
+   "url": "https://www.soundtoys.com/product/devil-loc-deluxe/"
+  },
+  {
+   "label": "Soundtoys User Guide v5.5 (PDF)",
+   "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Users-Guide.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soundtoys-devil-loc-deluxe.pdf"
+}

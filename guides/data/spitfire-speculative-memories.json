@@ -1,0 +1,43 @@
+{
+ "key": "spitfire-speculative-memories",
+ "brand": "Spitfire Audio",
+ "title": "Yair Elazar Glotman — Speculative Memories",
+ "updated": "2026-12-22",
+ "summary": "베를린 작곡가 Yair Elazar Glotman과 만든 시네마틱 텍스처예요. 더블베이스·보컬·기타의 확장 주법, Buchla 200e 모듈러 신스, 테이프 루프를 그래뉼러 처리해 드론과 분위기를 만들었어요.",
+ "sections": [
+  {
+   "heading": "구성 (매뉴얼 기준)",
+   "items": [
+    "베를린 Funkhaus의 MONOM 스튜디오에서 만든 공간 시그널과 테이프 FX 시그널을 쓸 수 있어요.",
+    "Knob 컨트롤 추가 파라미터 6개(패치마다 다름). 예: Delay(CC20).",
+    "매뉴얼 목차: 설치(Spitfire Audio 앱), 전용 플러그인, 화면 둘러보기, 프리셋 선택기, 메인 컨트롤, 상단 메뉴, FAQ·문제 해결, 기본 CC 매핑. 이 매뉴얼에는 악기·프리셋 목록도 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Spitfire Audio 앱으로 내려받아 설치해요. 앱 Settings에서 기본 설치 위치를 정할 수 있고, 다운로드가 끝날 때까지 앱을 열어 두세요(매뉴얼 기준).",
+    "Kontakt 없이 쓰는 Spitfire 전용 플러그인이에요. DAW에서 악기 트랙을 만들고 플러그인을 불러오면 돼요.",
+    "프리셋 선택기에서 필터와 즐겨찾기(Star)로 고르고, Preview로 불러오기 전에 미리 들을 수 있어요.",
+    "메인 컨트롤: Volume(익스프레션)과 Dynamics를 함께 움직여 표현하고, Knob을 클릭하면 프리셋별 추가 파라미터가 나와요.",
+    "라이선스는 두 대의 컴퓨터에 설치할 수 있어요(매뉴얼 FAQ 기준)."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Speculative Memories User Manual",
+   "url": "https://www.spitfireaudio.com/cdn/shop/files/Yair_Elazar_Glotman_Speculative_Memories_Manualv4.pdf",
+   "lang": "en",
+   "pages": 21,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Spitfire Audio 제품 페이지",
+   "url": "https://www.spitfireaudio.com/products/speculative-memories"
+  }
+ ],
+ "pdf": "/guides/pdf/spitfire-speculative-memories.pdf"
+}

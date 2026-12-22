@@ -1,0 +1,26 @@
+{
+ "key": "brainworx-bx-delay-2500",
+ "brand": "Brainworx",
+ "title": "bx_delay 2500",
+ "updated": "2026-12-22",
+ "summary": "Brainworx가 처음부터 새로 만든 딜레이 플러그인이에요. 딜레이 시간을 자동화해도 끊김이 없고, 디스토션·코러스·더킹과 M/S 처리를 갖췄어요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "딜레이 라인에 디스토션과 코러스를 더해 독특한 소리를 만들어요.",
+    "더킹: 원음이 나올 때 딜레이를 줄여 겹치지 않게 해요.",
+    "트랜지언트 셰이핑으로 딜레이 소리의 다이내믹을 조절해요.",
+    "M/S 처리로 폭을 넓히고, Mono Maker로 저역을 가운데에 고정해요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_delay-2500"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-delay-2500.pdf"
+}

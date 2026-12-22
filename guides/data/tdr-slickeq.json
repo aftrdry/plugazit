@@ -1,0 +1,43 @@
+{
+ "key": "tdr-slickeq",
+ "brand": "Tokyo Dawn Labs",
+ "title": "TDR VOS SlickEQ",
+ "updated": "2026-12-22",
+ "summary": "쓰기 쉬운 믹싱·마스터링 EQ예요. Low/Mid/High 세미 파라메트릭 구성에 네 가지 EQ 모드와 자동 게인 보정을 갖췄어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "EQ 모드 4종(모드마다 커브와 동작이 달라요), 자동 게인 보정.",
+    "스테레오 합(sum)이나 차(width)만 따로 처리할 수 있어요.",
+    "EQ 비선형 옵션과 출력단 새츄레이션 모델 4종으로 은은한 배음을 더해요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Tokyo Dawn Labs 공식 매뉴얼은 웹 문서(docs.tokyodawn.net)로 제공돼요.",
+    "설치 방법은 공식 문서 'How to install Tokyo Dawn Labs audio plugins'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TDR VOS SlickEQ Manual",
+   "url": "https://docs.tokyodawn.net/slickeq-manual/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Tokyo Dawn Labs 제품 페이지",
+   "url": "https://www.tokyodawn.net/tdr-vos-slickeq/"
+  },
+  {
+   "label": "TDR 설치 안내",
+   "url": "https://docs.tokyodawn.net/installing-audio-plugins/"
+  }
+ ],
+ "pdf": "/guides/pdf/tdr-slickeq.pdf"
+}

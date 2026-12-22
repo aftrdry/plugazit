@@ -1,0 +1,346 @@
+{
+  "brand": "Heavyocity",
+  "updated": "2026-12-22",
+  "guides": [
+    { "key": "heavyocity-aeon-melodic", "ids": [297], "title": "AEON Melodic",
+      "summary": "오케스트라·전통·민속 악기와 날카로운 신스를 섞은 멜로디 악기 모음이에요. 서정적인 선율부터 어둡고 공격적인 신스 라인까지 만들 수 있어요(약 25GB, 디스크 12.86GB).",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "깊게 샘플링한 어쿠스틱 악기, 아날로그 모듈러 신스 랙, 이펙트를 Kontakt 엔진에 담았어요.",
+          "분류: Organic, Organic Arp, Synth, Synth Arp, Hybrid 등과 에픽 원샷."
+        ]},
+        { "heading": "매뉴얼에 나오는 주요 화면", "items": [
+          "Master Effects, Central Section, Volume Envelopes, Performance",
+          "Advanced Performance: Arpeggiator, Amp Sequencer",
+          "Trigger FX(리듬에 맞춰 이펙트를 거는 기능), EQ & Filter"
+        ]}
+      ],
+      "manuals": [
+        { "label": "AEON Melodic Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AEON_Melodic_Manual.pdf", "lang": "en", "pages": 25, "format": "pdf" },
+        { "label": "AEON Melodic Presets 목록", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AEON_Melodic_Presets.pdf", "lang": "en", "format": "pdf" }
+      ],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/aeon-melodic" }] },
+    { "key": "heavyocity-punish", "ids": [300], "title": "PUNISH",
+      "summary": "Heavyocity 악기들에 들어 있던 PUNISH 이펙트를 단독 플러그인으로 만든 제품이에요. 은은한 온기부터 극단적인 드라이브와 압축까지 소리에 색과 날을 더해요.",
+      "sections": [
+        { "heading": "구성", "items": [
+          "다섯 개 모듈: Compressor, Saturation, Transients, Equalizer, Limiter. 체인으로 묶거나 하나씩 따로 쓸 수 있어요.",
+          "Punish 노브: 각 파라미터의 범위를 정해 두면 노브 하나로 전체 강도를 조절해요.",
+          "형식: AAX Native, VST2, VST3, AU (매뉴얼 기준)."
+        ]}
+      ],
+      "manuals": [
+        { "label": "PUNISH User Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/PUNISH_UserManual.pdf", "lang": "en", "pages": 14, "format": "pdf" },
+        { "label": "PUNISH Installation", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Punish_Installation.pdf", "lang": "en", "format": "pdf" }
+      ],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/punish" }] },
+    { "key": "heavyocity-allure", "ids": [301], "title": "ALLURE",
+      "summary": "53인치 업라이트 피아노를 Heavyocity 스튜디오에서 녹음해 다시 해석한 피아노 악기예요. 자연음, 펠트, 브러시 등 특수 주법(프리페어드)까지 담았어요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.8 이상",
+          "압축 해제 샘플 34.8GB 이상"
+        ]},
+        { "heading": "주요 화면", "items": [
+          "2D Mixer: 소스들을 2차원 패드 위에서 섞고, 자동화·랜덤화할 수 있어요.",
+          "Channel Controls, Settings(메커니컬 소음, 벨로시티 커브, 스테레오, 톤)",
+          "Source, Modulate(LFO/엔벨로프, MIDI CC, 건반), Arpeggiator, Echoes",
+          "Master Effects와 Convolve Effects(Shape, Convolve, Ambience)"
+        ]}
+      ],
+      "manuals": [{ "label": "ALLURE Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ALLURE_Manual.pdf", "lang": "en", "pages": 20, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/allure" }] },
+    { "key": "heavyocity-ascend", "ids": [302], "title": "ASCEND",
+      "summary": "9피트 콘서트 그랜드를 뉴욕의 유서 깊은 스튜디오에서 녹음하고, 브러시·해머·이보우·체인·노끈 같은 프리페어드 연주까지 담은 피아노 악기예요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.1.1 이상",
+          "압축 해제 샘플 47.8GB 이상"
+        ]},
+        { "heading": "주요 화면", "items": [
+          "2D Mixer(자동화·랜덤화), Channel Controls, Settings",
+          "Source, Modulate, Arpeggiator, Echoes",
+          "Master Effects와 Convolve Effects"
+        ]}
+      ],
+      "manuals": [{ "label": "ASCEND Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ASCEND_Manual.pdf", "lang": "en", "pages": 21, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/ascend" }] },
+    { "key": "heavyocity-aspire", "ids": [517], "title": "ASPIRE",
+      "summary": "깊게 샘플링한 마림바와 비브라폰에 Heavyocity의 사운드 디자인을 더한 '모던 말렛' 악기예요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.6.1 이상"
+        ]},
+        { "heading": "주요 화면", "items": [
+          "2D Mixer, Channel Controls, Settings, Source, Modulate, Arpeggiator, Echoes, Master Effects, Convolve Effects"
+        ]}
+      ],
+      "manuals": [{ "label": "ASPIRE Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/ASPIRE_Manual.pdf", "lang": "en", "pages": 21, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/aspire" }] },
+    { "key": "heavyocity-avant", "ids": [518], "title": "AVANT",
+      "summary": "클래식 일렉트릭 피아노를 대담하게 바꾼 '모던 키' 악기예요. 화려하고 독특한 소리를 폭넓게 담았어요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.7.1 이상",
+          "압축 해제 샘플 8.12GB 이상"
+        ]},
+        { "heading": "주요 화면", "items": [
+          "2D Mixer, Channel Controls, Settings(메커니컬 소음, 스테레오 폭, 벨로시티 커브), Source, Modulate, Arpeggiator, Echoes, Master Effects, Convolve Effects"
+        ]}
+      ],
+      "manuals": [{ "label": "AVANT Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AVANT_Manual.pdf", "lang": "en", "pages": 20, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/avant" }] },
+    { "key": "heavyocity-ms-ensemble-drums", "ids": [303], "title": "Ensemble Drums Collection",
+      "summary": "Master Sessions 시리즈의 앙상블 드럼 라이브러리예요. 멀티 샘플 앙상블 킷과 템포 동기화 루프 300개 이상이 들어 있어요.",
+      "sections": [
+        { "heading": "꼭 확인할 점 (매뉴얼 기준)", "items": [
+          "정식 Kontakt 5(5.3.1.37 이상)가 필요해요. 무료 Kontakt Player에서는 10분짜리 데모 모드로만 작동해요."
+        ]},
+        { "heading": "주요 화면", "items": [
+          "킷: Master Effects, Twist·Punish FX, Mixer, Volume Envelopes, Performance, Stage, EQ",
+          "루프: Loop Controls, Loop Mutator(패턴으로 루프 변형), EQ & Filter",
+          "공통: Trigger FX, Amp Sequencer"
+        ]}
+      ],
+      "manuals": [{ "label": "Master Sessions: Ensemble Drums Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/MS_EnsembleDrums_Manual.pdf", "lang": "en", "pages": 38, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/ms-ensembledrums" }] },
+    { "key": "heavyocity-ms-ethnic-drum-ensembles", "ids": [306], "title": "Ethnic Drum Ensembles Collection",
+      "summary": "Master Sessions 시리즈의 민속 타악기 앙상블 라이브러리예요. 세계 각지의 드럼으로 만든 킷과 다이내믹한 루프를 담았어요.",
+      "sections": [
+        { "heading": "꼭 확인할 점 (매뉴얼 기준)", "items": [
+          "정식 Kontakt 5(5.3.1.37 이상)가 필요해요. 무료 Kontakt Player에서는 10분짜리 데모 모드로만 작동해요."
+        ]},
+        { "heading": "주요 화면", "items": [
+          "Ensemble Drums와 같은 구조: 킷 화면, 루프 화면(Loop Mutator), Trigger FX, Amp Sequencer, EQ"
+        ]}
+      ],
+      "manuals": [{ "label": "Master Sessions: Ethnic Drum Ensembles Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/MS_EthnicDrumEnsemblesManual.pdf", "lang": "en", "pages": 38, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/ms-ethnicdrumensembles" }] },
+    { "key": "heavyocity-master-sessions-suite", "ids": [299], "title": "Master Sessions Suite",
+      "summary": "Kontakt용 시네마틱 타악기 모음이에요. 앙상블 컬렉션 4개와 템포 동기화 스코어링 루프 1,200개 이상이 들어 있어요.",
+      "sections": [
+        { "heading": "참고", "items": [
+          "이 사이트의 Ensemble Drums Collection, Ethnic Drum Ensembles Collection이 같은 Master Sessions 시리즈예요. 두 제품 매뉴얼에는 정식 Kontakt 5가 필요하다고 적혀 있으니 구매 전 제품 페이지에서 요구사항을 확인하세요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/master-sessions-suite" }] },
+    { "key": "heavyocity-fury", "ids": [307], "title": "FURY",
+      "summary": "직관적이면서 소리 폭이 넓은 디스토션 플러그인이에요. 은은한 진공관 온기부터 하드 클리핑, 로파이 디지털 크러시, 아날로그 모델링 회로까지 다양한 디스토션을 담았어요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "64비트 플러그인. macOS 10.15.7 이상은 VST3·AU·AAX, Windows 10 이상은 VST3·AAX.",
+          "매뉴얼에 테스트한 호스트로 Bitwig, Cakewalk, Cubase, Digital Performer, Live, Logic Pro, Pro Tools 등이 적혀 있어요."
+        ]}
+      ],
+      "manuals": [
+        { "label": "FURY Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Manual.pdf", "lang": "en", "pages": 21, "format": "pdf" },
+        { "label": "FURY Quickstart", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Quickstart.pdf", "lang": "en", "format": "pdf" }
+      ],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/fury" }] },
+    { "key": "heavyocity-creative-fx-bundle", "ids": [310], "title": "Creative FX Bundle",
+      "summary": "Heavyocity의 이펙트 플러그인 세 개를 묶은 번들이에요. 컨볼루션 리버브 VAST, 디스토션 FURY, 멀티 이펙트 체인 PUNISH로 구성돼요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "VAST: 직관적인 컨볼루션 리버브(Impulse Designer).",
+          "FURY: 다양한 디스토션. 이 사이트의 FURY 가이드 참고.",
+          "PUNISH: 압축·포화·트랜지언트·EQ·리미터 체인. 이 사이트의 PUNISH 가이드 참고."
+        ]}
+      ],
+      "manuals": [
+        { "label": "FURY Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FURY_Manual.pdf", "lang": "en", "pages": 21, "format": "pdf" },
+        { "label": "PUNISH User Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/PUNISH_UserManual.pdf", "lang": "en", "pages": 14, "format": "pdf" }
+      ],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/creative-fx-bundle" }] },
+    { "key": "heavyocity-damage", "ids": [308], "title": "Damage",
+      "summary": "인더스트리얼 사운드와 오케스트라 드럼을 섞은 전자·어쿠스틱 타악기 라이브러리예요(약 30GB, 디스크 16GB).",
+      "sections": [
+        { "heading": "구성 (제품 페이지·매뉴얼 기준)", "items": [
+          "Percussive Kits: 깊게 샘플링한 타악기 소스 200개 이상, 단타 500개 이상. 벨로시티 최대 7단계, 라운드 로빈 최대 9개.",
+          "Rhythmic Suites: 루프 메뉴와 단일 루프(Loop Modifier 페이지 포함).",
+          "Damage Kits와 Damage Hits, 공통 Master Effects, Volume Envelope, EQ & Filter."
+        ]}
+      ],
+      "manuals": [{ "label": "Damage Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Damage_Manual_English.pdf", "lang": "en", "pages": 56, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/damage" }] },
+    { "key": "heavyocity-dm-307", "ids": [309], "title": "DM-307",
+      "summary": "드럼, 타악기, 사운드 디자인 요소, 루프로 된 3,600개 이상의 소리를 1,400개 프리셋에 담은 비트 제작 악기예요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "스타일별로 정리한 비트 슬라이스 루프 1,200개. 섞어서 복잡한 비트를 만들 수 있어요.",
+          "Heavyocity와 프로듀서들이 만든 시그니처 멀티 250개."
+        ]},
+        { "heading": "매뉴얼에 나오는 주요 기능", "items": [
+          "Grid Drum Machine: 패턴을 만들고 이어 붙이는 내장 드럼 머신.",
+          "Loop Mutator, Twist·Punish FX, Trigger FX, Amp Sequencer, Master EQ, Filter LFO."
+        ]}
+      ],
+      "manuals": [{ "label": "DM-307 Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/DM-307_Manual.pdf", "lang": "en", "pages": 47, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/dm-307" }] },
+    { "key": "heavyocity-analog-hybrid-drums", "ids": [314], "title": "Analog Hybrid Drums",
+      "summary": "상징적인 아날로그 장비와 어쿠스틱 녹음으로 만든 강렬한 드럼 라이브러리예요. 깊게 샘플링한 소스 200개 이상과 루프 430개 이상이 들어 있어요.",
+      "sections": [
+        { "heading": "사용한 장비 예시 (제품 페이지 기준)", "items": [
+          "Metasonix 모듈, Moog Modular, Soma Pulsar-23, Sherman Filterbank II, Thermionic Culture Vulture 등."
+        ]}
+      ],
+      "manuals": [{ "label": "Analog Hybrid Drums User Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/AnalogHybridDrums_UserManual_compressed.pdf", "lang": "en", "pages": 15, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/analog-hybrid-drums" }] },
+    { "key": "heavyocity-gravity", "ids": [313], "title": "GRAVITY",
+      "summary": "현대 영화 음악의 '형체 없는' 요소들, 즉 복합 패드, 라이저, 스팅, 히트를 모은 스코어링 도구예요. Interstellar, Gone Girl, Godzilla 등에 참여한 Heavyocity 팀이 만들었다고 소개해요.",
+      "sections": [
+        { "heading": "구성 (매뉴얼 기준)", "items": [
+          "Complex Pads / Elements, Pads & Stings 메뉴, Hits Breakout, Riser Breakout."
+        ]},
+        { "heading": "주요 화면", "items": [
+          "Main Page: Volume Envelopes, Twist·Punish FX, Master Effects, Performance.",
+          "Trigger FX, EQ와 Filter(복사·붙여넣기·링크 가능).",
+          "Motion: 패턴과 패턴 체인으로 소리에 움직임을 줘요. Motion Lock을 켜면 스냅샷을 바꿔도 Motion 설정이 유지돼요."
+        ]}
+      ],
+      "manuals": [{ "label": "GRAVITY Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GRAVITY_Manual.pdf", "lang": "en", "pages": 45, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/gravity" }] },
+    { "key": "heavyocity-natural-forces", "ids": [315], "title": "Natural Forces",
+      "summary": "GRAVITY Pack 01. 지구의 자연스러운 주파수에서 영감을 받아 합성음, 자연 앰비언스, 공명하는 물체 녹음을 섞은 독립 실행 악기예요. 소스 430개 이상이 들어 있어요.",
+      "sections": [
+        { "heading": "참고", "items": [
+          "GRAVITY 계열 화면 구조(Motion, Trigger FX, EQ·Filter 등)를 따라요. Motion Lock으로 스냅샷과 Motion 설정을 분리할 수 있어요(매뉴얼 기준)."
+        ]}
+      ],
+      "manuals": [{ "label": "Natural Forces Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP01_NaturalForces_Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/natural-forces" }] },
+    { "key": "heavyocity-vocalise", "ids": [511], "title": "Vocalise",
+      "summary": "사람 목소리에 Heavyocity의 사운드 디자인을 더한 보컬 패드·프레이즈 모음이에요(4GB 이상). GRAVITY 계열 악기예요.",
+      "sections": [
+        { "heading": "참고", "items": [
+          "제품 페이지는 American Idol 시즌 9의 Siobhan Magnus 등 전문 보컬리스트가 참여했다고 소개해요.",
+          "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Vocalise Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP02_Vocalise_Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/vocalise" }] },
+    { "key": "heavyocity-vocalise-2", "ids": [512], "title": "Vocalise 2",
+      "summary": "보컬 패드, 프레이즈, 템포 동기화된 리듬 페달·모티프를 담은 보컬 악기예요(3GB 이상).",
+      "sections": [
+        { "heading": "참고", "items": [
+          "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Vocalise 2 Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP04_Vocalise2_Manual.pdf", "lang": "en", "pages": 33, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/vocalise-2" }] },
+    { "key": "heavyocity-scoring-guitars", "ids": [510], "title": "Scoring Guitars",
+      "summary": "기타 패드, 프레이즈, 퍼포먼스 팔레트, 템포 동기화 펄스 루프를 담은 시네마틱 기타 악기예요. 기타리스트가 아니어도 쓸 수 있게 만들었어요.",
+      "sections": [
+        { "heading": "참고", "items": [
+          "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요.",
+          "후속작 Scoring Guitars 2도 있어요(제품 페이지 기준)."
+        ]}
+      ],
+      "manuals": [{ "label": "Scoring Guitars Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP03_ScoringGuitars_Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/scoring-guitars" }] },
+    { "key": "heavyocity-scoring-bass", "ids": [509], "title": "Scoring Bass",
+      "summary": "베이스 기타를 샘플링하고 가공한 시네마틱 베이스 악기예요. 패드, 템포 동기화 펄스·페달, 연주용 멀티 샘플 악기를 4GB에 담았어요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "템포 동기화 그루브 100개 이상, 패드, 연주용 악기."
+        ]},
+        { "heading": "참고", "items": [
+          "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Scoring Bass Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP06_ScoringBass_Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/scoring-bass" }] },
+    { "key": "heavyocity-scoring-acoustic-guitars", "ids": [316], "title": "Scoring Acoustic Guitars",
+      "summary": "나일론·스틸 현 어쿠스틱 기타를 샘플링해 앰비언트 패드, 긴장감 있는 리듬 페달, 변화하는 기타스케이프로 만든 시네마틱 악기예요.",
+      "sections": [
+        { "heading": "참고", "items": [
+          "GRAVITY 계열 화면 구조를 따르고 Motion 기능이 있어요."
+        ]}
+      ],
+      "manuals": [{ "label": "Scoring Acoustic Guitars Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/GP07_ScoringAcousticGuitars_Manual.pdf", "lang": "en", "pages": 32, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/scoring-acoustic-guitars" }] },
+    { "key": "heavyocity-foundations-staccato-strings", "ids": [345], "title": "Foundations Staccato Strings", "aliases": ["Foundations Staccato Strings (Free Cinematic Strings)"],
+      "summary": "짧고 선명한 스타카토 현악에 사운드 디자인 레이어를 더한 무료 악기예요. 리듬의 출발점을 만들기 좋아요.",
+      "sections": [
+        { "heading": "사양·화면 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.7.1 이상",
+          "MAIN, ADSR, SEQUENCER(아르페지에이터·볼륨 게이트), FX 페이지"
+        ]}
+      ],
+      "manuals": [{ "label": "Foundations Staccato Strings Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsStaccatoStrings_Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/foundations-staccato-strings" }] },
+    { "key": "heavyocity-foundations-staccato-brass", "ids": [346], "title": "Foundations Staccato Brass", "aliases": ["Foundations Staccato Brass (Free Cinematic Brass)"],
+      "summary": "힘찬 금관 스타카토에 사운드 디자인 레이어를 더한 무료 악기예요.",
+      "sections": [
+        { "heading": "사양·화면 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.6.1 이상",
+          "MAIN, ADSR, SEQUENCER(아르페지에이터·볼륨 게이트), FX 페이지"
+        ]}
+      ],
+      "manuals": [{ "label": "Foundations Staccato Brass Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsStaccatoBrass_Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/foundations-staccato-brass" }] },
+    { "key": "heavyocity-foundations-emotive-choir", "ids": [347], "title": "Foundations Emotive Choir", "aliases": ["Foundations Emotive Choir (Free Choir Library)"],
+      "summary": "변화하는 지속 모음과 텍스처에 사운드 디자인을 더한 무료 합창 악기예요.",
+      "sections": [
+        { "heading": "사양·화면 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.7.1 이상",
+          "MAIN, ADSR, SEQUENCER, FX 페이지"
+        ]}
+      ],
+      "manuals": [{ "label": "Foundations Emotive Choir Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsEmotiveChoir_Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/emotive-choir" }] },
+    { "key": "heavyocity-foundations-piano", "ids": [348], "title": "Foundations Piano", "aliases": ["Foundations Piano (Free Scoring Piano)"],
+      "summary": "그랜드 피아노의 부드러운 다이내믹에 사운드 디자인 레이어를 더한 무료 시네마틱 피아노예요. 무료 Kontakt Player에서 작동해요.",
+      "sections": [
+        { "heading": "사양·화면 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 6.6.1 이상",
+          "MAIN, ADSR, SEQUENCER(아르페지에이터·볼륨 게이트), FX 페이지"
+        ]}
+      ],
+      "manuals": [{ "label": "Foundations Piano Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/FoundationsPiano_Manual.pdf", "lang": "en", "pages": 8, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/foundations-piano" }] },
+    { "key": "heavyocity-sonara", "ids": [516], "title": "Sonara",
+      "summary": "리듬 페달, 멜로디 프레이즈, 다이내믹 텍스처 등 친밀한 보컬 연주를 담은 보컬 악기 'Voices In Motion'이에요.",
+      "sections": [
+        { "heading": "사양 (매뉴얼 기준)", "items": [
+          "Kontakt 또는 Kontakt Player 7.10.6 이상",
+          "디스크 6.3GB (압축 해제 8.9GB)"
+        ]},
+        { "heading": "주요 화면", "items": [
+          "Sonara Designers: Mixer, Macro Control(Envelope, Tone, Drive, Motion, Space), Macro Sequencer, Browser, Perform(WAVE·SEQ 모드), Master FX",
+          "Sonara Menu: 메뉴형 브라우저와 Macro Control"
+        ]}
+      ],
+      "manuals": [{ "label": "Sonara User Manual", "url": "https://cdn.shopify.com/s/files/1/0256/7634/9489/files/Sonara_UserManual.pdf", "lang": "en", "pages": 28, "format": "pdf" }],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/sonara" }] },
+    { "key": "heavyocity-novo-forzo-vento-bundle", "ids": [513], "title": "NOVO-FORZO-VENTO Bundle",
+      "summary": "Heavyocity의 모던 오케스트라 악기 NOVO(현), FORZO(금관), VENTO(목관)를 묶은 번들이에요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "NOVO: Modern Strings. Warner Bros. Eastwood Scoring Stage에서 녹음했고, 40GB 가까운 사운드 디자인 현악 샘플을 가공·레이어·시퀀싱할 수 있어요.",
+          "FORZO와 VENTO의 자세한 내용은 제품 페이지에서 확인하세요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/novo-forzo-vento-bundle" }] },
+    { "key": "heavyocity-microfx-collection", "ids": [514], "title": "MicroFX Collection",
+      "summary": "효과 하나에 집중한 간단한 플러그인 세 개를 묶은 번들이에요. MicroFX Obscene, MicroFX Filter, MicroFX Shimmer로 구성돼요.",
+      "sections": [
+        { "heading": "특징 (제품 페이지 기준)", "items": [
+          "플러그인마다 한 가지 효과와 직관적인 컨트롤.",
+          "바로 결과물에 쓸 수 있는 음질을 목표로 했어요."
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/microfx-collection" }] },
+    { "key": "heavyocity-intimate-strings-bundle", "ids": [515], "title": "Intimate Strings Bundle",
+      "summary": "Heavyocity Studios와 Reservoir Studios에서 녹음한 실내악 현악 악기 네 개를 묶은 번들이에요. 바이올린, 비올라, 첼로를 솔로와 앙상블로 담았어요.",
+      "sections": [
+        { "heading": "구성 (제품 페이지 기준)", "items": [
+          "Ostinato Textures, Intimate Textures, Rhythmic Textures, Solo Textures"
+        ]}
+      ],
+      "manuals": [],
+      "sources": [{ "label": "Heavyocity 제품 페이지", "url": "https://heavyocity.com/products/intimate-strings-bundle" }] }
+  ]
+}

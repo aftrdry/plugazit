@@ -1,0 +1,60 @@
+{
+ "key": "soundtoys-decapitator",
+ "brand": "Soundtoys",
+ "title": "Decapitator",
+ "updated": "2026-12-22",
+ "summary": "콘솔, 프리앰프, 테이프 머신 같은 아날로그 장비를 세게 밀어붙였을 때의 포화(새츄레이션)를 재현하는 플러그인이에요. 은은한 따뜻함부터 거친 디스토션까지 한 화면에서 만들 수 있어요.",
+ "sections": [
+  {
+   "heading": "5가지 스타일 (Style)",
+   "items": [
+    "A: Ampex 350 테이프 드라이브 프리앰프 모델. 매뉴얼 표현으로 '아주 부드러운' 진공관 포화예요.",
+    "E: Chandler/EMI TG 채널 모델. 묵직한 저역과 부드럽고 공기감 있는 고역이 특징이에요.",
+    "N: Neve 1057 입력 채널 모델. 게르마늄 트랜지스터 기반으로 저역이 단단하고 중역이 또렷해요.",
+    "T: Thermionic Culture Vulture의 트라이오드 설정 모델. 짝수 배음이 많아 따뜻하고 펀치감 있어요. 드럼에 특히 잘 맞아요.",
+    "P: 같은 장비의 펜토드 설정 모델. 홀수 배음 위주라 T와 다른 날카로운 질감이에요."
+   ]
+  },
+  {
+   "heading": "주요 컨트롤",
+   "items": [
+    "Drive: 회로에 들어가는 입력 레벨이에요. 올릴수록 포화가 강해지고 출력 음량도 커져요.",
+    "Punish: 신호에 20dB를 더해 극단적인 디스토션을 만들어요.",
+    "Attitude Meter: Drive에 들어가는 레벨을 보여주는 VU 미터예요. 출력 레벨은 표시하지 않아요.",
+    "Low Cut / Thump: 포화 전에 저역을 깎아 뭉개짐을 막아요. Thump는 Low Cut 주파수 근처를 몇 dB 올려 테이프의 '헤드 범프' 느낌을 줘요.",
+    "Tone: 어둡게(Dark)부터 밝게(Bright)까지 기울이는 완만한 틸트 EQ예요. 포화 전에 걸리므로 어떤 대역이 찌그러질지가 달라져요.",
+    "High Cut / Steep: 포화 뒤에서 고역을 깎아 거친 '치직거림'을 정리해요. 평소엔 옥타브당 6dB로 완만하고, Steep을 켜면 30dB로 가팔라져요. 매뉴얼은 Steep을 켜고 4~5kHz로 두면 기타 스피커 캐비닛 같은 소리가 난다고 소개해요.",
+    "Output / Auto: 출력 레벨이에요. Auto를 켜면 Drive를 올려도 출력이 자동으로 보정돼요.",
+    "Mix: 원음과 처리음을 섞어 병렬 처리를 따로 라우팅하지 않고 할 수 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Soundtoys 플러그인은 단독 실행 프로그램이 아니라 DAW 안에서 불러 쓰는 플러그인이에요. AU, VST2, VST3, AAX 형식을 지원해요.",
+    "설치 후 Soundtoys 사용자 계정으로 활성화(Activation)해야 해요.",
+    "공식 사용자 가이드에 적힌 지원 호스트: Pro Tools 2020 이상, Logic Pro 10.7 이상, Ableton Live 10 이상, Studio One 6 이상, Cubase 12 이상 등."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Decapitator User's Guide",
+   "url": "https://www.soundtoys.com/wp-content/uploads/Decapitator-Manual.pdf",
+   "lang": "en",
+   "pages": 12,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Soundtoys Decapitator 제품 페이지",
+   "url": "https://www.soundtoys.com/product/decapitator/"
+  },
+  {
+   "label": "Soundtoys User Guide v5.5 (PDF)",
+   "url": "https://www.soundtoys.com/wp-content/uploads/Soundtoys-Users-Guide.pdf"
+  }
+ ],
+ "pdf": "/guides/pdf/soundtoys-decapitator.pdf"
+}

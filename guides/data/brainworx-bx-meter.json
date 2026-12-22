@@ -1,0 +1,34 @@
+{
+ "key": "brainworx-bx-meter",
+ "brand": "Brainworx",
+ "title": "bx_meter",
+ "updated": "2026-12-22",
+ "summary": "Peak, RMS, 다이내믹 레인지를 함께 보여주는 미터 플러그인이에요. 소리를 바꾸지는 않고, 믹스가 너무 눌렸는지 눈으로 확인하게 도와줘요.",
+ "sections": [
+  {
+   "heading": "주요 기능",
+   "items": [
+    "Peak·RMS·Dynamic Range 미터와 숫자 표시, Peak Hold.",
+    "Stereo, Link, M/S 모드. Mid와 Side를 따로 볼 수 있어요.",
+    "Balance, Correlation(위상 상관) 미터.",
+    "L, R, Mid, Side 솔로 듣기 버튼.",
+    "A, C, K 웨이팅 필터(솔로 듣기 포함), 플로팅 다이내믹 LED 모드."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "bx_meter Manual",
+   "url": "https://files.plugin-alliance.com/products/bx_meter/bx_meter_manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Plugin Alliance 제품 페이지",
+   "url": "https://www.plugin-alliance.com/products/bx_meter"
+  }
+ ],
+ "pdf": "/guides/pdf/brainworx-bx-meter.pdf"
+}
