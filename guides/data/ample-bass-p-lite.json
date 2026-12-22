@@ -1,0 +1,55 @@
+{
+ "key": "ample-bass-p-lite",
+ "brand": "Ample Sound",
+ "title": "Ample Bass P Lite",
+ "updated": "2026-12-22",
+ "summary": "클래식 Fender Precision Bass를 바탕으로 한 Ample Sound의 무료 일렉트릭 베이스예요. 새 MIDI 작곡 시스템도 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "음역 D1–F4(표준 4현).",
+    "Lite는 음높이별 샘플링, 정식판은 줄·프렛마다 개별 샘플링이에요.",
+    "Lite 아티큘레이션: Sustain, Hammer On & Pull Off, Legato Slide, Palm Mute, Accent.",
+    "편집 기능은 정식판과 같고, 프리셋 라이브러리가 적으며 64마디 제한이 있어요.",
+    "형식: VST2, VST3, AU, AAX, 단독 실행 호스트. 디스크 10GB 이상."
+   ]
+  },
+  {
+   "heading": "매뉴얼 안내",
+   "items": [
+    "메인 패널 매뉴얼(11쪽) 외에 설치·활성화, FX 패널 매뉴얼이 따로 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Ample Bass P Lite Manual",
+   "url": "https://www.amplesound.net/en/Main_Panel_Manual-ABPL.pdf",
+   "lang": "en",
+   "pages": 11,
+   "format": "pdf"
+  },
+  {
+   "label": "Installation and Activation (v4)",
+   "url": "https://www.amplesound.net/en/Installation_and_Activation-v4.pdf",
+   "lang": "en",
+   "pages": 29,
+   "format": "pdf"
+  },
+  {
+   "label": "FX Panel Manual",
+   "url": "https://www.amplesound.net/en/FX_Panel_Manual.pdf",
+   "lang": "en",
+   "pages": 7,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Ample Sound 제품 페이지",
+   "url": "https://www.amplesound.net/en/pro-pd.asp?id=19"
+  }
+ ],
+ "pdf": "/guides/pdf/ample-bass-p-lite.pdf"
+}

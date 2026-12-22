@@ -1,0 +1,39 @@
+{
+ "key": "surge-xt",
+ "brand": "Surge Synth Team",
+ "title": "Surge XT",
+ "updated": "2026-12-22",
+ "summary": "다양한 합성 방식, 필터, 모듈레이션, 이펙트를 담은 무료 오픈소스 하이브리드 신스예요. MPE, MTS-ESP, OSC도 지원해요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (공식 페이지 기준)",
+   "items": [
+    "패치마다 씬 2개: 이펙트를 뺀 신스 엔진 전체를 두 번 써서 레이어나 스플릿을 만들어요.",
+    "씬당 오실레이터 3개, 알고리즘 12종: Classic, Modern, Wavetable, Window, Sine, FM2, FM3, String, Twist, Alias, S&H Noise, Audio Input.",
+    "대부분의 알고리즘에서 최대 16보이스 유니즌, 오실레이터 FM과 링 모듈레이션.",
+    "여러 운영체제, 플러그인 형식, 아키텍처에서 동작해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Surge XT Manual",
+   "url": "https://surge-synth-team.org/surge-xt/manual/getting-started/",
+   "lang": "en",
+   "format": "web"
+  },
+  {
+   "label": "Surge XT VCV Rack Modules Manual",
+   "url": "https://surge-synth-team.org/surge-xt/manual-rack/getting-started/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Surge Synth Team 공식 페이지",
+   "url": "https://surge-synth-team.org/surge-xt/"
+  }
+ ],
+ "pdf": "/guides/pdf/surge-xt.pdf"
+}

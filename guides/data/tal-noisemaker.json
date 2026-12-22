@@ -1,0 +1,34 @@
+{
+ "key": "tal-noisemaker",
+ "brand": "TAL Software",
+ "title": "TAL-NoiseMaker",
+ "updated": "2026-12-22",
+ "summary": "가볍고 소리가 좋은 무료 가상 아날로그 신스예요. 오실레이터 2개와 서브 오실레이터, 다양한 필터, Juno 스타일 코러스를 갖췄어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "Osc 1(톱니, 펄스, 노이즈)과 Osc 2(톱니, 사각, 삼각, 사인), ±24반음, 서브 오실레이터 싱크, 링 모듈레이션.",
+    "4배 오버샘플링 자기 발진 필터: 24·18·12·6dB 로우패스, 12dB 하이패스·밴드패스 등.",
+    "필터 ADSR, 라우팅 가능한 ADSR, LFO 2개(자유·호스트 싱크·노트 트리거).",
+    "Juno 코러스, 비트크러셔, 랜덤 디튠, 모노·폴리 포르타멘토."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TAL-NoiseMaker User Guide 1.0",
+   "url": "https://tal-software.com/downloads/docs/TAL%20Noisemaker%20User%20Guide%201.0.pdf",
+   "lang": "en",
+   "pages": 34,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "TAL Software 제품 페이지",
+   "url": "https://tal-software.com/products/tal-noisemaker"
+  }
+ ],
+ "pdf": "/guides/pdf/tal-noisemaker.pdf"
+}

@@ -1,0 +1,49 @@
+{
+ "key": "uhe-repro",
+ "brand": "u-he",
+ "title": "Repro",
+ "updated": "2026-12-22",
+ "summary": "두 대의 유명 아날로그 신스를 부품 단위로 모델링한 u-he 신스예요. 설치 한 번으로 모노 신스 Repro-1과 폴리 신스 Repro-5를 함께 받아요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Repro-1: 거칠고 바로 연주하기 좋은 모노 신스.",
+    "Repro-5: Repro-1과 설계와 소리를 공유하는 폴리 신스.",
+    "형식: macOS CLAP·AUv2·VST3·AAX, Windows VST3·CLAP·AAX. Linux도 지원해요(u-he 제품 페이지 기준)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Repro-1 User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/repro/Repro-1-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  },
+  {
+   "label": "Repro-5 User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/repro/Repro-5-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "u-he 제품 페이지",
+   "url": "https://u-he.com/products/repro/"
+  },
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/1-Instruments/4-Synth/3027-Repro"
+  }
+ ],
+ "pdf": "/guides/pdf/uhe-repro.pdf"
+}

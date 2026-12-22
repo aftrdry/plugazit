@@ -1,0 +1,39 @@
+{
+ "brand": "TheWaveWarden",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "odin-2",
+   "ids": [
+    429
+   ],
+   "title": "Odin 2",
+   "summary": "24보이스 폴리포닉 무료 신스예요. 아날로그 파형이나 직접 그린 파형에 유명 아날로그 필터 에뮬레이션과 이펙트, 깊은 모듈레이션을 더해요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "아날로그 파형과 직접 그리는 커스텀 파형.",
+      "Moog Ladder, Korg 35 등 아날로그 필터 에뮬레이션.",
+      "내장 이펙트 5종과 폭넓은 모듈레이션.",
+      "무료이자 오픈소스예요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Odin 2 Manual v2.3.0",
+     "url": "https://dl.dropboxusercontent.com/s/hvfewfykddmunrd/Odin2_manual_v2.3.0.pdf",
+     "lang": "en",
+     "format": "pdf"
+    }
+   ],
+   "sources": [
+    {
+     "label": "TheWaveWarden 제품 페이지",
+     "url": "https://thewavewarden.com/pages/odin-2"
+    }
+   ]
+  }
+ ]
+}

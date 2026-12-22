@@ -1,0 +1,40 @@
+{
+ "key": "uhe-tyrelln6",
+ "brand": "u-he",
+ "title": "TyrellN6",
+ "updated": "2026-12-22",
+ "summary": "독일 음악 매체 Amazona의 하드웨어 기획에서 출발해 u-he가 엔진을 만든 무료 가상 아날로그 신스예요. 패널 전환이나 메뉴 없이 한 화면에서 빠르게 다뤄요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "오실레이터 2개, 노이즈, 링 모듈레이터.",
+    "LFO 2개(파형 8종, 호스트 싱크), 오버드라이브와 필터 피드백이 있는 믹서.",
+    "초기 Diva 계열 트윈 필터, 루프나 LFO 트리거가 되는 아날로그식 ADSR.",
+    "작은 모듈레이션 매트릭스, MIDI Learn."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TyrellN6 User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/tyrelln6/TyrellN6-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "u-he 제품 페이지",
+   "url": "https://u-he.com/products/tyrelln6/"
+  }
+ ],
+ "pdf": "/guides/pdf/uhe-tyrelln6.pdf"
+}

@@ -1,0 +1,40 @@
+{
+ "key": "uhe-zebralette",
+ "brand": "u-he",
+ "title": "Zebralette",
+ "updated": "2026-12-22",
+ "summary": "u-he Zebra2의 오실레이터 하나를 떼어 낸 무료 스펙트럴 신스예요. 16슬롯 웨이브셋과 스펙트럴 이펙트로 Zebra 계열 소리를 맛볼 수 있어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "16슬롯 웨이브셋 오실레이터, geomorph·spectromorph·geoblend·spectroblend 편집 모드.",
+    "스펙트럴 이펙트 24종(필터, 싱크, 스캐터, 위상 왜곡 등).",
+    "최대 16보이스, 오실레이터 스태킹(single, dual, quad, eleven), 32단 MSEG, LFO 2개.",
+    "내장 이펙트 3종: 코러스/페이저, EQ, 딜레이."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Zebralette User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/zebralette/Zebralette-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "u-he 제품 페이지",
+   "url": "https://u-he.com/products/zebralette/"
+  }
+ ],
+ "pdf": "/guides/pdf/uhe-zebralette.pdf"
+}

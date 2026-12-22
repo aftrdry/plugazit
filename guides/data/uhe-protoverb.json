@@ -1,0 +1,39 @@
+{
+ "key": "uhe-protoverb",
+ "brand": "u-he",
+ "title": "Protoverb",
+ "updated": "2026-12-22",
+ "summary": "u-he가 연구용으로 만든 무료 실험적 리버브예요. 일반 알고리즘 리버브와 반대로 방 안 공기의 공명을 최대한 쌓아 자연스러운 울림을 만들어요.",
+ "sections": [
+  {
+   "heading": "특징 (제품 페이지 기준)",
+   "items": [
+    "오래 누른 음은 공명이 점점 쌓이고, 여러 악기가 뭉개지지 않고 또렷하게 남아요.",
+    "짧은 멜로디를 연주하면 방이 그 멜로디를 유령 같은 메아리로 되풀이하는 듯한 느낌이 나요.",
+    "Mac용 Pro Tools AAX는 현재 제공되지 않아요(Windows Pro Tools는 지원)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "u-he 공식 사이트에서 Mac, Windows, Linux용 설치 파일을 받아요. Linux 버전은 아직 베타로 안내돼요(제품 페이지 기준).",
+    "영문 사용자 가이드 PDF가 제품 페이지에 링크돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Protoverb User Guide",
+   "url": "https://dl.u-he.com/manuals/plugins/protoverb/Protoverb-user-guide.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "u-he 제품 페이지",
+   "url": "https://u-he.com/products/protoverb/"
+  }
+ ],
+ "pdf": "/guides/pdf/uhe-protoverb.pdf"
+}

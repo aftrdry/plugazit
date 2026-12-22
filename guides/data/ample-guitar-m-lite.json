@@ -1,0 +1,54 @@
+{
+ "key": "ample-guitar-m-lite",
+ "brand": "Ample Sound",
+ "title": "Ample Guitar M Lite",
+ "updated": "2026-12-22",
+ "summary": "Martin D-41 어쿠스틱 기타 소리를 목표로 한 Ample Sound의 무료 기타예요. 정식판 편집 기능을 쓰되 프리셋과 길이에 제한이 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "Lite는 음높이별 샘플링(같은 샘플을 여러 줄 위치가 공유), 정식판은 줄·프렛마다 개별 샘플링이에요.",
+    "Lite 아티큘레이션 5종: Sustain, Hammer On & Pull Off, Legato Slide, Palm Mute, Pop.",
+    "편집 기능은 정식판과 같고, 프리셋 라이브러리가 적으며 64마디 제한이 있어요.",
+    "형식: VST2, VST3, AU, AAX, 단독 실행 호스트. 디스크 10GB 이상(내장 드라이브나 USB 3.0 이상 외장 SSD)."
+   ]
+  },
+  {
+   "heading": "매뉴얼 안내",
+   "items": [
+    "메인 패널 매뉴얼(12쪽) 외에 설치·활성화, FX 패널 매뉴얼이 따로 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Ample Guitar M Lite Manual",
+   "url": "https://www.amplesound.net/en/Main_Panel_Manual-AGML.pdf",
+   "lang": "en",
+   "pages": 12,
+   "format": "pdf"
+  },
+  {
+   "label": "Installation and Activation (v4)",
+   "url": "https://www.amplesound.net/en/Installation_and_Activation-v4.pdf",
+   "lang": "en",
+   "pages": 29,
+   "format": "pdf"
+  },
+  {
+   "label": "FX Panel Manual",
+   "url": "https://www.amplesound.net/en/FX_Panel_Manual.pdf",
+   "lang": "en",
+   "pages": 7,
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Ample Sound 제품 페이지",
+   "url": "https://www.amplesound.net/en/pro-pd.asp?id=7"
+  }
+ ],
+ "pdf": "/guides/pdf/ample-guitar-m-lite.pdf"
+}

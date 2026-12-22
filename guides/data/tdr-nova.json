@@ -1,0 +1,43 @@
+{
+ "key": "tdr-nova",
+ "brand": "Tokyo Dawn Labs",
+ "title": "TDR Nova",
+ "updated": "2026-12-22",
+ "summary": "파라메트릭 EQ 모양에 밴드마다 다이내믹 처리를 더한 병렬 다이내믹 EQ예요. 주파수별 압축, 디에싱, 마스터 밀도 보강 등에 써요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "다이내믹 EQ 밴드 4개와 하이패스·로우패스 필터.",
+    "드래그 앤 드롭 그래프와 노브 인터페이스, 내장 스펙트럼 분석기, 음량 차이를 맞춰 주는 Equal Loudness 기능.",
+    "프리셋 관리, Undo/Redo, A/B, 복사·붙여넣기. 기능이 늘어난 유료 'Gentleman's Edition'이 따로 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Tokyo Dawn Labs 공식 매뉴얼은 웹 문서(docs.tokyodawn.net)로 제공돼요.",
+    "설치 방법은 공식 문서 'How to install Tokyo Dawn Labs audio plugins'에 정리돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TDR Nova Manual",
+   "url": "https://docs.tokyodawn.net/nova-manual/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Tokyo Dawn Labs 제품 페이지",
+   "url": "https://www.tokyodawn.net/tdr-nova/"
+  },
+  {
+   "label": "TDR 설치 안내",
+   "url": "https://docs.tokyodawn.net/installing-audio-plugins/"
+  }
+ ],
+ "pdf": "/guides/pdf/tdr-nova.pdf"
+}
