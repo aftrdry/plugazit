@@ -1775,3 +1775,15 @@ footer a:hover { text-decoration: underline; }
   .modal-overlay.is-closing > .modal-box { animation: none !important; }
   .modal-overlay.is-closing { display: none; }
 }
+
+/* Press: a light dip in scale on the clicked control. `scale` stacks on top of any transform
+   the control already has, so hover lifts and layout transforms are left as they are. */
+@keyframes softPress {
+  0% { scale: 1; }
+  35% { scale: var(--soft-press-scale, 0.95); }
+  100% { scale: 1; }
+}
+.soft-press { animation: softPress 0.34s var(--soft-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .soft-press { animation: none !important; }
+}
