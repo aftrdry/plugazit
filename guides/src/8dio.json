@@ -1,0 +1,594 @@
+{
+ "brand": "8Dio",
+ "updated": "2026-12-22",
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ },
+ "guides": [
+  {
+   "key": "8dio-century-sordino-strings",
+   "ids": [
+    438
+   ],
+   "title": "Century Sordino Strings",
+   "summary": "약음기(sordino)를 낀 현악 앙상블을 깊게 샘플링한 라이브러리예요. 2.0 버전에서 여러 음을 동시에 레가토로 잇는 폴리포닉 레가토(Chordal Legato)와 Arc 레가토가 추가됐어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 112.6GB, 샘플 127,669개.",
+      "마이크 6종: Mix A·B, Decca, Wide, Close 1·2. 2.0에서 Stage, Lush Hall 두 가지 믹스가 추가됐어요.",
+      "Century Strings 소유자에게 Century Sordino Strings Lite 스코어링 라이브러리가 함께 제공돼요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/new-century-ensemble-strings-2-0-sordino"
+    }
+   ]
+  },
+  {
+   "key": "8dio-century-strings-normale",
+   "ids": [
+    439
+   ],
+   "title": "Century Strings Normale Edition",
+   "summary": "감정 표현에 초점을 맞춘 현악 앙상블 라이브러리예요. 레가토는 모두 다이내믹 레이어로 되어 있고, Arc는 벨로시티에 따라 세기가 달라져요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 141.52GB, 샘플 155,410개.",
+      "마이크 7종: Mix A·B, Decca, Wide, Close 1·2·3. 2.0에서 Stage, Lush Hall 믹스와 폴리포닉 레가토가 추가됐어요.",
+      "Arc는 여러 속도로 녹음돼 곡 흐름에 맞춰 고를 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/century-strings-normale-edition"
+    }
+   ]
+  },
+  {
+   "key": "8dio-age-vol-2",
+   "ids": [
+    440
+   ],
+   "title": "Acoustic Grand Ensembles AGE Vol. 2",
+   "summary": "콘서트 하프, 침발롬, 마림바, 윈드차임 네 가지 그랜드 앙상블을 깊게 샘플링한 라이브러리예요. Steve Tavaglione 녹음에서 만든 멀티샘플 신스 40개와 커스텀 신스 40개도 들어 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 30.2GB, 샘플 29,354개.",
+      "앙상블마다 홀 마이크 4종: Close, Decca, Far, Wide.",
+      "Soundpaint 버전도 따로 구할 수 있어요(제품 페이지 표기)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/the-new-acoustic-grand-v2"
+    }
+   ]
+  },
+  {
+   "key": "8dio-cage-brass",
+   "ids": [
+    441
+   ],
+   "title": "CAGE Brass Edition",
+   "summary": "트럼펫, 호른, 트롬본으로 만든 우연성(aleatoric) 오케스트라 효과 모음이에요. 2,200개가 넘는 FX 아티큘레이션과 이를 무작위로 조합하는 CAGE Chaos Engine이 핵심이에요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 23.74GB. 트럼펫·호른·트롬본 FX와 멀티샘플.",
+      "마이크 9종: 앙상블(Close, Mixed, Decca, Far, Wide) + 디비지 스팟 마이크 4개.",
+      "Chaos Engine으로 1,500개 넘는 샘플 파라미터와 랙 이펙트(트랜스 게이트, 필터, EQ 등)를 한 번에 무작위화할 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/cage-brass"
+    }
+   ]
+  },
+  {
+   "key": "8dio-cage-strings",
+   "ids": [
+    442
+   ],
+   "title": "CAGE Strings Edition",
+   "summary": "현악기로 만든 우연성(aleatoric) 오케스트라 효과 모음이에요. 1,100개가 넘는 아티큘레이션과 CAGE Chaos Engine으로 긴장감 있는 효과를 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 29.27GB. 고음 현(바이올린·비올라)과 저음 현(첼로·베이스) 섹션.",
+      "마이크 9종: 앙상블(Close, Mixed, Decca, Far, Wide) + 디비지 스팟 마이크 4개.",
+      "Chaos Engine으로 1,500개 넘는 샘플 파라미터와 랙 이펙트를 한 번에 무작위화할 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/cage-strings-vst-au-aax-kontakt-instruments-samples"
+    }
+   ]
+  },
+  {
+   "key": "8dio-century-ostinato-strings",
+   "ids": [
+    443
+   ],
+   "title": "Century Ostinato Strings",
+   "summary": "바이올린, 비올라, 첼로, 베이스 네 섹션의 오스티나토를 깊게 샘플링한 라이브러리예요. 느리고 여린 패턴부터 빠르고 강한 패턴까지 다뤄요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 11.83GB, 샘플 20,700개.",
+      "일반 멀티샘플(스피카토 싱글·더블·트리플렛, 마르카토 등)과 오스티나토 전용 샘플이 함께 들어 있어요.",
+      "오스티나토 샘플은 네 가지 템포(slow, medium, fast, very fast)와 여러 다이내믹으로 녹음됐고, 다이내믹은 모드휠로 조절해요.",
+      "Kontakt Player 버전도 따로 있어요(제품 페이지 표기)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/century-ostinato-strings"
+    }
+   ]
+  },
+  {
+   "key": "8dio-deep-quintet-strings",
+   "ids": [
+    444
+   ],
+   "title": "Deep Quintet Strings",
+   "summary": "바이올린 2, 비올라 1, 첼로 2로 구성된 5중주 현악 라이브러리예요. 9-way 라운드 로빈 레가토로 같은 음을 반복해도 기계적으로 들리지 않게 했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 15.29GB, 샘플 14,000개 이상.",
+      "반복음마다 다른 샘플이 재생돼 '머신건 효과'를 줄여요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/quintet-strings"
+    }
+   ]
+  },
+  {
+   "key": "8dio-hybrid-drums-8d8",
+   "ids": [
+    445
+   ],
+   "title": "Hybrid Drums 8D8",
+   "summary": "수백 개의 현대적인 드럼 키트를 담은 하이브리드 드럼 라이브러리예요. 10명 타악 앙상블로 녹음한 하이브리드 에픽 시네마틱 키트가 포함돼요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 1.43GB.",
+      "EDM(덥스텝, 미니멀) 키트 50개 이상, 앰비언트·시네마틱 키트 50개 이상.",
+      "3D 미니 브라우저와 스텝 시퀀서가 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/hybrid-drums-8d8-instrument-for-kontakt-vst-au-aax-samples"
+    }
+   ]
+  },
+  {
+   "key": "8dio-hybrid-tools-synphony",
+   "ids": [
+    446
+   ],
+   "title": "Hybrid Tools Synphony",
+   "summary": "아날로그 신스만으로 만든 하이브리드 툴이에요. 현·금관·목관·타악 오케스트라를 신스로 재현했고, 시네마틱 효과와 드럼 키트를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 9.65GB.",
+      "FX 카테고리 10개: Dopplers, Downers, Exmachines 1–2, Mega Horns, Sub Strikes, Whoosh Slow·Fast, Tonal Boomers·Downers 등과 시네마틱 드럼 키트 10개.",
+      "주요 오케스트라 파트마다 서스테인과 라운드 로빈 스타카토가 있어요.",
+      "FX 3.3 시스템: Reverse, Random, Stack, Chaos 기능."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/hybrid-tools-synphony-for-kontakt-vst-au-aax"
+    }
+   ]
+  },
+  {
+   "key": "8dio-batucada",
+   "ids": [
+    447
+   ],
+   "title": "Legion Series 33 Drummers Batucada",
+   "summary": "남미에서 녹음한 바투카다 타악 앙상블이에요. 33명이 함께 연주한 소리와 섹션별 소리(총 88개 드럼)를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 21.06GB, 샘플 97,680개.",
+      "11종 악기를 솔로와 섹션으로 녹음: Timba, Tamborim, Guache, Chocalho, Caixa, Repinique, Surdo, Dobra, Cowbell 등.",
+      "리듬 스타일: Samba reggae, Samba, Pagode, Funk.",
+      "여러 마이크 포지션과 4파트 XY 이펙트 엔진."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/batucada"
+    }
+   ]
+  },
+  {
+   "key": "8dio-liberis-choir",
+   "ids": [
+    448
+   ],
+   "title": "Liberis Choir",
+   "summary": "45명 규모의 Piedmont 어린이 합창단(지휘 Bob Geary)을 녹음한 어린이 합창 라이브러리예요. 전체 합창과 솔로 가수 3명(남 1, 여 2)을 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 7.84GB, 샘플 11,832개.",
+      "마이크 3종(5.1): Close, Mid, Far.",
+      "레가토(일반·포르타멘토, 벨로시티로 전환), 서스테인, 스타카토, 마르카토.",
+      "멀티 보컬 프레이즈 50개(느림·빠름), 이펙트 1,000개 이상. 패치를 다시 불러오지 않고 아티큘레이션을 바꿀 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/liberis-childrens-choir"
+    }
+   ]
+  },
+  {
+   "key": "8dio-ostinato-strings-2",
+   "ids": [
+    449
+   ],
+   "title": "Ostinato Strings Chapter 2",
+   "summary": "프레이즈 단위 반복 현악기 Ostinato Strings의 후속작이에요. 15가지 오스티나토 현악 음형을 깊게 샘플링했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 8.12GB, 샘플 8,445개.",
+      "96kHz로 녹음한 뒤 스트리밍을 위해 48kHz로 변환했어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/century-advanced-ostinato-strings-ii-2"
+    }
+   ]
+  },
+  {
+   "key": "8dio-anthology-strings",
+   "ids": [
+    450
+   ],
+   "title": "Anthology Strings",
+   "summary": "8Dio Adagio 현악 컬렉션에서 좋은 샘플을 골라 다시 만든 현악 라이브러리예요. 바이올린, 비올라, 첼로, 베이스마다 앙상블, 디비지(체임버), 솔로 섹션이 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 47.02GB, 샘플 66,902개. 교회 공간에서 Neumann 마이크로 녹음했어요.",
+      "마이크 3종: Close, Mixed, Far.",
+      "앙상블은 약음기(sordino) 아티큘레이션까지 포함하고, 모든 섹션에 같은 아티큘레이션 구성이 대칭으로 들어 있어요.",
+      "최신판에는 150개 이상의 추가 패치(Time Machine Arcs, Chordal Legato)와 1GB 앰비언스 콘텐츠가 들어 있어요.",
+      "Kontakt Player 버전도 있고, 앙상블 현악은 Soundpaint로도 나와요(제품 페이지 표기)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/anthology-strings"
+    }
+   ]
+  },
+  {
+   "key": "8dio-3-duduks",
+   "ids": [
+    519
+   ],
+   "title": "3 Duduks",
+   "summary": "개성이 다른 두둑 세 대를 샘플링한 악기예요. 벨로시티 기반 레이어 레가토로 고대 음악부터 영화 음악까지 애잔한 선율을 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 2.3GB, 샘플 1,700개 이상.",
+      "벨로시티에 따라 바뀌는 레가토 4종, 속도와 릴리스 등 연주 컨트롤.",
+      "다운로드 전용 상품이에요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/duduks"
+    }
+   ]
+  },
+  {
+   "key": "8dio-electric-cello",
+   "ids": [
+    520
+   ],
+   "title": "Electric Cello",
+   "summary": "일렉트릭 첼로를 깊게 샘플링한 악기예요. 세 가지 레이어 레가토와 Fusion Modeling으로 물리 모델링 비브라토와 샘플 비브라토 중에서 고를 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 4.83GB, 샘플 8,863개.",
+      "레가토 3종: Sustain Vibrato, Sustain Expressive, Marcato.",
+      "Flow-Bow 기술: 서스테인 페달을 밟은 채 같은 음을 반복 연주할 수 있어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/electric-cello-vst-au-aax-kontakt-instrument"
+    }
+   ]
+  },
+  {
+   "key": "8dio-8dioboe",
+   "ids": [
+    521
+   ],
+   "title": "8Dioboe",
+   "summary": "오케스트라 앞에서 선율을 이끌 수 있도록 표현력에 집중한 오보에 악기예요. 레가토를 부드럽게 녹음해 비브라토로 자연스럽게 이어져요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 0.3GB, 샘플 661개. 내장 브라우저가 있는 Kontakt .nki 파일 1개.",
+      "커스텀 컨볼루션 리버브(임펄스) 포함."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/8dioboe-vst-au-aax-kontakt-instruments-samples"
+    }
+   ]
+  },
+  {
+   "key": "8dio-aluphone",
+   "ids": [
+    522
+   ],
+   "title": "Aluphone",
+   "summary": "알루미늄 종 모양 타악기 알루폰을 샘플링했어요. 일반 멀티샘플과 8Dio의 Groove Sampling 샘플을 함께 쓸 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 2.83GB, 샘플 2,527개.",
+      "Groove 샘플은 모드휠이나 Mod-Sequencer로 조절해요.",
+      "다이내믹은 모드휠(Aura-Sample Dynamic Control)로 조절해요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/8dio-aluphone"
+    }
+   ]
+  },
+  {
+   "key": "8dio-berimbau",
+   "ids": [
+    523
+   ],
+   "title": "Berimbau",
+   "summary": "브라질의 한 줄 활 모양 타악기 베림바우를 스틱과 활 두 방식으로 샘플링했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "설치 용량 1.0GB.",
+      "스틱·탭 멀티샘플, 활 멀티샘플.",
+      "BPM 기반 스틱·활 그루브 루프(호스트 템포 동기화, 스틱 루프 80–140BPM)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/berimbau"
+    }
+   ]
+  },
+  {
+   "key": "8dio-caisa-drum",
+   "ids": [
+    524
+   ],
+   "title": "Caisa Drum",
+   "summary": "Studio Exotic Percussion에 들어 있던 카이사 드럼을 따로 낸 악기예요. Groove Sampling으로 연주 가능한 그루브 샘플을 제공해요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 0.7GB, 샘플 1,341개.",
+      "다이내믹은 모드휠(Aura-Sample Dynamic Control)로 조절해요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/8dio-caisa-drum"
+    }
+   ]
+  },
+  {
+   "key": "8dio-didgeridoo",
+   "ids": [
+    525
+   ],
+   "title": "Didgeridoo",
+   "summary": "호주 원주민의 관악기 디저리두를 샘플링했어요. 원목(유칼립투스) 디저리두와 PVC 디저리두 두 가지를 녹음했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 0.48GB.",
+      "멀티샘플 서스테인과 프레이즈 연주.",
+      "마이크 3종: Close, Medium, Far. 모드휠로 타임 스트레치와 샘플 오프셋을 조절해요.",
+      "다운로드 전용 상품이에요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/didgeridoo"
+    }
+   ]
+  },
+  {
+   "key": "8dio-edm-animalix",
+   "ids": [
+    526
+   ],
+   "title": "EDM Animalix",
+   "summary": "빅룸, 프로그레시브, 일렉트로 하우스용 샘플 모음이에요. 킥이 강한 키트와 트랜스 신스, 동물 소리 같은 퍼커션 신스를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 6.82GB.",
+      "빅룸 키트 15개, 트랜스 앤섬 신스 50개, 톤 퍼커션 신스 50개, 토킹 신스 50개.",
+      "패치를 최대 50개까지 겹쳐 쓰는 스태킹 기능과 Chaos FX 3.1.",
+      "Maschine 버전과 Kontakt 버전으로 제공돼요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/animalix"
+    }
+   ]
+  },
+  {
+   "key": "8dio-deep-house-synth",
+   "ids": [
+    527
+   ],
+   "title": "EDM Deep House Synth Edition",
+   "summary": "딥하우스용 멀티샘플 신스 모음이에요. 베이스, 리드, 패드, 이펙트 신스 116개를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 3.19GB, 샘플 3,935개.",
+      "Chaos FX 3.0 엔진, 스텝 시퀀서와 아르페지에이터.",
+      "패치를 최대 50개까지 겹쳐 쓰는 스태킹 기능."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/deep-house-synth-edition-vol-1"
+    }
+   ]
+  },
+  {
+   "key": "8dio-deep-house-vol-1",
+   "ids": [
+    528
+   ],
+   "title": "EDM Deep House Vol. 1",
+   "summary": "딥하우스용 멀티샘플 모음이에요. 드럼, 클랩, 신스 퍼커션, 비트, 오르간, 딥 베이스, 플럭, 앰비언트 소리를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "용량 4.13GB(Kontakt), 샘플 631개.",
+      "Maschine, Kontakt, WAV 팩 세 가지 형식으로 제공돼요. WAV 팩만 2.6GB가 넘어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "8Dio 제품 페이지",
+     "url": "https://8dio.com/products/deep-house-vol-1"
+    }
+   ]
+  }
+ ]
+}

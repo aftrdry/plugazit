@@ -1,0 +1,33 @@
+{
+ "key": "8dio-3-duduks",
+ "brand": "8Dio",
+ "title": "3 Duduks",
+ "updated": "2026-12-22",
+ "summary": "개성이 다른 두둑 세 대를 샘플링한 악기예요. 벨로시티 기반 레이어 레가토로 고대 음악부터 영화 음악까지 애잔한 선율을 만들어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 2.3GB, 샘플 1,700개 이상.",
+    "벨로시티에 따라 바뀌는 레가토 4종, 속도와 릴리스 등 연주 컨트롤.",
+    "다운로드 전용 상품이에요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/duduks"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-3-duduks.pdf"
+}

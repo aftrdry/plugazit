@@ -1,0 +1,35 @@
+{
+ "key": "8dio-anthology-strings",
+ "brand": "8Dio",
+ "title": "Anthology Strings",
+ "updated": "2026-12-22",
+ "summary": "8Dio Adagio 현악 컬렉션에서 좋은 샘플을 골라 다시 만든 현악 라이브러리예요. 바이올린, 비올라, 첼로, 베이스마다 앙상블, 디비지(체임버), 솔로 섹션이 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 47.02GB, 샘플 66,902개. 교회 공간에서 Neumann 마이크로 녹음했어요.",
+    "마이크 3종: Close, Mixed, Far.",
+    "앙상블은 약음기(sordino) 아티큘레이션까지 포함하고, 모든 섹션에 같은 아티큘레이션 구성이 대칭으로 들어 있어요.",
+    "최신판에는 150개 이상의 추가 패치(Time Machine Arcs, Chordal Legato)와 1GB 앰비언스 콘텐츠가 들어 있어요.",
+    "Kontakt Player 버전도 있고, 앙상블 현악은 Soundpaint로도 나와요(제품 페이지 표기)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/anthology-strings"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-anthology-strings.pdf"
+}

@@ -1,0 +1,33 @@
+{
+ "key": "8dio-hybrid-drums-8d8",
+ "brand": "8Dio",
+ "title": "Hybrid Drums 8D8",
+ "updated": "2026-12-22",
+ "summary": "수백 개의 현대적인 드럼 키트를 담은 하이브리드 드럼 라이브러리예요. 10명 타악 앙상블로 녹음한 하이브리드 에픽 시네마틱 키트가 포함돼요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 1.43GB.",
+    "EDM(덥스텝, 미니멀) 키트 50개 이상, 앰비언트·시네마틱 키트 50개 이상.",
+    "3D 미니 브라우저와 스텝 시퀀서가 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/hybrid-drums-8d8-instrument-for-kontakt-vst-au-aax-samples"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-hybrid-drums-8d8.pdf"
+}

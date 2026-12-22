@@ -1,0 +1,33 @@
+{
+ "key": "8dio-cage-strings",
+ "brand": "8Dio",
+ "title": "CAGE Strings Edition",
+ "updated": "2026-12-22",
+ "summary": "현악기로 만든 우연성(aleatoric) 오케스트라 효과 모음이에요. 1,100개가 넘는 아티큘레이션과 CAGE Chaos Engine으로 긴장감 있는 효과를 만들어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "용량 29.27GB. 고음 현(바이올린·비올라)과 저음 현(첼로·베이스) 섹션.",
+    "마이크 9종: 앙상블(Close, Mixed, Decca, Far, Wide) + 디비지 스팟 마이크 4개.",
+    "Chaos Engine으로 1,500개 넘는 샘플 파라미터와 랙 이펙트를 한 번에 무작위화할 수 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "정식(Full Retail) Kontakt 5.8.1 이상이 필요한 Kontakt 라이브러리예요. 제품 페이지에 따로 적혀 있지 않으면 무료 Kontakt Player에서는 쓸 수 없어요.",
+    "8Dio 공식 사이트의 제품 페이지에는 공개된 매뉴얼 링크가 없어요. 아티큘레이션 목록과 요구 사양은 제품 페이지의 'Arts, Specs and Reqs' 항목에서 볼 수 있어요.",
+    "문의는 8Dio 지원팀(support@8dio.com, 공식 사이트 표기)으로 하면 돼요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "8Dio 제품 페이지",
+   "url": "https://8dio.com/products/cage-strings-vst-au-aax-kontakt-instruments-samples"
+  }
+ ],
+ "pdf": "/guides/pdf/8dio-cage-strings.pdf"
+}
