@@ -2015,6 +2015,9 @@ const MODAL_CLOSE_MS = 360; // matches --motion-quick in style.css
 
 function softEnter(el) {
   if (!el) return;
+  // Already rising from this same click: let that one motion finish instead of starting over.
+  if (el.classList.contains('soft-enter') && performance.now() - (el._softEnterAt || 0) < 150) return;
+  el._softEnterAt = performance.now();
   el.classList.remove('soft-enter');
   void el.offsetWidth; // restart the animation when the same view is entered again
   el.classList.add('soft-enter');
@@ -6099,8 +6102,16 @@ function initScrollSpreadMotion() {
 
   if (observeTargets.length && typeof MutationObserver !== 'undefined') {
     const observer = new MutationObserver(() => {
-      syncSpreadTargetClasses();
-      scheduleScrollSpreadUpdate();
+      // New cards get their resting scroll state before the first paint, with transitions held
+      // off, so they don't show at full size first and then slide into place (a second motion).
+      const fresh = getSpreadTargets().filter(el => !el.classList.contains('motion-spread-item'));
+      fresh.forEach(el => el.classList.add('motion-spread-prime'));
+      if (scrollSpreadRafId !== null) { window.cancelAnimationFrame(scrollSpreadRafId); scrollSpreadRafId = null; }
+      updateScrollSpreadMotion();
+      if (fresh.length) {
+        void fresh[0].offsetWidth;
+        fresh.forEach(el => el.classList.remove('motion-spread-prime'));
+      }
     });
     observeTargets.forEach((node) => {
       observer.observe(node, { childList: true, subtree: false });
