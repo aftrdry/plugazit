@@ -1,0 +1,25 @@
+{
+ "key": "bfd-3-5",
+ "brand": "BFD",
+ "title": "BFD 3.5",
+ "updated": "2026-12-22",
+ "summary": "BFD의 3세대 어쿠스틱 드럼 스튜디오예요. 프리셋으로 바로 시작하고, 튜닝·댐핑·멀티 마이크 믹싱으로 원하는 드럼 소리를 깊게 다듬어요.",
+ "sections": [
+  {
+   "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "프리셋 탐색, 커스텀 키트 구성, 드럼별 리튜닝·댐핑, 멀티 마이크 내부 믹서.",
+    "Groove 섹션: 세션 드러머 연주, 패턴 편집·제작, 드럼 루디먼트로 파트 만들기.",
+    "BFD3 라이브러리는 Andrew Scheps, Rail Jon Rogut, John Emrich 등이 녹음했고 브러시·말렛 소리와 두 개 룸 녹음이 들어 있어요. 탐 공명과 심벌 스웰 모델링도 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/1-Instruments/64-Virtual-Instruments/848-BFD-3-5"
+  }
+ ],
+ "pdf": "/guides/pdf/bfd-3-5.pdf"
+}

@@ -1,0 +1,25 @@
+{
+ "key": "ssl-greatest-hits",
+ "brand": "Solid State Logic",
+ "title": "SSL Greatest Hits Bundle",
+ "updated": "2026-12-22",
+ "summary": "SSL 콘솔의 대표 플러그인 세 개를 묶은 번들이에요. Channel Strip 2, G3 MultiBusComp, FlexVerb가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "Channel Strip 2: SSL 9000K 채널 스트립. E/G 시리즈로 바꾸는 4밴드 EQ, 컴프레서와 게이트/익스팬더, 외부 사이드체인, 처리 순서 변경.",
+    "G3 MultiBusComp: 세 밴드를 따로 조절하는 SSL 글루 컴프레션과 밴드별 하모닉 드라이브.",
+    "FlexVerb: 초기·후기 반사를 나눈 알고리즘 리버브, 6밴드 EQ, 사이드체인 컴프레션."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/81-Bundles/39-Effects-Bundles/15730-SSL-Greatest-Hits-Bundle"
+  }
+ ],
+ "pdf": "/guides/pdf/ssl-greatest-hits.pdf"
+}

@@ -1,0 +1,32 @@
+{
+ "key": "melodyne-5-studio",
+ "brand": "Celemony",
+ "title": "Melodyne 5 Studio",
+ "updated": "2026-12-22",
+ "summary": "Melodyne의 모든 기능을 담은 최상위 에디션이에요. 보컬과 합창, 모든 종류의 악기와 샘플을 멀티트랙으로 편집해요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "DNA(Direct Note Access): 화음 속 개별 음까지 편집. 알고리즘: Melodic, Percussive, Universal, Polyphonic.",
+    "한 창에서 여러 트랙의 음표를 함께 편집하는 Multitrack Note Editing, 트랙을 넘나드는 매크로.",
+    "Sound Editor로 배음 색깔 조절, 음계·조율 체계·음률 편집."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Plugin Boutique에서 Melodyne Essential 시리얼과 업그레이드 시리얼을 함께 받아요. Essential 시리얼을 먼저 등록한 뒤 업그레이드 시리얼을 등록해야 해요(제품 페이지 기준).",
+    "VST3, AU, AAX, 단독 실행을 지원하고, ARA를 지원하는 DAW에서는 트랙 안에서 바로 편집할 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7684-Melodyne-5-Studio-Limited-Time-Offer"
+  }
+ ],
+ "pdf": "/guides/pdf/melodyne-5-studio.pdf"
+}

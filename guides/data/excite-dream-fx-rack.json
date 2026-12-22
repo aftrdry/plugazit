@@ -1,0 +1,25 @@
+{
+ "key": "excite-dream-fx-rack",
+ "brand": "Excite Audio",
+ "title": "Dream FX Rack",
+ "updated": "2026-12-22",
+ "summary": "Excite Audio의 대표 이펙트 플러그인이에요. 프리셋 하나로 바로 움직임과 개성을 더하고, 원하면 모듈·모듈레이터·멀티밴드로 깊게 파고들 수 있어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "프리셋 250개(10개 카테고리), 이펙트 모듈 25개, 모듈레이터 10개(직접 그리는 LFO, 스텝 시퀀서, 엔벨로프 팔로워, XY 패드).",
+    "4밴드 멀티밴드 분할(중첩 가능), Mid/Side·L/R 병렬 경로, XY 패드로 체인 간 모핑, 무제한 매크로.",
+    "서드파티 플러그인을 랙 안에 불러와 같은 모듈레이터로 조절할 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/2-Effects/53-Multi-Effect-/17614-Dream-FX-Rack"
+  }
+ ],
+ "pdf": "/guides/pdf/excite-dream-fx-rack.pdf"
+}

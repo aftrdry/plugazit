@@ -1,0 +1,32 @@
+{
+ "key": "melodyne-5-assistant",
+ "brand": "Celemony",
+ "title": "Melodyne 5 Assistant",
+ "updated": "2026-12-22",
+ "summary": "음높이, 타이밍, 비브라토, 프레이징, 포먼트, 다이내믹을 음표 단위로 다루는 Melodyne의 보컬 편집용 에디션이에요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "알고리즘: Melodic(치찰음 감지 포함), Percussive, Universal.",
+    "음정·타이밍 퀀타이즈·레벨링 매크로, 자동 코드 인식이 되는 Chord Track과 Chord Grid.",
+    "Fade Tool로 음표 단위 페이드, Leveling 매크로로 다이내믹 정리."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Plugin Boutique에서 Melodyne Essential 시리얼과 업그레이드 시리얼을 함께 받아요. Essential 시리얼을 먼저 등록한 뒤 업그레이드 시리얼을 등록해야 해요(제품 페이지 기준).",
+    "VST3, AU, AAX, 단독 실행을 지원하고, ARA를 지원하는 DAW에서는 트랙 안에서 바로 편집할 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/3-Studio-Tools/48-Audio-Editor/7687-Melodyne-5-Assistant-Limited-Time-Offer"
+  }
+ ],
+ "pdf": "/guides/pdf/melodyne-5-assistant.pdf"
+}

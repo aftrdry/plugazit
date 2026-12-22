@@ -1,0 +1,25 @@
+{
+ "key": "xln-rc-20-v2",
+ "brand": "XLN Audio",
+ "title": "RC-20 Retro Color v2",
+ "updated": "2026-12-22",
+ "summary": "빈티지 녹음 장비의 소리와 불완전함을 재현하는 XLN Audio의 이펙트예요. v2에서 Echo와 새 이펙트가 추가됐어요.",
+ "sections": [
+  {
+   "heading": "v2 새 기능 (Plugin Boutique 제품 페이지 기준)",
+   "items": [
+    "Echo: 피드백 루프 안에 Wobble, Distort, Digital, Space, Loss를 넣어 반복될수록 소리가 변해요. Grains로 피치·리버스 텍스처.",
+    "Loss 모드: MP3식 압축, 포먼트 시프트, 패킷 끊김, FFT Freeze, Blur.",
+    "새 디스토션(Tape, Classic Pre, Porta)과 Overload, 새 리버브 32종."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Plugin Boutique 제품 페이지",
+   "url": "https://www.pluginboutique.com/product/2-Effects/44-Saturation/18184-RC-20-Retro-Color-v2"
+  }
+ ],
+ "pdf": "/guides/pdf/xln-rc-20-v2.pdf"
+}
