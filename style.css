@@ -1733,3 +1733,45 @@ footer a:hover { text-decoration: underline; }
   .header-top-right .notif-bell { width: 15px; height: 15px; }
   .header-top-right .notif-count-badge { top: -6px; right: -7px; min-width: 13px; height: 13px; font-size: 9px; padding: 0 3px; }
 }
+
+/* =========================================================
+   Soft click motion: pages, popups and deal lists ease in over a short beat
+   instead of snapping in, so a click reads as a calm change.
+   ========================================================= */
+:root {
+  --soft-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes softEnter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes softOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes softOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes softModalIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes softModalOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+}
+
+.soft-enter { animation: softEnter 0.42s var(--soft-ease) both; }
+
+.modal-overlay.active { animation: softOverlayIn 0.26s ease-out both; }
+.modal-overlay.active > .modal-box { animation: softModalIn 0.36s var(--soft-ease) both; }
+.modal-overlay.is-closing {
+  display: flex;
+  pointer-events: none;
+  animation: softOverlayOut 0.2s ease-in both;
+}
+.modal-overlay.is-closing > .modal-box { animation: softModalOut 0.2s ease-in both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .soft-enter,
+  .modal-overlay.active,
+  .modal-overlay.active > .modal-box,
+  .modal-overlay.is-closing,
+  .modal-overlay.is-closing > .modal-box { animation: none !important; }
+  .modal-overlay.is-closing { display: none; }
+}

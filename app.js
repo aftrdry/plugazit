@@ -109,7 +109,6 @@ const I18N_DICT = {
     loginNoAccount: '아직 계정이 없으신가요?',
     navMyPage: '마이페이지',
     navLogout: '로그아웃',
-    heroSub: 'VST Plugin Deals & Producer Community',
     catAll: '전체',
     catMixing: '믹싱 / 마스터링',
     catSynth: '가상악기',
@@ -376,7 +375,6 @@ const I18N_DICT = {
     loginNoAccount: "Don't have an account?",
     navMyPage: 'My Page',
     navLogout: 'Log Out',
-    heroSub: 'VST Plugin Deals & Producer Community',
     catAll: 'All',
     catMixing: 'Mixing / Mastering',
     catSynth: 'Synths & Instruments',
@@ -643,7 +641,6 @@ const I18N_DICT = {
     loginNoAccount: 'アカウントをお持ちでない方',
     navMyPage: 'マイページ',
     navLogout: 'ログアウト',
-    heroSub: 'VST Plugin Deals & Producer Community',
     catAll: 'すべて',
     catMixing: 'ミックス / マスタリング',
     catSynth: 'シンセ / 音源',
@@ -910,7 +907,6 @@ const I18N_DICT = {
     loginNoAccount: '還沒有帳號嗎？',
     navMyPage: '個人中心',
     navLogout: '登出',
-    heroSub: 'VST Plugin Deals & Producer Community',
     catAll: '全部',
     catMixing: '混音 / 母帶',
     catSynth: '合成器 / 音源',
@@ -1335,9 +1331,6 @@ function applyLocaleStaticUI() {
     const key = el.getAttribute('data-i18n-placeholder');
     if (key) el.placeholder = t(key);
   });
-
-  const heroSub = document.getElementById('heroSubDescText');
-  if (heroSub) heroSub.textContent = t('heroSub');
 
   const allDealsChip = document.getElementById('btnMainCatAll');
   if (allDealsChip) allDealsChip.textContent = t('catAll');
@@ -2013,6 +2006,25 @@ function pushAppHistoryState(stateObj) {
   try { window.history.pushState(stateObj, '', window.location.pathname + dealQuery); } catch (e) {}
 }
 
+// Soft motion: a page, a popup or a fresh list fades in over a short beat instead of snapping in.
+const PAGE_VIEW_IDS = {
+  deals: 'dealsView', community: 'communityView', about: 'aboutView', admin: 'adminView',
+  mypage: 'myPageView', postWrite: 'postWriteView', postDetail: 'postDetailView'
+};
+const MODAL_CLOSE_MS = 200;
+
+function softEnter(el) {
+  if (!el) return;
+  el.classList.remove('soft-enter');
+  void el.offsetWidth; // restart the animation when the same view is entered again
+  el.classList.add('soft-enter');
+}
+document.addEventListener('animationend', (e) => {
+  if (e.animationName === 'softEnter' && e.target.classList) e.target.classList.remove('soft-enter');
+});
+
+function softEnterDeals() { softEnter(document.getElementById('dealsContainer')); }
+
 function showPage(page, skipHistory = false) {
   if (page === 'admin' && !isUserAdmin(currentUser)) {
     showPage('deals', true);
@@ -2026,6 +2038,7 @@ function showPage(page, skipHistory = false) {
   document.getElementById('myPageView').style.display = page === 'mypage' ? 'block' : 'none';
   document.getElementById('postWriteView').style.display = page === 'postWrite' ? 'block' : 'none';
   document.getElementById('postDetailView').style.display = page === 'postDetail' ? 'block' : 'none';
+  softEnter(document.getElementById(PAGE_VIEW_IDS[page]));
   document.getElementById('navDealsBtn').classList.toggle('active', page === 'deals');
   document.getElementById('navCommBtn').classList.toggle('active', page === 'community' || page === 'postWrite' || page === 'postDetail');
   document.getElementById('navAboutBtn').classList.toggle('active', page === 'about');
@@ -2049,6 +2062,8 @@ function showPage(page, skipHistory = false) {
 function openModal(id, skipHistory = false) {
   const modal = document.getElementById(id);
   if (!modal) return;
+  clearTimeout(modal._softCloseTimer);
+  modal.classList.remove('is-closing');
   modal.classList.add('active');
   if (!skipHistory) {
     pushAppHistoryState({ page: currentActivePage, postId: currentOpenPostId, modalId: id, dealId: currentOpenDealId });
@@ -2058,6 +2073,12 @@ function openModal(id, skipHistory = false) {
 function closeModal(id) {
   const modal = document.getElementById(id);
   if (!modal) return;
+  if (modal.classList.contains('active')) {
+    // Keep it painted for a short fade-out; 'active' goes at once, so every check on open popups stays as before.
+    modal.classList.add('is-closing');
+    clearTimeout(modal._softCloseTimer);
+    modal._softCloseTimer = setTimeout(() => modal.classList.remove('is-closing'), MODAL_CLOSE_MS);
+  }
   modal.classList.remove('active');
   if (id === 'dealDetailModal') {
     currentOpenDealId = null;
@@ -2895,6 +2916,7 @@ function setBrowseMode(mode) {
   if (currentMainCat !== 'saved') currentMainCat = 'all';
   logSiteEvent('category_view', { category: `mode:${currentBrowseMode}` });
   renderDeals();
+  softEnterDeals();
 }
 
 function setMainCategory(cat, el) {
@@ -2910,6 +2932,7 @@ function setMainCategory(cat, el) {
   currentShelf = '';
   logSiteEvent('category_view', { category: cat });
   renderDeals();
+  softEnterDeals();
 }
 
 function setAisle(aisle) {
@@ -2917,12 +2940,14 @@ function setAisle(aisle) {
   currentShelf = '';
   if (currentAisle) logSiteEvent('category_view', { category: `${currentMainCat}/${currentAisle}` });
   renderDeals();
+  softEnterDeals();
 }
 
 function setShelf(shelf) {
   currentShelf = shelf || '';
   if (currentShelf) logSiteEvent('category_view', { category: `${currentMainCat}/${currentAisle}/${currentShelf}` });
   renderDeals();
+  softEnterDeals();
 }
 
 // Brand view: a brand, then optionally one "floor › aisle" of it.
@@ -2933,6 +2958,7 @@ function setBrand(brand) {
   currentShelf = '';
   if (currentBrand) logSiteEvent('category_view', { category: `brand:${currentBrand}` });
   renderDeals();
+  softEnterDeals();
 }
 
 function setBrandAisle(floor, aisle) {
@@ -2940,6 +2966,7 @@ function setBrandAisle(floor, aisle) {
   currentAisle = aisle || '';
   currentShelf = '';
   renderDeals();
+  softEnterDeals();
 }
 
 function toggleBrandList() {
@@ -2950,6 +2977,7 @@ function toggleBrandList() {
 function toggleFreeOnly() {
   freeOnly = !freeOnly;
   renderDeals();
+  softEnterDeals();
 }
 
 function renderCategoryBars() {
@@ -3197,6 +3225,7 @@ function goToDealPage(page) {
   if (!Number.isFinite(next)) return;
   currentDealPage = next;
   renderDeals();
+  softEnterDeals();
   const anchor = document.querySelector('#dealsView .filter-control-bar') || document.getElementById('dealsContainer');
   if (anchor && typeof anchor.scrollIntoView === 'function') {
     anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
