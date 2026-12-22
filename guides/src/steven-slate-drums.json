@@ -1,0 +1,31 @@
+{
+ "brand": "Steven Slate Drums",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "ssd-5-5-free",
+   "ids": [
+    424
+   ],
+   "title": "SSD 5.5 Free",
+   "summary": "Steven Slate Drums 5.5의 무료 버전이에요. 기한 없이 쓸 수 있는 정식 기능 데모에 Deluxe 2 키트와 믹스용으로 다듬은 스네어를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Deluxe 2 키트, Slate의 'mix-ready' 프로세싱 스네어.",
+      "키트 프리셋 3종: Deluxe 2 Free, Hugo, Dry n' Tight.",
+      "제품 페이지에 별도 매뉴얼 링크는 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Steven Slate Drums 제품 페이지",
+     "url": "https://stevenslatedrums.com/ssd5/free"
+    }
+   ]
+  }
+ ]
+}

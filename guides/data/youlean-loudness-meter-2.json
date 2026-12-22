@@ -1,0 +1,33 @@
+{
+ "key": "youlean-loudness-meter-2",
+ "brand": "Youlean",
+ "title": "Youlean Loudness Meter 2",
+ "updated": "2026-12-22",
+ "summary": "오디오의 실제 체감 음량(LUFS)을 재서 방송이나 스트리밍 기준에 맞추도록 돕는 무료 라우드니스 미터예요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "앱과 VST2, VST3, AU, AAX로 제공돼요(Windows, macOS).",
+    "ITU-R BS.1770-4, EBU R128, ATSC A/85 등 방송 기준 프리셋과 Spotify, YouTube, Apple Music 등 스트리밍용 프리셋.",
+    "ITU-R BS.1770 요구사항을 충족하고 BS.2217 시험 자료로 검증했다고 안내해요.",
+    "제품 페이지에는 PRO 버전의 기능(다이내믹 레인지 분석, 파일 분석, PDF·PNG·SVG 내보내기 등)도 함께 소개돼 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Youlean Loudness Meter 문서",
+   "url": "https://docs.youlean.co/youlean-loudness-meter/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Youlean 제품 페이지",
+   "url": "https://youlean.co/youlean-loudness-meter/"
+  }
+ ],
+ "pdf": "/guides/pdf/youlean-loudness-meter-2.pdf"
+}

@@ -1,0 +1,50 @@
+{
+ "brand": "TONE3000",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "tone3000",
+   "ids": [
+    268
+   ],
+   "title": "TONE3000 NAM Profiles & IR Library",
+   "summary": "앰프, 페달, 아웃보드, 풀 리그의 디지털 모델과 IR을 공유하는 최대 규모 커뮤니티예요. NAM 기반이고 내려받기와 공유가 모두 무료예요.",
+   "sections": [
+    {
+     "heading": "구성 (공식 페이지 기준)",
+     "items": [
+      "수십만 개의 앰프·페달·리그·시그널 체인 모델을 NAM이나 IR을 지원하는 플러그인, 페달, 앰프에서 써요.",
+      "클라우드 GPU로 내 장비의 톤 모델을 학습시켜 만들 수 있어요(복잡한 설정 불필요).",
+      "미리 듣기 플레이어로 여러 DI와 IR에 걸어 들어 볼 수 있어요."
+     ]
+    },
+    {
+     "heading": "가이드 안내",
+     "items": [
+      "공식 가이드: 시작하기, NAM으로 장비 캡처(dry/wet, sweep 방식), 스피커 캐비닛·이펙트·공간 IR 캡처."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "TONE3000 가이드: 시작하기",
+     "url": "https://www.tone3000.com/guides/get-started-with-tone3000",
+     "lang": "en",
+     "format": "web"
+    },
+    {
+     "label": "TONE3000 가이드 모음",
+     "url": "https://www.tone3000.com/guides",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "TONE3000 소개 페이지",
+     "url": "https://www.tone3000.com/about"
+    }
+   ]
+  }
+ ]
+}

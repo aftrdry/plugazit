@@ -1,0 +1,26 @@
+{
+ "key": "decent-sampler",
+ "brand": "Decent Samples",
+ "title": "Decent Sampler",
+ "updated": "2026-12-22",
+ "summary": "DecentSampler 형식의 샘플 라이브러리를 재생하는 무료 샘플 플레이어 플러그인이에요. 무료 라이브러리가 많아 입문용으로 좋아요.",
+ "sections": [
+  {
+   "heading": "사양 (제품 페이지 기준)",
+   "items": [
+    "Mac(Intel·Apple Silicon): VST, VST3, AU, AAX, CLAP, 단독 실행. macOS 10.15 이상.",
+    "Windows 7 SP1 이상: VST, VST3, AAX, CLAP, 단독 실행. Linux(x64·ARM64): VST, VST3, CLAP, 단독 실행.",
+    "iPhone·iPad 앱과 AUv3 플러그인도 있어요.",
+    "Auto Sampler로 벨로시티나 모드휠 위치별로 소리를 녹음해 악기를 만들 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Decent Samples 제품 페이지",
+   "url": "https://www.decentsamples.com/product/decent-sampler-plugin/"
+  }
+ ],
+ "pdf": "/guides/pdf/decent-sampler.pdf"
+}

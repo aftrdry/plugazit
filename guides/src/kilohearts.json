@@ -1,0 +1,49 @@
+{
+ "brand": "Kilohearts",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "kilohearts-essentials",
+   "ids": [
+    95
+   ],
+   "title": "Kilohearts Essentials",
+   "summary": "Kilohearts의 무료 이펙트 모음이에요. DAW에서 일반 플러그인으로 쓰거나, Kilohearts Snapin 호스트에 스냅인으로 불러 조합할 수 있어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "여러 기본 이펙트가 들어 있고, 새 플러그인이 추가되면 추가 비용 없이 계정에 라이선스가 더해져요.",
+      "Kilohearts의 Snapin 호스트 플러그인이 있으면 이 이펙트들을 바로 묶고 모듈레이션할 수 있어요."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "공식 문서 사이트에 스냅인별 설명과 시스템 요구사항이 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Kilohearts Snapins 문서",
+     "url": "https://kilohearts.com/docs/snapins",
+     "lang": "en",
+     "format": "web"
+    },
+    {
+     "label": "Kilohearts 시스템 요구사항",
+     "url": "https://kilohearts.com/docs/system_requirements",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Kilohearts 제품 페이지",
+     "url": "https://kilohearts.com/products/kilohearts_essentials"
+    }
+   ]
+  }
+ ]
+}

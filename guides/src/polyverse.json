@@ -1,0 +1,33 @@
+{
+ "brand": "Polyverse Music",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "polyverse-wider",
+   "ids": [
+    101
+   ],
+   "title": "Wider",
+   "summary": "모노 신호를 넓은 스테레오처럼 들리게 하는 Polyverse의 무료 스테레오 와이드너예요. 다시 모노로 합쳐도 위상 문제가 생기지 않아요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "모노 신호의 스테레오 이미지를 최대 200%까지 넓혀요.",
+      "모노 호환성을 그대로 유지해요.",
+      "저음역은 효과에서 제외할 수 있어요.",
+      "형식: VST2, VST3, AU, AAX. Windows 64비트, OS X 10.9 이상 64비트.",
+      "제품 페이지에 별도 매뉴얼 링크는 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Polyverse 제품 페이지",
+     "url": "https://polyversemusic.com/products/wider/"
+    }
+   ]
+  }
+ ]
+}

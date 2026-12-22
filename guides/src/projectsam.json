@@ -1,0 +1,88 @@
+{
+ "brand": "ProjectSAM",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "projectsam-free-orchestra",
+   "ids": [
+    418
+   ],
+   "title": "The Free Orchestra",
+   "summary": "ProjectSAM 오케스트라 카탈로그에서 뽑은 무료 시네마틱 라이브러리예요. 현악 스타카토, 영웅적인 호른, 합창, 디스토피아 드론 등 14개 악기를 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "라이브러리 용량 1.8GB, Kontakt 6.6, 무료 Kontakt Player에서 동작해요.",
+      "악기 14개, 콘서트홀 녹음."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "ProjectSAM 제품 페이지",
+     "url": "https://projectsam.com/libraries/the-free-orchestra"
+    }
+   ]
+  },
+  {
+   "key": "projectsam-free-orchestra-2",
+   "ids": [
+    419
+   ],
+   "title": "The Free Orchestra 2",
+   "summary": "The Free Orchestra의 후속 무료 라이브러리예요. 술 타스토 현악, 레가토 금관, 투티 크레센도, 오케스트라 타악기 등 12개 악기를 더 담았어요.",
+   "sections": [
+    {
+     "heading": "사양 (제품 페이지 기준)",
+     "items": [
+      "라이브러리 용량 8.6GB, Kontakt 6.6, 무료 Kontakt Player에서 동작해요.",
+      "악기 12개, 콘서트홀 녹음."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "ProjectSAM 제품 페이지",
+     "url": "https://projectsam.com/libraries/the-free-orchestra-2"
+    }
+   ]
+  },
+  {
+   "key": "projectsam-lineage-percussion-free",
+   "ids": [
+    420
+   ],
+   "title": "Lineage Percussion Free",
+   "summary": "ProjectSAM의 오케스트라 타악 라이브러리 Lineage Percussion의 무료 에디션이에요. 베이스 드럼, 스네어, 심벌, 팀파니 등을 세밀하게 녹음했어요.",
+   "sections": [
+    {
+     "heading": "Free 에디션 사양 (제품 페이지 비교표 기준)",
+     "items": [
+      "악기 10개, 아티큘레이션 13개, 마이크 3+1, 가상 스테이지, 키트 빌더, 용량 4.7GB.",
+      "Adaptive Sync: 템포가 여러 번 바뀌어도 롤이 프로젝트에 맞춰져요.",
+      "상위 에디션: Core(악기 45개), Pro(악기 70개, 아티큘레이션 300개)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "ProjectSAM 제품 페이지",
+     "url": "https://projectsam.com/libraries/lineage-percussion-free"
+    }
+   ]
+  }
+ ],
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "ProjectSAM 무료 라이브러리는 Native Instruments Kontakt 기반이고, NI 하드웨어(NKS)로 악기 탐색과 파라미터 조절을 할 수 있어요(제품 페이지 기준).",
+    "크레센도, 롤, 라이저를 프로젝트 템포에 맞춰 주는 기능이 있어요."
+   ]
+  }
+ }
+}

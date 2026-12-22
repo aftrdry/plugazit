@@ -1,0 +1,38 @@
+{
+ "key": "valhalla-freq-echo",
+ "brand": "Valhalla DSP",
+ "title": "Valhalla Freq Echo",
+ "updated": "2026-12-22",
+ "summary": "Bode 방식 주파수 시프터와 아날로그 에코 에뮬레이션을 합친 Valhalla의 무료 플러그인이에요. 덥이나 사이키델릭한 효과에 잘 어울려요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "은은한 코러스·더블링부터 바버폴 페이징·플랜징, 끝없이 오르내리는 글리산도와 폭주하는 에코까지 만들어요.",
+    "Intel과 Apple Silicon 네이티브 Mac 빌드, 서명된 Windows 설치 파일."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Valhalla 플러그인은 '스스로 설명하는' 방식이라 컨트롤 위에 마우스를 올리면 왼쪽 아래에 설명이 나와요(제품 페이지 기준).",
+    "형식: 64비트 VST2.4, VST3, AAX, AU. Intel과 Apple Silicon Mac을 네이티브로 지원해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Valhalla DSP 문서 모음",
+   "url": "https://valhalladsp.com/category/learn/documentation-learn/",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Valhalla DSP 제품 페이지",
+   "url": "https://valhalladsp.com/shop/delay/valhalla-freq-echo/"
+  }
+ ],
+ "pdf": "/guides/pdf/valhalla-freq-echo.pdf"
+}

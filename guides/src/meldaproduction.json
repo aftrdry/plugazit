@@ -1,0 +1,43 @@
+{
+ "brand": "MeldaProduction",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "melda-mfreefxbundle",
+   "ids": [
+    269
+   ],
+   "title": "MFreeFXBundle",
+   "summary": "MeldaProduction의 무료 이펙트 묶음이에요. 분석기, EQ·필터, 컴프레서, 리버브, 딜레이, 모듈레이션, 유틸리티까지 믹싱에 필요한 도구를 폭넓게 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "예: 사이드체인 음량 맞춤, 스펙트럼 분석기, 오토 패너, 자동 보컬 튜닝, 최대 120dB/oct 필터, 알고리즘·컨볼루션 리버브, 딜레이, 플랜저, 페이저, 라우드니스 미터, 오실로스코프, 스테레오 분석기, 트레몰로 등.",
+      "유료 라이선스를 사면 크기·스타일 변경, 소노그램, 프리셋 관리, 업샘플링을 쓸 수 있고 화면 아래 안내 상자가 사라져요."
+     ]
+    },
+    {
+     "heading": "매뉴얼 안내",
+     "items": [
+      "플러그인마다 공식 문서가 MeldaProduction 문서 페이지에 정리돼 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "MeldaProduction 문서",
+     "url": "https://www.meldaproduction.com/documentation/",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "MeldaProduction 제품 페이지",
+     "url": "https://www.meldaproduction.com/MFreeFXBundle"
+    }
+   ]
+  }
+ ]
+}
