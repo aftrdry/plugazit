@@ -57,6 +57,17 @@ eq('EchoBoy -> effects, delay', at('EchoBoy', 'Soundtoys', 'Mixing & Mastering')
 eq('SuperPlate -> effects, reverb', at('SuperPlate', 'Soundtoys', 'Mixing & Mastering'), 'fx/reverb');
 eq('Melodyne -> pitch correction', at('Melodyne 5 Studio', 'Celemony', 'Effects & FX'), 'fx/vocal');
 eq('bx_crispytuner -> pitch correction', at('bx_crispytuner', 'Brainworx', 'Effects & FX'), 'fx/vocal');
+// 2026-12-22 full catalog review: products that fell through to the "Mixing > EQ" fallback or a wrong keyword
+eq('bx_opto is a compressor, not an EQ', at('bx_opto', 'Brainworx', 'Mixing & Mastering'), 'mixing/dynamics');
+eq('bx_limiter / bx_XL -> comp & limiter', [at('bx_limiter', 'Brainworx', 'Mixing & Mastering'), at('bx_XL V3', 'Brainworx', 'Mixing & Mastering')], ['mixing/dynamics', 'mixing/dynamics']);
+eq('bx_rooMS -> reverb', at('bx_rooMS', 'Brainworx', 'Mixing & Mastering'), 'fx/reverb');
+eq('bx_megasingle / bx_rockrack / bx_bassdude -> guitar amps', ['bx_megasingle', 'bx_rockrack V3', 'bx_bassdude'].map(t => at(t, 'Brainworx', 'Effects & FX')), ['fx/amp', 'fx/amp', 'fx/amp']);
+eq('bx_oberhausen is a synth', at('bx_oberhausen', 'Brainworx', 'Mixing & Mastering'), 'instruments/synth');
+eq('bx_meter -> meters', at('bx_meter', 'Brainworx', 'Effects & FX'), 'mixing/utility');
+eq('Claire / Noire / Una Corda are pianos', ['Claire', 'Noire', 'Una Corda'].map(t => at(t, 'Native Instruments', 'Synths & Instruments')), ['instruments/keys/piano', 'instruments/keys/piano', 'instruments/keys/piano']);
+eq("UAD Dream '65 Reverb Amplifier is a guitar amp", at("UAD Dream '65 Reverb Amplifier", 'Universal Audio', 'Mixing & Mastering'), 'fx/amp');
+eq('Avalon VT-737 Tube Channel Strip -> channel strip', at('Avalon VT-737 Tube Channel Strip', 'Universal Audio', 'Mixing & Mastering'), 'mixing/channel');
+eq('8Dioboe -> woodwinds', at('8Dioboe', '8Dio', 'Synths & Instruments'), 'instruments/orchestra/woodwinds');
 eq('Hitmaker SDX -> drum expansions', at('Hitmaker SDX', 'Toontrack', 'Sample Packs & Presets'), 'content/drum-exp');
 
 // --- free items sit on the same shelf as paid ones

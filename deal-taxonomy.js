@@ -39,7 +39,7 @@
     // samples / presets / IRs / amp profiles (not plugins)
     [/\b(nam\s+(?:profile|capture|model)s?|neural\s+amp\s+modeler\s+(?:profile|capture)s?|tone3000\s+(?:tone|profile)s?|impulse\s+responses?|cab(?:inet)?\s+irs?|\birs?\s+pack|tonex\s+(?:tone|capture)s?)\b/i, 'samples', 'IR / Amp Profiles'],
     // amp sims & guitar FX
-    [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra)\b/i, 'fx', 'Amp Sim/Guitar FX'],
+    [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra|reverb\s+amplifier|dream\s*'?\s*65)\b/i, 'fx', 'Amp Sim/Guitar FX'],
     // pitch / vocal
     [/\b(melodyne|auto-?tune|waves\s*tune|vocal\s*tune|topline\s+vocal|little\s*alterboy|alterboy|vocalsynth|harmony|harmonizer|formant|nectar|vocal\s*rider|clarity\s*vx|soothe\s*vox|cla\s*vocals|silk\s*vocal|bx_crispytuner|crispytuner|pitch\s*correct\w*)\b/i, 'fx', 'Pitch/Vocal'],
     // tape machines ("Ampex ATR-102 Mastering Tape Recorder" is a tape plugin, not a mastering chain)
@@ -54,6 +54,8 @@
     [/\b(mix\s*tape\s*(?:pro)?|effect\s*rack|fx\s*bundle|effects\s*bundle)\b/i, 'fx', 'Modulation'],
     // "Tube Compressor", "Vari-Mu Compressor": a compressor, even though "tube" also means saturation
     [/\b(?:tube|valve|vari-?mu|opto)\s+(?:compress\w*|limit\w*)/i, 'mixing', 'Compressor/Limiter'],
+    // "Tube Channel Strip": a channel strip, even though "tube" also means saturation
+    [/\bchannel\s*strips?\b/i, 'mixing', 'Channel Strip/Console'],
     // saturation / tape
     [/\b(saturat\w*|tape|decapitator|devil-?loc|radiator|distort\w*|warmth|tube|fuzz|overdrive|bit\s*crush\w*|rc-?20|retro\s*color|saturn|trash|heat|ampex|studer|j37|kramer|drum\s*butter|db-?30|bx_saturator|taupe|gainstation|clipper)\b/i, 'mixing', 'Saturation/Tape'],
     // reverb / delay
@@ -80,6 +82,39 @@
   // Product lines whose names say nothing on their own ("ASH 2", "SALT 2"), by brand.
   // Tested on the title only, before the generic rules. Source: each product's store page title.
   var BRAND_LINE_RULES = [
+    {
+      // Brainworx "bx_" names: the underscore hides the keyword from \b rules ("bx_opto" is a compressor,
+      // not an EQ). Source: each product's Plugin Alliance page (checked 2026-12-22).
+      brand: /\bbrainworx\b|plugin-alliance\.com\/products\/bx_/i,
+      rules: [
+        [/^bx_(?:opto|townhouse)\b/i, 'mixing', 'Compressor/Limiter'],     // optical compressor / buss compressor
+        [/^bx_(?:limiter|xl)\b/i, 'mixing', 'Compressor/Limiter'],         // limiter / M/S mastering limiter
+        [/^bx_(?:digital|hybrid|2098|paneq|cleansweep)\b/i, 'mixing', 'EQ'], // EQs and the HP/LP filter
+        [/^bx_clipper\b/i, 'mixing', 'Saturation/Tape'],                   // clippers sit with saturation (rule above)
+        [/^bx_shredspread\b/i, 'mixing', 'Mastering Chain'],               // stereo width tool, next to Wider / MSED
+        [/^bx_meter\b/i, 'fx', 'Utility/Analyzer'],
+        [/^bx_rooms\b/i, 'mixing', 'Reverb/Delay'],                        // room reverb
+        [/^bx_(?:megasingle|megadual|rockrack|bassdude|ampeg|amp|tuner)\b/i, 'fx', 'Amp Sim/Guitar FX'], // amp & cab sims
+        [/^bx_(?:subsynth|subfilter)\b/i, 'fx', 'Modulation'],             // subharmonic synth / filter effects
+        [/^bx_oberhausen\b/i, 'synth', 'Analog/Synth']                     // polysynth
+      ]
+    },
+    {
+      // Native Instruments products whose names carry no category word (official product pages, 2026-12-22)
+      brand: /\bnative\s*instruments\b|native-instruments\.com/i,
+      rules: [
+        [/^(?:claire|noire|una\s+corda)\b/i, 'synth', 'Keys/Piano'],      // Fazioli F308 / felt / one-string pianos
+        [/^alicia'?s\s+electric\s+keys\b/i, 'synth', 'Keys/Piano'],
+        [/^molekular\b/i, 'fx', 'Modulation'],                              // modular multi-effect
+        [/^community\s+drive\b/i, 'samples', 'Sample Packs']               // "Free Multi-Genre Sound Pack"
+      ]
+    },
+    {
+      brand: /\bheavyocity\b/i,
+      rules: [
+        [/^microfx\b/i, 'fx', 'Modulation']                                 // creative effects collection
+      ]
+    },
     {
       brand: /\bacustica\b/i,
       rules: [
@@ -496,12 +531,16 @@
 
   // Effect and instrument bundles: a bundle of effects is its own floor (a shop's bundle corner);
   // a bundle of one kind of instrument ("Epic Symphony Bundle") stays on that instrument's shelf.
-  var BUNDLE_RX = /\b(bundle|pick\s*\d+x?|greatest\s+hits|soundtoys\s*\d+|komplete\s+start)\b/i;
+  var BUNDLE_RX = /\b(\w*bundle|pick\s*\d+x?|greatest\s+hits|soundtoys\s*\d+|komplete\s+start)\b/i;
 
   // Instrument rules that win over the older sub-category (it filed BFD 3.5 and Yangqin under synths).
   var INSTRUMENT_RULES = [
     [/\b(expansions?)\b/i, 'content', 'synth-presets', ''],
-    [/\b(kora|yangqin|cimbalom|dulcimer|santoor|ondes|erhu|koto|sitar|duduk|shakuhachi|guzheng|oud|bouzouki|fables|lores|folk|ethnic\s+(?:instruments?|strings|winds))\b/i, 'instruments', 'vocal-world', 'world'],
+    [/\b(edm|8dm)\b/i, 'instruments', 'synth', ''],                       // 8Dio EDM synth/kit instruments
+    [/\b(8dioboe|oboes?|clarinets?|bassoons?|flutes?)\b/i, 'instruments', 'orchestra', 'woodwinds'],
+    [/\b(aluphone|marimba|vibraphone|xylophone)\b/i, 'instruments', 'orchestra', 'percussion'],
+    [/\b(session\s+horns)\b/i, 'instruments', 'orchestra', 'brass'],
+    [/\b(kora|yangqin|cimbalom|dulcimer|santoor|ondes|erhu|koto|sitar|duduks?|didgeridoo|berimbau|shakuhachi|guzheng|oud|bouzouki|fables|lores|folk|ethnic\s+(?:instruments?|strings|winds))\b/i, 'instruments', 'vocal-world', 'world'],
     [/\b(ondioline|clavinet|clav\b|harpsichord|celesta|mellotron|theremin)\b/i, 'instruments', 'keys', 'other-keys'],
     [/\b(ethnic\s+drum|batucada|taiko|djembe|tabla|world\s+percussion)\b/i, 'instruments', 'drums', 'world'],
     [/\b(dm-?\d{2,3}|drum\s*machine|beat\s*machine|beatmaker|dandy|808|909|electronic\s+drums?)\b/i, 'instruments', 'drums', 'electronic'],
@@ -518,7 +557,7 @@
 
   function keysShelf(text) {
     if (/\b(organ|b-?3|hammond|tonewheel)\b/i.test(text)) return organShelf(text);
-    if (/\b(rhodes|wurli\w*|electra|e-?piano|electric\s+piano|suitcase|stage\s+piano|vintage\s+keyboard|dx\s*e?p)\b/i.test(text)) return 'epiano';
+    if (/\b(rhodes|wurli\w*|electra|e-?piano|electric\s+(?:piano|keys)|suitcase|stage\s+piano|vintage\s+keyboard|dx\s*e?p)\b/i.test(text)) return 'epiano';
     if (/\b(clav\w*|harpsichord|celesta|mellotron|ondioline)\b/i.test(text)) return 'other-keys';
     return 'piano';
   }
@@ -581,7 +620,7 @@
       if (sub === 'Channel Strip/Console') return ['mixing', 'channel', ''];
       if (sub === 'Saturation/Tape') return ['mixing', 'saturation', ''];
       if (sub === 'Reverb/Delay') {
-        return ['fx', 'space', /\b(reverb|verb|plate|superplate|room|chamber|hall|sound\s+city|sunset\s+sound)\b/i.test(head) ? 'reverb' : 'delay'];
+        return ['fx', 'space', /\b(reverb|verb|plate|superplate|rooms?|chamber|hall|sound\s+city|sunset\s+sound)\b/i.test(head) ? 'reverb' : 'delay'];
       }
       return ['mixing', 'mastering', 'suite'];
     }
@@ -614,8 +653,9 @@
     [/\b(mid-?side|msed|imager|stereo\s+(?:imag\w*|widen\w*)|wider)\b/i, ['mixing', 'mastering', 'stereo']],
     [/\b(dynamic\s+eq\w*|dynamic\s+equali[sz]er|tdr\s+nova|nova\b|de-?ess\w*)\b/i, ['mixing', 'eq', 'dynamic']],
     [/\b(slick\s*eq)\b/i, ['mixing', 'eq', 'digital']],
+    [/\b(subfilter)\b/i, ['fx', 'modulation', 'filter']],
     [/\b(mastering\s+compressor|kotelnikov)\b/i, ['mixing', 'dynamics', 'compressor']],
-    [/\b(punish|effect\s*rack|essentials|community\s+drive)\b/i, ['fx', 'creative', 'multi']]
+    [/\b(punish|effect\s*rack|essentials|microfx|molekular)\b/i, ['fx', 'creative', 'multi']]
   ];
 
   /**
@@ -627,7 +667,8 @@
     var o = input || {};
     var c = classifyDeal(o);
     var title = norm(o.title);
-    var head = (title + ' ' + norm(o.brand)).toLowerCase();
+    // "bx_rooMS" -> "bx rooms": underscores would hide shelf words from the \b rules below
+    var head = (title + ' ' + norm(o.brand)).toLowerCase().replace(/_/g, ' ');
     var cat = c.paidCat;
     var sub = c.paidSub;
     var p = null;
