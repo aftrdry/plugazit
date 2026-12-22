@@ -3588,11 +3588,13 @@ function openDealDetailModal(id, skipHistory = false) {
       ${seasonalityBlockHtml}
     </div>
 
+    <div id="dealGuideSlot"></div>
     ${crossStoreCompareHtml}
     ${youtubeLinkCardHtml}
     <div id="dealRelatedPostsSlot"></div>
   `;
   openModal('dealDetailModal', skipHistory);
+  renderDealGuideCard(deal);
   renderDealRelatedPosts(deal);
 }
 
@@ -4223,6 +4225,18 @@ function buildPostRelatedDealHtml(pluginTag) {
 }
 
 // Deal popup: posts tagged with this deal, added below the existing popup content once they load.
+// Korean guide + official manual links (product-guides.js). The card appears once its data loads.
+function renderDealGuideCard(deal) {
+  if (!window.PlugAzitGuides) return;
+  const dealId = String(deal.id);
+  window.PlugAzitGuides.renderDealGuide(deal, {
+    slotId: 'dealGuideSlot',
+    lang: currentLocale,
+    esc: escapeHtml,
+    isCurrent: () => String(currentOpenDealId) === dealId
+  });
+}
+
 async function renderDealRelatedPosts(deal) {
   const slot = document.getElementById('dealRelatedPostsSlot');
   if (!slot || !supabaseClient) return;
