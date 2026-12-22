@@ -1,0 +1,43 @@
+{
+ "key": "ua-manley-voxbox",
+ "brand": "Universal Audio",
+ "title": "Manley VOXBOX Channel Strip",
+ "updated": "2026-12-22",
+ "summary": "보컬 전용으로 설계된 Manley VOXBOX를 모델링했어요. 진공관 프리앰프, 광학 컴프레서, Pultec 방식 패시브 EQ, 디에서·리미터를 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "플러그인 이름: UADx는 Manley VOXBOX Channel Strip, UAD-2는 Manley VOXBOX.",
+    "컴프레서를 프리앰프 앞에 둘 수 있고, Apollo에서는 진공관 프리앰프를 통과해 녹음할 수 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Manley VOXBOX Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/17790028958228-Manley-VOXBOX-Channel-Strip-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/manley-voxbox"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-manley-voxbox.pdf"
+}

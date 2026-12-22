@@ -1,0 +1,49 @@
+{
+ "key": "ua-waterfall-b3",
+ "brand": "Universal Audio",
+ "title": "Waterfall B3 Organ",
+ "updated": "2026-12-22",
+ "summary": "1958년형 톤휠 오르간(Hammond B3)과 1974년형 Leslie 147 로터리 스피커를 모델링한 오르간 악기예요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "뷰: Organ(드로바, 비브라토·코러스), Rotary, Settings.",
+    "스프링 리버브와 빈티지 마이크 배치 포함."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "빠른 시작, 프리셋 탐색·저장, 드로바 설명."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Waterfall B3 Organ Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/4421163858836-Waterfall-B3-Organ-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/waterfall-b3"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-waterfall-b3.pdf"
+}

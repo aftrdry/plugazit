@@ -1,0 +1,44 @@
+{
+ "key": "ua-dream-65",
+ "brand": "Universal Audio",
+ "title": "UAD Dream '65 Reverb Amplifier",
+ "updated": "2026-12-22",
+ "summary": "1965년형 리버브 앰프를 모델링한 기타 앰프 플러그인이에요. 맑은 클린, 진공관 브레이크업, 스프링 리버브와 비브라토를 담았어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "UAFX 페달을 바탕으로 만들었어요.",
+    "Apollo·Volt의 Hi-Z 입력에 연결하고 프리앰프 게인을 최소로 두면 원본 앰프와 같은 반응을 내도록 맞춰져 있어요.",
+    "컨트롤: Bright·Normal 채널, Volume, Treble, Bass, Reverb, 비브라토 Speed·Intensity, 스피커 캐비닛, Mods."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Dream '65 Reverb Amp Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/30847237412500-Dream-65-Reverb-Amp-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/dream-65-reverb"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-dream-65.pdf"
+}

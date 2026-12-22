@@ -1,0 +1,50 @@
+{
+ "key": "ua-neve-1073",
+ "brand": "Universal Audio",
+ "title": "Neve 1073 Preamp & EQ Collection",
+ "updated": "2026-12-22",
+ "summary": "1970년에 나온 클래스 A 프리앰프·EQ Neve 1073을 엔드투엔드로 모델링한 플러그인이에요. 원본 하드웨어의 10가지 클리핑 지점까지 재현했어요.",
+ "sections": [
+  {
+   "heading": "구성 (공식 매뉴얼 기준)",
+   "items": [
+    "플러그인 이름: UADx(Native)는 Neve 1073 Preamp and EQ, UAD-2(DSP)는 Neve 1073.",
+    "UAD-2용 Legacy 1073 EQ와 1073SE EQ가 함께 들어 있어요.",
+    "Unison: Apollo 인터페이스에서 실제 프리앰프처럼 입력 임피던스와 게인 단계를 맞춰 '통과해서' 녹음할 수 있어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "Input, Line·Mic Gain, Mic 임피던스(LO/HI), Pad, High·Mid·Low 밴드 EQ, 아티스트 프리셋."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "UA Connect 앱으로 내려받고 인증한 뒤 DAW에서 열어요.",
+    "UADx(Native) 플러그인은 컴퓨터 CPU로 돌아가고, UAD-2(DSP) 플러그인은 Apollo 인터페이스나 UAD-2 가속기에서 돌아가요. 두 버전의 플러그인 이름이 다를 수 있어요.",
+    "공식 매뉴얼은 PDF가 아니라 UA 지원 센터의 웹 문서로 제공돼요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Neve 1073 Preamp & EQ Manual (웹)",
+   "url": "https://help.uaudio.com/hc/en-us/articles/4419497223188-Neve-1073-Preamp-EQ-Manual",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Universal Audio 제품 페이지",
+   "url": "https://www.uaudio.com/products/neve-1073-collection"
+  },
+  {
+   "label": "UA 지원 센터: 제품 매뉴얼",
+   "url": "https://help.uaudio.com/hc/en-us/categories/12261923971860-Product-Manuals"
+  }
+ ],
+ "pdf": "/guides/pdf/ua-neve-1073.pdf"
+}
