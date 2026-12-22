@@ -1,0 +1,39 @@
+{
+ "key": "acustica-cream-3",
+ "brand": "Acustica Audio",
+ "title": "CREAM 3",
+ "updated": "2026-12-22",
+ "summary": "프리앰프, EQ, 컴프레서를 하나로 묶은 Acustica의 브리티시 채널 스트립이에요. 50년대 말~70년대 초 영국 하드웨어에서 영감을 받았어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "NOVA 기반 프리앰프 계열 4종, 클래식 브리티시 EQ, 빈티지풍 컴프레션.",
+    "NOVA GPU(베타): 처리 일부를 그래픽 카드로 넘겨요(Windows, Apple Silicon Mac). 쓰려면 NOVA GPU 매뉴얼의 설정을 따라야 해요.",
+    "형식: VST3, AAX, AU. Windows 10 24H2·11, macOS 10.15–26."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "NOVA GPU (Beta) User Manual",
+   "url": "https://cms.acustica-audio.com/assets/NOVA_GPU_Beta_User_Manual.pdf",
+   "lang": "en",
+   "pages": 26,
+   "format": "pdf"
+  },
+  {
+   "label": "Acustica 플러그인 & 매뉴얼 개요",
+   "url": "https://www.acustica-audio.com/plugins-overview",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Acustica Audio 제품 페이지",
+   "url": "https://www.acustica-audio.com/shop/products/CREAM3"
+  }
+ ],
+ "pdf": "/guides/pdf/acustica-cream-3.pdf"
+}

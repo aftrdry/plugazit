@@ -1,0 +1,35 @@
+{
+ "key": "izotope-vocal-doubler",
+ "brand": "iZotope",
+ "title": "Vocal Doubler",
+ "updated": "2026-12-22",
+ "summary": "보컬에 깊이와 폭을 더하는 iZotope의 무료 더블링 플러그인이에요. 위아래로 스테레오 분리, 좌우로 사람다운 변화를 조절해요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "최소한의 컨트롤로 빠르게 더블링 효과를 만들어요.",
+    "CPU 사용량이 적어 큰 프로젝트에서도 부담이 적어요.",
+    "제품 페이지에 별도 매뉴얼 링크는 없어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "iZotope Product Portal로 설치하고 인증해요. 인증 방법은 iZotope 지원 문서에 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "iZotope 제품 페이지",
+   "url": "https://www.izotope.com/products/vocal-doubler"
+  },
+  {
+   "label": "iZotope: 소프트웨어 인증 방법",
+   "url": "https://support.izotope.com/hc/en-us/articles/47669539023629-How-to-authorize-your-iZotope-software"
+  }
+ ],
+ "pdf": "/guides/pdf/izotope-vocal-doubler.pdf"
+}

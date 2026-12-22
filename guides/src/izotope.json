@@ -1,0 +1,139 @@
+{
+ "brand": "iZotope",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "izotope-vinyl",
+   "ids": [
+    273
+   ],
+   "title": "Vinyl",
+   "summary": "LP 레코드의 먼지, 스크래치, 휨, 기계 잡음을 흉내 내는 iZotope의 무료 로파이 플러그인이에요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "Lo-fi Effect: 80년대 후반 힙합 샘플처럼 낡은 중고 LP 질감을 한 번에 더해요.",
+      "Native Kontrol Standard(NKS)를 지원해 NI 키보드에서 바로 조절할 수 있어요.",
+      "단순한 화면으로 빠르게 빈티지 질감을 만들어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Vinyl 도움말 문서",
+     "url": "https://downloads.izotope.com/docs/vinyl/en/index.html",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "iZotope 제품 페이지",
+     "url": "https://www.izotope.com/products/vinyl"
+    }
+   ]
+  },
+  {
+   "key": "izotope-ozone-imager",
+   "ids": [
+    274
+   ],
+   "title": "Ozone Imager",
+   "summary": "트랙의 스테레오 폭을 넓히거나 좁히는 iZotope의 무료 스테레오 이미징 플러그인이에요. Ozone 마스터링 도구의 맛보기 버전이에요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "폭 조절: 신스·피아노·심벌은 넓게, 베이스·킥은 좁게.",
+      "Stereoize로 리버브나 더블링 없이 모노를 스테레오로 바꿔요. II 모드는 은은하게, I 모드는 페이징 느낌이 있어요.",
+      "벡터스코프 미터 3종, 창 크기 조절."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Ozone 12 도움말 문서",
+     "url": "https://docs.izotope.com/ozone12/en/index-en.html",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "iZotope 제품 페이지",
+     "url": "https://www.izotope.com/products/ozone-imager"
+    }
+   ]
+  },
+  {
+   "key": "izotope-trash-lite",
+   "ids": [
+    358
+   ],
+   "title": "Trash Lite",
+   "summary": "iZotope Trash의 대표 디스토션 모듈을 무료로 쓸 수 있는 버전이에요. 정식판 시리얼을 넣으면 Trash 전체 기능이 열려요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "Trash 모듈과 XY 패드, 주사위 버튼으로 무작위 설정.",
+      "자동 게인과 리미터가 출력 레벨을 관리해요.",
+      "iPad용 Trash Lite(AUv3, Logic Pro for iPad 호환)도 있어요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Trash 도움말 문서",
+     "url": "https://docs.izotope.com/trash/en/index-en.html",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "iZotope 제품 페이지",
+     "url": "https://www.izotope.com/products/trash-lite"
+    }
+   ]
+  },
+  {
+   "key": "izotope-vocal-doubler",
+   "ids": [
+    359
+   ],
+   "title": "Vocal Doubler",
+   "summary": "보컬에 깊이와 폭을 더하는 iZotope의 무료 더블링 플러그인이에요. 위아래로 스테레오 분리, 좌우로 사람다운 변화를 조절해요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "최소한의 컨트롤로 빠르게 더블링 효과를 만들어요.",
+      "CPU 사용량이 적어 큰 프로젝트에서도 부담이 적어요.",
+      "제품 페이지에 별도 매뉴얼 링크는 없어요."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "iZotope 제품 페이지",
+     "url": "https://www.izotope.com/products/vocal-doubler"
+    }
+   ]
+  }
+ ],
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "iZotope Product Portal로 설치하고 인증해요. 인증 방법은 iZotope 지원 문서에 있어요."
+   ]
+  },
+  "commonSource": {
+   "label": "iZotope: 소프트웨어 인증 방법",
+   "url": "https://support.izotope.com/hc/en-us/articles/47669539023629-How-to-authorize-your-iZotope-software"
+  }
+ }
+}

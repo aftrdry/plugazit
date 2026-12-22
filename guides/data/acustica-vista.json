@@ -1,0 +1,33 @@
+{
+ "key": "acustica-vista",
+ "brand": "Acustica Audio",
+ "title": "VISTA",
+ "updated": "2026-12-22",
+ "summary": "오디오 플러그인과 하드웨어 프로세서를 측정·비교하는 Acustica의 무료 오디오 측정 프로그램이에요. Easy와 Expert 모드를 갖췄어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "측정 계열 11개에 걸친 분석 결과 68종, 자동 측정 캠페인 4종, 시각화 형식 8종.",
+    "측정 소스 2개, 테스트 신호 8종(임펄스, 사인파, 멀티사인, 노이즈 등).",
+    "하드웨어를 측정하려면 호환 오디오 인터페이스와 센드·리턴 경로가 필요해요.",
+    "단독 실행 앱: Windows(x64), macOS(Apple Silicon). 사람용과 AI 에이전트용 다국어 매뉴얼이 따로 있다고 안내해요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Acustica 플러그인 & 매뉴얼 개요",
+   "url": "https://www.acustica-audio.com/plugins-overview",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Acustica Audio 제품 페이지",
+   "url": "https://www.acustica-audio.com/shop/products/VISTA"
+  }
+ ],
+ "pdf": "/guides/pdf/acustica-vista.pdf"
+}

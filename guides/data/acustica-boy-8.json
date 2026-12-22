@@ -1,0 +1,33 @@
+{
+ "key": "acustica-boy-8",
+ "brand": "Acustica Audio",
+ "title": "BOY-8",
+ "updated": "2026-12-22",
+ "summary": "80년대를 정의한 미국 폴리 신스 시리즈에서 영감을 받은 8보이스 가상 아날로그 신스예요. 브라스, 스트링, 패드, 베이스, 리드를 만들어요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "보이스당 오실레이터 2개, 서브 오실레이터, 유니즌 모드.",
+    "오실레이터 드리프트와 보이스 간 자연스러운 차이 조절, 12·24dB/oct 로우패스 필터 전환.",
+    "이펙트 랙: 새츄레이션, EQ, 코러스, 딜레이, 리버브.",
+    "형식: VST3, AU, AAX. Windows 10 22H2·11, macOS 10.15–26."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Acustica 플러그인 & 매뉴얼 개요",
+   "url": "https://www.acustica-audio.com/plugins-overview",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Acustica Audio 제품 페이지",
+   "url": "https://www.acustica-audio.com/shop/products/BOY8"
+  }
+ ],
+ "pdf": "/guides/pdf/acustica-boy-8.pdf"
+}

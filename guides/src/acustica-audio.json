@@ -1,0 +1,144 @@
+{
+ "brand": "Acustica Audio",
+ "updated": "2026-12-22",
+ "guides": [
+  {
+   "key": "acustica-vega",
+   "ids": [
+    250
+   ],
+   "title": "VEGA",
+   "summary": "Acustica가 엔지니어 Luca Pretolesi와 함께 만든 드럼 교체·레이어링 플러그인이에요. 드럼을 감지해 샘플을 겹치거나 바꾸고, 위상을 자동으로 맞춰요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "고품질 피치 시프트, 자동 위상 정렬, 정밀한 드럼 감지, 벨로시티 반응 샘플 재생.",
+      "전용 필터, 다이내믹 컨트롤, 내장 클리퍼. Auto Trim, 수동 오프셋, 극성 조절.",
+      "Luca Pretolesi 개인 스튜디오의 드럼 샘플 포함. Acustica의 새 크리에이티브 플러그인 계열 TERRA의 첫 제품이에요.",
+      "형식: VST3, AAX, AU. Windows 10 22H2·11, macOS 12–26."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Acustica 플러그인 & 매뉴얼 개요",
+     "url": "https://www.acustica-audio.com/plugins-overview",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Acustica Audio 제품 페이지",
+     "url": "https://www.acustica-audio.com/shop/products/VEGA"
+    }
+   ]
+  },
+  {
+   "key": "acustica-vista",
+   "ids": [
+    275
+   ],
+   "title": "VISTA",
+   "summary": "오디오 플러그인과 하드웨어 프로세서를 측정·비교하는 Acustica의 무료 오디오 측정 프로그램이에요. Easy와 Expert 모드를 갖췄어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "측정 계열 11개에 걸친 분석 결과 68종, 자동 측정 캠페인 4종, 시각화 형식 8종.",
+      "측정 소스 2개, 테스트 신호 8종(임펄스, 사인파, 멀티사인, 노이즈 등).",
+      "하드웨어를 측정하려면 호환 오디오 인터페이스와 센드·리턴 경로가 필요해요.",
+      "단독 실행 앱: Windows(x64), macOS(Apple Silicon). 사람용과 AI 에이전트용 다국어 매뉴얼이 따로 있다고 안내해요."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Acustica 플러그인 & 매뉴얼 개요",
+     "url": "https://www.acustica-audio.com/plugins-overview",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Acustica Audio 제품 페이지",
+     "url": "https://www.acustica-audio.com/shop/products/VISTA"
+    }
+   ]
+  },
+  {
+   "key": "acustica-cream-3",
+   "ids": [
+    432
+   ],
+   "title": "CREAM 3",
+   "summary": "프리앰프, EQ, 컴프레서를 하나로 묶은 Acustica의 브리티시 채널 스트립이에요. 50년대 말~70년대 초 영국 하드웨어에서 영감을 받았어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "NOVA 기반 프리앰프 계열 4종, 클래식 브리티시 EQ, 빈티지풍 컴프레션.",
+      "NOVA GPU(베타): 처리 일부를 그래픽 카드로 넘겨요(Windows, Apple Silicon Mac). 쓰려면 NOVA GPU 매뉴얼의 설정을 따라야 해요.",
+      "형식: VST3, AAX, AU. Windows 10 24H2·11, macOS 10.15–26."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "NOVA GPU (Beta) User Manual",
+     "url": "https://cms.acustica-audio.com/assets/NOVA_GPU_Beta_User_Manual.pdf",
+     "lang": "en",
+     "pages": 26,
+     "format": "pdf"
+    },
+    {
+     "label": "Acustica 플러그인 & 매뉴얼 개요",
+     "url": "https://www.acustica-audio.com/plugins-overview",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Acustica Audio 제품 페이지",
+     "url": "https://www.acustica-audio.com/shop/products/CREAM3"
+    }
+   ]
+  },
+  {
+   "key": "acustica-boy-8",
+   "ids": [
+    468
+   ],
+   "title": "BOY-8",
+   "summary": "80년대를 정의한 미국 폴리 신스 시리즈에서 영감을 받은 8보이스 가상 아날로그 신스예요. 브라스, 스트링, 패드, 베이스, 리드를 만들어요.",
+   "sections": [
+    {
+     "heading": "주요 기능 (제품 페이지 기준)",
+     "items": [
+      "보이스당 오실레이터 2개, 서브 오실레이터, 유니즌 모드.",
+      "오실레이터 드리프트와 보이스 간 자연스러운 차이 조절, 12·24dB/oct 로우패스 필터 전환.",
+      "이펙트 랙: 새츄레이션, EQ, 코러스, 딜레이, 리버브.",
+      "형식: VST3, AU, AAX. Windows 10 22H2·11, macOS 10.15–26."
+     ]
+    }
+   ],
+   "manuals": [
+    {
+     "label": "Acustica 플러그인 & 매뉴얼 개요",
+     "url": "https://www.acustica-audio.com/plugins-overview",
+     "lang": "en",
+     "format": "web"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Acustica Audio 제품 페이지",
+     "url": "https://www.acustica-audio.com/shop/products/BOY8"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "key": "acustica-vega",
+ "brand": "Acustica Audio",
+ "title": "VEGA",
+ "updated": "2026-12-22",
+ "summary": "Acustica가 엔지니어 Luca Pretolesi와 함께 만든 드럼 교체·레이어링 플러그인이에요. 드럼을 감지해 샘플을 겹치거나 바꾸고, 위상을 자동으로 맞춰요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "고품질 피치 시프트, 자동 위상 정렬, 정밀한 드럼 감지, 벨로시티 반응 샘플 재생.",
+    "전용 필터, 다이내믹 컨트롤, 내장 클리퍼. Auto Trim, 수동 오프셋, 극성 조절.",
+    "Luca Pretolesi 개인 스튜디오의 드럼 샘플 포함. Acustica의 새 크리에이티브 플러그인 계열 TERRA의 첫 제품이에요.",
+    "형식: VST3, AAX, AU. Windows 10 22H2·11, macOS 12–26."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Acustica 플러그인 & 매뉴얼 개요",
+   "url": "https://www.acustica-audio.com/plugins-overview",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Acustica Audio 제품 페이지",
+   "url": "https://www.acustica-audio.com/shop/products/VEGA"
+  }
+ ],
+ "pdf": "/guides/pdf/acustica-vega.pdf"
+}

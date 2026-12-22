@@ -1,0 +1,42 @@
+{
+ "key": "izotope-ozone-imager",
+ "brand": "iZotope",
+ "title": "Ozone Imager",
+ "updated": "2026-12-22",
+ "summary": "트랙의 스테레오 폭을 넓히거나 좁히는 iZotope의 무료 스테레오 이미징 플러그인이에요. Ozone 마스터링 도구의 맛보기 버전이에요.",
+ "sections": [
+  {
+   "heading": "주요 기능 (제품 페이지 기준)",
+   "items": [
+    "폭 조절: 신스·피아노·심벌은 넓게, 베이스·킥은 좁게.",
+    "Stereoize로 리버브나 더블링 없이 모노를 스테레오로 바꿔요. II 모드는 은은하게, I 모드는 페이징 느낌이 있어요.",
+    "벡터스코프 미터 3종, 창 크기 조절."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "iZotope Product Portal로 설치하고 인증해요. 인증 방법은 iZotope 지원 문서에 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Ozone 12 도움말 문서",
+   "url": "https://docs.izotope.com/ozone12/en/index-en.html",
+   "lang": "en",
+   "format": "web"
+  }
+ ],
+ "sources": [
+  {
+   "label": "iZotope 제품 페이지",
+   "url": "https://www.izotope.com/products/ozone-imager"
+  },
+  {
+   "label": "iZotope: 소프트웨어 인증 방법",
+   "url": "https://support.izotope.com/hc/en-us/articles/47669539023629-How-to-authorize-your-iZotope-software"
+  }
+ ],
+ "pdf": "/guides/pdf/izotope-ozone-imager.pdf"
+}
