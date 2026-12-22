@@ -2200,6 +2200,7 @@ function setDealViewMode(mode) {
   if (mode === 'list') container.classList.add('list-mode');
   else container.classList.remove('list-mode');
   renderDeals();
+  softEnterDeals();
 }
 
 /* ============================================================================
