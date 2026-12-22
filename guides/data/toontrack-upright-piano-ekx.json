@@ -1,0 +1,36 @@
+{
+ "key": "toontrack-upright-piano-ekx",
+ "brand": "Toontrack",
+ "title": "Upright Piano EKX",
+ "updated": "2026-12-22",
+ "summary": "스웨덴 브랜드 Östlind & Almquist 업라이트 피아노를 샘플링한 EZkeys 확장이에요. 재즈, 블루스, 발라드에 어울리는 둥글고 따뜻한 소리예요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZkeys 1과 EZkeys 2에서 모두 쓰는 확장(EKX)이에요. 사운드 라이브러리만 들어 있고 MIDI나 소프트웨어는 포함되지 않아요.",
+    "스웨덴 Sveriges Radio의 Studio 9에서 녹음했어요.",
+    "디스크 500MB(다운로드용 400MB 추가), RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/upright-piano-ekx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-upright-piano-ekx.pdf"
+}

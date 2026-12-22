@@ -1,0 +1,37 @@
+{
+ "key": "toontrack-dark-industrial-ezx",
+ "brand": "Toontrack",
+ "title": "Dark Industrial EZX",
+ "updated": "2026-12-22",
+ "summary": "인더스트리얼 록·메탈, 어두운 일렉트로닉 비트, 시네마틱 사운드 디자인을 위한 EZX예요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+    "어쿠스틱 드럼·타악기와 리앰핑한 드럼 머신 소리.",
+    "믹스가 끝난 키트 프리셋 31개와 키트별 MIDI 그루브.",
+    "디스크 540MB, RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/dark-industrial-ezx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-dark-industrial-ezx.pdf"
+}

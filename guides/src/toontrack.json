@@ -1,0 +1,325 @@
+{
+ "brand": "Toontrack",
+ "updated": "2026-12-22",
+ "common": {
+  "start": {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  },
+  "commonSource": {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ },
+ "guides": [
+  {
+   "key": "toontrack-hitmaker-sdx",
+   "ids": [
+    400
+   ],
+   "title": "Hitmaker SDX",
+   "summary": "80년대 사운드를 만든 프로듀서 Hugh Padgham의 드럼을 담은 SDX예요. 어쿠스틱 키트와 클래식 드럼 머신 소리로 바로 히트곡 같은 드럼을 만들어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Superior Drummer 3용 확장(SDX)이에요.",
+      "어쿠스틱 드럼 키트 6개, 드럼 머신 11대에서 가져온 전자 사운드 400개 이상.",
+      "런던 British Grove Studios에서 녹음했어요.",
+      "Padgham의 작업에서 영감을 받은 드럼 그루브·필 MIDI 라이브러리 포함."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/hitmaker-sdx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-fields-of-rock-sdx",
+   "ids": [
+    404
+   ],
+   "title": "Fields of Rock SDX",
+   "summary": "70년대부터 지금까지의 록 드럼을 담은 SDX예요. 영국 Rockfield Studios에서 드럼 키트 7개와 다양한 심벌·타악기를 녹음했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Superior Drummer 3용 확장(SDX)이에요.",
+      "키트별 MIDI 라이브러리와 타악기용 그루브 모음 포함.",
+      "전체 설치에 약 163GB, 설치 과정에 163GB가 더 필요해요. RAM 8GB(16GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/fields-of-rock-sdx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-rooms-of-hansa-sdx",
+   "ids": [
+    560
+   ],
+   "title": "The Rooms of Hansa SDX",
+   "summary": "베를린 Hansa Tonstudio의 네 개 룸에서 그래미 수상 엔지니어 Michael Ilbert가 녹음한 드럼 SDX예요. 룸마다 다른 울림과 음색 폭이 넓어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "Superior Drummer 3용 확장(SDX)이에요.",
+      "완성 키트 6개와 여러 추가 구성. 스네어 12개, 킥 7개와 하이햇·심벌 모음.",
+      "드럼 MIDI 그루브 포함.",
+      "전체 설치에 약 122GB, 설치 과정에 122GB가 더 필요해요. RAM 8GB(16GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/the-rooms-of-hansa-sdx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-alchemy-of-pop-ezx",
+   "ids": [
+    401
+   ],
+   "title": "Alchemy of Pop EZX",
+   "summary": "팝 음악 전반에 맞춘 대형 EZX예요. 토론토 Canterbury Music Company에서 JUNO 수상 엔지니어가 녹음했어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+      "드럼스틱으로 녹음한 키트 4종. 브러시, 말렛, 수건으로 뮤트한 소리 등 다양한 색깔을 담았어요.",
+      "드러머 Skye Polson이 연주한 전용 MIDI 라이브러리 포함.",
+      "디스크 14GB(다운로드용 14GB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/alchemy-of-pop-ezx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-elements-ezx",
+   "ids": [
+    405
+   ],
+   "title": "Elements EZX",
+   "summary": "실험적인 사운드 디자인과 비트메이킹을 위한 EZX예요. 키트 30개와 라이브러리 3개를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+      "키트 프리셋 30개(변형 포함). 라이브러리와 메인 키트마다 전용 MIDI가 있어요.",
+      "디스크 145MB, RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/elements-ezx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-dark-industrial-ezx",
+   "ids": [
+    561
+   ],
+   "title": "Dark Industrial EZX",
+   "summary": "인더스트리얼 록·메탈, 어두운 일렉트로닉 비트, 시네마틱 사운드 디자인을 위한 EZX예요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZdrummer 3 또는 Superior Drummer 3에서 쓰는 확장(EZX)이에요.",
+      "어쿠스틱 드럼·타악기와 리앰핑한 드럼 머신 소리.",
+      "믹스가 끝난 키트 프리셋 31개와 키트별 MIDI 그루브.",
+      "디스크 540MB, RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/dark-industrial-ezx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-vintage-upright-ekx",
+   "ids": [
+    402
+   ],
+   "title": "Vintage Upright EKX",
+   "summary": "1930년대 스웨덴산 업라이트 피아노를 샘플링한 EZkeys 확장이에요. 잔잔한 재즈, 싱어송라이터, 어쿠스틱 팝에 잘 어울려요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZkeys 1과 EZkeys 2에서 모두 쓰는 확장(EKX)이에요. 사운드 라이브러리만 들어 있고 MIDI나 소프트웨어는 포함되지 않아요.",
+      "스웨덴 Sveriges Radio의 Studio 9에서 녹음했어요.",
+      "디스크 530MB(다운로드용 420MB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/vintage-upright-ekx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-upright-piano-ekx",
+   "ids": [
+    406
+   ],
+   "title": "Upright Piano EKX",
+   "summary": "스웨덴 브랜드 Östlind & Almquist 업라이트 피아노를 샘플링한 EZkeys 확장이에요. 재즈, 블루스, 발라드에 어울리는 둥글고 따뜻한 소리예요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZkeys 1과 EZkeys 2에서 모두 쓰는 확장(EKX)이에요. 사운드 라이브러리만 들어 있고 MIDI나 소프트웨어는 포함되지 않아요.",
+      "스웨덴 Sveriges Radio의 Studio 9에서 녹음했어요.",
+      "디스크 500MB(다운로드용 400MB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/upright-piano-ekx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-synthwave-ekx",
+   "ids": [
+    562
+   ],
+   "title": "Synthwave EKX",
+   "summary": "80년대 신스에서 영감을 받은 EZkeys 확장이에요. 리드, 베이스, 레트로 이펙트, 패드를 담았어요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZkeys 1과 EZkeys 2에서 모두 쓰는 확장(EKX)이에요. 사운드 라이브러리만 들어 있고 MIDI나 소프트웨어는 포함되지 않아요.",
+      "개별 믹스한 프리셋 약 140개, 7개 뱅크로 분류.",
+      "Synthwave EZkeys MIDI 팩은 별도 상품이에요.",
+      "디스크 5GB(다운로드용 3.8GB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/synthwave-ekx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-session-legend-ebx",
+   "ids": [
+    403
+   ],
+   "title": "Session Legend EBX",
+   "summary": "어떤 세션에도 들고 갈 만한 만능 베이스를 담은 EZbass 확장이에요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZbass용 확장(EBX)이에요.",
+      "믹스 준비가 끝난 프리셋 20개(깨끗하고 밝은 톤부터 어둡고 포화된 톤까지)와 MIDI 포함.",
+      "디스크 1.5GB(설치 과정에 1.5GB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/session-legend-ebx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-rock-legend-ebx",
+   "ids": [
+    407
+   ],
+   "title": "Rock Legend EBX",
+   "summary": "힘 있고 그루브가 강한 록 베이스를 위한 EZbass 확장이에요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZbass용 확장(EBX)이에요.",
+      "핑거와 피크로 샘플링했고 둘 다 팜 뮤트 아티큘레이션이 있어요.",
+      "프리셋 22개(클린부터 디스토션까지)와 MIDI 그루브 포함.",
+      "디스크 1.3GB(설치 과정에 1.3GB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/rock-legend-ebx/"
+    }
+   ]
+  },
+  {
+   "key": "toontrack-12-string-bass-ebx",
+   "ids": [
+    563
+   ],
+   "title": "12-String Bass EBX",
+   "summary": "12현 일렉트릭 베이스를 담은 EZbass 확장이에요. 종소리나 하프처럼 반짝이는 배음과 묵직한 저음이 함께 나요.",
+   "sections": [
+    {
+     "heading": "구성 (제품 페이지 기준)",
+     "items": [
+      "EZbass용 확장(EBX)이에요.",
+      "일반 4현 베이스처럼 튜닝하고, 줄마다 옥타브 현 두 개가 붙어 있어요.",
+      "디스크 725MB(설치 과정에 600MB 추가), RAM 4GB(8GB 이상 권장)."
+     ]
+    }
+   ],
+   "manuals": [],
+   "sources": [
+    {
+     "label": "Toontrack 제품 페이지",
+     "url": "https://www.toontrack.com/product/12-string-bass-ebx/"
+    }
+   ]
+  }
+ ]
+}

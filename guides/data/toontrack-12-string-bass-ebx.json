@@ -1,0 +1,36 @@
+{
+ "key": "toontrack-12-string-bass-ebx",
+ "brand": "Toontrack",
+ "title": "12-String Bass EBX",
+ "updated": "2026-12-22",
+ "summary": "12현 일렉트릭 베이스를 담은 EZbass 확장이에요. 종소리나 하프처럼 반짝이는 배음과 묵직한 저음이 함께 나요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "EZbass용 확장(EBX)이에요.",
+    "일반 4현 베이스처럼 튜닝하고, 줄마다 옥타브 현 두 개가 붙어 있어요.",
+    "디스크 725MB(설치 과정에 600MB 추가), RAM 4GB(8GB 이상 권장)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "Toontrack 확장 상품이라 호스트 소프트웨어(Superior Drummer 3, EZdrummer 3, EZkeys, EZbass)가 따로 필요해요. 위 '구성'에서 맞는 호스트를 확인하세요.",
+    "Toontrack 공식 매뉴얼은 PDF 공개 파일이 아니라 Toontrack 계정으로 로그인해야 보이는 웹 매뉴얼이에요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "Toontrack 제품 페이지",
+   "url": "https://www.toontrack.com/product/12-string-bass-ebx/"
+  },
+  {
+   "label": "Toontrack 매뉴얼 페이지 (로그인 필요)",
+   "url": "https://www.toontrack.com/manual/"
+  }
+ ],
+ "pdf": "/guides/pdf/toontrack-12-string-bass-ebx.pdf"
+}
