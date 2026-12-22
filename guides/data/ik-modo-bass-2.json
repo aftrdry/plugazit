@@ -1,0 +1,50 @@
+{
+ "key": "ik-modo-bass-2",
+ "brand": "IK Multimedia",
+ "title": "MODO BASS 2",
+ "updated": "2026-12-22",
+ "summary": "물리 모델링으로 만든 일렉트릭 베이스 악기예요. 샘플 대신 연주와 픽업, 앰프까지 계산해 22종 베이스를 자유롭게 바꿔 가며 연주해요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "물리 모델링 베이스 22종: 일렉트릭, 프렛리스, 더블베이스.",
+    "MIDI 베이스 패턴 1,500개 이상, 교체 가능한 픽업 모델 32종, AmpliTube 기반 베이스 앰프 2종.",
+    "단독 실행과 64비트 플러그인. Apple M1 네이티브."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "Model, Play Style, Strings, Electronics/Mics, Studio, Patterns, Control 화면과 에디션별 차이(66쪽)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "MODO BASS 2 User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/MODO_BASS_2_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 66
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/modobass2"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-modo-bass-2.pdf"
+}

@@ -1,0 +1,49 @@
+{
+ "key": "ik-tascam-tape",
+ "brand": "IK Multimedia",
+ "title": "TASCAM Tape Collection",
+ "updated": "2026-12-22",
+ "summary": "TASCAM과 TEAC의 테이프 머신 4종을 공식 인증으로 모델링한 T-RackS 테이프 컬렉션이에요. 빈티지 테이프 포화와 따뜻함을 더해요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "TASCAM 388(스튜디오 8트랙), TASCAM Porta One(카세트 4트랙), TEAC A-3340S(릴 테이프), TEAC A-6100 MKII(마스터링 데크).",
+    "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB."
+   ]
+  },
+  {
+   "heading": "매뉴얼 안내",
+   "items": [
+    "네 모듈의 설명은 T-RackS 6 모듈 매뉴얼에 있어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/trtascam"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-tascam-tape.pdf"
+}

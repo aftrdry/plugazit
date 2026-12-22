@@ -1,0 +1,50 @@
+{
+ "key": "ik-modo-drum",
+ "brand": "IK Multimedia",
+ "title": "MODO DRUM 1.5",
+ "updated": "2026-12-22",
+ "summary": "모달 합성(물리 모델링)으로 만든 어쿠스틱 드럼 악기예요. 드럼 크기, 재질, 헤드, 튜닝, 스틱, 주법까지 바꿔 원하는 키트를 만들어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "드럼 키트 13종, 스튜디오 프로세서·이펙트 19종, 트랙·버스·마스터 8밴드 파라메트릭 EQ.",
+    "MIDI 그루브 1,400개 이상, 패턴을 DAW로 바로 드래그할 수 있어요.",
+    "형식: 단독 실행, VST2, VST3, AU, AAX. macOS 10.13 이상, Windows 10 이상, RAM 4GB(8GB 권장)."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "Model, Customize, Play Style, Room, Mixer, Grooves, MIDI 매핑, 설치와 콘텐츠 확장(118쪽)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "MODO DRUM User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/MODO_DRUM_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 118
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/mododrum"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-modo-drum.pdf"
+}

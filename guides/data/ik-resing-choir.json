@@ -1,0 +1,37 @@
+{
+ "key": "ik-resing-choir",
+ "brand": "IK Multimedia",
+ "title": "ReSing Choir",
+ "updated": "2026-12-22",
+ "summary": "보컬 한 줄로 여러 성부의 합창을 만드는 단독 실행 AI 보컬 앙상블 작업 공간이에요. 화음을 자동으로 만들고 편집기에서 음마다 다듬어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "스타터 ReSing 보이스 모델 10개 포함. 기존 ReSing 라이브러리와 직접 만든 모델도 쓸 수 있어요.",
+    "섹션당 최대 5명의 가수를 고르고, 가수마다 캐릭터, 타이밍, 디튠, 스테레오 위치를 조절해요.",
+    "클라우드 크레딧 없이 오프라인에서 처리해요.",
+    "IK 다운로드 페이지에 이 제품의 별도 매뉴얼은 아직 없어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/resing-choir"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-resing-choir.pdf"
+}

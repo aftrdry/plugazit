@@ -1,0 +1,48 @@
+{
+ "key": "ik-tonex-signature-vol1",
+ "brand": "IK Multimedia",
+ "title": "TONEX - Signature Collections Vol 1",
+ "updated": "2026-12-22",
+ "summary": "아티스트, 스튜디오, 앰프, 부티크 페달의 톤을 담은 TONEX Signature Collection 9개 묶음이에요. 톤 모델 403개가 들어 있어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "모든 톤 모델은 AI Machine Modeling으로 만들었고, 클린부터 하이게인까지 다뤄요.",
+    "어떤 버전의 TONEX에서도 쓸 수 있어요."
+   ]
+  },
+  {
+   "heading": "매뉴얼 안내",
+   "items": [
+    "톤 모델은 TONEX 소프트웨어에서 불러와 써요. 아래 링크는 TONEX for Mac/PC 매뉴얼이에요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "TONEX for Mac/PC User Manual",
+   "url": "https://g1.ikmultimedia.com/html/Manuals/TONEXMacPC/TONEX_for_Mac_PC_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf"
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/tonex-signature-vol1"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-tonex-signature-vol1.pdf"
+}

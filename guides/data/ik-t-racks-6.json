@@ -1,0 +1,59 @@
+{
+ "key": "ik-t-racks-6",
+ "brand": "IK Multimedia",
+ "title": "T-RackS 6",
+ "updated": "2026-12-22",
+ "summary": "믹싱·마스터링용 프로세서 모음과 단독 마스터링 콘솔이에요. DAW에서 개별 플러그인으로도, 콘솔에서 체인으로도 써요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "프로세서를 최대 16개까지 직렬·병렬로 연결하고, A/B/C/D로 설정을 비교해요.",
+    "장르 프리셋이나 레퍼런스 트랙(최대 3개)으로 마스터링 방향을 잡는 모듈이 있어요.",
+    "Module Manager로 작업 공간에 보일 프로세서와 플러그인 형식을 정해요. 에디션마다 포함 모듈이 달라요.",
+    "macOS 10.15 이상, Windows 10(64비트) 이상, RAM 8GB, 디스크 9GB."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "User Manual(48쪽): 시작하기, 기본 컨트롤, 미터, 오토메이션.",
+    "Module Processors Manual(215쪽): 모듈별 설명."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "T-RackS 6 User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 48
+  },
+  {
+   "label": "T-RackS 6 Module Processors Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/T-RackS_6_Module_Processors_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 215
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/tr6"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-t-racks-6.pdf"
+}

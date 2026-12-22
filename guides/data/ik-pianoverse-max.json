@@ -1,0 +1,49 @@
+{
+ "key": "ik-pianoverse-max",
+ "brand": "IK Multimedia",
+ "title": "Pianoverse MAX",
+ "updated": "2026-12-22",
+ "summary": "Pianoverse 피아노 9종을 모두 담은 컬렉션이에요. 콘서트 그랜드, 업라이트, 개성 있는 피아노를 여러 마이크 위치와 이펙트로 다듬어요.",
+ "sections": [
+  {
+   "heading": "구성 (제품 페이지 기준)",
+   "items": [
+    "포함 피아노: Grand Piano Y7, Concert Grand YF3, Royal Upright Y5, Black Diamond B280, NY Grand S274, Gran Concerto 278, Hamburg Grand S274, Liberty Upright, Black Pearl B200.",
+    "여러 마이크 시점, 시네마틱 크리에이티브 이펙트 12종, 단독 실행과 플러그인."
+   ]
+  },
+  {
+   "heading": "매뉴얼에서 다루는 내용",
+   "items": [
+    "시작하기, Preset Browser, Piano, Space, Mix, Effects 패널(84쪽)."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [
+  {
+   "label": "Pianoverse User Manual",
+   "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/Pianoverse_User_Manual.pdf",
+   "lang": "en",
+   "format": "pdf",
+   "pages": 84
+  }
+ ],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/pianoverse"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-pianoverse-max.pdf"
+}

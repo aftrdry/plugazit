@@ -1,0 +1,36 @@
+{
+ "key": "ik-sinphonica-cellos",
+ "brand": "IK Multimedia",
+ "title": "Sinphonica Strings - Cellos",
+ "updated": "2026-12-22",
+ "summary": "Sinphonica MAESTOSA Strings 컬렉션의 첼로 섹션 라이브러리예요. 밀라노 Officine Meccaniche에서 60인 이탈리아 현악 앙상블을 녹음한 시리즈예요.",
+ "sections": [
+  {
+   "heading": "사양 (MAESTOSA Strings 제품 페이지 기준)",
+   "items": [
+    "첼로 라이브러리 용량 34.4GB. 설치에는 라이브러리 용량의 약 두 배 여유 공간이 필요해요.",
+    "RAM 16GB 이상. 플러그인: Mac AU·VST3·AAX, Windows VST3·AAX.",
+    "IK 다운로드 페이지에 Sinphonica 매뉴얼은 아직 없어요."
+   ]
+  },
+  {
+   "heading": "시작하기",
+   "items": [
+    "IK Product Manager 앱으로 내려받고 설치·인증·업데이트해요(IK 다운로드 페이지 기준).",
+    "공식 매뉴얼과 설치 안내는 IK 다운로드 페이지에서 제품을 골라 볼 수 있어요."
+   ]
+  }
+ ],
+ "manuals": [],
+ "sources": [
+  {
+   "label": "IK Multimedia 제품 페이지",
+   "url": "https://ikmultimedia.com/products/sh-sevcl-did-in"
+  },
+  {
+   "label": "IK Multimedia 다운로드 페이지",
+   "url": "https://ikmultimedia.com/pages/downloads"
+  }
+ ],
+ "pdf": "/guides/pdf/ik-sinphonica-cellos.pdf"
+}
