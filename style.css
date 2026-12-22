@@ -1738,6 +1738,9 @@ footer a:hover { text-decoration: underline; }
    ========================================================= */
 :root {
   --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1); /* gentle start, unhurried settle, no overshoot */
+  /* Rising in: eases into motion instead of jumping off the start (about 8% of the way after the
+     first tenth, against 27% for --motion-ease), then settles just as calmly. */
+  --motion-rise: cubic-bezier(0.3, 0.1, 0.2, 1);
   --motion-quick: 0.36s;
   --motion-calm: 0.75s;
 }
@@ -1756,10 +1759,10 @@ footer a:hover { text-decoration: underline; }
   to { opacity: 0; transform: translate3d(0, 10px, 0); }
 }
 
-.soft-enter { animation: softEnter var(--motion-calm) var(--motion-ease) both; }
+.soft-enter { animation: softEnter var(--motion-calm) var(--motion-rise) both; }
 
-.modal-overlay.active { animation: softOverlayIn var(--motion-calm) var(--motion-ease) backwards; }
-.modal-overlay.active > .modal-box { animation: softModalIn var(--motion-calm) var(--motion-ease) backwards; }
+.modal-overlay.active { animation: softOverlayIn var(--motion-calm) var(--motion-rise) backwards; }
+.modal-overlay.active > .modal-box { animation: softModalIn var(--motion-calm) var(--motion-rise) backwards; }
 .modal-overlay.is-closing {
   display: flex;
   pointer-events: none;
@@ -1773,7 +1776,7 @@ footer a:hover { text-decoration: underline; }
   transition-duration: var(--motion-quick) !important;
   transition-timing-function: var(--motion-ease) !important;
 }
-.nav-menu-panel:not([hidden]) { animation: softEnter var(--motion-calm) var(--motion-ease) backwards; }
+.nav-menu-panel:not([hidden]) { animation: softEnter var(--motion-calm) var(--motion-rise) backwards; }
 .deal-card .plugin-img-wrapper img { transition: transform var(--motion-calm) var(--motion-ease) !important; }
 
 @media (prefers-reduced-motion: reduce) {
