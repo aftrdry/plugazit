@@ -4262,8 +4262,10 @@ function buildPostRelatedDealHtml(pluginTag) {
 
 // Deal popup: posts tagged with this deal, added below the existing popup content once they load.
 // Korean guide + official manual links (product-guides.js). The card appears once its data loads.
+// Hidden for now at the owner's request; the guide data and PDFs stay in /guides. Set to true to show them again.
+const SHOW_PRODUCT_GUIDES = false;
 function renderDealGuideCard(deal) {
-  if (!window.PlugAzitGuides) return;
+  if (!SHOW_PRODUCT_GUIDES || !window.PlugAzitGuides) return;
   const dealId = String(deal.id);
   window.PlugAzitGuides.renderDealGuide(deal, {
     slotId: 'dealGuideSlot',
