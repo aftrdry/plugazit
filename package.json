@@ -13,7 +13,7 @@
     "test:pagination": "node scripts/lib/pagination.test.js",
     "test:sources": "node scripts/lib/brand-sources.test.js",
     "test:freebies": "node scripts/lib/freebies.test.js",
-    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:catalog && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies && npm run -s test:display && npm run -s test:images && npm run -s test:film && npm run -s test:order && npm run -s test:social && npm run -s test:dom && npm run -s test:pwned && npm run -s test:media && npm run -s test:guides && npm run -s test:search",
+    "test": "npm run -s test:prices && npm run -s test:taxonomy && npm run -s test:catalog && npm run -s test:pagination && npm run -s test:sources && npm run -s test:freebies && npm run -s test:display && npm run -s test:images && npm run -s test:film && npm run -s test:order && npm run -s test:social && npm run -s test:dom && npm run -s test:pwned && npm run -s test:media && npm run -s test:guides && npm run -s test:search && npm run -s test:links",
     "test:pwned": "node scripts/lib/pwned-password.test.js",
     "test:media": "node scripts/lib/community-media.test.js",
     "test:display": "node scripts/lib/store-display.test.js",
@@ -26,7 +26,8 @@
     "social:publish": "node scripts/social/publish.js --dir social-out",
     "test:search": "node scripts/lib/deal-search.test.js",
     "test:guides": "node scripts/lib/product-guides.test.js",
-    "guides:build": "node scripts/guides/build-guides.js"
+    "guides:build": "node scripts/guides/build-guides.js",
+    "test:links": "node scripts/lib/store-link.test.js"
   },
   "dependencies": {
     "playwright": "^1.49.0",

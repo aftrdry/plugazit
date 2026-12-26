@@ -12,6 +12,7 @@ import { discoverBrandStoreCandidates, hintMismatch, RENDER_VERIFIED_HOST_RX, ST
 import { classifyDeal, pickProductImage, isTrustedProductImage } from './lib/taxonomy.js';
 import { CURATED_FREEBIES, validateFreebie, dedupeFreebies, checkFreebiePage, freebieToDealRow, pickAutoFreebiesForRun, isCuratedFreebieUrl } from './lib/freebies.js';
 import { createDiversityGate } from './lib/order.js';
+import { checkStoreLink, classifyLanding } from './lib/store-link.js';
 
 function normalizeSupabaseUrl(rawUrl) {
   let u = String(rawUrl || '').trim();
@@ -911,6 +912,7 @@ async function verifyProductPageStatic(productUrl) {
       headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36" }
     }, 25000);
     if (!res || !res.ok) return null;
+    if (res.redirected && classifyLanding(productUrl, res.url, res.status).ok === false) return null;
     const html = await res.text();
     const prices = extractPricesFromStaticHtml(html);
     if (!prices) return null;
@@ -934,6 +936,7 @@ async function verifyProductPageWithPlaywright(browser, productUrl) {
     });
     await page.goto(withStoreCurrencyHint(productUrl), { waitUntil: "networkidle", timeout: 22000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    if (classifyLanding(productUrl, page.url(), 200).ok === false) return null;
 
     const verified = await extractPricesFromRenderedPage(page, productUrl);
     if (!verified) return null;
@@ -1082,6 +1085,11 @@ async function syncCuratedFreebies(browser, nowIso, todayIsoDate, autoFreebies =
         continue;
       }
     }
+    const link = await checkStoreLink(it.url);
+    if (link.ok === false) {
+      console.log(`[FREEBIE SKIPPED] "${it.title}": link lands off the product page (${link.reason} -> ${link.finalUrl})`);
+      continue;
+    }
     const loaded = await loadPage(it.url);
     if (!loaded) continue;
     const check = checkFreebiePage(loaded);
@@ -1229,6 +1237,15 @@ async function syncDeals() {
             skipped++;
             continue;
           }
+        }
+
+        // The link must open this product's own page before anything is read from it: a removed product
+        // redirects to the store's home page or a list, whose prices belong to other products.
+        const link = await checkStoreLink(targetUrl);
+        if (link.ok === false) {
+          console.log(`[OFF-PRODUCT LINK] "${cand.title}": ${targetUrl} -> ${link.finalUrl} (${link.reason}) -> skipped`);
+          skipped++;
+          continue;
         }
 
         let pricing = null;
