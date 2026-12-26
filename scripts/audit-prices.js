@@ -9,6 +9,7 @@ import {
   MIN_PAID_SALE_PRICE as MIN_VALID_SALE_USD,
   MAX_VALID_PRICE_USD
 } from './lib/price-extract.js';
+import { checkStoreLink, classifyLanding } from './lib/store-link.js';
 
 let playwrightBrowser = null;
 let playwrightInitTried = false;
@@ -47,6 +48,8 @@ async function fetchHtml(url) {
     });
     if (res.status === 404) return '__HTTP_404__';
     if (!res.ok) return null;
+    // A removed product often redirects to the home page, whose prices belong to other products.
+    if (res.redirected && classifyLanding(url, res.url, res.status).ok === false) return null;
     return (await res.text()).slice(0, 450000);
   } catch {
     return null;
@@ -138,6 +141,8 @@ async function extractPricesWithHeadlessBrowser(url) {
     });
     await page.goto(withStoreCurrencyHint(url), { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    // Never read prices off the page a dead link landed on (home page, list, search).
+    if (classifyLanding(url, page.url(), 200).ok === false) return null;
     const renderedHtml = await page.content();
     if (is404StoreHtml(renderedHtml)) return '__HTTP_404__';
     if (await isRenderedPageEmpty(page)) return EMPTY_PAGE;
@@ -219,8 +224,18 @@ async function auditAllPrices() {
         return;
       }
 
-      if (row.is_free || row.is_active === false) return;
+      if (row.is_active === false) return;
       if (!/^https?:\/\//i.test(targetUrl)) return;
+
+      // The store link must still open this product's page. Stores rarely answer 404 for a removed
+      // product: Plugin Boutique sends it to its home page. Deactivate (reversible), never delete.
+      const link = await checkStoreLink(targetUrl);
+      if (link.ok === false) {
+        if (await patchRow(row.id, { is_active: false })) deactivated++;
+        console.log(`[DEACTIVATED OFF-PRODUCT LINK] "${row.title}" (${targetUrl} -> ${link.finalUrl}, ${link.reason})`);
+        return;
+      }
+      if (row.is_free) return;
 
       checked++;
       const dbSale = round2(Number(row.sale_price) || 0);
