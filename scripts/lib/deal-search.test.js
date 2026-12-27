@@ -81,6 +81,21 @@ eq('ㅋㅋ alone finds nothing', find('ㅋㅋ'), []);
 eq('editDistance', S.editDistance('kantakt', 'kantak', 2), 1);
 eq('keyMatch exact < prefix < loose', [S.keyMatch('spatpa', 'spatpa'), S.keyMatch('spat', 'spatpa'), S.keyMatch('kantakt', 'kantak')], [1, 2, 3]);
 
+// community posts: Korean text with English plugin names, scored with the same logic
+const posts = [
+  { title: '가상악기 Drum 2황', content: '요즘 드럼 가상악기 뭐 쓰세요?', tag: '' },
+  { title: 'guitar rig 7 단품 말고', content: '번들로 사는 게 나을까요', tag: 'Guitar Rig' },
+  { title: '믹싱 질문', content: 'Soundtoys Decapitator 걸면 너무 지저분해져요', tag: '' },
+  { title: '할인 정보', content: '유료 플러그인 할인 루트', tag: '' }
+];
+const findPost = q => S.filterList(posts, q, p => ({ brand: p.tag, title: p.title + ' ' + p.content, extra: '' })).map(p => p.title);
+eq('community: 기타 -> the Guitar Rig post', findPost('기타')[0], 'guitar rig 7 단품 말고');
+eq('community: 기타릭 (two words glued)', findPost('기타릭')[0], 'guitar rig 7 단품 말고');
+eq('community: 데카피테이터 found in the body', findPost('데카피테이터')[0], '믹싱 질문');
+eq('community: Korean text as typed still matches', findPost('가상악기')[0], '가상악기 Drum 2황');
+eq('community: a stop word typed alone still matches literally', findPost('플러그인'), ['할인 정보']);
+eq('wordKeys remembers a text', S.wordKeys('Guitar Rig') === S.wordKeys('Guitar Rig'), true);
+
 // English queries keep plain substring behaviour
 eq('english substring', find('strings').length, 4);
 eq('english no fuzzy', find('kontak8'), []);

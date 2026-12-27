@@ -161,7 +161,21 @@
 
   // Keys of every run of up to 3 consecutive English words, so "네이티브인스트루먼트"
   // (one Korean word) can match "Native Instruments" (two English words).
+  // Community posts are long and the list is scored again on every keystroke: remember recent texts.
+  var keyCache = {};
+  var keyCacheSize = 0;
+
   function wordKeys(text) {
+    var str = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(keyCache, str)) return keyCache[str];
+    var keys = computeWordKeys(str);
+    if (keyCacheSize > 3000) { keyCache = {}; keyCacheSize = 0; }
+    keyCache[str] = keys;
+    keyCacheSize++;
+    return keys;
+  }
+
+  function computeWordKeys(text) {
     var words = String(text || '').split(/[^A-Za-z]+/).filter(function (w) { return w && !EN_STOP[w.toLowerCase()]; });
     var base = words.map(latinKey);
     // a plural "s" is usually not written in Korean (인스트루먼트, 스트링)
