@@ -122,7 +122,6 @@ const I18N_DICT = {
     allBrands: '전체 브랜드',
     moreBrands: '브랜드 더보기',
     fewerBrands: '접기',
-    freeOnly: '무료만 보기',
     flagshipMark: '대표',
     genrePickMark: '내 장르',
     labelGenres: '내가 하는 음악 장르 (여러 개 선택 가능)',
@@ -392,7 +391,6 @@ const I18N_DICT = {
     allBrands: 'All brands',
     moreBrands: 'More brands',
     fewerBrands: 'Show less',
-    freeOnly: 'Free only',
     flagshipMark: 'Flagship',
     genrePickMark: 'Your genre',
     labelGenres: 'Genres you make (pick any)',
@@ -662,7 +660,6 @@ const I18N_DICT = {
     allBrands: 'すべてのブランド',
     moreBrands: 'ブランドをもっと見る',
     fewerBrands: '閉じる',
-    freeOnly: '無料のみ',
     flagshipMark: '定番',
     genrePickMark: 'マイジャンル',
     labelGenres: '制作している音楽ジャンル（複数選択可）',
@@ -932,7 +929,6 @@ const I18N_DICT = {
     allBrands: '所有品牌',
     moreBrands: '更多品牌',
     fewerBrands: '收合',
-    freeOnly: '只看免費',
     flagshipMark: '代表',
     genrePickMark: '我的曲風',
     labelGenres: '我創作的音樂類型（可複選）',
@@ -2910,7 +2906,7 @@ function getListableDeals() {
 }
 
 // Paid and free deals are listed apart: the main list shows paid deals only, and free ones are on the
-// FREE page (the FREE chip, or "free only" in brand view). Saved deals and search results show both,
+// FREE page (the FREE chip, in category and brand view alike). Saved deals and search results show both,
 // so a saved freebie or a search such as "무료 피아노" still finds them.
 function passesPriceSide(d, opts = {}) {
   if (freeOnly) return isFreeDealItem(d);
@@ -2954,8 +2950,9 @@ function setBrowseMode(mode) {
 
 function setMainCategory(cat, el) {
   if (cat === 'free') {
-    // The FREE chip: every free item, each on its own shelf.
-    freeOnly = true;
+    // The FREE chip: every free item, each on its own shelf. In brand view it is an on/off switch for the
+    // chosen brand's freebies (that view has no "all" chip to go back with), and the brand stays chosen.
+    freeOnly = currentBrowseMode === 'brand' ? !freeOnly : true;
     currentMainCat = 'all';
   } else {
     if (cat === 'all') freeOnly = false;
@@ -3007,12 +3004,6 @@ function toggleBrandList() {
   renderCategoryBars();
 }
 
-function toggleFreeOnly() {
-  freeOnly = !freeOnly;
-  renderDeals();
-  softEnterDeals();
-}
-
 function renderCategoryBars() {
   const isBrandMode = currentBrowseMode === 'brand';
   const tree = catalogTree();
@@ -3024,11 +3015,6 @@ function renderCategoryBars() {
 
   document.getElementById('btnBrowseCategory')?.classList.toggle('active', !isBrandMode);
   document.getElementById('btnBrowseBrand')?.classList.toggle('active', isBrandMode);
-  const freeBtn = document.getElementById('btnFreeOnly');
-  if (freeBtn) {
-    freeBtn.classList.toggle('active', freeOnly);
-    freeBtn.setAttribute('aria-pressed', freeOnly ? 'true' : 'false');
-  }
 
   // Floors (category mode) or brands (brand mode)
   const floorSlot = document.getElementById('floorChipSlot');
@@ -3041,10 +3027,14 @@ function renderCategoryBars() {
   const allBtn = document.getElementById('btnMainCatAll');
   if (allBtn) allBtn.classList.toggle('active', currentMainCat === 'all' && !freeOnly);
   const freeChip = document.getElementById('btnMainCatFree');
-  if (freeChip) freeChip.classList.toggle('active', currentMainCat === 'all' && freeOnly);
+  // lit whenever free items are listed, also inside a category of the FREE page
+  if (freeChip) {
+    freeChip.classList.toggle('active', freeOnly);
+    freeChip.setAttribute('aria-pressed', freeOnly ? 'true' : 'false');
+  }
   document.getElementById('btnMainCatSaved')?.classList.toggle('active', currentMainCat === 'saved');
   if (mainBar) {
-    mainBar.querySelectorAll('#btnMainCatAll, #btnMainCatFree').forEach(b => { b.hidden = isBrandMode; });
+    mainBar.querySelectorAll('#btnMainCatAll').forEach(b => { b.hidden = isBrandMode; });
   }
 
   if (brandBar) {
