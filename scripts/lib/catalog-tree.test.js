@@ -66,6 +66,9 @@ eq('bx_oberhausen is a synth', at('bx_oberhausen', 'Brainworx', 'Mixing & Master
 eq('bx_meter -> meters', at('bx_meter', 'Brainworx', 'Effects & FX'), 'mixing/utility');
 eq('Claire / Noire / Una Corda are pianos', ['Claire', 'Noire', 'Una Corda'].map(t => at(t, 'Native Instruments', 'Synths & Instruments')), ['instruments/keys/piano', 'instruments/keys/piano', 'instruments/keys/piano']);
 eq("UAD Dream '65 Reverb Amplifier is a guitar amp", at("UAD Dream '65 Reverb Amplifier", 'Universal Audio', 'Mixing & Mastering'), 'fx/amp');
+eq("UAD Lion '68 is a guitar amp, whatever the DB category", at("UAD Lion '68 Super Lead Amp", 'Universal Audio', 'Synths & Instruments'), 'fx/amp');
+eq("UAD Enigmatic '82 is a guitar amp, not saturation", at("UAD Enigmatic '82 Overdrive Special Amp", 'Universal Audio', 'Mixing & Mastering'), 'fx/amp');
+eq('Studer A800 tape stays saturation', at('Studer A800 Multichannel Tape Recorder', 'Universal Audio', 'Mixing & Mastering'), 'mixing/saturation');
 eq('Avalon VT-737 Tube Channel Strip -> channel strip', at('Avalon VT-737 Tube Channel Strip', 'Universal Audio', 'Mixing & Mastering'), 'mixing/channel');
 eq('8Dioboe -> woodwinds', at('8Dioboe', '8Dio', 'Synths & Instruments'), 'instruments/orchestra/woodwinds');
 eq('Hitmaker SDX -> drum expansions', at('Hitmaker SDX', 'Toontrack', 'Sample Packs & Presets'), 'content/drum-exp');
