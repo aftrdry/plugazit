@@ -311,8 +311,19 @@ const I18N_DICT = {
     btnHidePw: '숨기기',
     btnChangePw: '비밀번호 변경',
     dangerTitle: '회원 탈퇴',
-    dangerDesc: '탈퇴 시 데이터가 즉시 삭제되며 복구할 수 없습니다.',
-    btnDeleteAccount: '탈퇴 신청',
+    dangerDesc: '계정과 프로필 정보가 삭제되며 복구할 수 없습니다.',
+    btnDeleteAccount: '회원 탈퇴',
+    deleteModalTitle: '정말 탈퇴하시겠어요?',
+    deleteModalItem1: '이메일, 닉네임, DAW, 장르 등 프로필 정보와 로그인 계정이 바로 삭제됩니다.',
+    deleteModalItem2: '누른 좋아요, 보낸 신고와 문의, 찜·스크랩 목록도 함께 삭제됩니다.',
+    deleteModalItem3: '커뮤니티에 남긴 글과 댓글은 지워지지 않고, 작성자가 "탈퇴한 회원"으로 표시됩니다. 지우고 싶은 글은 탈퇴 전에 직접 삭제해 주세요.',
+    deleteModalItem4: '삭제된 계정은 복구할 수 없습니다.',
+    deleteConfirmWord: '탈퇴',
+    deleteConfirmLabel: '확인을 위해 "{word}"를 입력해 주세요.',
+    btnDeleteAccountConfirm: '탈퇴하기',
+    alertAccountDeleted: '탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.',
+    withdrawnMember: '(탈퇴한 회원)',
+    alertNickReserved: '사용할 수 없는 닉네임입니다.',
     mpSavedDealsTitle: '관심 딜',
     mpNoSavedDeals: '관심 딜이 없습니다.',
     mpSavedRemove: '해제',
@@ -584,8 +595,19 @@ const I18N_DICT = {
     btnHidePw: 'Hide',
     btnChangePw: 'Change Password',
     dangerTitle: 'Delete Account',
-    dangerDesc: 'This permanently deletes your profile and posts.',
+    dangerDesc: 'Your account and profile are deleted for good.',
     btnDeleteAccount: 'Delete Account',
+    deleteModalTitle: 'Delete your account?',
+    deleteModalItem1: 'Your sign-in and profile (email, nickname, DAW, genres) are deleted right away.',
+    deleteModalItem2: 'Your likes, the reports and inquiries you sent, and your saved deals and scraps are deleted too.',
+    deleteModalItem3: 'Your community posts and comments stay, shown as by "Deleted member". Delete any you want gone before you leave.',
+    deleteModalItem4: 'A deleted account cannot be restored.',
+    deleteConfirmWord: 'DELETE',
+    deleteConfirmLabel: 'Type "{word}" to confirm.',
+    btnDeleteAccountConfirm: 'Delete my account',
+    alertAccountDeleted: 'Your account has been deleted. Thanks for being here.',
+    withdrawnMember: '(Deleted member)',
+    alertNickReserved: 'This nickname cannot be used.',
     mpSavedDealsTitle: 'Saved Deals',
     mpNoSavedDeals: 'No saved deals.',
     mpSavedRemove: 'Remove',
@@ -857,8 +879,19 @@ const I18N_DICT = {
     btnHidePw: '隠す',
     btnChangePw: 'パスワード変更',
     dangerTitle: '退会',
-    dangerDesc: '退会するとデータは削除され復元できません。',
-    btnDeleteAccount: '退会申請',
+    dangerDesc: 'アカウントとプロフィール情報が削除され、復元できません。',
+    btnDeleteAccount: '退会する',
+    deleteModalTitle: '本当に退会しますか？',
+    deleteModalItem1: 'メール、ニックネーム、DAW、ジャンルなどのプロフィール情報とログインアカウントがすぐに削除されます。',
+    deleteModalItem2: 'いいね、送信した通報・お問い合わせ、お気に入り・スクラップも削除されます。',
+    deleteModalItem3: 'コミュニティの投稿とコメントは残り、投稿者は「退会したメンバー」と表示されます。消したい投稿は退会前に削除してください。',
+    deleteModalItem4: '削除したアカウントは復元できません。',
+    deleteConfirmWord: '退会',
+    deleteConfirmLabel: '確認のため「{word}」と入力してください。',
+    btnDeleteAccountConfirm: '退会する',
+    alertAccountDeleted: '退会が完了しました。ご利用ありがとうございました。',
+    withdrawnMember: '(退会したメンバー)',
+    alertNickReserved: 'このニックネームは使用できません。',
     mpSavedDealsTitle: 'お気に入りセール',
     mpNoSavedDeals: 'ありません。',
     mpSavedRemove: '解除',
@@ -1130,8 +1163,19 @@ const I18N_DICT = {
     btnHidePw: '隱藏',
     btnChangePw: '變更密碼',
     dangerTitle: '刪除帳號',
-    dangerDesc: '刪除後將清除資料且無法復原。',
+    dangerDesc: '帳號與個人資料將被刪除，且無法復原。',
     btnDeleteAccount: '刪除帳號',
+    deleteModalTitle: '確定要刪除帳號嗎？',
+    deleteModalItem1: '電子郵件、暱稱、DAW、曲風等個人資料與登入帳號會立即刪除。',
+    deleteModalItem2: '你按的讚、送出的檢舉與詢問、收藏與剪藏清單也會一併刪除。',
+    deleteModalItem3: '社群中的文章與留言會保留，作者顯示為「已退出的會員」。想刪除的文章請在退出前自行刪除。',
+    deleteModalItem4: '刪除的帳號無法復原。',
+    deleteConfirmWord: '刪除',
+    deleteConfirmLabel: '請輸入「{word}」以確認。',
+    btnDeleteAccountConfirm: '刪除帳號',
+    alertAccountDeleted: '帳號已刪除，感謝你的使用。',
+    withdrawnMember: '(已退出的會員)',
+    alertNickReserved: '此暱稱無法使用。',
     mpSavedDealsTitle: '收藏優惠',
     mpNoSavedDeals: '尚無項目。',
     mpSavedRemove: '取消',
@@ -4082,7 +4126,7 @@ function renderCommunityPosts() {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.2rem;">
             <span class="${badgeClass}">${escapeHtml(getCategoryDisplayLabel(p.category))}</span>
-            <span class="comm-author">${escapeHtml(p.author_nickname)}</span>
+            <span class="comm-author">${escapeHtml(getAuthorDisplayName(p))}</span>
             ${p._daw ? `<span class="comm-daw-badge">${escapeHtml(p._daw)}</span>` : ''}
             ${p._pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(p._pluginTag)}</span>` : ''}
             ${p.hidden_at ? `<span class="comm-hidden-badge">${escapeHtml(t('hiddenBadge'))}</span>` : ''}
@@ -4210,7 +4254,7 @@ async function loadCommentNotifications() {
     const postTitles = new Map((myPosts || []).map(p => [String(p.id), p.title]));
     if (postTitles.size) {
       const { data } = await supabaseClient.from('comments')
-        .select('id, post_id, author_nickname, content, created_at')
+        .select('id, post_id, user_id, author_nickname, content, created_at')
         .in('post_id', [...postTitles.keys()].map(Number)).neq('user_id', me)
         .order('created_at', { ascending: false }).limit(30);
       (data || []).forEach(c => items.set(String(c.id), { ...c, kind: 'post', postTitle: postTitles.get(String(c.post_id)) || '' }));
@@ -4219,7 +4263,7 @@ async function loadCommentNotifications() {
     const myCommentIds = (myComments || []).map(c => c.id);
     if (myCommentIds.length) {
       const { data, error } = await supabaseClient.from('comments')
-        .select('id, post_id, author_nickname, content, created_at')
+        .select('id, post_id, user_id, author_nickname, content, created_at')
         .in('parent_id', myCommentIds).neq('user_id', me)
         .order('created_at', { ascending: false }).limit(30);
       if (!error) (data || []).forEach(c => items.set(String(c.id), { ...c, kind: 'reply', postTitle: '' }));
@@ -4254,8 +4298,8 @@ function openNotificationsModal() {
       : commentNotifications.map(n => {
           const unread = new Date(n.created_at).getTime() > seenAt;
           const headline = n.kind === 'reply'
-            ? t('notifReply').replace('{name}', n.author_nickname || '')
-            : t('notifComment').replace('{name}', n.author_nickname || '').replace('{title}', n.postTitle || '');
+            ? t('notifReply').replace('{name}', getAuthorDisplayName(n))
+            : t('notifComment').replace('{name}', getAuthorDisplayName(n)).replace('{title}', n.postTitle || '');
           const snippet = String(n.content || '').replace(/\s+/g, ' ').slice(0, 80);
           const dateStr = new Date(n.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           return `<button type="button" class="notif-item${unread ? ' unread' : ''}" onclick="openNotificationTarget(${jsArg(n.post_id)}, ${jsArg(n.id)})">
@@ -5098,12 +5142,24 @@ async function handleStandalonePostSubmit(e) {
   });
 }
 
+// delete_my_account() keeps a member's posts and comments but clears user_id and sets this fixed nickname.
+const WITHDRAWN_AUTHOR_MARKER = '탈퇴한 회원';
+function isWithdrawnAuthor(row) {
+  return !!row && !row.user_id && String(row.author_nickname || '').trim() === WITHDRAWN_AUTHOR_MARKER;
+}
+function getAuthorDisplayName(row) {
+  return isWithdrawnAuthor(row) ? t('withdrawnMember') : (row?.author_nickname || '');
+}
+function isReservedNickname(nickname) {
+  return String(nickname || '').trim().replace(/^[@(]+|[)]+$/g, '') === WITHDRAWN_AUTHOR_MARKER;
+}
+
 // The signed-in user wrote this post (My Page > 작성글). Unlike isUserOwnerOfPost, admins don't count as
 // authors of everyone's posts. Posts carry user_id; the nickname match is only for old rows without one.
 function isPostAuthoredByCurrentUser(post) {
   if (!currentUser || !post) return false;
   if (post.user_id) return String(currentUser.id) === String(post.user_id);
-  if (!post.author_nickname) return false;
+  if (!post.author_nickname || isWithdrawnAuthor(post)) return false;
   const emailPrefix = currentUser.email ? currentUser.email.split('@')[0] : '';
   const userNick = originalNickname || currentUser.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
   const cleanAuthor = post.author_nickname.replace(/^@/, '');
@@ -5117,7 +5173,7 @@ function isUserOwnerOfPost(post) {
   const userNick = originalNickname || currentUser.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
   if (isUserAdmin(currentUser)) return true;
   if (post.user_id && String(currentUser.id) === String(post.user_id)) return true;
-  if (post.author_nickname) {
+  if (post.author_nickname && !isWithdrawnAuthor(post)) {
     const cleanAuthor = post.author_nickname.replace(/^@/, '');
     const cleanUser = userNick.replace(/^@/, '');
     if (cleanAuthor === cleanUser || cleanAuthor === emailPrefix) return true;
@@ -5153,7 +5209,7 @@ function openPostDetail(id, skipHistory = false) {
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem;">
       <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem;">
         <span class="comm-category-badge ${getCategoryBadgeClass(displayCategory)}">${escapeHtml(getCategoryDisplayLabel(displayCategory))}</span>
-        <span class="comm-author" style="font-size:0.95rem;">${escapeHtml(post.author_nickname)}</span>
+        <span class="comm-author" style="font-size:0.95rem;">${escapeHtml(getAuthorDisplayName(post))}</span>
         ${stats.daw ? `<span class="comm-daw-badge">${escapeHtml(stats.daw)}</span>` : ''}
         ${stats.pluginTag ? `<span class="comm-plugin-tag"># ${escapeHtml(stats.pluginTag)}</span>` : ''}
       </div>
@@ -5284,14 +5340,14 @@ function renderCommentItemHtml(c, strPostId, locTag, isReply, canReply) {
   const cDate = new Date(c.created_at).toLocaleDateString(locTag, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const emailPrefix = currentUser?.email ? currentUser.email.split('@')[0] : '';
   const userNick = originalNickname || currentUser?.user_metadata?.nickname || (emailPrefix ? '@' + emailPrefix : '');
-  const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
+  const canDelete = currentUser && (isUserAdmin(currentUser) || (c.user_id && String(c.user_id) === String(currentUser.id)) || (c.author_nickname && !isWithdrawnAuthor(c) && c.author_nickname.replace(/^@/, '') === userNick.replace(/^@/, '')));
   const safeCommentId = jsArg(c.id);
   const shortSnippet = String(c.content || '').substring(0, 30);
   return `
       <div class="comm-comment-item${isReply ? ' comm-reply' : ''}" id="comment_${escapeHtml(String(c.id))}">
         <div class="comm-comment-top">
           <div>
-            <span class="comm-author" style="font-size:0.86rem;">${escapeHtml(c.author_nickname)}</span>
+            <span class="comm-author" style="font-size:0.86rem;">${escapeHtml(getAuthorDisplayName(c))}</span>
             ${c.author_daw ? `<span class="comm-daw-badge">${escapeHtml(c.author_daw)}</span>` : ''}
             <span style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(cDate)}</span>
             ${c.hidden_at ? `<span class="comm-hidden-badge">${escapeHtml(t('hiddenBadge'))}</span>` : ''}
@@ -5567,6 +5623,13 @@ async function checkNicknameDuplicate() {
   const msgEl = document.getElementById('nicknameCheckMsg');
   const saveBtn = document.getElementById('btnSaveProfile');
   if (!nickname) return;
+  if (isReservedNickname(nickname)) {
+    isNicknameVerified = false;
+    msgEl.style.color = 'var(--sale-red)';
+    msgEl.innerText = t('alertNickReserved');
+    saveBtn.disabled = true; saveBtn.style.opacity = '0.5'; saveBtn.style.cursor = 'not-allowed';
+    return;
+  }
   if (nickname === originalNickname || !supabaseClient) {
     isNicknameVerified = true;
     msgEl.style.color = 'var(--text-primary)';
@@ -5638,23 +5701,57 @@ async function handlePasswordChangeSubmit(e) {
   });
 }
 
-async function handleAccountDeleteRequest() {
-  if (!confirm(t('dangerDesc'))) return;
-  if (supabaseClient) {
+// 회원 탈퇴: the button opens a confirm window, and the account goes only after the member types the confirm word.
+function openAccountDeleteModal() {
+  if (!currentUser) { openModal('loginModal'); return; }
+  const input = document.getElementById('accountDeleteConfirmInput');
+  const label = document.getElementById('accountDeleteConfirmLabel');
+  const word = t('deleteConfirmWord');
+  if (label) label.textContent = t('deleteConfirmLabel').replace('{word}', word);
+  if (input) { input.value = ''; input.placeholder = word; }
+  onAccountDeleteConfirmInput();
+  openModal('accountDeleteModal');
+  setTimeout(() => input?.focus(), 60);
+}
+
+function isAccountDeleteConfirmed() {
+  const input = document.getElementById('accountDeleteConfirmInput');
+  return !!input && input.value.trim().toLowerCase() === t('deleteConfirmWord').toLowerCase();
+}
+
+function onAccountDeleteConfirmInput() {
+  const btn = document.getElementById('btnAccountDeleteConfirm');
+  if (btn) btn.disabled = !isAccountDeleteConfirmed();
+}
+
+// Things this browser keeps for the signed-in member; cleared so nothing of theirs stays after deletion.
+function clearLocalMemberData() {
+  try {
+    [SAVED_DEALS_STORAGE_KEY, SCRAPPED_POSTS_STORAGE_KEY, PREFS_UPDATED_AT_KEY, 'plugazit_user_daw'].forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(getCurrentCartStorageKey());
+  } catch (err) {}
+}
+
+async function handleAccountDeleteRequest(e) {
+  if (e) e.preventDefault();
+  if (!isAccountDeleteConfirmed() || !supabaseClient) return;
+  const btn = document.getElementById('btnAccountDeleteConfirm');
+  await withSubmitLock('accountDelete', btn, async () => {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        // Deletes the login account; posts, comments, likes, reports and the profile go with it (cascade).
-        const { error } = await supabaseClient.rpc('delete_my_account');
-        if (error) { alert(error.message); return; }
-        await supabaseClient.auth.signOut();
-      }
+      if (!session) { closeModal('accountDeleteModal'); openModal('loginModal'); return; }
+      // Server side (delete_my_account): the caller's own login account and profile, likes, reports and
+      // inquiries are deleted; their posts and comments stay with the author shown as "탈퇴한 회원".
+      const { error } = await supabaseClient.rpc('delete_my_account');
+      if (error) { alert(error.message); return; }
+      clearLocalMemberData();
+      await supabaseClient.auth.signOut();
+      alert(t('alertAccountDeleted'));
+      location.reload();
     } catch (err) {
       alert(err?.message || String(err));
-      return;
     }
-  }
-  location.reload();
+  });
 }
 
 async function fetchMyActivityPosts() {
@@ -5708,7 +5805,7 @@ async function fetchMyActivityPosts() {
       : myScrapped.map(p => {
           const safeId = jsArg(p.id);
           const stats = getPostStats(p);
-          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge ${getCategoryBadgeClass(stats.editedCategory || p.category)}">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(p.author_nickname)}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
+          return `<div class="comm-card" onclick="openPostDetail(${safeId})"><span class="comm-category-badge ${getCategoryBadgeClass(stats.editedCategory || p.category)}">${escapeHtml(getCategoryDisplayLabel(stats.editedCategory || p.category))}</span><span class="comm-author">${escapeHtml(getAuthorDisplayName(p))}</span><h4 style="margin:0.35rem 0; font-size:1rem; font-weight:600;">${escapeHtml(stats.editedTitle || p.title)}</h4></div>`;
         }).join('');
   }
 }
@@ -5788,6 +5885,7 @@ async function handleSignupSubmit(e) {
     const nickname = document.getElementById('signupNickname').value.trim();
     const password = document.getElementById('signupPassword').value;
     if (!supabaseClient) return;
+    if (isReservedNickname(nickname)) { alert(t('alertNickReserved')); return; }
 
     // A taken email is caught by signUp in step 2 (no identities returned); emails are not readable from the browser.
     try {
@@ -6153,7 +6251,7 @@ async function renderAdminDashboard() {
       : activePosts.map(p => {
           const stats = getPostStats(p);
           const safeId = jsArg(p.id);
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(p.author_nickname)}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">Delete</button></div></div>`;
+          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">[${escapeHtml(stats.editedCategory || p.category)}] ${escapeHtml(getAuthorDisplayName(p))}</div><div style="font-size:0.86rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(stats.editedTitle || p.title)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safeId})">Open</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeletePost(${safeId})">Delete</button></div></div>`;
         }).join('');
   }
 
@@ -6177,7 +6275,7 @@ async function renderAdminDashboard() {
       : allComments.map(c => {
           const safeCid = jsArg(c.id);
           const safePid = jsArg(c._postId);
-          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(c.author_nickname)}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">Post</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">Delete</button></div></div>`;
+          return `<div class="admin-ticket-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;"><div style="overflow:hidden;"><div style="font-size:0.74rem; color:var(--accent-gold); font-weight:600;">${escapeHtml(getAuthorDisplayName(c))}</div><div style="font-size:0.84rem; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.content)}</div></div><div style="display:flex; gap:0.35rem; flex-shrink:0;"><button type="button" class="nav-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openPostDetail(${safePid})">Post</button><button type="button" class="nav-btn danger-outline-btn" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="adminForceDeleteComment(${safePid}, ${safeCid})">Delete</button></div></div>`;
         }).join('');
   }
 }
