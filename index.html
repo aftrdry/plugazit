@@ -147,6 +147,7 @@
           </div>
         </div>
       </div>
+      <p class="genre-reco-hint" id="genreRecoHint" hidden></p>
       <div class="deals-grid" id="dealsContainer"></div>
       <nav class="deals-pagination" id="dealsPagination" aria-label="Deal list pages" hidden></nav>
     </section>
@@ -434,6 +435,11 @@
                 <option value="Reaper">Reaper</option>
               </select>
             </div>
+            <div class="form-group">
+              <span class="form-label-text" id="myPageGenresLabel" data-i18n="labelGenres">내가 하는 음악 장르 (여러 개 선택 가능)</span>
+              <p class="genre-picker-note" data-i18n="genrePickerNote">고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.</p>
+              <div class="genre-picker" id="myPageGenrePicker" role="group" aria-labelledby="myPageGenresLabel"></div>
+            </div>
             <button type="submit" class="btn-buy" id="btnSaveProfile" data-i18n="btnSaveProfile" style="margin-top:1.3rem;">프로필 정보 저장</button>
           </form>
         </div>
@@ -566,6 +572,17 @@
             <div id="adminAllCommentsList" class="admin-ticket-list"></div>
           </div>
         </div>
+      </div>
+
+      <div class="standalone-panel-box" style="margin-bottom:2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h3 style="font-weight:700; font-size:1.15rem; color:var(--accent-gold);">회원 음악 장르 통계</h3>
+            <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.25rem;">회원이 가입·마이페이지에서 고른 장르를 장르별로 셉니다. 한 회원이 여러 장르를 고를 수 있어 합계는 회원 수보다 큽니다.</p>
+          </div>
+          <button type="button" class="nav-btn" style="padding:0.35rem 0.8rem; font-size:0.78rem;" onclick="renderAdminGenreStats()">새로고침</button>
+        </div>
+        <div id="adminGenreStats" class="admin-genre-stats"></div>
       </div>
     </section>
   </main>
@@ -785,6 +802,11 @@
             <button type="button" class="toggle-password-btn" data-i18n="btnShowPw" onclick="togglePasswordVisibility('signupPassword', this)">보기</button>
           </div>
         </div>
+        <div class="form-group">
+          <span class="form-label-text" id="signupGenresLabel" data-i18n="labelGenresOptional">내가 하는 음악 장르 (선택, 여러 개 가능)</span>
+          <p class="genre-picker-note" data-i18n="genrePickerNote">고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.</p>
+          <div class="genre-picker" id="signupGenrePicker" role="group" aria-labelledby="signupGenresLabel"></div>
+        </div>
         <div class="form-group" style="margin-top: 1.1rem;">
           <label style="display:flex; align-items:flex-start; gap:0.5rem; cursor:pointer; font-weight:400; font-size:0.82rem; line-height:1.5;">
             <input type="checkbox" id="termsCheck" required style="width:auto; margin-top:0.25rem;">
@@ -823,12 +845,13 @@
         <h4>1. 수집하는 개인정보 항목 및 수집 방법</h4>
         <p>PlugAzit는 회원가입, 커뮤니티 활동 및 계정 관리를 위해 최소한의 개인정보만을 수집합니다.<br>
            - 필수 수집 항목: 이메일 주소, 비밀번호(암호화 저장), 프로듀서 닉네임<br>
-           - 선택 수집 항목: 주 사용 DAW 정보<br>
+           - 선택 수집 항목: 주 사용 DAW 정보, 내가 하는 음악 장르<br>
            - 이용 과정에서 저장되는 항목: 찜한 딜·스크랩한 게시글 목록(로그인 시 계정에 동기화)</p>
         <h4>2. 개인정보의 수집 및 이용 목적</h4>
         <p>- 회원 식별, 로그인 인증 및 부정 이용 방지 (Supabase Auth 기반)<br>
            - 커뮤니티 게시글·댓글 작성자 표시 및 본인 게시물 수정·삭제 권한 확인<br>
-           - 비밀번호 재설정 및 계정 관련 고지사항 전달</p>
+           - 비밀번호 재설정 및 계정 관련 고지사항 전달<br>
+           - 선택한 음악 장르에 맞춘 상품 추천, 그리고 회원 전체의 장르 분포 통계(개인을 알아볼 수 없는 합계로만 이용)</p>
         <h4>3. 개인정보의 보유 및 이용기간</h4>
         <p>회원의 개인정보는 원칙적으로 <b>회원 탈퇴 시 또는 개인정보 수집·이용 목적이 달성된 시점까지</b> 보유하며, 탈퇴 요청 시 지체 없이 파기합니다. 단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령에서 정한 기간 동안 보관합니다.</p>
         <h4>4. 개인정보의 제3자 제공 및 처리 위탁</h4>
@@ -897,6 +920,7 @@
   <script src="deal-pagination.js"></script>
   <script src="deal-order.js"></script>
   <script src="deal-search.js"></script>
+  <script src="genre-profile.js"></script>
   <script src="pwned-password.js"></script>
   <script src="community-media.js"></script>
   <script src="product-guides.js"></script>

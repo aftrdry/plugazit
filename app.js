@@ -69,6 +69,8 @@ let supabaseClient = null;
 const ADMIN_EMAILS = ["sharpmson774@gmail.com"];
 let currentUser = null;
 let currentUserDaw = "Logic Pro";
+// Genres the member makes (profiles.favorite_genres, ids from genre-profile.js); [] for guests.
+let currentUserGenres = [];
 let rawCommunityPosts = [];
 let dealViewMode = 'card';
 let currentOpenDealId = null;
@@ -122,6 +124,15 @@ const I18N_DICT = {
     fewerBrands: '접기',
     freeOnly: '무료만 보기',
     flagshipMark: '대표',
+    genrePickMark: '내 장르',
+    labelGenres: '내가 하는 음악 장르 (여러 개 선택 가능)',
+    labelGenresOptional: '내가 하는 음악 장르 (선택, 여러 개 가능)',
+    genrePickerNote: '고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.',
+    genreRecoHint: '{genres} 기준으로 추천 중',
+    genreRecoEdit: '장르 바꾸기',
+    genreRecoSetup: '내가 하는 장르를 고르면 맞는 상품부터 추천해 드려요.',
+    genreRecoSetupBtn: '장르 고르기',
+    genreRecoMore: '외 {n}개',
     catAffiliate: '브랜드 제휴 문의',
     searchPlaceholder: '플러그인명, 브랜드 검색...',
     sortRecommended: '추천순',
@@ -387,6 +398,15 @@ const I18N_DICT = {
     fewerBrands: 'Show less',
     freeOnly: 'Free only',
     flagshipMark: 'Flagship',
+    genrePickMark: 'Your genre',
+    labelGenres: 'Genres you make (pick any)',
+    labelGenresOptional: 'Genres you make (optional, pick any)',
+    genrePickerNote: 'The recommended list shows the best-known products for these genres first. Change them any time.',
+    genreRecoHint: 'Recommended for {genres}',
+    genreRecoEdit: 'Change genres',
+    genreRecoSetup: 'Pick the genres you make and we will show matching products first.',
+    genreRecoSetupBtn: 'Pick genres',
+    genreRecoMore: '+{n} more',
     catAffiliate: 'Partner & Deals',
     searchPlaceholder: 'Search plugins, brands...',
     sortRecommended: 'Featured',
@@ -652,6 +672,15 @@ const I18N_DICT = {
     fewerBrands: '閉じる',
     freeOnly: '無料のみ',
     flagshipMark: '定番',
+    genrePickMark: 'マイジャンル',
+    labelGenres: '制作している音楽ジャンル（複数選択可）',
+    labelGenresOptional: '制作している音楽ジャンル（任意・複数選択可）',
+    genrePickerNote: 'おすすめ順で、選んだジャンルの定番製品から表示します。いつでも変更できます。',
+    genreRecoHint: '{genres} に合わせておすすめ中',
+    genreRecoEdit: 'ジャンルを変更',
+    genreRecoSetup: '制作ジャンルを選ぶと、合う製品からおすすめします。',
+    genreRecoSetupBtn: 'ジャンルを選ぶ',
+    genreRecoMore: 'ほか{n}件',
     catAffiliate: '提携・セール掲載',
     searchPlaceholder: 'プラグイン名・ブランド検索...',
     sortRecommended: 'おすすめ',
@@ -917,6 +946,15 @@ const I18N_DICT = {
     fewerBrands: '收合',
     freeOnly: '只看免費',
     flagshipMark: '代表',
+    genrePickMark: '我的曲風',
+    labelGenres: '我創作的音樂類型（可複選）',
+    labelGenresOptional: '我創作的音樂類型（選填，可複選）',
+    genrePickerNote: '推薦排序會先顯示這些類型的代表產品，隨時可以修改。',
+    genreRecoHint: '依 {genres} 推薦中',
+    genreRecoEdit: '修改類型',
+    genreRecoSetup: '選擇你創作的音樂類型，我們會優先推薦合適的產品。',
+    genreRecoSetupBtn: '選擇類型',
+    genreRecoMore: '等 {n} 項',
     catAffiliate: '品牌合作洽談',
     searchPlaceholder: '搜尋外掛、品牌...',
     sortRecommended: '精選',
@@ -1339,6 +1377,7 @@ function applyLocaleStaticUI() {
 
   const searchInput = document.getElementById('dealSearchKeyword');
   if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+  if (typeof refreshGenrePickers === 'function') refreshGenrePickers();
 
   const sortSelect = document.getElementById('dealSortOption');
   if (sortSelect && sortSelect.options.length >= 5) {
@@ -2064,6 +2103,7 @@ function openModal(id, skipHistory = false) {
   clearTimeout(modal._softCloseTimer);
   modal.classList.remove('is-closing');
   modal.classList.add('active');
+  if (id === 'signupModal' && !document.getElementById('signupGenrePicker')?.childElementCount) renderGenrePicker('signupGenrePicker', []);
   if (!skipHistory) {
     pushAppHistoryState({ page: currentActivePage, postId: currentOpenPostId, modalId: id, dealId: currentOpenDealId });
   }
@@ -3292,6 +3332,18 @@ function renderDeals() {
     });
   }
 
+  // Member genres (genre-profile.js): with the recommended order and no search, deals that fit the genres
+  // the member makes come first, the well-known ones of those genres leading. Nothing is hidden. Not on a
+  // brand's page (tree order) or the saved list. A category's own flagships below still lead their corner.
+  const genreOrderOn = sortOption === 'recommended' && searchKeyword === '' && !isBrandMode && currentMainCat !== 'saved';
+  let genrePickIds = new Set();
+  if (genreOrderOn && currentUserGenres.length && genreApi()) {
+    const res = genreApi().orderByGenres(filtered, currentUserGenres, getDealPlace);
+    filtered = res.list;
+    genrePickIds = new Set(res.majorIds);
+  }
+  renderGenreRecoHint(genreOrderOn);
+
   // A brand's own page lists its products in tree order (floor, aisle, shelf), best-first within a shelf,
   // under one heading per floor.
   const groupByShelf = isBrandMode && !!currentBrand && sortOption === 'recommended' && !rankedSearch;
@@ -3363,7 +3415,7 @@ function renderDeals() {
             <div class="card-header">
               <div class="card-brand-row">
                 <span class="brand-name">${escapeHtml(d.brand)}</span>
-                ${flagshipIds.has(String(d.id)) ? `<span class="flagship-mark">${escapeHtml(t('flagshipMark'))}</span>` : ''}
+                ${flagshipIds.has(String(d.id)) ? `<span class="flagship-mark">${escapeHtml(t('flagshipMark'))}</span>` : (genrePickIds.has(String(d.id)) ? `<span class="flagship-mark genre-mark">${escapeHtml(t('genrePickMark'))}</span>` : '')}
               </div>
               <div class="card-badge-row">
                 ${isFree && periodInfo.badge === t('badgePerpetual') ? '' : `<span class="deal-period-badge ${periodInfo.urgent ? 'urgent' : ''}">${escapeHtml(periodInfo.badge)}</span>`}
@@ -5350,6 +5402,114 @@ async function deletePost(id) {
 }
 
 /* ============================================================================
+   [SECTION 08-G] 회원 음악 장르 (sign-up / My Page badges, genre-based recommendations)
+   Ids and the matching rules live in genre-profile.js (window.PlugAzitGenres).
+   ============================================================================ */
+function genreApi() { return window.PlugAzitGenres || null; }
+
+// Toggle badges grouped by genre family. The picked state is in aria-pressed, read back by getPickedGenres.
+function renderGenrePicker(containerId, selected) {
+  const box = document.getElementById(containerId);
+  const api = genreApi();
+  if (!box || !api) return;
+  const picked = new Set(api.normalizeGenres(selected));
+  box.innerHTML = api.GROUPS.map(group => {
+    const chips = api.GENRES.filter(x => x.group === group.id).map(x => {
+      const on = picked.has(x.id);
+      return `<button type="button" class="genre-chip${on ? ' active' : ''}" data-genre="${escapeHtml(x.id)}" aria-pressed="${on ? 'true' : 'false'}" onclick="toggleGenreChip(this)">${escapeHtml(api.genreLabel(x.id, currentLocale))}</button>`;
+    }).join('');
+    return `<div class="genre-group"><div class="genre-group-label">${escapeHtml(api.groupLabel(group.id, currentLocale))}</div><div class="genre-chip-row">${chips}</div></div>`;
+  }).join('');
+}
+
+function toggleGenreChip(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.classList.toggle('active', on);
+}
+
+function getPickedGenres(containerId) {
+  const box = document.getElementById(containerId);
+  const api = genreApi();
+  if (!box || !api) return [];
+  return api.normalizeGenres(Array.from(box.querySelectorAll('.genre-chip[aria-pressed="true"]')).map(b => b.dataset.genre));
+}
+
+// Labels follow the site language: redraw the pickers, keeping what is picked now.
+function refreshGenrePickers() {
+  ['signupGenrePicker', 'myPageGenrePicker'].forEach(id => {
+    const box = document.getElementById(id);
+    if (box && box.childElementCount) renderGenrePicker(id, getPickedGenres(id));
+  });
+}
+
+// The member's own genres. favorite_genres is not readable from the browser for other members, so this
+// asks get_my_favorite_genres(); before that function exists it falls back to reading the own row.
+async function loadMyGenres() {
+  const api = genreApi();
+  if (!supabaseClient || !currentUser || !api) { currentUserGenres = []; return currentUserGenres; }
+  try {
+    let list = null;
+    const { data, error } = await supabaseClient.rpc('get_my_favorite_genres');
+    if (!error) list = data;
+    else {
+      const res = await supabaseClient.from('profiles').select('favorite_genres').eq('id', currentUser.id).maybeSingle();
+      list = res.data?.favorite_genres;
+    }
+    currentUserGenres = api.normalizeGenres(list || []);
+  } catch (e) {}
+  return currentUserGenres;
+}
+
+// Line above the deal list: which genres the recommended order follows, or an invitation to pick some.
+function renderGenreRecoHint(active) {
+  const el = document.getElementById('genreRecoHint');
+  const api = genreApi();
+  if (!el) return;
+  if (!currentUser || !api || !active) { el.hidden = true; el.innerHTML = ''; return; }
+  const ids = currentUserGenres;
+  if (!ids.length) {
+    el.innerHTML = `<span>${escapeHtml(t('genreRecoSetup'))}</span> <button type="button" class="genre-reco-link" onclick="openGenreSettings()">${escapeHtml(t('genreRecoSetupBtn'))}</button>`;
+  } else {
+    const names = ids.slice(0, 3).map(id => api.genreLabel(id, currentLocale)).join(', ')
+      + (ids.length > 3 ? ' ' + t('genreRecoMore').replace('{n}', ids.length - 3) : '');
+    el.innerHTML = `<span>${escapeHtml(t('genreRecoHint').replace('{genres}', names))}</span> <button type="button" class="genre-reco-link" onclick="openGenreSettings()">${escapeHtml(t('genreRecoEdit'))}</button>`;
+  }
+  el.hidden = false;
+}
+
+function openGenreSettings() {
+  showPage('mypage');
+  const tab = document.querySelector('#myPageView .cat-chip[data-i18n="mpTabProfile"]');
+  switchMyPageTab('profile', tab);
+  setTimeout(() => document.getElementById('myPageGenrePicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+}
+
+// Admin: how many members picked each genre (admin_genre_stats(), admins only).
+async function renderAdminGenreStats() {
+  const box = document.getElementById('adminGenreStats');
+  const api = genreApi();
+  if (!box || !supabaseClient || !isUserAdmin(currentUser)) return;
+  box.textContent = '…';
+  const { data, error } = await supabaseClient.rpc('admin_genre_stats');
+  if (error) { box.textContent = error.message; return; }
+  const rows = Array.isArray(data) ? data : [];
+  const totals = rows.find(r => r.genre === '_total') || {};
+  const list = rows.filter(r => r.genre !== '_total');
+  const members = Number(totals.members) || 0;
+  const withGenres = Number(totals.with_genres) || 0;
+  const max = Math.max(1, ...list.map(r => Number(r.members) || 0));
+  const head = `<p class="admin-genre-summary">전체 회원 ${members}명 · 장르를 고른 회원 ${withGenres}명${members ? ` (${Math.round(withGenres / members * 100)}%)` : ''}</p>`;
+  if (!list.length) { box.innerHTML = head + '<p class="admin-genre-summary">아직 장르를 고른 회원이 없습니다.</p>'; return; }
+  box.innerHTML = head + list.map(r => {
+    const n = Number(r.members) || 0;
+    const label = api ? api.genreLabel(r.genre, 'ko') : r.genre;
+    const share = withGenres ? Math.round(n / withGenres * 100) : 0;
+    return `<div class="admin-genre-row"><span class="admin-genre-name">${escapeHtml(label)}</span><span class="admin-genre-bar"><span style="width:${(n / max * 100).toFixed(1)}%"></span></span><span class="admin-genre-count">${n}명 · ${share}%</span></div>`;
+  }).join('');
+}
+
+/* ============================================================================
    [SECTION 08] 마이페이지, 회원 인증(로그인/가입) & 어드민 대시보드 (Auth, MyPage & Admin)
    ============================================================================ */
 function switchMyPageTab(tabName, el) {
@@ -5378,6 +5538,7 @@ async function initMyPageData() {
       document.getElementById('myPageNickname').value = originalNickname;
     }
     onNicknameInputChanged();
+    renderGenrePicker('myPageGenrePicker', await loadMyGenres());
     if (document.getElementById('mpTabActivity')?.style.display !== 'none') fetchMyActivityPosts();
   } catch (err) {}
 }
@@ -5430,15 +5591,16 @@ async function handleProfileUpdateSubmit(e) {
   await withSubmitLock('profileUpdate', saveBtn, async () => {
     const nickname = document.getElementById('myPageNickname').value.trim();
     const main_daw = document.getElementById('myPageDaw').value;
+    const favorite_genres = getPickedGenres('myPageGenrePicker');
     currentUserDaw = main_daw;
     try { localStorage.setItem('plugazit_user_daw', main_daw); } catch (err) {}
     if (!isNicknameVerified || !supabaseClient) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
     // The profile row is created at sign-up (handle_new_user); email is not readable or written from the browser.
-    const { error } = await supabaseClient.from('profiles').update({ nickname, main_daw, updated_at: new Date() }).eq('id', session.user.id);
+    const { error } = await supabaseClient.from('profiles').update({ nickname, main_daw, favorite_genres, updated_at: new Date() }).eq('id', session.user.id);
     if (error) alert(error.message);
-    else { originalNickname = nickname; alert(t('alertSaved')); }
+    else { originalNickname = nickname; currentUserGenres = favorite_genres; renderDeals(); alert(t('alertSaved')); }
   });
 }
 
@@ -5566,6 +5728,11 @@ async function checkUserSession() {
       if (data?.nickname) originalNickname = data.nickname;
       if (data?.main_daw) currentUserDaw = data.main_daw;
     } catch (e) {}
+    await loadMyGenres();
+    renderDeals();
+  } else if (currentUserGenres.length) {
+    currentUserGenres = [];
+    renderDeals();
   }
 }
 
@@ -5611,7 +5778,9 @@ async function handleSignupSubmit(e) {
 
     if (await isPasswordLeaked(password)) return;
 
-    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
+    // Picked genres go with the sign-up; handle_new_user() copies the known ids into profiles.favorite_genres.
+    const favorite_genres = getPickedGenres('signupGenrePicker');
+    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname, favorite_genres } } });
     if (error) { alert(error.message); return; }
     if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       alert(t('alertEmailExists'));
@@ -5873,6 +6042,7 @@ async function handleInquirySubmit(e) {
 
 async function renderAdminDashboard() {
   if (!isUserAdmin(currentUser)) return;
+  renderAdminGenreStats();
   await fetchCommunityPosts();
   await fetchAllCommentsSummary();
 
