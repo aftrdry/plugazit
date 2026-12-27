@@ -264,11 +264,15 @@ nav {
 .nav-btn.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
 }
-/* 회원가입 sits beside 로그인 and is filled, so the two read as separate actions */
+/* 회원가입 sits beside 로그인 and is filled, so the two read as separate actions.
+   No standing border highlight: the border lights up at once on press (0s, an exception to the site's
+   --motion-quick timing so a short tap still shows it), then fades out on the usual timing. */
 .nav-btn.signup-nav-btn {
-  background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover); font-weight: 600;
+  background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline); font-weight: 600;
 }
-.nav-btn.signup-nav-btn:hover { background: var(--accent-hover); border-color: var(--text-primary); }
+.nav-btn.signup-nav-btn:hover { background: var(--accent-hover); border-color: var(--silver-hairline); }
+button.nav-btn.signup-nav-btn:active { border-color: var(--silver-hairline-hover); transition-duration: 0s !important; }
+.nav-btn.signup-nav-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
 .cart-header-btn {
   display: inline-flex;
@@ -1840,6 +1844,21 @@ footer a:hover { text-decoration: underline; }
 .genre-chip:hover { color: var(--text-primary); border-color: var(--silver-hairline-hover); }
 .genre-chip.active { background: var(--text-primary); color: var(--modal-bg); border-color: var(--text-primary); font-weight: 600; }
 .genre-chip:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+/* 회원가입 모달: 1단계 계정·약관, 2단계 장르 태그(선택). Buttons have no standing border highlight, only a short one on press. */
+#signupModal .signup-step-btn { border-color: var(--silver-hairline); }
+#signupModal .signup-step-btn:hover:not(:disabled) { border-color: var(--silver-hairline); }
+#signupModal .signup-step-btn:active:not(:disabled) { border-color: var(--silver-hairline-hover); transition-duration: 0s !important; }
+#signupModal .signup-step-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+#signupModal #signupGenrePicker { max-height: min(22rem, 52vh); }
+.signup-genre-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.3rem; }
+.signup-genre-actions .signup-back-link {
+  margin-right: auto; background: none; border: none; padding: 0.4rem 0.1rem; cursor: pointer;
+  color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 500;
+}
+.signup-genre-actions .signup-back-link:hover { color: var(--text-primary); }
+.signup-genre-actions .signup-back-link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.signup-genre-actions .nav-btn, .signup-genre-actions .btn-buy { width: auto; padding: 0.62rem 1.2rem; font-size: 0.86rem; }
 
 /* "관심장르" link above the deal list, to the genre picker on My Page */
 .genre-reco-hint { font-size: 0.8rem; margin: 0 0 0.8rem; }

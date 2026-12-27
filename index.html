@@ -786,34 +786,45 @@
     <div class="modal-box" onclick="event.stopPropagation()">
       <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('signupModal')">×</button>
       <h3 data-i18n="navSignup" style="margin-bottom:1.4rem; font-weight:700;">회원가입</h3>
-      <form onsubmit="handleSignupSubmit(event)">
-        <div class="form-group">
-          <label for="signupNickname" data-i18n="labelNickname">프로듀서 닉네임</label>
-          <input type="text" id="signupNickname" required maxlength="30" placeholder="예: @aftrdry">
+      <form id="signupForm" onsubmit="handleSignupSubmit(event)">
+        <!-- 1단계: 계정 정보와 약관 동의 -->
+        <div class="signup-step" id="signupStepAccount">
+          <div class="form-group">
+            <label for="signupNickname" data-i18n="labelNickname">프로듀서 닉네임</label>
+            <input type="text" id="signupNickname" required maxlength="30" placeholder="예: @aftrdry">
+          </div>
+          <div class="form-group">
+            <label for="signupEmail" data-i18n="labelEmail">이메일 계정</label>
+            <input type="email" id="signupEmail" required autocomplete="email" placeholder="email@domain.com">
+          </div>
+          <div class="form-group">
+            <label for="signupPassword" data-i18n="labelSignupPw">비밀번호 (6자리 이상)</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+              <button type="button" class="toggle-password-btn" data-i18n="btnShowPw" onclick="togglePasswordVisibility('signupPassword', this)">보기</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: 1.1rem;">
+            <label style="display:flex; align-items:flex-start; gap:0.5rem; cursor:pointer; font-weight:400; font-size:0.82rem; line-height:1.5;">
+              <input type="checkbox" id="termsCheck" required style="width:auto; margin-top:0.25rem;">
+              <span data-i18n="signupTermsConsent">[필수] 만 14세 이상이며, 서비스 이용약관 및 개인정보 처리방침에 동의합니다.</span>
+            </label>
+          </div>
+          <button type="submit" class="btn-buy signup-step-btn" id="btnSignupNext" data-i18n="signupNextBtn" style="margin-top:1.3rem;">다음</button>
         </div>
-        <div class="form-group">
-          <label for="signupEmail" data-i18n="labelEmail">이메일 계정</label>
-          <input type="email" id="signupEmail" required autocomplete="email" placeholder="email@domain.com">
-        </div>
-        <div class="form-group">
-          <label for="signupPassword" data-i18n="labelSignupPw">비밀번호 (6자리 이상)</label>
-          <div class="password-input-wrapper">
-            <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••">
-            <button type="button" class="toggle-password-btn" data-i18n="btnShowPw" onclick="togglePasswordVisibility('signupPassword', this)">보기</button>
+        <!-- 2단계: 장르 태그 (선택). 건너뛰어도 가입은 끝난다 -->
+        <div class="signup-step" id="signupStepGenres" hidden>
+          <div class="form-group">
+            <span class="form-label-text" id="signupGenresLabel" data-i18n="labelGenresOptional">내가 하는 음악 장르 (선택, 여러 개 가능)</span>
+            <p class="genre-picker-note" data-i18n="genrePickerNote">고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.</p>
+            <div class="genre-picker" id="signupGenrePicker" role="group" aria-labelledby="signupGenresLabel"></div>
+          </div>
+          <div class="signup-genre-actions">
+            <button type="button" class="signup-back-link" data-i18n="signupBackBtn" onclick="showSignupStep('account')">이전</button>
+            <button type="button" class="nav-btn signup-step-btn" id="btnSignupSkip" data-i18n="signupSkipBtn" onclick="finishSignup(true)">건너뛰기</button>
+            <button type="button" class="btn-buy signup-step-btn" id="btnSignupSubmit" data-i18n="signupDoneBtn" onclick="finishSignup(false)">완료</button>
           </div>
         </div>
-        <div class="form-group">
-          <span class="form-label-text" id="signupGenresLabel" data-i18n="labelGenresOptional">내가 하는 음악 장르 (선택, 여러 개 가능)</span>
-          <p class="genre-picker-note" data-i18n="genrePickerNote">고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.</p>
-          <div class="genre-picker" id="signupGenrePicker" role="group" aria-labelledby="signupGenresLabel"></div>
-        </div>
-        <div class="form-group" style="margin-top: 1.1rem;">
-          <label style="display:flex; align-items:flex-start; gap:0.5rem; cursor:pointer; font-weight:400; font-size:0.82rem; line-height:1.5;">
-            <input type="checkbox" id="termsCheck" required style="width:auto; margin-top:0.25rem;">
-            <span data-i18n="signupTermsConsent">[필수] 만 14세 이상이며, 서비스 이용약관 및 개인정보 처리방침에 동의합니다.</span>
-          </label>
-        </div>
-        <button type="submit" class="btn-buy" id="btnSignupSubmit" data-i18n="signupSubmitBtn" style="margin-top:1.3rem;">가입 완료</button>
       </form>
     </div>
   </div>

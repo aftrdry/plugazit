@@ -351,6 +351,10 @@ const I18N_DICT = {
     findEmailBtn: '조회',
     signupTermsConsent: '[필수] 만 14세 이상이며 약관 및 개인정보 처리방침에 동의합니다.',
     signupSubmitBtn: '가입 완료',
+    signupNextBtn: '다음',
+    signupSkipBtn: '건너뛰기',
+    signupDoneBtn: '완료',
+    signupBackBtn: '이전',
     legalHeading: '약관 및 정책',
     footerDisclosure: '일부 스토어 링크는 제휴 링크로,\n구매 시 PlugAzit가 수수료를 받을 수 있습니다(구매 가격 동일).',
     footerTerms: '서비스 이용약관',
@@ -620,6 +624,10 @@ const I18N_DICT = {
     findEmailBtn: 'Check',
     signupTermsConsent: '[Required] I am 14+ and agree to Terms and Privacy Policy.',
     signupSubmitBtn: 'Sign Up',
+    signupNextBtn: 'Next',
+    signupSkipBtn: 'Skip',
+    signupDoneBtn: 'Done',
+    signupBackBtn: 'Back',
     legalHeading: 'Terms & Privacy',
     footerDisclosure: 'Some store links are affiliate links;\nPlugAzit may earn a commission at no extra cost to you.',
     footerTerms: 'Terms of Service',
@@ -889,6 +897,10 @@ const I18N_DICT = {
     findEmailBtn: '確認',
     signupTermsConsent: '[必須] 14歳以上であり、利用規約とプライバシーポリシーに同意します。',
     signupSubmitBtn: '登録完了',
+    signupNextBtn: '次へ',
+    signupSkipBtn: 'スキップ',
+    signupDoneBtn: '完了',
+    signupBackBtn: '戻る',
     legalHeading: '利用規約・ポリシー',
     footerDisclosure: '一部のストアリンクはアフィリエイトリンクで、\n購入時にPlugAzitが手数料を受け取る場合があります（価格は同じです）。',
     footerTerms: '利用規約',
@@ -1158,6 +1170,10 @@ const I18N_DICT = {
     findEmailBtn: '查詢',
     signupTermsConsent: '[必填] 年滿 14 歲並同意服務條款與隱私權政策。',
     signupSubmitBtn: '完成註冊',
+    signupNextBtn: '下一步',
+    signupSkipBtn: '略過',
+    signupDoneBtn: '完成',
+    signupBackBtn: '上一步',
     legalHeading: '條款與政策',
     footerDisclosure: '部分商店链接为联盟链接，\n购买时 PlugAzit 可能获得佣金（价格不变）。',
     footerTerms: '服務條款',
@@ -2077,13 +2093,16 @@ function showPage(page, skipHistory = false) {
   else if (page === 'admin') renderAdminDashboard();
 }
 
+// iOS Safari applies :active (the short press highlight on 회원가입 buttons) only when a touch listener exists.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 function openModal(id, skipHistory = false) {
   const modal = document.getElementById(id);
   if (!modal) return;
   clearTimeout(modal._softCloseTimer);
   modal.classList.remove('is-closing');
   modal.classList.add('active');
-  if (id === 'signupModal' && !document.getElementById('signupGenrePicker')?.childElementCount) renderGenrePicker('signupGenrePicker', []);
+  if (id === 'signupModal') showSignupStep('account');
   if (!skipHistory) {
     pushAppHistoryState({ page: currentActivePage, postId: currentOpenPostId, modalId: id, dealId: currentOpenDealId });
   }
@@ -5745,34 +5764,76 @@ async function handleLoginSubmit(e) {
   });
 }
 
+// Sign-up runs in two steps: account details and terms first, then genre tags (optional, 건너뛰기 or 완료).
+function showSignupStep(step) {
+  const account = document.getElementById('signupStepAccount');
+  const genres = document.getElementById('signupStepGenres');
+  if (!account || !genres) return;
+  const toGenres = step === 'genres';
+  account.hidden = toGenres;
+  genres.hidden = !toGenres;
+  if (toGenres) {
+    const picker = document.getElementById('signupGenrePicker');
+    if (picker && !picker.childElementCount) renderGenrePicker('signupGenrePicker', []);
+    if (picker) picker.scrollTop = 0;
+    document.getElementById('btnSignupSubmit')?.focus({ preventScroll: true });
+  }
+}
+
+// Step 1 (다음): the checks that can fail on the account details run here, so nobody picks genres and then hits them.
 async function handleSignupSubmit(e) {
   e.preventDefault();
-  const btn = document.getElementById('btnSignupSubmit');
+  const btn = document.getElementById('btnSignupNext');
   await withSubmitLock('signup', btn, async () => {
     const nickname = document.getElementById('signupNickname').value.trim();
-    const email = document.getElementById('signupEmail').value.trim().toLowerCase();
     const password = document.getElementById('signupPassword').value;
     if (!supabaseClient) return;
 
-    // A taken email is caught by signUp below (no identities returned); emails are not readable from the browser.
+    // A taken email is caught by signUp in step 2 (no identities returned); emails are not readable from the browser.
     try {
       const { data: existingNick } = await supabaseClient.from('profiles').select('id').eq('nickname', nickname).maybeSingle();
       if (existingNick) { alert(t('alertNickUnavailable')); return; }
     } catch (err) {}
 
     if (await isPasswordLeaked(password)) return;
-
-    // Picked genres go with the sign-up; handle_new_user() copies the known ids into profiles.favorite_genres.
-    const favorite_genres = getPickedGenres('signupGenrePicker');
-    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname, favorite_genres } } });
-    if (error) { alert(error.message); return; }
-    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      alert(t('alertEmailExists'));
-      return;
-    }
-    closeModal('signupModal');
-    alert(t('alertSubmitted'));
+    showSignupStep('genres');
   });
+}
+
+// Step 2: 완료 sends the picked genres, 건너뛰기 sends none. Either way the account is created.
+async function finishSignup(skipGenres) {
+  const btn = document.getElementById(skipGenres ? 'btnSignupSkip' : 'btnSignupSubmit');
+  const other = document.getElementById(skipGenres ? 'btnSignupSubmit' : 'btnSignupSkip');
+  if (other) other.disabled = true;
+  try {
+    await withSubmitLock('signup', btn, async () => {
+      const nickname = document.getElementById('signupNickname').value.trim();
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+      if (!supabaseClient) return;
+      // Step 1 must still be valid (it is hidden, so the browser will not check it on its own).
+      const form = document.getElementById('signupForm');
+      if (form && !form.checkValidity()) { showSignupStep('account'); form.reportValidity(); return; }
+
+      // Picked genres go with the sign-up; handle_new_user() copies the known ids into profiles.favorite_genres.
+      const favorite_genres = skipGenres ? [] : getPickedGenres('signupGenrePicker');
+      const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname, favorite_genres } } });
+      if (error) { alert(error.message); return; }
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        alert(t('alertEmailExists'));
+        showSignupStep('account');
+        document.getElementById('signupEmail')?.focus();
+        return;
+      }
+      closeModal('signupModal');
+      if (form) form.reset();
+      renderGenrePicker('signupGenrePicker', []);
+      showSignupStep('account');
+      alert(t('alertSubmitted'));
+    });
+  } finally {
+    if (other) other.disabled = false;
+  }
 }
 
 async function handleResetPasswordSubmit(e) {
