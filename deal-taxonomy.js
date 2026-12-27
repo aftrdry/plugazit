@@ -39,7 +39,8 @@
     // samples / presets / IRs / amp profiles (not plugins)
     [/\b(nam\s+(?:profile|capture|model)s?|neural\s+amp\s+modeler\s+(?:profile|capture)s?|tone3000\s+(?:tone|profile)s?|impulse\s+responses?|cab(?:inet)?\s+irs?|\birs?\s+pack|tonex\s+(?:tone|capture)s?)\b/i, 'samples', 'IR / Amp Profiles'],
     // amp sims & guitar FX
-    [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra|reverb\s+amplifier|dream\s*'?\s*65)\b/i, 'fx', 'Amp Sim/Guitar FX'],
+    [/\b(neural\s*dsp|archetype|quad\s*cortex|guitar\s*rig|amplitube|tonex|bias\s*fx|helix\s*native|neural\s+amp\s+modeler|amp\s*sim(?:ulator)?|cab\s*sim|pedalboard|stompbox|bogren|ignite\s+amps|stl\s+tones|mesa\s*boogie|marshall|fender\s*'?\d|ampeg|darkglass|parallax|mantra|reverb\s+amplifier|dream\s*'?\s*65|(?:lion|ruby|woodrow|enigmatic|knuckles)\s*['\u2019]?\s*\d{2}|super\s+lead\s+amp|overdrive\s+special\s+amp|(?:guitar|bass)\s+amp(?:lifier)?s?)\b/i, 'fx', 'Amp Sim/Guitar FX'],
+    // (UAD Lion '68, Ruby '63, Woodrow '55, Enigmatic '82, Knuckles '92: UAD guitar amp emulations, 2026-12-27)
     // pitch / vocal
     [/\b(melodyne|auto-?tune|waves\s*tune|vocal\s*tune|topline\s+vocal|little\s*alterboy|alterboy|vocalsynth|harmony|harmonizer|formant|nectar|vocal\s*rider|clarity\s*vx|soothe\s*vox|cla\s*vocals|silk\s*vocal|bx_crispytuner|crispytuner|pitch\s*correct\w*)\b/i, 'fx', 'Pitch/Vocal'],
     // tape machines ("Ampex ATR-102 Mastering Tape Recorder" is a tape plugin, not a mastering chain)
