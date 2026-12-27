@@ -5780,6 +5780,17 @@ function showSignupStep(step) {
   }
 }
 
+// After sign-up nothing in the header should stay lit: drop focus left on a sign-up control and any
+// press animation still held on the header 회원가입 button.
+function clearSignupButtonState() {
+  const focused = document.activeElement;
+  if (focused && focused !== document.body && (focused.closest('#signupModal') || focused.matches('.signup-nav-btn'))) focused.blur();
+  document.querySelectorAll('.signup-nav-btn').forEach(btn => {
+    if (btn._softPress) { btn._softPress.cancel(); btn._softPress = null; }
+    btn.blur();
+  });
+}
+
 // Step 1 (다음): the checks that can fail on the account details run here, so nobody picks genres and then hits them.
 async function handleSignupSubmit(e) {
   e.preventDefault();
@@ -5826,6 +5837,7 @@ async function finishSignup(skipGenres) {
         return;
       }
       closeModal('signupModal');
+      clearSignupButtonState();
       if (form) form.reset();
       renderGenrePicker('signupGenrePicker', []);
       showSignupStep('account');

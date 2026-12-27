@@ -270,7 +270,12 @@ nav {
 .nav-btn.signup-nav-btn {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline); font-weight: 600;
 }
-.nav-btn.signup-nav-btn:hover { background: var(--accent-hover); border-color: var(--silver-hairline); }
+/* Touch screens keep :hover on the last tapped control, so the header button stayed faintly lit
+   after sign-up. Hover tint only where a real pointer can hover. */
+.nav-btn.signup-nav-btn:hover { background: var(--accent-color); border-color: var(--silver-hairline); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-btn.signup-nav-btn:hover { background: var(--accent-hover); }
+}
 button.nav-btn.signup-nav-btn:active { border-color: var(--silver-hairline-hover); transition-duration: 0s !important; }
 .nav-btn.signup-nav-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
@@ -1848,6 +1853,10 @@ footer a:hover { text-decoration: underline; }
 /* 회원가입 모달: 1단계 계정·약관, 2단계 장르 태그(선택). Buttons have no standing border highlight, only a short one on press. */
 #signupModal .signup-step-btn { border-color: var(--silver-hairline); }
 #signupModal .signup-step-btn:hover:not(:disabled) { border-color: var(--silver-hairline); }
+@media (hover: none), (pointer: coarse) {
+  #signupModal .nav-btn.signup-step-btn:hover { background: var(--bg-color); }
+  #signupModal .btn-buy.signup-step-btn:hover { background: var(--accent-color); }
+}
 #signupModal .signup-step-btn:active:not(:disabled) { border-color: var(--silver-hairline-hover); transition-duration: 0s !important; }
 #signupModal .signup-step-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 #signupModal #signupGenrePicker { max-height: min(22rem, 52vh); }
