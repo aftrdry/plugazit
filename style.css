@@ -264,6 +264,11 @@ nav {
 .nav-btn.active {
   background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover);
 }
+/* 회원가입 sits beside 로그인 and is filled, so the two read as separate actions */
+.nav-btn.signup-nav-btn {
+  background: var(--accent-color); color: var(--accent-ink); border-color: var(--silver-hairline-hover); font-weight: 600;
+}
+.nav-btn.signup-nav-btn:hover { background: var(--accent-hover); border-color: var(--text-primary); }
 
 .cart-header-btn {
   display: inline-flex;
@@ -1741,7 +1746,7 @@ footer a:hover { text-decoration: underline; }
 }
 .editor-embed-audio .editor-embed-tools, .editor-embed-file .editor-embed-tools { top: 50%; transform: translateY(-50%); }
 
-/* Header buttons on the right (bell, 내 계정, Deal Bag, 로그인) share one height; the bell is a square */
+/* Header buttons on the right (bell, 내 계정, Deal Bag, 로그인, 회원가입) share one height; the bell is a square */
 .header-top-right .nav-menu { display: flex; align-items: center; }
 .header-top-right .nav-btn {
   height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
