@@ -3316,13 +3316,15 @@ function renderDeals() {
     });
   }
 
-  // Member genres (genre-profile.js): with the recommended order and no search, deals that fit the genres
+  // Member genres (genre-profile.js): with no search, deals that fit the genres
   // the member makes come first, the well-known ones of those genres leading. Nothing is hidden. Not on a
   // brand's page (tree order) or the saved list. A category's own flagships below still lead their corner.
-  const genreOrderOn = sortOption === 'recommended' && searchKeyword === '' && !isBrandMode && currentMainCat !== 'saved';
+  // Every sort uses them (owner, 2026-12-27): recommended puts the best fits first; price, discount and
+  // ending-soon list the deals that fit first, each part in the chosen order.
+  const genreOrderOn = searchKeyword === '' && !isBrandMode && currentMainCat !== 'saved';
   let genrePickIds = new Set();
   if (genreOrderOn && currentUserGenres.length && genreApi()) {
-    const res = genreApi().orderByGenres(filtered, currentUserGenres, getDealPlace);
+    const res = genreApi().orderByGenres(filtered, currentUserGenres, getDealPlace, { keepOrder: sortOption !== 'recommended' });
     filtered = res.list;
     genrePickIds = new Set(res.majorIds);
   }

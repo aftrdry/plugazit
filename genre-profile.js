@@ -196,6 +196,34 @@
       ['Portal', 'Reaktor', 'Absynth', 'Molekular', 'Crystallizer', 'Landfill Totems', 'Phase Plant', 'Kontakt'])
   ];
 
+  // Titles that name a style outright ("Luxury Hip Hop", "Platinum Pop", "Death & Darkness"). Such a deal
+  // fits through its catalog place only for members of one of the listed genres: a hip-hop drum expansion
+  // sits on the same shelf as metal drums, but it is not a metal product.
+  var NAMED_STYLES = [
+    [/\bhip[\s-]?hop\b/i, ['hiphop', 'boombap', 'trap', 'drill', 'lofi', 'rnb', 'phonk']],
+    [/\bjazz\s*hop\b/i, ['lofi', 'boombap', 'hiphop', 'jazz', 'chillout']],
+    [/\bpop\b/i, ['pop', 'kpop', 'jpop', 'citypop', 'ballad', 'indie', 'edm', 'futurebass']],
+    [/\btrap\b/i, ['trap', 'hiphop', 'drill', 'phonk', 'edm', 'futurebass']],
+    [/\bedm\b/i, ['edm', 'house', 'deephouse', 'techhouse', 'trance', 'dubstep', 'dnb', 'futurebass', 'hardstyle']],
+    [/^(?!.*\bhaunted\s+house\b).*\bhouse\b/i, ['house', 'deephouse', 'techhouse', 'edm', 'chillout']],
+    [/\b(?:dub|drum)step\b/i, ['dubstep', 'dnb', 'edm', 'futurebass', 'hardstyle']],
+    [/\bsynthwave\b/i, ['synthwave', 'electronica', 'citypop', 'edm', 'game']],
+    [/\b(?:funk\w*|disco)\b/i, ['funk', 'citypop', 'rnb', 'house', 'jazz']],
+    [/\b(?:metal\w*|death|darkness)\b/i, ['metal', 'rock', 'trailer']],
+    [/\bindustrial\b/i, ['techno', 'metal', 'electronica', 'experimental', 'trailer']]
+  ];
+
+  function namedForOthers(title, ids) {
+    for (var i = 0; i < NAMED_STYLES.length; i++) {
+      if (!NAMED_STYLES[i][0].test(title)) continue;
+      var owners = NAMED_STYLES[i][1];
+      var mine = false;
+      for (var j = 0; j < ids.length; j++) if (owners.indexOf(ids[j]) >= 0) { mine = true; break; }
+      if (!mine) return true;
+    }
+    return false;
+  }
+
   var BY_ID = {};
   GENRES.forEach(function (x) { BY_ID[x.id] = x; });
 
@@ -259,14 +287,15 @@
     var title = String(deal.title || '');
     var path = pathOf(deal.place);
     var best = 0, extra = 0, major = false, bestMajorRank = 99;
+    var byPlace = !namedForOthers(title, ids);
     ids.forEach(function (id) {
       var x = BY_ID[id];
       var s = 0;
       var r = majorRank(x, text);
       if (r >= 0) { s += 4; major = true; if (r < bestMajorRank) bestMajorRank = r; }
       if (x.words && x.words.test(title)) s += 3;
-      if (path && underAny(path, x.core)) s += 2;
-      else if (path && underAny(path, x.side)) s += 1;
+      if (byPlace && path && underAny(path, x.core)) s += 2;
+      else if (byPlace && path && underAny(path, x.side)) s += 1;
       if (s > best) { extra += best ? 1 : 0; best = s; } else if (s > 0) extra += 1;
     });
     var score = best ? best + Math.min(extra, 3) * 0.5 : 0;
@@ -277,14 +306,20 @@
   // site's recommended order (brands taking turns); deals with the same fit keep that order, so a
   // genre's well-known products lead, and one brand still does not fill a page.
   //   placeOf(deal) -> { floor, aisle, shelf }
-  function orderByGenres(list, genres, placeOf) {
+  //   opts.keepOrder: for the other sorts (price, discount, ending soon). Deals that fit the genres come
+  //     first and deals that don't follow; each part stays in the sort the member chose.
+  function orderByGenres(list, genres, placeOf, opts) {
+    var keepOrder = !!(opts && opts.keepOrder);
     var ids = normalizeGenres(genres);
     if (!ids.length || !Array.isArray(list)) return { list: list, majorIds: [] };
     var scored = list.map(function (d, i) {
       var s = scoreDeal({ title: d.title, brand: d.brand, place: placeOf ? placeOf(d) : d.place }, ids);
       return { d: d, i: i, s: s.score + (s.major ? 10 : 0), major: s.major };
     });
-    scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+    scored.sort(function (a, b) {
+      if (keepOrder) return (Number(b.s > 0) - Number(a.s > 0)) || (a.i - b.i);
+      return (b.s - a.s) || (a.i - b.i);
+    });
     return {
       list: scored.map(function (x) { return x.d; }),
       majorIds: scored.filter(function (x) { return x.major; }).map(function (x) { return String(x.d.id); })
