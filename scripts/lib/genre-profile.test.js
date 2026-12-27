@@ -93,4 +93,19 @@ eq('several genres: all deals still listed', both.length, deals.length);
 eq('several genres: both genres show in the first 6',
   both.slice(0, 6).some(d => /Death|Lion|AmpliTube|Guitar Rig/.test(d.title)) && both.slice(0, 6).some(d => /BBC|Zimmer|Spitfire|Abbey Road Two/.test(d.title)), true);
 
+// --- a title that names another style does not fit by shelf alone
+eq('Luxury Hip Hop is not a metal product', G.scoreDeal(byTitle('Luxury Hip Hop (Leap Expansion)'), ['metal']).score, 0);
+eq('Platinum Pop is not a jazz product', G.scoreDeal(byTitle('Platinum Pop (Leap Expansion)'), ['jazz']).score, 0);
+eq('Luxury Hip Hop still fits hip-hop', G.scoreDeal(byTitle('Luxury Hip Hop (Leap Expansion)'), ['hiphop']).score > 0, true);
+eq('Death & Darkness is not a pop product', G.scoreDeal(byTitle('Death & Darkness SDX'), ['pop']).score, 0);
+
+// --- other sorts (price, discount, ending soon): fits first, each part keeps the chosen order
+const byPrice = deals.slice().sort((a, b) => a.title.localeCompare(b.title)); // stands in for any chosen sort
+const kept = G.orderByGenres(byPrice, ['metal'], d => d.place, { keepOrder: true }).list;
+const fits = kept.filter(d => G.scoreDeal(d, ['metal']).score > 0);
+eq('keepOrder: all fits come before the rest', kept.slice(0, fits.length).every(d => G.scoreDeal(d, ['metal']).score > 0), true);
+eq('keepOrder: fits keep the chosen order', fits.map(d => d.id), byPrice.filter(d => G.scoreDeal(d, ['metal']).score > 0).map(d => d.id));
+eq('keepOrder: the rest keep the chosen order', kept.slice(fits.length).map(d => d.id), byPrice.filter(d => G.scoreDeal(d, ['metal']).score === 0).map(d => d.id));
+eq('keepOrder: nothing dropped', kept.length, deals.length);
+
 done();
