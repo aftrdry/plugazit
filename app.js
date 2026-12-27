@@ -199,7 +199,7 @@ const I18N_DICT = {
     commCatNotice: '공지',
     commCatMixing: '믹싱/마스터링',
     commCatSynth: 'VST/신스',
-    commCatFree: '자유수다',
+    commCatFree: '자유',
     commCatFeedback: '곡 피드백',
     commCatScrappedLabel: '스크랩',
     commSearchPlaceholder: '제목, 내용, 작성자, DAW 검색...',
