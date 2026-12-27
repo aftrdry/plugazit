@@ -372,7 +372,51 @@ const I18N_DICT = {
     recoveryHeading: '새 비밀번호 설정',
     recoveryDesc: '재설정 링크로 들어오셨어요. 앞으로 사용할 새 비밀번호를 입력해 주세요.',
     alertPwMismatch: '새 비밀번호가 서로 일치하지 않습니다.',
-    alertPwChanged: '비밀번호가 변경되었습니다.'
+    alertPwChanged: '비밀번호가 변경되었습니다.',
+    // About page
+    aboutTitle1: "음악인을 위한",
+    aboutTitle2: "아지트",
+    aboutLead: "PlugAzit는 해외 곳곳에 흩어진 음악 소프트웨어(플러그인) 할인 정보를 한곳에 모아, 누구나 쉽고 편하게 확인할 수 있도록 만든 플랫폼입니다.",
+    aboutStory1: "혼자 음악을 해온 시간이 길었습니다.",
+    aboutStory2: "대학에서는 행정학을 전공했지만, 음악에 대한 갈망은 늘 컸고 막막한 날도 많았습니다. 그 갈망이 제 삶을 음악으로 이끌었고, 돌이켜보니 어느새 제 음악을 응원해 주는 좋은 사람들이 곁에 많이 생겼습니다.",
+    aboutStory3: "플러그아지트(PlugAzit)는 과거의 저처럼 혼자 음악 하는 사람들을 위해 만들었습니다. 우리의 창작물이 세상으로 나가기 전, 그 준비 과정에서 혼자가 아니라는 의미를 담아 <strong>‘아지트’</strong>라고 이름 지었습니다.",
+    aboutStory4: "개인이 해외 곳곳에 흩어진 정보를 일일이 챙기기 어려운 구조에서 문제의식을 느꼈습니다. 그래서 브랜드마다 흩어진 소프트웨어 할인 정보를 한곳에 모아, 누구나 쉽고 편리하게 확인할 수 있는 플랫폼을 만들었습니다.",
+    aboutStory5: "플러그아지트가 음악인들에게 작은 보탬이자 든든한 안식처가 되었으면 좋겠습니다. 동시에, 미래를 도모하는 열정 넘치는 창작자들의 발판이 되었으면 좋겠습니다.",
+    aboutStory6: "감사합니다.",
+    aboutSign: "<span>PlugAzit</span>박건후 드림",
+    aboutVal1T: "정확함",
+    aboutVal1D: "모든 정보는 정확함을 기반으로 합니다. 가격은 판매처에서 직접 확인하고 계속 점검합니다.",
+    aboutVal2T: "접근성",
+    aboutVal2D: "브랜드마다 흩어진 할인 정보를 한곳에 모아, 처음 시작하는 사람도 쉽게 찾을 수 있게 합니다.",
+    aboutVal3T: "절약",
+    aboutVal3D: "정가와 할인가, 그동안의 가격 흐름을 보여 드려 꼭 필요한 순간에 지갑을 열 수 있게 돕습니다.",
+    aboutVal4T: "교류",
+    aboutVal4D: "유용한 정보를 나누고 함께 작업하며, 서로 교류할 수 있는 양질의 공간으로 키워 갑니다.",
+    aboutStep1T: "둘러보기",
+    aboutStep1D: "VST Vault에서 종류별·브랜드별로 둘러보거나, 제품명과 브랜드로 검색합니다.",
+    aboutStep2T: "비교하기",
+    aboutStep2D: "제품을 누르면 정가와 할인가, 가격 추이, 다른 스토어 가격, 유튜브 데모를 한 화면에서 봅니다.",
+    aboutStep3T: "구매하기",
+    aboutStep3D: "마음에 들면 공식 스토어로 이동해 구매합니다. PlugAzit에서 직접 결제하지는 않습니다.",
+    aboutFaq1Q: "처음 보는 단어가 많아요",
+    aboutGlossDaw: "컴퓨터로 음악을 만드는 기본 프로그램입니다. Logic Pro, Cubase, FL Studio, Ableton Live 등이 있습니다.",
+    aboutGlossPluginT: "플러그인 (VST)",
+    aboutGlossPluginD: "DAW 안에 끼워 쓰는 추가 프로그램입니다. 스마트폰에 앱을 설치하듯 필요한 악기나 효과를 더해 씁니다.",
+    aboutGlossInstT: "가상악기",
+    aboutGlossInstD: "피아노, 오케스트라, 드럼, 신디사이저 같은 악기 소리를 컴퓨터에서 연주할 수 있게 만든 플러그인입니다.",
+    aboutGlossFxT: "이펙터",
+    aboutGlossFxD: "소리에 울림, 메아리, 찌그러짐 같은 효과를 입히는 플러그인입니다.",
+    aboutGlossMixT: "믹싱 / 마스터링",
+    aboutGlossMixD: "여러 소리의 크기와 음색을 다듬어 완성된 곡으로 만드는 마무리 작업입니다.",
+    aboutFaq2Q: "원화 가격은 정확한가요?",
+    aboutFaq2A: "대부분의 스토어는 달러로 판매합니다. 원화 가격은 오늘 환율로 계산한 추정치이고, 실제 결제 금액은 카드사 환율과 수수료에 따라 조금 달라질 수 있습니다.",
+    aboutFaq3Q: "회원가입을 해야 하나요?",
+    aboutFaq3A: "딜을 보고 스토어로 이동하는 데에는 가입이 필요 없습니다. 커뮤니티에 글이나 댓글을 쓰거나, 저장한 딜을 다른 기기에서도 보려면 가입해 주세요.",
+    aboutFaq4Q: "PlugAzit는 어떻게 운영되나요?",
+    aboutFaq4A: "일부 스토어 링크는 제휴 링크라서, 그 링크로 구매하면 PlugAzit가 수수료를 받을 수 있습니다. 구매하시는 가격은 똑같습니다.",
+    aboutCtaDeals: "딜 둘러보기",
+    aboutCtaCommunity: "커뮤니티 가기",
+    phNicknameExample: "예: @aftrdry"
   },
   en: {
     fabShort: 'EN',
@@ -645,7 +689,51 @@ const I18N_DICT = {
     recoveryHeading: 'Set a New Password',
     recoveryDesc: 'You opened a password reset link. Enter the new password you want to use.',
     alertPwMismatch: 'The new passwords do not match.',
-    alertPwChanged: 'Your password has been changed.'
+    alertPwChanged: 'Your password has been changed.',
+    // About page
+    aboutTitle1: "A hideout for",
+    aboutTitle2: "music makers",
+    aboutLead: "PlugAzit gathers music software (plugin) deals scattered across stores around the world in one place, so anyone can check them easily.",
+    aboutStory1: "For a long time, I made music on my own.",
+    aboutStory2: "I majored in public administration at university, but my longing for music was always strong, and there were many days when I felt lost. That longing led my life to music, and looking back, I now have many good people around me who support my music.",
+    aboutStory3: "I built PlugAzit for people who make music alone, as I once did. Before our work goes out into the world, no one should have to get it ready alone, so I named it <strong>“Azit”</strong>, a Korean word for a hideout.",
+    aboutStory4: "It struck me as a problem that each of us has to keep track of information scattered across stores abroad on our own. So I built a platform that gathers every brand’s software deals in one place, where anyone can check them easily.",
+    aboutStory5: "I hope PlugAzit can be a small help and a steady refuge for musicians, and at the same time a stepping stone for passionate creators building their future.",
+    aboutStory6: "Thank you.",
+    aboutSign: "<span>PlugAzit</span>박건후",
+    aboutVal1T: "Accuracy",
+    aboutVal1D: "Everything starts from accurate information. We check prices at the seller directly and keep checking them.",
+    aboutVal2T: "Easy to reach",
+    aboutVal2D: "We gather deals scattered across brands in one place, so even beginners can find them easily.",
+    aboutVal3T: "Saving",
+    aboutVal3D: "We show the list price, the sale price and the price history, so you can spend when it really counts.",
+    aboutVal4T: "Connection",
+    aboutVal4D: "We share useful information, work together and grow a quality space where we can connect with each other.",
+    aboutStep1T: "Browse",
+    aboutStep1D: "Browse the VST Vault by type or by brand, or search by product name and brand.",
+    aboutStep2T: "Compare",
+    aboutStep2D: "Tap a product to see the list price, the sale price, the price history, other stores’ prices and YouTube demos on one screen.",
+    aboutStep3T: "Buy",
+    aboutStep3D: "If you like it, go to the official store and buy it there. PlugAzit doesn’t take payments itself.",
+    aboutFaq1Q: "There are a lot of words I don’t know",
+    aboutGlossDaw: "The main program for making music on a computer, such as Logic Pro, Cubase, FL Studio or Ableton Live.",
+    aboutGlossPluginT: "Plugin (VST)",
+    aboutGlossPluginD: "An add-on program used inside a DAW. Like installing apps on a phone, you add the instruments or effects you need.",
+    aboutGlossInstT: "Virtual instrument",
+    aboutGlossInstD: "A plugin that lets you play the sound of instruments such as piano, orchestra, drums or synthesizers on a computer.",
+    aboutGlossFxT: "Effect",
+    aboutGlossFxD: "A plugin that adds effects such as reverb, echo or distortion to a sound.",
+    aboutGlossMixT: "Mixing / Mastering",
+    aboutGlossMixD: "The finishing work of balancing the volume and tone of many sounds into a finished track.",
+    aboutFaq2Q: "Are the prices exact?",
+    aboutFaq2A: "Most stores sell in US dollars. Prices shown in other currencies are estimates at today’s exchange rate, and the amount you actually pay can differ a little with your card’s exchange rate and fees.",
+    aboutFaq3Q: "Do I need to sign up?",
+    aboutFaq3A: "You don’t need an account to browse deals and go to the stores. Sign up to write posts or comments in the community, or to see your saved deals on other devices.",
+    aboutFaq4Q: "How does PlugAzit keep running?",
+    aboutFaq4A: "Some store links are affiliate links, so PlugAzit may earn a commission when you buy through them. The price you pay is the same.",
+    aboutCtaDeals: "Browse deals",
+    aboutCtaCommunity: "Go to the community",
+    phNicknameExample: "e.g. @aftrdry"
   },
   ja: {
     fabShort: 'JA',
@@ -918,7 +1006,51 @@ const I18N_DICT = {
     recoveryHeading: '新しいパスワードの設定',
     recoveryDesc: '再設定リンクから開きました。今後使用する新しいパスワードを入力してください。',
     alertPwMismatch: '新しいパスワードが一致しません。',
-    alertPwChanged: 'パスワードを変更しました。'
+    alertPwChanged: 'パスワードを変更しました。',
+    // About page
+    aboutTitle1: "音楽人のための",
+    aboutTitle2: "アジト",
+    aboutLead: "PlugAzitは、海外のあちこちに散らばった音楽ソフトウェア(プラグイン)のセール情報を一か所に集め、誰でも手軽に確認できるようにしたプラットフォームです。",
+    aboutStory1: "長いあいだ、ひとりで音楽を続けてきました。",
+    aboutStory2: "大学では行政学を専攻しましたが、音楽への渇望はいつも大きく、途方に暮れる日も少なくありませんでした。その渇望が私の人生を音楽へと導き、振り返れば、いつの間にか私の音楽を応援してくれる素敵な人たちがたくさんそばにいました。",
+    aboutStory3: "PlugAzit(プラグアジト)は、かつての私のようにひとりで音楽をする人たちのために作りました。私たちの作品が世に出る前、その準備の過程でひとりではないという思いを込めて<strong>「アジト」</strong>と名付けました。",
+    aboutStory4: "個人が海外のあちこちに散らばった情報をいちいち追いかけるのは難しい。その構造に問題意識を感じました。そこで、ブランドごとに散らばったソフトウェアのセール情報を一か所に集め、誰でも簡単に確認できるプラットフォームを作りました。",
+    aboutStory5: "PlugAzitが音楽をする人たちにとって小さな助けとなり、心強い拠り所になれたら嬉しいです。同時に、未来を切り拓く情熱あふれるクリエイターたちの足がかりになれたらと願っています。",
+    aboutStory6: "ありがとうございます。",
+    aboutSign: "<span>PlugAzit</span>박건후",
+    aboutVal1T: "正確さ",
+    aboutVal1D: "すべての情報は正確さを土台にしています。価格は販売元で直接確認し、継続してチェックしています。",
+    aboutVal2T: "見つけやすさ",
+    aboutVal2D: "ブランドごとに散らばったセール情報を一か所に集め、初めての人でも簡単に見つけられるようにします。",
+    aboutVal3T: "節約",
+    aboutVal3D: "定価とセール価格、これまでの価格の推移をお見せして、本当に必要なタイミングで購入できるようお手伝いします。",
+    aboutVal4T: "交流",
+    aboutVal4D: "役立つ情報を分かち合い、一緒に制作し、互いに交流できる質の高い場所に育てていきます。",
+    aboutStep1T: "見て回る",
+    aboutStep1D: "VST Vaultで種類別・ブランド別に見て回るか、製品名やブランドで検索します。",
+    aboutStep2T: "比べる",
+    aboutStep2D: "製品をタップすると、定価とセール価格、価格の推移、他ストアの価格、YouTubeデモを一画面で確認できます。",
+    aboutStep3T: "購入する",
+    aboutStep3D: "気に入ったら公式ストアへ移動して購入します。PlugAzitで直接決済することはありません。",
+    aboutFaq1Q: "知らない言葉がたくさんあります",
+    aboutGlossDaw: "パソコンで音楽を作るための基本となるソフトです。Logic Pro、Cubase、FL Studio、Ableton Liveなどがあります。",
+    aboutGlossPluginT: "プラグイン (VST)",
+    aboutGlossPluginD: "DAWの中に組み込んで使う追加ソフトです。スマートフォンにアプリを入れるように、必要な楽器やエフェクトを追加して使います。",
+    aboutGlossInstT: "ソフト音源",
+    aboutGlossInstD: "ピアノ、オーケストラ、ドラム、シンセサイザーなどの楽器の音をパソコンで演奏できるようにしたプラグインです。",
+    aboutGlossFxT: "エフェクト",
+    aboutGlossFxD: "音に響き、やまびこ、歪みなどの効果を加えるプラグインです。",
+    aboutGlossMixT: "ミキシング / マスタリング",
+    aboutGlossMixD: "複数の音の大きさや音色を整え、完成した曲に仕上げる最終工程です。",
+    aboutFaq2Q: "円での価格は正確ですか？",
+    aboutFaq2A: "ほとんどのストアはドルで販売しています。円の価格は今日の為替レートで計算した目安で、実際の決済額はカード会社のレートや手数料によって多少異なる場合があります。",
+    aboutFaq3Q: "会員登録は必要ですか？",
+    aboutFaq3A: "セールを見てストアへ移動するだけなら登録は不要です。コミュニティに投稿やコメントをしたり、保存したセールを他の端末でも見たりするには登録してください。",
+    aboutFaq4Q: "PlugAzitはどのように運営されていますか？",
+    aboutFaq4A: "一部のストアリンクはアフィリエイトリンクのため、そのリンクから購入するとPlugAzitが手数料を受け取ることがあります。お支払いいただく価格は変わりません。",
+    aboutCtaDeals: "セールを見る",
+    aboutCtaCommunity: "コミュニティへ",
+    phNicknameExample: "例: @aftrdry"
   },
   zh: {
     fabShort: 'ZH',
@@ -1191,9 +1323,72 @@ const I18N_DICT = {
     recoveryHeading: '設定新密碼',
     recoveryDesc: '您是透過密碼重設連結開啟的，請輸入要使用的新密碼。',
     alertPwMismatch: '兩次輸入的新密碼不一致。',
-    alertPwChanged: '密碼已變更。'
+    alertPwChanged: '密碼已變更。',
+    // About page
+    aboutTitle1: "音樂人的",
+    aboutTitle2: "秘密基地",
+    aboutLead: "PlugAzit 將散落在海外各處的音樂軟體(外掛)折扣資訊集中在一處，讓每個人都能輕鬆查看。",
+    aboutStory1: "有很長一段時間，我都是一個人做音樂。",
+    aboutStory2: "我在大學主修行政學，但對音樂的渴望一直很強烈，也有過許多茫然的日子。這份渴望把我的人生帶向了音樂，回頭一看，身邊不知不覺多了許多支持我音樂的好朋友。",
+    aboutStory3: "PlugAzit 是為了像過去的我一樣獨自做音樂的人而打造的。希望我們的作品走向世界之前，準備的過程中不再孤單，因此取名為<strong>「Azit」</strong>，也就是韓文裡「秘密基地」的意思。",
+    aboutStory4: "我意識到，個人很難一一追蹤散落在海外各處的資訊。因此，我打造了一個平台，把各品牌分散的軟體折扣資訊集中在一起，讓任何人都能輕鬆方便地查看。",
+    aboutStory5: "希望 PlugAzit 能成為音樂人的一點幫助、一個可靠的避風港，同時也成為熱情創作者們邁向未來的墊腳石。",
+    aboutStory6: "謝謝。",
+    aboutSign: "<span>PlugAzit</span>박건후",
+    aboutVal1T: "準確",
+    aboutVal1D: "所有資訊都以準確為基礎。價格直接向販售商確認，並持續檢查。",
+    aboutVal2T: "容易上手",
+    aboutVal2D: "將各品牌分散的折扣資訊集中一處，讓新手也能輕鬆找到。",
+    aboutVal3T: "節省",
+    aboutVal3D: "呈現原價、特價與過往價格走勢，幫助你在最需要的時候才出手。",
+    aboutVal4T: "交流",
+    aboutVal4D: "分享實用資訊、一起創作，打造一個能彼此交流的優質空間。",
+    aboutStep1T: "瀏覽",
+    aboutStep1D: "在 VST Vault 依類別或品牌瀏覽，或以產品名稱與品牌搜尋。",
+    aboutStep2T: "比較",
+    aboutStep2D: "點選產品，即可在同一畫面查看原價、特價、價格走勢、其他商店價格與 YouTube 示範。",
+    aboutStep3T: "購買",
+    aboutStep3D: "喜歡的話，就前往官方商店購買。PlugAzit 本身不收取任何付款。",
+    aboutFaq1Q: "有很多沒看過的詞",
+    aboutGlossDaw: "在電腦上製作音樂的基本程式，例如 Logic Pro、Cubase、FL Studio、Ableton Live。",
+    aboutGlossPluginT: "外掛 (VST)",
+    aboutGlossPluginD: "在 DAW 裡加掛使用的附加程式。就像在手機上安裝 App，加入需要的樂器或效果來使用。",
+    aboutGlossInstT: "虛擬樂器",
+    aboutGlossInstD: "讓你能在電腦上彈奏鋼琴、管弦樂、鼓、合成器等樂器聲音的外掛。",
+    aboutGlossFxT: "效果器",
+    aboutGlossFxD: "為聲音加上殘響、回音、破音等效果的外掛。",
+    aboutGlossMixT: "混音 / 母帶處理",
+    aboutGlossMixD: "調整多個聲音的音量與音色，完成一首作品的最後步驟。",
+    aboutFaq2Q: "新台幣價格準確嗎？",
+    aboutFaq2A: "大多數商店以美元販售。新台幣價格是依今日匯率換算的估計值，實際付款金額可能因發卡機構的匯率與手續費而略有不同。",
+    aboutFaq3Q: "需要註冊會員嗎？",
+    aboutFaq3A: "瀏覽折扣、前往商店不需要註冊。若要在社群發文或留言，或在其他裝置查看收藏的折扣，請註冊會員。",
+    aboutFaq4Q: "PlugAzit 如何營運？",
+    aboutFaq4A: "部分商店連結為聯盟行銷連結，透過這些連結購買時，PlugAzit 可能獲得佣金。你支付的價格完全相同。",
+    aboutCtaDeals: "瀏覽折扣",
+    aboutCtaCommunity: "前往社群",
+    phNicknameExample: "例如：@aftrdry"
   }
 };
+
+// Terms and privacy policy translations live in legal-i18n.js (the Korean original is in index.html).
+if (typeof window !== 'undefined' && window.PLUGAZIT_LEGAL_I18N) {
+  Object.keys(window.PLUGAZIT_LEGAL_I18N).forEach(loc => {
+    if (I18N_DICT[loc]) Object.assign(I18N_DICT[loc], window.PLUGAZIT_LEGAL_I18N[loc]);
+  });
+}
+
+// Elements marked data-i18n-html hold markup (bold words, line breaks). Their first HTML is kept as
+// the fallback, so a key with no Korean entry (the terms, the privacy policy) shows index.html's text.
+const i18nHtmlOriginals = new WeakMap();
+function applyI18nHtml(el) {
+  const key = el.getAttribute('data-i18n-html');
+  if (!key) return;
+  if (!i18nHtmlOriginals.has(el)) i18nHtmlOriginals.set(el, el.innerHTML);
+  const dict = I18N_DICT[currentLocale] || I18N_DICT.ko;
+  const html = dict[key] !== undefined ? dict[key] : (I18N_DICT.ko[key] !== undefined ? I18N_DICT.ko[key] : i18nHtmlOriginals.get(el));
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
 
 function t(key) {
   const dict = I18N_DICT[currentLocale] || I18N_DICT.ko;
@@ -1361,6 +1556,19 @@ function applyLocaleStaticUI() {
     const key = el.getAttribute('data-i18n-placeholder');
     if (key) el.placeholder = t(key);
   });
+
+  // our own dictionary text, never user input
+  document.querySelectorAll('[data-i18n-html]').forEach(applyI18nHtml);
+
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria');
+    if (!key) return;
+    el.setAttribute('aria-label', t(key));
+    if (el.hasAttribute('title')) el.title = t(key);
+  });
+
+  // The About story lights up word by word: split the new words again (about-motion.js).
+  if (window.PlugAzitAboutMotion) window.PlugAzitAboutMotion.refresh();
 
   const allDealsChip = document.getElementById('btnMainCatAll');
   if (allDealsChip) allDealsChip.textContent = t('catAll');

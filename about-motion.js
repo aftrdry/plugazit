@@ -22,33 +22,53 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   // ---------- Story: split paragraphs into words ----------
-  const storyParas = Array.from(view.querySelectorAll('.about-letter p:not(.about-sign)'));
-  storyParas.forEach(p => {
-    let index = 0;
-    const walk = node => {
-      Array.from(node.childNodes).forEach(child => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const parts = child.textContent.split(/(\s+)/);
-          const frag = document.createDocumentFragment();
-          parts.forEach(part => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            const w = document.createElement('span');
-            w.className = 'about-w';
-            w.style.setProperty('--i', String(index++));
-            w.textContent = part;
-            frag.appendChild(w);
-          });
-          child.replaceWith(frag);
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          walk(child);
-        }
-      });
-    };
-    walk(p);
+  // Korean and English split at spaces. Japanese and Chinese mostly have none, so they split into
+  // words with Intl.Segmenter (one character at a time where it is missing).
+  function splitWords(text) {
+    const lang = document.documentElement.lang;
+    if (lang === 'ja' || lang === 'zh') {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        return Array.from(new Intl.Segmenter(lang, { granularity: 'word' }).segment(text), s => s.segment);
+      }
+      return text.split(/(\s+)/).flatMap(part => (/^\s+$/.test(part) ? [part] : Array.from(part)));
+    }
+    return text.split(/(\s+)/);
+  }
+
+  function splitPara(p) {
+    let index = p.querySelectorAll('.about-w').length;
+    if (!index) {
+      const walk = node => {
+        Array.from(node.childNodes).forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const frag = document.createDocumentFragment();
+            splitWords(child.textContent).forEach(part => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+              const w = document.createElement('span');
+              w.className = 'about-w';
+              w.style.setProperty('--i', String(index++));
+              w.textContent = part;
+              frag.appendChild(w);
+            });
+            child.replaceWith(frag);
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            walk(child);
+          }
+        });
+      };
+      walk(p);
+    }
     p.style.setProperty('--n', String(Math.max(1, index)));
-    p.style.setProperty('--t', '0');
-  });
+    if (!p.style.getPropertyValue('--t')) p.style.setProperty('--t', '0');
+  }
+
+  let storyParas = [];
+  function splitStory() {
+    storyParas = Array.from(view.querySelectorAll('.about-letter p:not(.about-sign)'));
+    storyParas.forEach(splitPara);
+  }
+  splitStory();
 
   // ---------- One-time rise-in for blocks ----------
   const revealTargets = view.querySelectorAll('.about-hero, .about-values li, .about-steps li, .about-faq, .about-cta');
@@ -145,6 +165,11 @@
   // The About view is shown by flipping display; catch that and lay out the first frame.
   new MutationObserver(() => { if (isVisible()) { energy = Math.max(energy, 0.6); requestUpdate(); } })
     .observe(view, { attributes: true, attributeFilter: ['style'] });
+
+  // The site language changed and the story text was replaced (app.js applyLocaleStaticUI).
+  window.PlugAzitAboutMotion = {
+    refresh() { splitStory(); requestUpdate(); }
+  };
 
   drawWave();
   requestUpdate();
