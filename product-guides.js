@@ -62,7 +62,19 @@
     }
   };
 
-  var LANG_NAMES = { en: '영문', ko: '한국어', ja: '일본어', de: '독일어', fr: '프랑스어', es: '스페인어', zh: '중국어', ru: '러시아어', it: '이탈리아어' };
+  // A manual's language and format, in the site language: "공식 매뉴얼 (영문 · PDF · 120쪽)".
+  var LANG_NAMES = {
+    ko: { en: '영문', ko: '한국어', ja: '일본어', de: '독일어', fr: '프랑스어', es: '스페인어', zh: '중국어', ru: '러시아어', it: '이탈리아어' },
+    en: { en: 'English', ko: 'Korean', ja: 'Japanese', de: 'German', fr: 'French', es: 'Spanish', zh: 'Chinese', ru: 'Russian', it: 'Italian' },
+    ja: { en: '英語', ko: '韓国語', ja: '日本語', de: 'ドイツ語', fr: 'フランス語', es: 'スペイン語', zh: '中国語', ru: 'ロシア語', it: 'イタリア語' },
+    zh: { en: '英文', ko: '韓文', ja: '日文', de: '德文', fr: '法文', es: '西班牙文', zh: '中文', ru: '俄文', it: '義大利文' }
+  };
+  var FORMAT_NAMES = {
+    ko: { web: '웹', zip: 'ZIP 안에 PDF', pages: function (n) { return n + '쪽'; } },
+    en: { web: 'Web', zip: 'PDF in a ZIP', pages: function (n) { return n + (n === 1 ? ' page' : ' pages'); } },
+    ja: { web: 'ウェブ', zip: 'ZIP内のPDF', pages: function (n) { return n + 'ページ'; } },
+    zh: { web: '網頁', zip: 'ZIP 內附 PDF', pages: function (n) { return n + ' 頁'; } }
+  };
 
   function normalizeName(s) {
     return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -85,12 +97,14 @@
     return /^https:\/\//i.test(s) || /^\/guides\/pdf\/[A-Za-z0-9._-]+\.pdf$/.test(s);
   }
 
-  function manualLabel(m, L) {
+  function manualLabel(m, L, lang) {
+    var names = LANG_NAMES[lang] || LANG_NAMES.ko;
+    var formats = FORMAT_NAMES[lang] || FORMAT_NAMES.ko;
     var parts = [m.label || L.manual];
     var meta = [];
-    if (m.lang && LANG_NAMES[m.lang]) meta.push(LANG_NAMES[m.lang]);
-    meta.push(m.format === 'web' ? '웹' : m.format === 'zip' ? 'ZIP 안에 PDF' : 'PDF');
-    if (m.pages) meta.push(m.pages + '쪽');
+    if (m.lang && names[m.lang]) meta.push(names[m.lang]);
+    meta.push(m.format === 'web' ? formats.web : m.format === 'zip' ? formats.zip : 'PDF');
+    if (m.pages) meta.push(formats.pages(Number(m.pages)));
     return parts[0] + ' (' + meta.join(' · ') + ')';
   }
 
@@ -107,7 +121,7 @@
       buttons.push('<a class="guide-btn guide-btn-primary" href="' + esc(guide.pdf) + '" target="_blank" rel="noopener">' + esc(L.pdf) + '</a>');
     }
     manuals.forEach(function (m) {
-      buttons.push('<a class="guide-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">' + esc(manualLabel(m, L)) + ' ↗</a>');
+      buttons.push('<a class="guide-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">' + esc(manualLabel(m, L, lang)) + ' ↗</a>');
     });
 
     var sectionsHtml = sections.map(function (sec) {

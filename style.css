@@ -1164,6 +1164,8 @@ footer a:hover { text-decoration: underline; }
 }
 .terms-popup-content h4 { color: var(--text-primary); font-size: 0.88rem; font-weight: 700; margin: 0.85rem 0 0.25rem 0; }
 .terms-popup-content h4:first-child { margin-top: 0; }
+.terms-popup-content .legal-translation-note { font-size: 0.76rem; font-style: italic; margin-bottom: 0.7rem; }
+.terms-popup-content .legal-translation-note + h4 { margin-top: 0; }
 
 /* =========================================================
    [SECTION 07] Deal Detail Modal, YouTube Link, Price Chart & Floating Spread
@@ -1881,3 +1883,7 @@ footer a:hover { text-decoration: underline; }
 .admin-genre-bar > span { display: block; height: 100%; background: var(--text-primary); }
 .admin-genre-count { color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 768px) { .admin-genre-row { grid-template-columns: 7.5rem 1fr 5.5rem; } }
+
+/* keep-all keeps Korean words whole. Japanese and Chinese have no spaces between words, so with it a
+   line could only break at punctuation and leave ragged lines: let them wrap between characters. */
+html:lang(ja) body *, html:lang(zh) body * { word-break: normal !important; }
