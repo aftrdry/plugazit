@@ -128,11 +128,7 @@ const I18N_DICT = {
     labelGenres: '내가 하는 음악 장르 (여러 개 선택 가능)',
     labelGenresOptional: '내가 하는 음악 장르 (선택, 여러 개 가능)',
     genrePickerNote: '고른 장르에 맞춰 추천순 목록에서 대표 상품부터 보여 드립니다. 언제든 바꿀 수 있어요.',
-    genreRecoHint: '{genres} 기준으로 추천 중',
-    genreRecoEdit: '장르 바꾸기',
-    genreRecoSetup: '내가 하는 장르를 고르면 맞는 상품부터 추천해 드려요.',
-    genreRecoSetupBtn: '장르 고르기',
-    genreRecoMore: '외 {n}개',
+    genreRecoLink: '관심장르',
     catAffiliate: '브랜드 제휴 문의',
     searchPlaceholder: '플러그인명, 브랜드 검색...',
     sortRecommended: '추천순',
@@ -402,11 +398,7 @@ const I18N_DICT = {
     labelGenres: 'Genres you make (pick any)',
     labelGenresOptional: 'Genres you make (optional, pick any)',
     genrePickerNote: 'The recommended list shows the best-known products for these genres first. Change them any time.',
-    genreRecoHint: 'Recommended for {genres}',
-    genreRecoEdit: 'Change genres',
-    genreRecoSetup: 'Pick the genres you make and we will show matching products first.',
-    genreRecoSetupBtn: 'Pick genres',
-    genreRecoMore: '+{n} more',
+    genreRecoLink: 'My genres',
     catAffiliate: 'Partner & Deals',
     searchPlaceholder: 'Search plugins, brands...',
     sortRecommended: 'Featured',
@@ -676,11 +668,7 @@ const I18N_DICT = {
     labelGenres: '制作している音楽ジャンル（複数選択可）',
     labelGenresOptional: '制作している音楽ジャンル（任意・複数選択可）',
     genrePickerNote: 'おすすめ順で、選んだジャンルの定番製品から表示します。いつでも変更できます。',
-    genreRecoHint: '{genres} に合わせておすすめ中',
-    genreRecoEdit: 'ジャンルを変更',
-    genreRecoSetup: '制作ジャンルを選ぶと、合う製品からおすすめします。',
-    genreRecoSetupBtn: 'ジャンルを選ぶ',
-    genreRecoMore: 'ほか{n}件',
+    genreRecoLink: '関心ジャンル',
     catAffiliate: '提携・セール掲載',
     searchPlaceholder: 'プラグイン名・ブランド検索...',
     sortRecommended: 'おすすめ',
@@ -950,11 +938,7 @@ const I18N_DICT = {
     labelGenres: '我創作的音樂類型（可複選）',
     labelGenresOptional: '我創作的音樂類型（選填，可複選）',
     genrePickerNote: '推薦排序會先顯示這些類型的代表產品，隨時可以修改。',
-    genreRecoHint: '依 {genres} 推薦中',
-    genreRecoEdit: '修改類型',
-    genreRecoSetup: '選擇你創作的音樂類型，我們會優先推薦合適的產品。',
-    genreRecoSetupBtn: '選擇類型',
-    genreRecoMore: '等 {n} 項',
+    genreRecoLink: '關注類型',
     catAffiliate: '品牌合作洽談',
     searchPlaceholder: '搜尋外掛、品牌...',
     sortRecommended: '精選',
@@ -5461,20 +5445,13 @@ async function loadMyGenres() {
   return currentUserGenres;
 }
 
-// Line above the deal list: which genres the recommended order follows, or an invitation to pick some.
+// Line above the deal list: one underlined "관심장르" link to the genre picker on My Page (owner, 2026-12-27:
+// "simpler wording"). The order itself follows the member's genres; with none picked nothing moves.
 function renderGenreRecoHint(active) {
   const el = document.getElementById('genreRecoHint');
-  const api = genreApi();
   if (!el) return;
-  if (!currentUser || !api || !active) { el.hidden = true; el.innerHTML = ''; return; }
-  const ids = currentUserGenres;
-  if (!ids.length) {
-    el.innerHTML = `<span>${escapeHtml(t('genreRecoSetup'))}</span> <button type="button" class="genre-reco-link" onclick="openGenreSettings()">${escapeHtml(t('genreRecoSetupBtn'))}</button>`;
-  } else {
-    const names = ids.slice(0, 3).map(id => api.genreLabel(id, currentLocale)).join(', ')
-      + (ids.length > 3 ? ' ' + t('genreRecoMore').replace('{n}', ids.length - 3) : '');
-    el.innerHTML = `<span>${escapeHtml(t('genreRecoHint').replace('{genres}', names))}</span> <button type="button" class="genre-reco-link" onclick="openGenreSettings()">${escapeHtml(t('genreRecoEdit'))}</button>`;
-  }
+  if (!currentUser || !genreApi() || !active) { el.hidden = true; el.innerHTML = ''; return; }
+  el.innerHTML = `<button type="button" class="genre-reco-link" onclick="openGenreSettings()">${escapeHtml(t('genreRecoLink'))}</button>`;
   el.hidden = false;
 }
 
@@ -5482,6 +5459,8 @@ function openGenreSettings() {
   showPage('mypage');
   const tab = document.querySelector('#myPageView .cat-chip[data-i18n="mpTabProfile"]');
   switchMyPageTab('profile', tab);
+  // draw the badges right away from what is known; initMyPageData redraws them from the account
+  if (!document.getElementById('myPageGenrePicker')?.childElementCount) renderGenrePicker('myPageGenrePicker', currentUserGenres);
   setTimeout(() => document.getElementById('myPageGenrePicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
 }
 

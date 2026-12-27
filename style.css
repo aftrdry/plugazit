@@ -1838,8 +1838,8 @@ footer a:hover { text-decoration: underline; }
 .genre-chip.active { background: var(--text-primary); color: var(--modal-bg); border-color: var(--text-primary); font-weight: 600; }
 .genre-chip:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
-/* line above the deal list: "EDM, 힙합 기준으로 추천 중 · 장르 바꾸기" */
-.genre-reco-hint { font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 0.8rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+/* "관심장르" link above the deal list, to the genre picker on My Page */
+.genre-reco-hint { font-size: 0.8rem; margin: 0 0 0.8rem; }
 .genre-reco-link { background: none; border: none; padding: 0; font: inherit; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* admin: members per genre */
