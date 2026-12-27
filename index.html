@@ -470,11 +470,6 @@
             <button type="submit" class="btn-buy" id="btnChangePw" data-i18n="btnChangePw" style="margin-top:1.3rem;">비밀번호 안전하게 변경</button>
           </form>
 
-          <div class="account-danger-zone">
-            <h4 data-i18n="dangerTitle">회원 탈퇴 및 개인정보 파기</h4>
-            <p data-i18n="dangerDesc">탈퇴 시 프로필 정보 및 작성하신 커뮤니티 게시글 데이터가 즉시 파기되며 복구할 수 없습니다.</p>
-            <button type="button" class="nav-btn danger-outline-btn" data-i18n="btnDeleteAccount" onclick="handleAccountDeleteRequest()">회원 탈퇴 신청</button>
-          </div>
         </div>
 
         <div id="mpTabActivity" class="mp-tab-content" style="display:none;">
@@ -492,6 +487,15 @@
           <div id="myScrappedList">
             <p data-i18n="mpNoScraps" style="color:var(--text-secondary); text-align:center; padding: 1.5rem;">스크랩한 게시글이 없습니다.</p>
           </div>
+        </div>
+
+        <!-- 회원 탈퇴: 어느 탭에서든 마이페이지 맨 아래에 보인다. 누르면 확인 창이 열린다. -->
+        <div class="account-danger-zone">
+          <div class="account-danger-text">
+            <h4 data-i18n="dangerTitle">회원 탈퇴</h4>
+            <p data-i18n="dangerDesc">계정과 프로필 정보가 삭제되며 복구할 수 없습니다.</p>
+          </div>
+          <button type="button" class="nav-btn danger-outline-btn" data-i18n="btnDeleteAccount" onclick="openAccountDeleteModal()">회원 탈퇴</button>
         </div>
       </div>
     </section>
@@ -864,7 +868,9 @@
            - 비밀번호 재설정 및 계정 관련 고지사항 전달<br>
            - 선택한 음악 장르에 맞춘 상품 추천, 그리고 회원 전체의 장르 분포 통계(개인을 알아볼 수 없는 합계로만 이용)</p>
         <h4>3. 개인정보의 보유 및 이용기간</h4>
-        <p>회원의 개인정보는 원칙적으로 <b>회원 탈퇴 시 또는 개인정보 수집·이용 목적이 달성된 시점까지</b> 보유하며, 탈퇴 요청 시 지체 없이 파기합니다. 단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령에서 정한 기간 동안 보관합니다.</p>
+        <p>회원의 개인정보는 원칙적으로 <b>회원 탈퇴 시 또는 개인정보 수집·이용 목적이 달성된 시점까지</b> 보유하며, 탈퇴 요청 시 지체 없이 파기합니다. 단, 관계 법령에 따라 보존할 필요가 있는 경우 해당 법령에서 정한 기간 동안 보관합니다.<br>
+           - 탈퇴 즉시 삭제: 로그인 계정, 이메일 주소, 닉네임, 주 사용 DAW, 음악 장르, 찜·스크랩 목록, 누른 좋아요, 보낸 신고와 로그인 상태에서 보낸 문의<br>
+           - 탈퇴 후에도 남는 것: 커뮤니티에 작성한 게시글·댓글과 그 안에 첨부한 파일. 작성자 정보(닉네임, DAW, 계정 연결)는 지워지고 작성자는 "탈퇴한 회원"으로 표시되며, 탈퇴 후에는 본인도 수정·삭제할 수 없으므로 삭제를 원하는 게시물은 탈퇴 전에 직접 삭제해야 합니다.</p>
         <h4>4. 개인정보의 제3자 제공 및 처리 위탁</h4>
         <p>서비스는 이용자의 개인정보를 외부에 판매하거나 임의로 제공하지 않으며, 다음 업체에 처리를 위탁합니다.<br>
            - Supabase Inc.: 회원 인증, 데이터베이스 보관(암호화 관리) 및 익명 이용 기록 저장<br>
@@ -878,11 +884,35 @@
            - 제휴 링크를 눌러 외부 스토어로 이동하면, 해당 스토어가 자체 쿠키를 설치할 수 있으며 이는 각 스토어의 정책을 따릅니다.<br>
            - 이용자는 브라우저 설정에서 사이트 데이터(로컬 스토리지)를 삭제하거나 저장을 차단할 수 있습니다. 이 경우 설정·찜 목록 등 일부 기능이 유지되지 않을 수 있습니다.</p>
         <h4>6. 이용자의 권리와 행사 방법 및 문의처</h4>
-        <p>회원은 언제든지 마이페이지를 통해 본인의 정보를 열람·수정하거나 회원 탈퇴(개인정보 파기)를 요청할 수 있습니다.<br>
+        <p>회원은 언제든지 마이페이지를 통해 본인의 정보를 열람·수정할 수 있고, 마이페이지 맨 아래의 [회원 탈퇴]로 직접 탈퇴(개인정보 파기)할 수 있습니다.<br>
            - 개인정보 보호 책임자 및 문의: aftrdry@outlook.kr</p>
       </div>
 
       <button type="button" class="btn-buy" data-i18n="btnConfirm" style="margin-top:1.3rem;" onclick="closeModal('termsModal')">확인</button>
+    </div>
+  </div>
+
+  <!-- 8-1. 회원 탈퇴 확인 모달 -->
+  <div class="modal-overlay" id="accountDeleteModal" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" onclick="checkModalBackdropClose(event, 'accountDeleteModal')">
+    <div class="modal-box" style="max-width: 460px;" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('accountDeleteModal')">×</button>
+      <h3 id="accountDeleteTitle" data-i18n="deleteModalTitle" style="margin-bottom:0.8rem; font-weight:700;">정말 탈퇴하시겠어요?</h3>
+      <ul class="account-delete-list">
+        <li data-i18n="deleteModalItem1">이메일, 닉네임, DAW, 장르 등 프로필 정보와 로그인 계정이 바로 삭제됩니다.</li>
+        <li data-i18n="deleteModalItem2">누른 좋아요, 보낸 신고와 문의, 찜·스크랩 목록도 함께 삭제됩니다.</li>
+        <li data-i18n="deleteModalItem3">커뮤니티에 남긴 글과 댓글은 지워지지 않고, 작성자가 "탈퇴한 회원"으로 표시됩니다. 지우고 싶은 글은 탈퇴 전에 직접 삭제해 주세요.</li>
+        <li data-i18n="deleteModalItem4">삭제된 계정은 복구할 수 없습니다.</li>
+      </ul>
+      <form id="accountDeleteForm" onsubmit="handleAccountDeleteRequest(event)">
+        <div class="form-group">
+          <label for="accountDeleteConfirmInput" id="accountDeleteConfirmLabel">확인을 위해 "탈퇴"를 입력해 주세요.</label>
+          <input type="text" id="accountDeleteConfirmInput" autocomplete="off" oninput="onAccountDeleteConfirmInput()">
+        </div>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1.1rem;">
+          <button type="button" class="nav-btn" data-i18n="btnCancel" onclick="closeModal('accountDeleteModal')">취소</button>
+          <button type="submit" class="nav-btn danger-outline-btn" id="btnAccountDeleteConfirm" data-i18n="btnDeleteAccountConfirm" disabled>탈퇴하기</button>
+        </div>
+      </form>
     </div>
   </div>
 
