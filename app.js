@@ -2885,14 +2885,23 @@ function getListableDeals() {
   return dealsData.filter(d => !isDealExpired(d) && !sessionDeletedDeals.has(String(d.id)) && !isExcludedBrokenStoreUrl(d.storeUrl));
 }
 
-// The pool the chips count: the free-only filter and the chosen brand apply, the tree position does not.
+// Paid and free deals are listed apart: the main list shows paid deals only, and free ones are on the
+// FREE page (the FREE chip, or "free only" in brand view). Saved deals and search results show both,
+// so a saved freebie or a search such as "무료 피아노" still finds them.
+function passesPriceSide(d, opts = {}) {
+  if (freeOnly) return isFreeDealItem(d);
+  if (currentMainCat === 'saved' || opts.searching) return true;
+  return !isFreeDealItem(d);
+}
+
+// The pool the chips count: the paid/free side and the chosen brand apply, the tree position does not.
 function getChipPool() {
   let pool = getListableDeals();
   if (currentMainCat === 'saved') {
     const saved = getSavedDealIds();
     pool = pool.filter(d => saved.includes(String(d.id)));
   }
-  if (freeOnly) pool = pool.filter(d => isFreeDealItem(d));
+  pool = pool.filter(d => passesPriceSide(d));
   if (currentBrowseMode === 'brand' && currentBrand) pool = pool.filter(d => d.brand === currentBrand);
   return pool;
 }
@@ -3017,7 +3026,7 @@ function renderCategoryBars() {
   if (brandBar) {
     brandBar.hidden = !isBrandMode;
     if (isBrandMode) {
-      const brandPool = getListableDeals().filter(d => (!freeOnly || isFreeDealItem(d)) && (currentMainCat !== 'saved' || getSavedDealIds().includes(String(d.id))));
+      const brandPool = getListableDeals().filter(d => passesPriceSide(d) && (currentMainCat !== 'saved' || getSavedDealIds().includes(String(d.id))));
       const brands = Array.from(countBy(brandPool, d => d.brand)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
       const top = brands.slice(0, BRAND_CHIPS_COLLAPSED);
       // a chosen brand outside the top stays visible as a chip while the list is folded
@@ -3244,7 +3253,7 @@ function renderDeals() {
   const isBrandMode = currentBrowseMode === 'brand';
   let filtered = getListableDeals();
   if (currentMainCat === 'saved') filtered = filtered.filter(d => savedDealIds.includes(String(d.id)));
-  if (freeOnly) filtered = filtered.filter(d => isFreeDealItem(d));
+  filtered = filtered.filter(d => passesPriceSide(d, { searching: searchKeyword !== '' }));
   if (isBrandMode && currentBrand) filtered = filtered.filter(d => d.brand === currentBrand);
   if (currentMainCat !== 'all' && currentMainCat !== 'saved') filtered = filtered.filter(d => getDealPlace(d).floor === currentMainCat);
   if (currentAisle) filtered = filtered.filter(d => getDealPlace(d).aisle === currentAisle);
