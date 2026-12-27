@@ -33,7 +33,9 @@
         '- To reset passwords and send account-related notices<br>' +
         '- To recommend products for the genres you chose, and to count how genres are spread across all members (used only as totals that cannot identify anyone)</p>' +
         '<h4>3. How long we keep it</h4>' +
-        '<p>As a rule, we keep members\' personal information <b>until the member leaves or the purpose of collection has been met</b>, and destroy it without delay when a member asks to leave. Where the law requires us to keep it, we keep it for the period the law sets.</p>' +
+        '<p>As a rule, we keep members\' personal information <b>until the member leaves or the purpose of collection has been met</b>, and destroy it without delay when a member asks to leave. Where the law requires us to keep it, we keep it for the period the law sets.<br>' +
+        '- Deleted as soon as you leave: your sign-in account, e-mail address, nickname, main DAW, music genres, saved deals and bookmarks, the likes you gave, the reports you sent and the inquiries you sent while signed in<br>' +
+        '- What stays after you leave: the posts and comments you wrote in the community and the files attached to them. The author details (nickname, DAW, link to your account) are removed and the author is shown as "Deleted member". After leaving, you can no longer edit or delete them yourself, so delete any posts you want removed before you leave.</p>' +
         '<h4>4. Sharing with third parties and processors</h4>' +
         '<p>The Service does not sell or freely hand over users\' personal information, and uses the following companies to process it.<br>' +
         '- Supabase Inc.: member authentication, database storage (managed with encryption) and storage of anonymous usage records<br>' +
@@ -47,7 +49,7 @@
         '- If you follow an affiliate link to an outside store, that store may set its own cookies under its own policy.<br>' +
         '- You can delete site data (local storage) or block it in your browser settings. Some features, such as settings and saved deals, may then not be kept.</p>' +
         '<h4>6. Your rights and how to contact us</h4>' +
-        '<p>Members can view or change their information, or ask to leave (and have their personal information destroyed), at any time from My Page.<br>' +
+        '<p>Members can view or change their information at any time from My Page, and can leave (and have their personal information destroyed) themselves with [Delete Account] at the bottom of My Page.<br>' +
         '- Privacy officer and contact: aftrdry@outlook.kr</p>'
     },
     ja: {
@@ -75,7 +77,9 @@
         '- パスワードの再設定およびアカウントに関するお知らせの送付<br>' +
         '- 選んだ音楽ジャンルに合わせた商品のおすすめ、および会員全体のジャンル分布の統計(個人を特定できない合計としてのみ利用)</p>' +
         '<h4>3. 個人情報の保有・利用期間</h4>' +
-        '<p>会員の個人情報は、原則として<b>退会時または収集・利用目的が達成された時点まで</b>保有し、退会の申し出があった場合は遅滞なく破棄します。ただし、関係法令により保存が必要な場合は、当該法令で定められた期間保管します。</p>' +
+        '<p>会員の個人情報は、原則として<b>退会時または収集・利用目的が達成された時点まで</b>保有し、退会の申し出があった場合は遅滞なく破棄します。ただし、関係法令により保存が必要な場合は、当該法令で定められた期間保管します。<br>' +
+        '- 退会後すぐに削除: ログインアカウント、メールアドレス、ニックネーム、メインで使うDAW、音楽ジャンル、お気に入り・ブックマークの一覧、押したいいね、送信した通報、ログイン中に送信したお問い合わせ<br>' +
+        '- 退会後も残るもの: コミュニティに投稿した投稿・コメントと、そこに添付したファイル。投稿者情報(ニックネーム、DAW、アカウントとの紐付け)は削除され、投稿者は「退会したメンバー」と表示されます。退会後は本人も編集・削除できないため、削除したい投稿は退会前にご自身で削除してください。</p>' +
         '<h4>4. 第三者への提供および処理の委託</h4>' +
         '<p>本サービスは利用者の個人情報を外部に販売したり、任意に提供したりすることはなく、以下の事業者に処理を委託しています。<br>' +
         '- Supabase Inc.: 会員認証、データベースの保管(暗号化して管理)および匿名の利用記録の保存<br>' +
@@ -89,7 +93,7 @@
         '- アフィリエイトリンクから外部ストアへ移動すると、そのストアが独自のCookieを設置することがあり、これは各ストアのポリシーに従います。<br>' +
         '- 利用者はブラウザの設定でサイトデータ(ローカルストレージ)を削除したり、保存をブロックしたりできます。その場合、設定やお気に入りの一覧など一部の機能が保持されないことがあります。</p>' +
         '<h4>6. 利用者の権利とその行使方法およびお問い合わせ先</h4>' +
-        '<p>会員はいつでもマイページから自分の情報を閲覧・修正したり、退会(個人情報の破棄)を申し出たりできます。<br>' +
+        '<p>会員はいつでもマイページから自分の情報を閲覧・修正でき、マイページ最下部の[退会する]から自分で退会(個人情報の破棄)できます。<br>' +
         '- 個人情報保護責任者およびお問い合わせ: aftrdry@outlook.kr</p>'
     },
     zh: {
@@ -117,7 +121,9 @@
         '- 重設密碼及寄送帳號相關通知<br>' +
         '- 依所選音樂類型推薦商品，以及統計全體會員的類型分布(僅以無法識別個人的總數使用)</p>' +
         '<h4>3. 個人資料的保存與使用期間</h4>' +
-        '<p>會員的個人資料原則上<b>保存至會員退出或蒐集、使用目的達成為止</b>，會員申請退出時將立即銷毀。但依相關法令須保存者，將於該法令規定的期間內保存。</p>' +
+        '<p>會員的個人資料原則上<b>保存至會員退出或蒐集、使用目的達成為止</b>，會員申請退出時將立即銷毀。但依相關法令須保存者，將於該法令規定的期間內保存。<br>' +
+        '- 退出後立即刪除：登入帳號、電子郵件地址、暱稱、主要使用的 DAW、音樂類型、收藏清單、按過的讚、送出的檢舉，以及登入狀態下送出的詢問<br>' +
+        '- 退出後仍會保留：在社群發表的文章、留言及其中附加的檔案。作者資訊(暱稱、DAW、帳號連結)會被清除，作者顯示為「已退出的會員」。退出後本人也無法修改或刪除，因此想刪除的文章請在退出前自行刪除。</p>' +
         '<h4>4. 提供第三方及委託處理</h4>' +
         '<p>本服務不會出售或任意提供使用者的個人資料，並委託下列業者處理。<br>' +
         '- Supabase Inc.：會員驗證、資料庫保存(加密管理)及匿名使用紀錄儲存<br>' +
@@ -131,7 +137,7 @@
         '- 點擊聯盟連結前往外部商店時，該商店可能設置自己的 Cookie，並依各商店的政策處理。<br>' +
         '- 使用者可在瀏覽器設定中刪除網站資料(本機儲存空間)或封鎖儲存。在此情況下，設定、收藏清單等部分功能可能無法保留。</p>' +
         '<h4>6. 使用者的權利、行使方式及聯絡窗口</h4>' +
-        '<p>會員可隨時透過「個人中心」查看、修改本人資料，或申請退出會員(銷毀個人資料)。<br>' +
+        '<p>會員可隨時透過「個人中心」查看、修改本人資料，也可透過「個人中心」最下方的［刪除帳號］自行退出會員(銷毀個人資料)。<br>' +
         '- 個人資料保護負責人及聯絡方式：aftrdry@outlook.kr</p>'
     }
   };
