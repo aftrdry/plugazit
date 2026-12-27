@@ -4007,13 +4007,26 @@ function renderCommunityPosts() {
     else enriched = enriched.filter(p => p.category === currentCommCat);
   }
   if (dawFilter) enriched = enriched.filter(p => p._daw === dawFilter);
+  // Korean searches also find English plugin names and words by meaning and sound, closest first,
+  // with the same logic as the deal search (deal-search.js).
+  const postSearch = window.PlugAzitSearch;
+  const rankedSearch = !!(keyword && postSearch && postSearch.hasHangul(keyword));
+  const searchRank = new Map();
   if (keyword !== '') {
-    enriched = enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
+    enriched = postSearch
+      ? postSearch.filterList(enriched, keyword, p => ({
+        brand: [p._pluginTag, p._daw].filter(Boolean).join(' '),
+        title: [p.title, p.content].filter(Boolean).join(' '),
+        extra: p.author_nickname || ''
+      }))
+      : enriched.filter(p => (p.title && p.title.toLowerCase().includes(keyword)) || (p.content && p.content.toLowerCase().includes(keyword)) || (p.author_nickname && p.author_nickname.toLowerCase().includes(keyword)) || (p._daw && p._daw.toLowerCase().includes(keyword)) || (p._pluginTag && p._pluginTag.toLowerCase().includes(keyword)));
+    enriched.forEach((p, i) => searchRank.set(p, i));
   }
   enriched.sort((a, b) => {
     const aNotice = a.category === '공지사항' ? 1 : 0;
     const bNotice = b.category === '공지사항' ? 1 : 0;
     if (aNotice !== bNotice) return bNotice - aNotice;
+    if (rankedSearch && sortBy === 'latest') return searchRank.get(a) - searchRank.get(b);
     if (sortBy === 'popular') return b._likes - a._likes;
     if (sortBy === 'comments') return b._comments - a._comments;
     if (sortBy === 'views') return b._views - a._views;
