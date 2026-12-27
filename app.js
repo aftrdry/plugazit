@@ -1712,6 +1712,9 @@ function setLocaleCurrency(locale, currency, el) {
   if (document.getElementById('cartModal')?.classList.contains('active')) {
     renderCartModalContent();
   }
+  if (document.getElementById('accountDeleteModal')?.classList.contains('active')) {
+    fillAccountDeleteConfirmText();
+  }
   if (currentActivePage === 'community') {
     renderCommunityPosts();
   }
@@ -5913,13 +5916,20 @@ async function handlePasswordChangeSubmit(e) {
 function openAccountDeleteModal() {
   if (!currentUser) { openModal('loginModal'); return; }
   const input = document.getElementById('accountDeleteConfirmInput');
+  if (input) input.value = '';
+  fillAccountDeleteConfirmText();
+  openModal('accountDeleteModal');
+  setTimeout(() => input?.focus(), 60);
+}
+
+// The confirm word, its label and the placeholder follow the current language (also when it changes while open).
+function fillAccountDeleteConfirmText() {
+  const input = document.getElementById('accountDeleteConfirmInput');
   const label = document.getElementById('accountDeleteConfirmLabel');
   const word = t('deleteConfirmWord');
   if (label) label.textContent = t('deleteConfirmLabel').replace('{word}', word);
-  if (input) { input.value = ''; input.placeholder = word; }
+  if (input) input.placeholder = word;
   onAccountDeleteConfirmInput();
-  openModal('accountDeleteModal');
-  setTimeout(() => input?.focus(), 60);
 }
 
 function isAccountDeleteConfirmed() {
