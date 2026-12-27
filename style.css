@@ -421,7 +421,6 @@ nav {
 }
 .shelf-chip:hover { color: var(--text-primary); }
 .shelf-chip.active { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
-.free-only-btn { border: 1px solid var(--silver-hairline); border-radius: 3px; white-space: nowrap; }
 .deal-group-head {
   grid-column: 1 / -1; font-size: 0.82rem; font-weight: 700; color: var(--text-primary);
   padding: 0.6rem 0 0.2rem; border-bottom: 1px solid var(--silver-hairline); letter-spacing: -0.01em;
