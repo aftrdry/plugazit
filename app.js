@@ -3266,7 +3266,11 @@ function renderDeals() {
     const priceB = isFreeDealItem(b) ? 0 : b.discountPrice;
     if (sortOption === 'priceLow') return priceA - priceB;
     if (sortOption === 'priceHigh') return priceB - priceA;
-    if (sortOption === 'discountHigh') return b.discountRateNum - a.discountRateNum;
+    // Biggest discount: paid deals first, so freebies (which have their own page and the "free only" switch)
+    // do not fill the first pages. Free items follow at the end, in the same discount order among themselves.
+    if (sortOption === 'discountHigh') {
+      return (Number(isFreeDealItem(a)) - Number(isFreeDealItem(b))) || (b.discountRateNum - a.discountRateNum);
+    }
     if (sortOption === 'endingSoon') return (Number(a.daysLeft) || 999) - (Number(b.daysLeft) || 999);
     return 0;
   });
