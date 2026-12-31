@@ -160,7 +160,6 @@ header {
   border-bottom: 1px solid var(--silver-hairline);
   display: flex; justify-content: space-between; align-items: center;
   padding: 0 3rem; z-index: 1000;
-  backdrop-filter: blur(12px);
 }
 
 .logo-container {
@@ -301,7 +300,6 @@ nav {
   margin-bottom: 2rem;
   transform: translate3d(0, var(--hero-parallax-y, 0px), 0);
   opacity: var(--hero-parallax-alpha, 1);
-  will-change: transform, opacity;
 }
 .hero-eyebrow {
   display: block;
@@ -541,7 +539,7 @@ select:hover, select:focus { border-color: var(--silver-hairline-hover) !importa
   position: absolute; top: 0.75rem; right: 0.75rem; z-index: 5;
   background: var(--header-bg); border: 1px solid var(--silver-hairline);
   color: var(--text-primary); padding: 0.34rem 0.52rem; border-radius: 3px;
-  font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px);
+  font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; cursor: pointer;
   transition: all 0.18s ease; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
 }
 .bookmark-toggle-btn:hover {
@@ -1089,6 +1087,11 @@ footer a:hover { text-decoration: underline; }
   border-radius: 4px; padding: 2rem; position: relative; color: var(--text-primary); max-height: 86vh; overflow-y: auto;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
+/* On phones, pulling down past the top of a popup used to chain to the page and trigger the browser's
+   pull-to-refresh: the whole site reloaded and the popup was gone. Keep the pull inside the popup, and while
+   any popup is open, the page underneath never starts a refresh. */
+.modal-overlay, .modal-box { overscroll-behavior: contain; }
+html:has(.modal-overlay.active), html:has(.modal-overlay.active) body { overscroll-behavior-y: none; }
 .modal-box > h3 {
   padding-right: 2.4rem;
   word-break: keep-all;
@@ -1334,8 +1337,6 @@ footer a:hover { text-decoration: underline; }
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
@@ -1365,8 +1366,6 @@ footer a:hover { text-decoration: underline; }
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition: all 0.18s ease;
   padding: 0;
 }
@@ -1389,8 +1388,6 @@ footer a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition: all 0.18s ease;
   padding: 0;
 }
@@ -1598,9 +1595,11 @@ footer a:hover { text-decoration: underline; }
   --lift-scale: 1;
   --lift-alpha: 1;
   --lift-shadow: 0;
-  transform: translate3d(0, var(--lift-y), 0) scale(var(--lift-scale));
+  /* 2D transform and no will-change: each card used to hold its own GPU layer (24+ per page at 3x on phones),
+     enough texture memory for iOS Safari to kill the tab and reload it. The browser still lifts a card onto
+     the GPU just for the length of its transition. */
+  transform: translate(0, var(--lift-y)) scale(var(--lift-scale));
   opacity: var(--lift-alpha);
-  will-change: transform, opacity;
   transition:
     transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),

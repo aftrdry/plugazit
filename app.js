@@ -2129,34 +2129,55 @@ function applyCloudPreferencesFromUser(user) {
   return changed;
 }
 
-async function pullLatestCloudPreferences() {
-  if (!supabaseClient || !currentUser) return;
-  try {
-    const { data, error } = await supabaseClient.auth.getUser();
-    if (!error && data?.user) {
-      currentUser = data.user;
-      const changed = applyCloudPreferencesFromUser(data.user);
-      if (changed) {
-        updateSavedDealCountBadge();
-        updateScrappedPostCountBadge();
-        updateCartCountBadge();
-        if (currentActivePage === 'deals') renderDeals();
-        if (currentActivePage === 'community') renderCommunityPosts();
-        if (currentActivePage === 'mypage') fetchMyActivityPosts();
+// Saved deals and scraps follow the account across devices. This used to ask the auth server every
+// 4 seconds and add another set of focus/visibility listeners on every session check; on a phone coming back
+// from the background that meant a burst of parallel requests racing the token refresh. Now: one request at a
+// time, at most once per PREFS_PULL_MIN_MS unless forced, listeners added once, and a slow minute timer.
+const PREFS_PULL_MIN_MS = 30000;
+const PREFS_PULL_INTERVAL_MS = 60000;
+let prefsPullInFlight = null;
+let prefsLastPulledAt = 0;
+let realtimePrefSyncStarted = false;
+
+function pullLatestCloudPreferences(force = false) {
+  if (!supabaseClient || !currentUser) return Promise.resolve();
+  if (prefsPullInFlight) return prefsPullInFlight;
+  if (!force && Date.now() - prefsLastPulledAt < PREFS_PULL_MIN_MS) return Promise.resolve();
+  if (!force && typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
+  prefsPullInFlight = (async () => {
+    try {
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (!error && data?.user) {
+        prefsLastPulledAt = Date.now();
+        currentUser = data.user;
+        const changed = applyCloudPreferencesFromUser(data.user);
+        if (changed) {
+          updateSavedDealCountBadge();
+          updateScrappedPostCountBadge();
+          updateCartCountBadge();
+          if (currentActivePage === 'deals') renderDeals();
+          if (currentActivePage === 'community') renderCommunityPosts();
+          if (currentActivePage === 'mypage') fetchMyActivityPosts();
+        }
       }
+    } catch (e) {
+    } finally {
+      prefsPullInFlight = null;
     }
-  } catch (e) {}
+  })();
+  return prefsPullInFlight;
 }
 
 function startRealtimePreferenceSync() {
-  if (realtimePrefSyncTimer) clearInterval(realtimePrefSyncTimer);
-  window.addEventListener('focus', pullLatestCloudPreferences);
+  if (realtimePrefSyncStarted) return;
+  realtimePrefSyncStarted = true;
+  window.addEventListener('focus', () => pullLatestCloudPreferences());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') pullLatestCloudPreferences();
   });
   realtimePrefSyncTimer = setInterval(() => {
     if (document.visibilityState === 'visible' && currentUser) pullLatestCloudPreferences();
-  }, 4000);
+  }, PREFS_PULL_INTERVAL_MS);
 }
 
 function getSavedDealIds() { return getIdList(SAVED_DEALS_STORAGE_KEY); }
@@ -2318,12 +2339,57 @@ document.addEventListener('animationend', (e) => {
 
 function softEnterDeals() { softEnter(document.getElementById('dealsContainer')); }
 
+// When a phone reloads the tab on its own (the OS reclaimed it in the background, a pull-to-refresh), the
+// visitor used to land back on the deal list whatever they were reading. Remember the page in this tab's
+// sessionStorage and reopen it after a reload or back/forward load. A deal popup already keeps ?deal= in the URL.
+const RELOAD_VIEW_KEY = 'plugazit_reload_view';
+const RELOAD_RESTORABLE_PAGES = ['community', 'about', 'mypage', 'postDetail'];
+
+function rememberViewForReload(page) {
+  try {
+    const view = { page, postId: page === 'postDetail' ? currentOpenPostId : null, at: Date.now() };
+    sessionStorage.setItem(RELOAD_VIEW_KEY, JSON.stringify(view));
+  } catch (e) {}
+}
+
+function readViewToRestoreAfterReload() {
+  try {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const type = nav ? nav.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : 'navigate');
+    if (type !== 'reload' && type !== 'back_forward') return null;
+    const view = JSON.parse(sessionStorage.getItem(RELOAD_VIEW_KEY) || 'null');
+    if (!view || !RELOAD_RESTORABLE_PAGES.includes(view.page)) return null;
+    if (view.page === 'postDetail' && view.postId == null) return null;
+    return view;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function restoreViewAfterReload(view) {
+  if (!view) return;
+  try {
+    if (view.page === 'mypage') {
+      if (currentUser) showPage('mypage');
+      return;
+    }
+    if (view.page === 'postDetail') {
+      showPage('community');
+      await fetchCommunityPosts();
+      if (currentActivePage === 'community') openPostDetail(view.postId);
+      return;
+    }
+    showPage(view.page);
+  } catch (e) {}
+}
+
 function showPage(page, skipHistory = false) {
   if (page === 'admin' && !isUserAdmin(currentUser)) {
     showPage('deals', true);
     return;
   }
   currentActivePage = page;
+  rememberViewForReload(page);
   document.getElementById('dealsView').style.display = page === 'deals' ? 'block' : 'none';
   document.getElementById('communityView').style.display = page === 'community' ? 'block' : 'none';
   document.getElementById('aboutView').style.display = page === 'about' ? 'block' : 'none';
@@ -2915,18 +2981,54 @@ async function autoFetchDealOgImage() {
   }
 }
 
+// A phone that just woke up, switched from Wi-Fi to LTE or sits on a weak signal often fails the first
+// request. Try the deal list a few more times before giving up, and if it still could not load, load it
+// again as soon as the connection is back or the visitor returns to the tab, instead of leaving it empty.
+const DEALS_RETRY_DELAYS_MS = [1200, 3000, 6000];
+let dealsReloadPending = false;
+
+async function queryActiveDealsWithRetry() {
+  let last = { data: null, error: new Error('not loaded') };
+  for (let attempt = 0; attempt <= DEALS_RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await new Promise(r => setTimeout(r, DEALS_RETRY_DELAYS_MS[attempt - 1]));
+    try {
+      last = await supabaseClient
+        .from('deals')
+        .select('*')
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+    } catch (err) {
+      last = { data: null, error: err };
+    }
+    if (!last.error && Array.isArray(last.data)) return last;
+  }
+  return last;
+}
+
+function scheduleDealsReloadWhenBack() {
+  if (dealsReloadPending) return;
+  dealsReloadPending = true;
+  const retry = () => {
+    if (!dealsReloadPending) return;
+    if (navigator.onLine === false || document.visibilityState !== 'visible') return;
+    dealsReloadPending = false;
+    window.removeEventListener('online', retry);
+    document.removeEventListener('visibilitychange', retry);
+    fetchDealsFromSupabase();
+  };
+  window.addEventListener('online', retry);
+  document.addEventListener('visibilitychange', retry);
+}
+
 async function fetchDealsFromSupabase() {
   dealsData.length = 0;
   if (!supabaseClient) { renderDeals(); return; }
   const nowMs = Date.now();
 
   try {
-    const { data, error } = await supabaseClient
-      .from('deals')
-      .select('*')
-      .eq('is_active', true)
-      .order('updated_at', { ascending: false, nullsFirst: false })
-      .order('created_at', { ascending: false });
+    const { data, error } = await queryActiveDealsWithRetry();
+    if (error || !Array.isArray(data)) scheduleDealsReloadWhenBack();
 
     if (!error && Array.isArray(data)) {
       data.forEach(row => {
@@ -5792,7 +5894,7 @@ function switchMyPageTab(tabName, el) {
   document.getElementById('mpTabProfile').style.display = tabName === 'profile' ? 'block' : 'none';
   document.getElementById('mpTabSecurity').style.display = tabName === 'security' ? 'block' : 'none';
   document.getElementById('mpTabActivity').style.display = tabName === 'activity' ? 'block' : 'none';
-  if (tabName === 'activity') pullLatestCloudPreferences().then(() => fetchMyActivityPosts());
+  if (tabName === 'activity') pullLatestCloudPreferences(true).then(() => fetchMyActivityPosts());
 }
 
 async function initMyPageData() {
@@ -6039,7 +6141,7 @@ async function checkUserSession() {
   updateUIAuthStatus(currentUser);
   updateCartCountBadge();
   if (currentUser) {
-    await pullLatestCloudPreferences();
+    await pullLatestCloudPreferences(true);
     updateSavedDealCountBadge();
     updateScrappedPostCountBadge();
     updateCartCountBadge();
@@ -6753,6 +6855,7 @@ function logStoreClick(dealId, url) {
   logSiteEvent('store_click', { dealId: deal ? (deal.dbRowId ?? deal.id) : null, store, category: deal ? deal.cat : '' });
 }
 
+let viewToRestoreAfterReload = null;
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     const savedTheme = localStorage.getItem('plugazit_theme');
@@ -6768,6 +6871,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
     logSiteEvent('page_view');
+    viewToRestoreAfterReload = readViewToRestoreAfterReload();
     sharedDealIdFromUrl = new URLSearchParams(window.location.search).get('deal');
     window.history.replaceState({ page: 'deals', postId: null, modalId: null }, '', window.location.pathname);
   } catch (e) {}
@@ -6790,6 +6894,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sharedDeal = sharedDealIdFromUrl
     ? dealsData.find(d => String(d.dbRowId ?? '') === sharedDealIdFromUrl || String(d.id) === sharedDealIdFromUrl)
     : null;
+  // Back on the page the visitor was reading before the tab reloaded (only if they have not moved on yet).
+  if (!sharedDeal && viewToRestoreAfterReload && currentActivePage === 'deals') await restoreViewAfterReload(viewToRestoreAfterReload);
+  viewToRestoreAfterReload = null;
   if (sharedDeal) openDealDetailModal(sharedDeal.id);
   sharedDealIdFromUrl = null;
 });
@@ -6821,3 +6928,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('load', update);
   update();
 })();
+
+// Safety net for weak mobile connections (sw.js): network first as always, the last good copy of the site
+// only when the network fails, so a phone that reloads a sleeping tab on a weak signal shows the site
+// instead of the browser's connection error page.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
