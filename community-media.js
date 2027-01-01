@@ -357,7 +357,9 @@
 
   // <user id>/<yyyy-mm>/<random>.<ext> : the storage policy only lets a user write under their own id.
   function buildUploadPath(userId, ext, now, rand) {
-    const d = now instanceof Date ? now : new Date();
+    // Duck-typed, not instanceof: a Date from another realm (the Node test loads this file in a vm
+    // context) failed instanceof, so the given date was ignored and the test broke when the month changed.
+    const d = now && typeof now.getUTCFullYear === 'function' && !isNaN(now.getTime()) ? now : new Date();
     const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
     const r = String(rand || '').replace(/[^a-z0-9]/gi, '') || Math.random().toString(36).slice(2);
     return `${userId}/${month}/${Date.now().toString(36)}${r}.${ext}`;
