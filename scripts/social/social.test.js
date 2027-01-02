@@ -229,4 +229,47 @@ eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.
   eq('ad on (default): label kept', buildCaption('deals', cards, { now }).startsWith('[광고] 🔥'), true);
 }
 
+// --- meme reels (memes.js, meme-video.js, beat.js)
+{
+  const { MEME_TEMPLATES, MEME_EMOJI, buildMeme, pickMemeTemplate, memeEmoji } = await import('./memes.js');
+  const { priceParts, timeline, memeHtml } = await import('./meme-video.js');
+  const { makeBeat } = await import('./beat.js');
+  const mc = (id, brand, title, rate, group, extra = {}) => ({ id, brand, title, rate, group, sub: '', image: 'https://cdn.example.com/p.png', isFree: false,
+    sale: '$89.00', original: '$299.00', saleKrw: '약 ₩118,800', originalKrw: '약 ₩399,200', until: '', ...extra });
+  const deals = [mc(1, 'Universal Audio', 'Neve 1073', 70, 'mixing', { until: '1/8까지' }), mc(2, 'Soundtoys', 'Decapitator', 50, 'mixing'), mc(3, 'Arturia', 'Pigments 6', 40, 'instruments')];
+  const frees = [mc(9, 'Vital', 'Vital', 100, 'instruments', { isFree: true, sale: 'FREE', original: '', saleKrw: '', originalKrw: '' })];
+  eq('meme: ten owner-approved templates', MEME_TEMPLATES.length, 10);
+  for (const tpl of MEME_TEMPLATES) {
+    const kind = tpl.id === 'free-secret' ? 'free' : 'deals';
+    const m = buildMeme(kind, kind === 'free' ? frees : deals, { templateId: tpl.id });
+    eq(`meme ${tpl.id}: only approved emoji`, memeEmoji(m).every(e => MEME_EMOJI.includes(e)), true);
+    eq(`meme ${tpl.id}: every product shown is one of the post's deals`, m.featured.length > 0 && m.featured.every(c => (kind === 'free' ? frees : deals).includes(c)), true);
+    eq(`meme ${tpl.id}: 6-12 seconds`, m.duration >= 6 && m.duration <= 12, true);
+    eq(`meme ${tpl.id}: ends on the profile-link scene`, m.scenes[m.scenes.length - 1].type, 'end');
+    const html = memeHtml(m, { ad: false });
+    eq(`meme ${tpl.id}: prices come from the card`, m.featured.every(c => html.includes(c.isFree ? '무료' : c.saleKrw)), true);
+    eq(`meme ${tpl.id}: no YouTube image`, /ytimg|youtube/i.test(html), false);
+  }
+  eq('meme: deepest cut is the star', buildMeme('deals', deals, { templateId: 'nobody-asked' }).featured[0].id, 1);
+  eq('meme: mixing template picks a mixing deal', buildMeme('deals', deals, { templateId: 'mix-senior' }).featured[0].group, 'mixing');
+  eq('meme: countdown shows the store end date', JSON.stringify(buildMeme('deals', deals, { templateId: 'countdown' }).scenes).includes('1/8 마감'), true);
+  eq('meme: countdown needs an end date', MEME_TEMPLATES.find(x => x.id === 'countdown').fits('deals', [deals[1]]), false);
+  eq('meme: free post gets the free template', pickMemeTemplate('free', frees).id, 'free-secret');
+  const d0 = Date.parse('2027-01-02T12:00:00Z');
+  eq('meme: template changes day to day', pickMemeTemplate('deals', deals, { now: d0 }).id !== pickMemeTemplate('deals', deals, { now: d0 + day }).id, true);
+  eq('meme: yesterday\'s template is skipped', pickMemeTemplate('deals', deals, { now: d0, lastId: pickMemeTemplate('deals', deals, { now: d0 }).id }).id !== pickMemeTemplate('deals', deals, { now: d0 }).id, true);
+  eq('meme: won price counts in steps of 100', priceParts(deals[0]), { from: '약 ₩399,200', to: '약 ₩118,800', fromN: 399200, toN: 118800, won: true });
+  eq('meme: USD price when there is no rate', priceParts(mc(5, 'A', 'B', 50, 'tools', { saleKrw: '', originalKrw: '', sale: '$49.00', original: '$99.00' })).toN, 49);
+  const tl = timeline(buildMeme('deals', deals, { templateId: 'pov-cart' }));
+  eq('meme: beat impact on the price reveal', tl.hits.length === 1 && tl.hits[0] > 3 && tl.hits[0] < tl.total, true);
+  eq('meme: ad label only when asked', [memeHtml(buildMeme('deals', deals, { templateId: 'group-chat' }), { ad: true }).includes('광고 · 제휴 링크 포함'), memeHtml(buildMeme('deals', deals, { templateId: 'group-chat' }), { ad: false }).includes('광고')], [true, false]);
+  const b1 = makeBeat({ seconds: 2, seed: 7 });
+  const b2 = makeBeat({ seconds: 2, seed: 7 });
+  eq('beat: same day, same music (made from code)', b1.L.length === 88200 && b1.L.every((v, i) => v === b2.L[i]), true);
+  eq('beat: never clips', b1.L.every(v => Math.abs(v) <= 1), true);
+  eq('caption: one-product reel names the product', buildCaption('deals', [deals[0]], { now: d0 }).split('\n')[0], '[광고] 🔥 오늘의 할인 Universal Audio Neve 1073 70% OFF');
+  eq('caption: one free product named too', buildCaption('free', [{ ...frees[0], brand: 'Matt Tytel', title: 'Vital' }], { now: d0, ad: false }).split('\n')[0], '무료 플러그인 Matt Tytel Vital');
+  eq('beat: not silent', b1.L.some(v => Math.abs(v) > 0.1), true);
+}
+
 done();

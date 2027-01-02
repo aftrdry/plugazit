@@ -284,7 +284,9 @@ function itemLine(kind, c, i) {
 export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null, intro = '', ad = true } = {}) {
   const head = [];
   const label = ad ? `${AD_LABEL} ` : '';
-  if (kind === 'free') head.push(`${label}이번 주 새로 나온 무료 플러그인 ${cards.length}종`);
+  // One product (a meme reel about one deal): name it instead of counting "1종".
+  if (cards.length === 1) head.push(kind === 'free' ? `${label}무료 플러그인 ${productName(cards[0])}` : `${label}🔥 오늘의 할인 ${productName(cards[0])} ${cards[0].rate}% OFF`);
+  else if (kind === 'free') head.push(`${label}이번 주 새로 나온 무료 플러그인 ${cards.length}종`);
   else head.push(`${label}🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`);
   const introText = String(intro || '').replace(/\r/g, '').replace(/\\n/g, '\n').trim();
   // The link line sits right under the hook, so it shows before "더 보기" (the feed shows about two

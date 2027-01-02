@@ -2,7 +2,8 @@
 // posts the carousel (and the reel), and records the posted deal ids in history.json.
 //
 //   node scripts/social/publish.js --dir social-out [--format auto|carousel|reel|both]
-// auto (default) = carousel (card news) every day, as the owner prefers; a reel only when asked for.
+// auto (default) = the carousel (card news) and the meme reel (memes.js), as the owner asked on 2027-01-02.
+// carousel = card news only; reel = the meme reel only.
 import fs from 'fs';
 import path from 'path';
 import { ensureBucket, upload, readHistory, writeHistory } from './storage.js';
@@ -16,7 +17,7 @@ function arg(name, fallback = null) {
 
 const dir = path.resolve(arg('dir', 'social-out'));
 let format = arg('format', 'auto');
-if (format === 'auto') format = 'carousel';
+if (format === 'auto') format = 'both';
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
 if (manifest.skip) {
   console.log(`[SOCIAL] nothing to publish (${manifest.reason})`);
@@ -53,6 +54,7 @@ const folder = `posts/${stamp}`;
 const imageUrls = [];
 for (const f of manifest.feed) imageUrls.push(await upload(`${folder}/${f}`, path.join(dir, f), 'image/png'));
 const reelUrl = manifest.reel ? await upload(`${folder}/${manifest.reel}`, path.join(dir, manifest.reel), 'video/mp4') : '';
+const reelCoverUrl = manifest.reel_cover ? await upload(`${folder}/${manifest.reel_cover}`, path.join(dir, manifest.reel_cover), 'image/jpeg') : imageUrls[0];
 
 const published = [];
 let recorded = false;
@@ -71,7 +73,7 @@ if (format === 'carousel' || format === 'both') {
   published.push({ type: 'carousel', id, link: await permalink(env, id).catch(() => '') });
 }
 if ((format === 'reel' || format === 'both') && reelUrl) {
-  const id = await publishReel(env, reelUrl, manifest.caption, { coverUrl: imageUrls[0] });
+  const id = await publishReel(env, reelUrl, manifest.reel_caption || manifest.caption, { coverUrl: reelCoverUrl });
   await recordHistory();
   published.push({ type: 'reel', id, link: await permalink(env, id).catch(() => '') });
 }

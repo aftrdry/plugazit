@@ -29,7 +29,7 @@ on:
         description: 'auto (= deals: notable paid deals) | deals | free (freebie roundup)'
         default: 'auto'
       format:
-        description: 'auto (= carousel, card news) | carousel | reel | both'
+        description: 'auto (= both: card news + meme reel) | carousel | reel (meme reel only) | both'
         default: 'auto'
       from_run:
         description: 'Optional: id of an earlier run whose draft to publish again (e.g. as a carousel), instead of building a new one'
@@ -62,7 +62,7 @@ jobs:
       - name: Install Playwright Chromium and ffmpeg
         run: |
           npx playwright install --with-deps chromium
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-color-emoji
 
       - name: Test post selection and captions
         run: node scripts/social/social.test.js
