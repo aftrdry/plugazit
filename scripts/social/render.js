@@ -18,9 +18,9 @@ function loadChromium() {
 function slideHtmls(size, post) {
   const n = post.cards.length;
   return [
-    coverSlide(size, { kind: post.kind, cards: post.cards, dateLabel: post.dateLabel, logoUrl: LOGO }),
+    coverSlide(size, { kind: post.kind, cards: post.cards, dateLabel: post.dateLabel, logoUrl: LOGO, ad: post.ad !== false }),
     ...post.cards.map((c, i) => itemSlide(size, c, { index: i + 1, total: n, logoUrl: LOGO })),
-    outroSlide(size, { kind: post.kind, logoUrl: LOGO, krwRate: post.cards.some(c => c.saleKrw) ? post.krwRate : null })
+    outroSlide(size, { kind: post.kind, logoUrl: LOGO, krwRate: post.cards.some(c => c.saleKrw) ? post.krwRate : null, ad: post.ad !== false })
   ];
 }
 
