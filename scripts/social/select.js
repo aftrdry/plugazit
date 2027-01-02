@@ -188,12 +188,14 @@ export function toCard(row, now = Date.now(), { krwRate = null } = {}) {
     originalKrw: withKrw ? krw(row.original_price, krwRate) : '',
     until: Number.isFinite(end) ? `${mmdd(end)}까지` : '',
     sub: subLabel(row),
-    group: groupOf(row)
+    group: groupOf(row),
+    store: String(row.affiliate_url || row.source_url || '')
   };
 }
 
 // Korean endorsement guidelines want the advertising label where it is seen without tapping "더 보기":
 // the caption's first line starts with AD_LABEL, and the closing line says what the advertising is.
+// Only for a post with affiliate links (affiliate.js postNeedsAdLabel decides; ad: false drops both).
 export const AD_LABEL = '[광고]';
 export const AD_NOTICE = '광고 · 이 게시물에는 제휴 링크가 포함되어 있어요.';
 
@@ -279,10 +281,11 @@ function itemLine(kind, c, i) {
 // with a blank line between products. Five or more products in two or more parts get part headings.
 // The advertising notice closes the caption.
 // intro: optional lines of the owner's own (a hand-made reel's hook), placed right under the first line.
-export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null, intro = '' } = {}) {
+export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null, intro = '', ad = true } = {}) {
   const head = [];
-  if (kind === 'free') head.push(`${AD_LABEL} 이번 주 새로 나온 무료 플러그인 ${cards.length}종`);
-  else head.push(`${AD_LABEL} 🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`);
+  const label = ad ? `${AD_LABEL} ` : '';
+  if (kind === 'free') head.push(`${label}이번 주 새로 나온 무료 플러그인 ${cards.length}종`);
+  else head.push(`${label}🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`);
   const introText = String(intro || '').replace(/\r/g, '').replace(/\\n/g, '\n').trim();
   // The link line sits right under the hook, so it shows before "더 보기" (the feed shows about two
   // lines). A hand-made reel's own intro keeps that place; its link line stays at the end only.
@@ -297,7 +300,7 @@ export function buildCaption(kind, cards, { now = Date.now(), descriptions = DES
   if (kind === 'free') tail.push('모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
   else if (usableRate(krwRate) && cards.some(c => c.saleKrw)) tail.push(`가격은 ${mmdd(now)} 공식 스토어 달러 가격을 환율(${rateLabel(krwRate)})로 환산한 금액이에요. 실제 결제 금액은 카드사 환율·수수료·부가세에 따라 조금 달라질 수 있어요.`);
   else tail.push(`가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
-  tail.push(kind === 'free' ? FREE_CTA : DEALS_CTA, '', pickHashtags(kind, cards, now).join(' '), '', AD_NOTICE);
+  tail.push(kind === 'free' ? FREE_CTA : DEALS_CTA, '', pickHashtags(kind, cards, now).join(' '), ...(ad ? ['', AD_NOTICE] : []));
 
   const render = (withDesc) => {
     const body = [];

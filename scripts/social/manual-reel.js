@@ -12,6 +12,7 @@
 //          Empty: picks today's deals the way the daily post does.
 // --counts-as-today (default true): the evening carousel then skips today, so the feed gets one post a day.
 import { selectDeals, selectFreebies, toCard, buildCaption } from './select.js';
+import { postNeedsAdLabel } from './affiliate.js';
 import { fetchActiveDeals, readHistory, writeHistory, publicUrl, request } from './storage.js';
 import { igEnv, verifyAccount, publishReel, permalink } from './instagram.js';
 import { fetchKrwRate } from './fx.js';
@@ -74,7 +75,7 @@ if (process.argv[1] && process.argv[1].endsWith('manual-reel.js')) {
 
   const krwRate = await fetchKrwRate();
   const cards = picked.map(r => toCard(r, now, { krwRate }));
-  const caption = buildCaption(kind, cards, { now, krwRate, intro: arg('intro') });
+  const caption = buildCaption(kind, cards, { now, krwRate, intro: arg('intro'), ad: postNeedsAdLabel(cards) });
   console.log(`[REEL] video: ${videoUrl}`);
   console.log(`[REEL] deals: ${cards.map(c => `${c.id} ${c.brand} ${c.title}`).join(' | ')}`);
   console.log(krwRate ? `[REEL] KRW rate ${krwRate}` : '[REEL] no KRW rate today; prices stay in USD');

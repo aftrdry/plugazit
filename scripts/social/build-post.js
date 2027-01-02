@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption, productName } from './select.js';
 import { renderPost } from './render.js';
+import { postNeedsAdLabel } from './affiliate.js';
 import { fetchKrwRate } from './fx.js';
 import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
 import { parseDealIds, pickNamedDeals } from './manual-reel.js';
@@ -61,8 +62,10 @@ console.log(krwRate ? `[SOCIAL] KRW rate ${krwRate}` : '[SOCIAL] no KRW rate tod
 const cards = picked.map(r => toCard(r, now, { krwRate }));
 const kst = new Date(now + 9 * 3600 * 1000);
 const dateLabel = `${kst.getUTCFullYear()}.${kst.getUTCMonth() + 1}.${kst.getUTCDate()} 공식 스토어 기준`;
-const caption = buildCaption(kind, cards, { now, krwRate });
-const rendered = await renderPost({ kind, cards, dateLabel, krwRate }, outDir, { reel: !arg('no-reel') });
+const ad = postNeedsAdLabel(cards);
+console.log(`[SOCIAL] advertising label: ${ad ? 'on (affiliate links in this post)' : 'off (no affiliate link)'}`);
+const caption = buildCaption(kind, cards, { now, krwRate, ad });
+const rendered = await renderPost({ kind, cards, dateLabel, krwRate, ad }, outDir, { reel: !arg('no-reel') });
 
 const manifest = {
   kind,

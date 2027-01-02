@@ -208,4 +208,25 @@ eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.
   eq('check: from 23:30 tonight is checked (no post tonight fails)', eveningPostOf([evening], Date.parse('2026-12-14T14:31:00Z')), null);
 }
 
+// --- advertising label only with affiliate links (affiliate.js reads app.js)
+{
+  const { readAffiliateSetup, postNeedsAdLabel, affiliateSetup } = await import('./affiliate.js');
+  const live = affiliateSetup();
+  eq('ad: the site setup is readable', !!live && live.hosts.some(rx => rx.test('www.adsrsounds.com')), true);
+  eq('ad: PB without an ID is not an affiliate host yet', live.hosts.some(rx => rx.test('www.pluginboutique.com')), false);
+  eq('ad: the popup search buttons carry the ADSR ID today, so every post is labelled', live.crossStoreTagged && postNeedsAdLabel([{ store: 'https://www.soundtoys.com/x' }], live), true);
+  const app = s => `const ADSR_AFFILIATE_ID = '${s}';\nconst STORE_AFFILIATE_PROGRAMS = [\n  { host: /(^|\\.)adsrsounds\\.com$/i, params: { a_aid: ADSR_AFFILIATE_ID }, override: true },\n  { host: /(^|\\.)waves\\.com$/i, template: '' }\n];\nfunction buildCrossStoreLinks(deal) {\n  return { stores: [{ url: \`https://www.adsrsounds.com/?s=x\${ADSR_AFFILIATE_ID ? \`&a_aid=1\` : ''}\` }] };\n}\n`;
+  const off = readAffiliateSetup(app(''));
+  eq('ad: no ID anywhere -> no label', postNeedsAdLabel([{ store: 'https://www.adsrsounds.com/product/a' }], off), false);
+  const on = readAffiliateSetup(app('plugazit'));
+  eq('ad: ID set -> search buttons tagged -> label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], on), true);
+  const onlyStore = { hosts: on.hosts, crossStoreTagged: false };
+  eq('ad: an ADSR product in the post -> label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }, { store: 'https://www.adsrsounds.com/product/b' }], onlyStore), true);
+  eq('ad: no affiliate store in the post -> no label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], onlyStore), false);
+  eq('ad: app.js unreadable -> label (never dropped by mistake)', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], null), true);
+  const plain = buildCaption('deals', cards, { now, ad: false });
+  eq('ad off: no [광고] first line and no closing notice', !/광고/.test(plain) && plain.startsWith('🔥 이번 주 할인 중인 플러그인'), true);
+  eq('ad on (default): label kept', buildCaption('deals', cards, { now }).startsWith('[광고] 🔥'), true);
+}
+
 done();
