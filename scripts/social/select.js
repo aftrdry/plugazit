@@ -259,6 +259,10 @@ export function pickHashtags(kind, cards, now = Date.now()) {
 
 const CAPTION_MAX = 2200;
 
+// Caption links are not clickable on Instagram, so the caption points to the profile link (no URL).
+export const DEALS_CTA = '스토어 바로가기와 가격 추이는 프로필 링크에서 확인하세요';
+export const FREE_CTA = '공식 다운로드 페이지는 프로필 링크에서 바로 갈 수 있어요';
+
 // "SSL SSL G-Master Buss Compressor" → "SSL G-Master Buss Compressor": no brand twice.
 export const productName = c => (!c.brand || String(c.title).toLowerCase().startsWith(`${String(c.brand).toLowerCase()} `) ? String(c.title) : `${c.brand} ${c.title}`);
 
@@ -277,10 +281,13 @@ function itemLine(kind, c, i) {
 // intro: optional lines of the owner's own (a hand-made reel's hook), placed right under the first line.
 export function buildCaption(kind, cards, { now = Date.now(), descriptions = DESCRIPTIONS, krwRate = null, intro = '' } = {}) {
   const head = [];
-  if (kind === 'free') head.push(`${AD_LABEL} 이번 주 새로 나온 무료 플러그인 ${cards.length}종`, '');
-  else head.push(`${AD_LABEL} 🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`, '');
+  if (kind === 'free') head.push(`${AD_LABEL} 이번 주 새로 나온 무료 플러그인 ${cards.length}종`);
+  else head.push(`${AD_LABEL} 🔥 이번 주 할인 중인 플러그인 ${cards.length}종, 최대 ${Math.max(...cards.map(c => Number(c.rate) || 0))}% OFF`);
   const introText = String(intro || '').replace(/\r/g, '').replace(/\\n/g, '\n').trim();
-  if (introText) head.push(introText, '');
+  // The link line sits right under the hook, so it shows before "더 보기" (the feed shows about two
+  // lines). A hand-made reel's own intro keeps that place; its link line stays at the end only.
+  if (introText) head.push('', introText, '');
+  else head.push(kind === 'free' ? FREE_CTA : DEALS_CTA, '');
 
   const parts = GROUPS.map(([key, label]) => ({ label, items: cards.filter(c => (c.group || 'tools') === key) })).filter(p => p.items.length);
   const sectioned = cards.length >= 5 && parts.length >= 2;
@@ -290,7 +297,7 @@ export function buildCaption(kind, cards, { now = Date.now(), descriptions = DES
   if (kind === 'free') tail.push('모두 공식 사이트에서 무료로 받을 수 있는지 확인한 제품이에요.');
   else if (usableRate(krwRate) && cards.some(c => c.saleKrw)) tail.push(`가격은 ${mmdd(now)} 공식 스토어 달러 가격을 환율(${rateLabel(krwRate)})로 환산한 금액이에요. 실제 결제 금액은 카드사 환율·수수료·부가세에 따라 조금 달라질 수 있어요.`);
   else tail.push(`가격은 게시 시점(${mmdd(now)}) 공식 스토어 기준(USD, 세금 별도)이며 바뀔 수 있어요.`);
-  tail.push('전체 딜과 가격 추이는 프로필 링크에서 확인하세요', '', pickHashtags(kind, cards, now).join(' '), '', AD_NOTICE);
+  tail.push(kind === 'free' ? FREE_CTA : DEALS_CTA, '', pickHashtags(kind, cards, now).join(' '), '', AD_NOTICE);
 
   const render = (withDesc) => {
     const body = [];

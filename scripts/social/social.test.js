@@ -185,7 +185,11 @@ eq('reel: an id that is not an active deal stops the post', missingRefused, 'not
 {
   const ic = buildCaption('deals', cards.slice(0, 3), { now, intro: '오늘은 직접 써본 플러그인 3개!\\n솔직 후기 남겨요' });
   eq('reel: intro sits under the [광고] first line', ic.split('\n').slice(0, 5), [ic.split('\n')[0], '', '오늘은 직접 써본 플러그인 3개!', '솔직 후기 남겨요', '']);
-  eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[2] !== '', true);
+  eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[3] !== '', true);
+  eq('caption: link line right under the hook (seen before 더 보기)', cap.split('\n').slice(1, 3), ['스토어 바로가기와 가격 추이는 프로필 링크에서 확인하세요', '']);
+  eq('caption: free post link line under the hook', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).split('\n')[1], '공식 다운로드 페이지는 프로필 링크에서 바로 갈 수 있어요');
+  eq('caption: link line also closes the list, no URL in the caption', (cap.match(/프로필 링크에서 확인하세요/g) || []).length === 2 && !/plugazit\.com/.test(cap), true);
+  eq('reel: with an intro the link line is only at the end', (ic.match(/프로필 링크에서/g) || []).length, 1);
 }
 
 // --- token expiry warning
