@@ -2747,8 +2747,12 @@ function extractCleanPluginSearchKeyword(deal) {
 // programme approves PlugAzit; until then the plain store URL is used (no made-up IDs).
 //   params: query parameters added to the product URL (Post Affiliate Pro stores use a_aid)
 //   template: a tracking redirect, {url} = the encoded product URL (Impact, Partnerize, ...)
+// ADSR Sounds (Post Affiliate Pro, adsr.postaffiliatepro.com): the affiliate ID from the
+// affiliate panel. Every ADSR link on the site (product, cart, detail CTA, cross-store search)
+// reads it from here, so a new ID is changed in this one place.
+const ADSR_AFFILIATE_ID = 'plugazit';
 const STORE_AFFILIATE_PROGRAMS = [
-  { host: /(^|\.)adsrsounds\.com$/i, params: { a_aid: 'plugazit' } },
+  { host: /(^|\.)adsrsounds\.com$/i, params: { a_aid: ADSR_AFFILIATE_ID }, override: true },
   { host: /(^|\.)pluginboutique\.com$/i, params: null },
   { host: /(^|\.)native-instruments\.com$/i, template: '' },
   { host: /(^|\.)waves\.com$/i, template: '' },
@@ -2771,7 +2775,8 @@ function withAffiliateTag(rawUrl) {
   if (prog.params) {
     let changed = false;
     for (const [k, v] of Object.entries(prog.params)) {
-      if (v && !u.searchParams.has(k)) { u.searchParams.set(k, v); changed = true; }
+      // override: replace an ID already in the stored URL (older rows carry an older ID)
+      if (v && (prog.override ? u.searchParams.get(k) !== v : !u.searchParams.has(k))) { u.searchParams.set(k, v); changed = true; }
     }
     return changed ? u.toString() : url;
   }
@@ -2779,7 +2784,7 @@ function withAffiliateTag(rawUrl) {
 }
 
 const SAMPLE_PACK_AFFILIATE_IDS = {
-  adsr: 'plugazit',
+  adsr: ADSR_AFFILIATE_ID,
   loopmasters: '',
   producerLoops: '',
   pluginBoutique: ''
@@ -2809,7 +2814,7 @@ function buildCrossStoreLinks(deal) {
   return {
     keyword,
     stores: [
-      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/#a_aid=plugazit&s=${encoded}` },
+      { name: 'ADSR Sounds', url: `https://www.adsrsounds.com/?s=${encoded}${ADSR_AFFILIATE_ID ? `&a_aid=${encodeURIComponent(ADSR_AFFILIATE_ID)}` : ''}` },
       { name: 'Plugin Boutique', url: `https://www.pluginboutique.com/search?qs=match&q=${encoded}` },
       { name: 'Audio Plugin Deals', url: `https://audioplugindeals.com/?s=${encoded}&post_type=product` },
       { name: 'JRR Shop', url: `https://www.jrrshop.com/catalogsearch/result/?q=${encoded}` }
