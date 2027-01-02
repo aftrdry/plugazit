@@ -185,7 +185,11 @@ eq('reel: an id that is not an active deal stops the post', missingRefused, 'not
 {
   const ic = buildCaption('deals', cards.slice(0, 3), { now, intro: '오늘은 직접 써본 플러그인 3개!\\n솔직 후기 남겨요' });
   eq('reel: intro sits under the [광고] first line', ic.split('\n').slice(0, 5), [ic.split('\n')[0], '', '오늘은 직접 써본 플러그인 3개!', '솔직 후기 남겨요', '']);
-  eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[2] !== '', true);
+  eq('reel: no intro, no extra lines', buildCaption('deals', cards.slice(0, 3), { now }).split('\n')[3] !== '', true);
+  eq('caption: link line right under the hook (seen before 더 보기)', cap.split('\n').slice(1, 3), ['스토어 바로가기와 가격 추이는 프로필 링크에서 확인하세요', '']);
+  eq('caption: free post link line under the hook', buildCaption('free', selectFreebies(frees, { now }).map(r => toCard(r, now)), { now }).split('\n')[1], '공식 다운로드 페이지는 프로필 링크에서 바로 갈 수 있어요');
+  eq('caption: link line also closes the list, no URL in the caption', (cap.match(/프로필 링크에서 확인하세요/g) || []).length === 2 && !/plugazit\.com/.test(cap), true);
+  eq('reel: with an intro the link line is only at the end', (ic.match(/프로필 링크에서/g) || []).length, 1);
 }
 
 // --- token expiry warning
@@ -202,6 +206,70 @@ eq('token: days left', daysLeft(Date.parse('2027-02-08T00:00:00Z') / 1000, Date.
   eq('check: a run GitHub starts at 14:18 the next day checks the evening before (12/14 false alarm)', eveningPostOf([evening], Date.parse('2026-12-14T05:18:00Z')), evening);
   eq('check: at 19:59 the evening before is still the one checked', eveningPostOf([evening], Date.parse('2026-12-14T10:59:00Z')), evening);
   eq('check: from 23:30 tonight is checked (no post tonight fails)', eveningPostOf([evening], Date.parse('2026-12-14T14:31:00Z')), null);
+}
+
+// --- advertising label only with affiliate links (affiliate.js reads app.js)
+{
+  const { readAffiliateSetup, postNeedsAdLabel, affiliateSetup } = await import('./affiliate.js');
+  const live = affiliateSetup();
+  eq('ad: the site setup is readable', !!live && live.hosts.some(rx => rx.test('www.adsrsounds.com')), true);
+  eq('ad: PB without an ID is not an affiliate host yet', live.hosts.some(rx => rx.test('www.pluginboutique.com')), false);
+  eq('ad: the popup search buttons carry the ADSR ID today, so every post is labelled', live.crossStoreTagged && postNeedsAdLabel([{ store: 'https://www.soundtoys.com/x' }], live), true);
+  const app = s => `const ADSR_AFFILIATE_ID = '${s}';\nconst STORE_AFFILIATE_PROGRAMS = [\n  { host: /(^|\\.)adsrsounds\\.com$/i, params: { a_aid: ADSR_AFFILIATE_ID }, override: true },\n  { host: /(^|\\.)waves\\.com$/i, template: '' }\n];\nfunction buildCrossStoreLinks(deal) {\n  return { stores: [{ url: \`https://www.adsrsounds.com/?s=x\${ADSR_AFFILIATE_ID ? \`&a_aid=1\` : ''}\` }] };\n}\n`;
+  const off = readAffiliateSetup(app(''));
+  eq('ad: no ID anywhere -> no label', postNeedsAdLabel([{ store: 'https://www.adsrsounds.com/product/a' }], off), false);
+  const on = readAffiliateSetup(app('plugazit'));
+  eq('ad: ID set -> search buttons tagged -> label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], on), true);
+  const onlyStore = { hosts: on.hosts, crossStoreTagged: false };
+  eq('ad: an ADSR product in the post -> label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }, { store: 'https://www.adsrsounds.com/product/b' }], onlyStore), true);
+  eq('ad: no affiliate store in the post -> no label', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], onlyStore), false);
+  eq('ad: app.js unreadable -> label (never dropped by mistake)', postNeedsAdLabel([{ store: 'https://www.waves.com/a' }], null), true);
+  const plain = buildCaption('deals', cards, { now, ad: false });
+  eq('ad off: no [광고] first line and no closing notice', !/광고/.test(plain) && plain.startsWith('🔥 이번 주 할인 중인 플러그인'), true);
+  eq('ad on (default): label kept', buildCaption('deals', cards, { now }).startsWith('[광고] 🔥'), true);
+}
+
+// --- meme reels (memes.js, meme-video.js, beat.js)
+{
+  const { MEME_TEMPLATES, MEME_EMOJI, buildMeme, pickMemeTemplate, memeEmoji } = await import('./memes.js');
+  const { priceParts, timeline, memeHtml } = await import('./meme-video.js');
+  const { makeBeat } = await import('./beat.js');
+  const mc = (id, brand, title, rate, group, extra = {}) => ({ id, brand, title, rate, group, sub: '', image: 'https://cdn.example.com/p.png', isFree: false,
+    sale: '$89.00', original: '$299.00', saleKrw: '약 ₩118,800', originalKrw: '약 ₩399,200', until: '', ...extra });
+  const deals = [mc(1, 'Universal Audio', 'Neve 1073', 70, 'mixing', { until: '1/8까지' }), mc(2, 'Soundtoys', 'Decapitator', 50, 'mixing'), mc(3, 'Arturia', 'Pigments 6', 40, 'instruments')];
+  const frees = [mc(9, 'Vital', 'Vital', 100, 'instruments', { isFree: true, sale: 'FREE', original: '', saleKrw: '', originalKrw: '' })];
+  eq('meme: ten owner-approved templates', MEME_TEMPLATES.length, 10);
+  for (const tpl of MEME_TEMPLATES) {
+    const kind = tpl.id === 'free-secret' ? 'free' : 'deals';
+    const m = buildMeme(kind, kind === 'free' ? frees : deals, { templateId: tpl.id });
+    eq(`meme ${tpl.id}: only approved emoji`, memeEmoji(m).every(e => MEME_EMOJI.includes(e)), true);
+    eq(`meme ${tpl.id}: every product shown is one of the post's deals`, m.featured.length > 0 && m.featured.every(c => (kind === 'free' ? frees : deals).includes(c)), true);
+    eq(`meme ${tpl.id}: 6-12 seconds`, m.duration >= 6 && m.duration <= 12, true);
+    eq(`meme ${tpl.id}: ends on the profile-link scene`, m.scenes[m.scenes.length - 1].type, 'end');
+    const html = memeHtml(m, { ad: false });
+    eq(`meme ${tpl.id}: prices come from the card`, m.featured.every(c => html.includes(c.isFree ? '무료' : c.saleKrw)), true);
+    eq(`meme ${tpl.id}: no YouTube image`, /ytimg|youtube/i.test(html), false);
+  }
+  eq('meme: deepest cut is the star', buildMeme('deals', deals, { templateId: 'nobody-asked' }).featured[0].id, 1);
+  eq('meme: mixing template picks a mixing deal', buildMeme('deals', deals, { templateId: 'mix-senior' }).featured[0].group, 'mixing');
+  eq('meme: countdown shows the store end date', JSON.stringify(buildMeme('deals', deals, { templateId: 'countdown' }).scenes).includes('1/8 마감'), true);
+  eq('meme: countdown needs an end date', MEME_TEMPLATES.find(x => x.id === 'countdown').fits('deals', [deals[1]]), false);
+  eq('meme: free post gets the free template', pickMemeTemplate('free', frees).id, 'free-secret');
+  const d0 = Date.parse('2027-01-02T12:00:00Z');
+  eq('meme: template changes day to day', pickMemeTemplate('deals', deals, { now: d0 }).id !== pickMemeTemplate('deals', deals, { now: d0 + day }).id, true);
+  eq('meme: yesterday\'s template is skipped', pickMemeTemplate('deals', deals, { now: d0, lastId: pickMemeTemplate('deals', deals, { now: d0 }).id }).id !== pickMemeTemplate('deals', deals, { now: d0 }).id, true);
+  eq('meme: won price counts in steps of 100', priceParts(deals[0]), { from: '약 ₩399,200', to: '약 ₩118,800', fromN: 399200, toN: 118800, won: true });
+  eq('meme: USD price when there is no rate', priceParts(mc(5, 'A', 'B', 50, 'tools', { saleKrw: '', originalKrw: '', sale: '$49.00', original: '$99.00' })).toN, 49);
+  const tl = timeline(buildMeme('deals', deals, { templateId: 'pov-cart' }));
+  eq('meme: beat impact on the price reveal', tl.hits.length === 1 && tl.hits[0] > 3 && tl.hits[0] < tl.total, true);
+  eq('meme: ad label only when asked', [memeHtml(buildMeme('deals', deals, { templateId: 'group-chat' }), { ad: true }).includes('광고 · 제휴 링크 포함'), memeHtml(buildMeme('deals', deals, { templateId: 'group-chat' }), { ad: false }).includes('광고')], [true, false]);
+  const b1 = makeBeat({ seconds: 2, seed: 7 });
+  const b2 = makeBeat({ seconds: 2, seed: 7 });
+  eq('beat: same day, same music (made from code)', b1.L.length === 88200 && b1.L.every((v, i) => v === b2.L[i]), true);
+  eq('beat: never clips', b1.L.every(v => Math.abs(v) <= 1), true);
+  eq('caption: one-product reel names the product', buildCaption('deals', [deals[0]], { now: d0 }).split('\n')[0], '[광고] 🔥 오늘의 할인 Universal Audio Neve 1073 70% OFF');
+  eq('caption: one free product named too', buildCaption('free', [{ ...frees[0], brand: 'Matt Tytel', title: 'Vital' }], { now: d0, ad: false }).split('\n')[0], '무료 플러그인 Matt Tytel Vital');
+  eq('beat: not silent', b1.L.some(v => Math.abs(v) > 0.1), true);
 }
 
 done();

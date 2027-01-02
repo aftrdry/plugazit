@@ -8,6 +8,9 @@ import fs from 'fs';
 import path from 'path';
 import { selectDeals, selectFreebies, pickPostKind, scheduledSkipReason, toCard, buildCaption, productName } from './select.js';
 import { renderPost } from './render.js';
+import { postNeedsAdLabel } from './affiliate.js';
+import { buildMeme } from './memes.js';
+import { renderMemeReel } from './meme-video.js';
 import { fetchKrwRate } from './fx.js';
 import { fetchActiveDeals, readHistory, imageReachable } from './storage.js';
 import { parseDealIds, pickNamedDeals } from './manual-reel.js';
@@ -61,8 +64,29 @@ console.log(krwRate ? `[SOCIAL] KRW rate ${krwRate}` : '[SOCIAL] no KRW rate tod
 const cards = picked.map(r => toCard(r, now, { krwRate }));
 const kst = new Date(now + 9 * 3600 * 1000);
 const dateLabel = `${kst.getUTCFullYear()}.${kst.getUTCMonth() + 1}.${kst.getUTCDate()} 공식 스토어 기준`;
-const caption = buildCaption(kind, cards, { now, krwRate });
-const rendered = await renderPost({ kind, cards, dateLabel, krwRate }, outDir, { reel: !arg('no-reel') });
+const ad = postNeedsAdLabel(cards);
+console.log(`[SOCIAL] advertising label: ${ad ? 'on (affiliate links in this post)' : 'off (no affiliate link)'}`);
+const caption = buildCaption(kind, cards, { now, krwRate, ad });
+const rendered = await renderPost({ kind, cards, dateLabel, krwRate, ad }, outDir, { reel: false });
+
+// The reel is a meme reel (memes.js) with the day's deals. If it cannot be made, the carousel still goes up.
+let meme = null;
+let memeOut = null;
+if (!arg('no-reel')) {
+  try {
+    meme = buildMeme(kind, cards, { now, templateId: arg('meme') || '' });
+    if (meme) {
+      const seed = Math.floor((now + 9 * 3600 * 1000) / 86400000);
+      memeOut = await renderMemeReel(meme, outDir, { ad: postNeedsAdLabel(meme.featured), seed });
+      console.log(`[SOCIAL] meme reel "${meme.template}" (${memeOut.duration.toFixed(1)} s): ${meme.featured.map(productName).join(' | ')}`);
+      if (memeOut.broken.length) console.log(`[SOCIAL] meme reel images that did not load: ${memeOut.broken.join(', ')}`);
+    } else console.log('[SOCIAL] no meme template fits today\'s post; no reel');
+  } catch (e) {
+    console.log(`::warning::Meme reel not made (${e.message}); the carousel is posted without it.`);
+    meme = null; memeOut = null;
+  }
+}
+const reelCaption = meme && memeOut ? buildCaption(kind, meme.featured, { now, krwRate, ad: postNeedsAdLabel(meme.featured) }) : '';
 
 const manifest = {
   kind,
@@ -72,13 +96,17 @@ const manifest = {
   cards,
   caption,
   feed: rendered.feed,
-  reel: rendered.reel,
+  reel: memeOut ? memeOut.file : null,
+  reel_cover: memeOut ? memeOut.cover : null,
+  reel_caption: reelCaption,
+  reel_ids: meme && memeOut ? meme.featured.map(c => c.id) : [],
+  meme: meme && memeOut ? { template: meme.template, label: meme.label } : null,
   brokenImages: rendered.brokenImages
 };
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
 fs.writeFileSync(path.join(outDir, 'caption.txt'), caption);
 console.log(`[SOCIAL] ${kind} post: ${cards.map(productName).join(' | ')}`);
-console.log(`[SOCIAL] ${rendered.feed.length} feed slides${rendered.reel ? ' + reel.mp4' : ''} in ${outDir}`);
+console.log(`[SOCIAL] ${rendered.feed.length} feed slides${memeOut ? ` + ${memeOut.file}` : ''} in ${outDir}`);
 if (rendered.brokenImages.length) console.log(`[SOCIAL] product images that did not load (fallback text shown): ${rendered.brokenImages.join(', ')}`);
 
 // GitHub Actions run page: show the draft for review
@@ -87,6 +115,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     '| # | 제품 | 가격 |', '| --- | --- | --- |',
     ...cards.map((c, i) => `| ${i + 1} | ${c.brand} ${c.title} | ${c.isFree ? '무료' : `−${c.rate}% ${c.sale} (정가 ${c.original})`}${c.until ? ` · ${c.until}` : ''} |`),
     '', '### 캡션', '```', caption, '```'];
+  if (meme && memeOut) lines.push('', `### 밈 릴스: ${meme.label}`, '```', reelCaption, '```');
   if (rendered.brokenImages.length) lines.push('', `⚠️ 이미지가 안 열린 제품: ${rendered.brokenImages.length}개 (대체 텍스트로 표시됨)`);
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
 }

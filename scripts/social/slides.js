@@ -61,13 +61,13 @@ function page(size, body, logoUrl, { ad = false } = {}) {
 </div></body></html>`;
 }
 
-export function coverSlide(size, { kind, cards, dateLabel, logoUrl }) {
+export function coverSlide(size, { kind, cards, dateLabel, logoUrl, ad = true }) {
   const head = kind === 'free' ? '새로 나온<br>무료 플러그인' : `오늘의<br>플러그인 할인<br>TOP ${cards.length}`;
   const kicker = kind === 'free' ? 'FREE THIS WEEK' : 'TODAY’S DEALS';
   const list = cards.map(c => `<div><span>${esc(productName(c))}</span><span>${c.isFree ? 'FREE' : `−${c.rate}%`}</span></div>`).join('');
   return page(size, `<div class="cover"><div class="kicker">${kicker}</div><div class="headline">${head}</div>
     <div class="date">${esc(dateLabel)}</div><div class="list">${list}</div></div>
-    <div class="foot"><span>밀어서 보기 →</span><b>plugazit.com</b></div>`, logoUrl, { ad: true }); // first slide: label seen before swiping
+    <div class="foot"><span>밀어서 보기 →</span><b>plugazit.com</b></div>`, logoUrl, { ad }); // first slide: label seen before swiping
 }
 
 // "약 ₩50,700" with a smaller "약", so the number stays the first thing read.
@@ -90,7 +90,7 @@ export function itemSlide(size, card, { index, total, logoUrl }) {
     <div class="foot"><span>${index} / ${total}</span><b>plugazit.com</b></div>`, logoUrl);
 }
 
-export function outroSlide(size, { kind, logoUrl, krwRate = null }) {
+export function outroSlide(size, { kind, logoUrl, krwRate = null, ad = true }) {
   const note = kind === 'free'
     ? '공식 사이트에서 무료 배포를 확인한 제품입니다.<br>일부 제품은 무료 호스트(Kontakt Player 등)가 필요할 수 있어요.'
     : (krwRate
@@ -98,5 +98,5 @@ export function outroSlide(size, { kind, logoUrl, krwRate = null }) {
       : '가격은 게시 시점 공식 스토어 기준(USD, 세금 별도)이며<br>스토어 사정에 따라 바뀔 수 있어요.');
   return page(size, `<div class="outro"><div class="big">전체 딜과<br>가격 추이는</div><div class="url">plugazit.com</div>
     <div class="small">프로필 링크에서 바로 이동할 수 있어요.<br><br>${note}</div></div>
-    <div class="foot"><span>PlugAzit · 플러그인 할인 아지트</span><b>plugazit.com</b></div>`, logoUrl, { ad: true }); // the ad notice sits on the last slide, with the caption's
+    <div class="foot"><span>PlugAzit · 플러그인 할인 아지트</span><b>plugazit.com</b></div>`, logoUrl, { ad }); // the ad notice sits on the last slide, with the caption's
 }
